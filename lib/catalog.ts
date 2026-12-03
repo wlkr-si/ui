@@ -1,6 +1,7 @@
 /** Build-time catalog. `pnpm registry:build` regenerates the index from registry/meta; nothing here lists components by hand. */
 import { metas } from "./catalog-metas"
-import { categories, type CatalogEntry, type CategoryId } from "./component-meta"
+import { templates } from "./catalog-templates"
+import { categories, type CatalogEntry, type CategoryId, type TemplateEntry } from "./component-meta"
 
 export const SITE = "https://ui.wlkr.si"
 export const REPOSITORY = "https://github.com/wlkr-si/ui"
@@ -23,6 +24,10 @@ export async function latestVersion() {
   return catalog.map(entry => entry.since).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1) ?? ""
 }
 
-export function installTarget(entry: CatalogEntry) {
-  return entry.install ?? `${SITE}/r/${entry.slug}.json`
+export function getTemplates() {
+  return templates
+}
+
+export function installTarget(entry: CatalogEntry | TemplateEntry) {
+  return ("install" in entry ? entry.install : undefined) ?? `${SITE}/r/${entry.slug}.json`
 }

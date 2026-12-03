@@ -5,3 +5,4 @@
 - 2026-12-03: Shane: he likes the Bach Bench charts as they are; bring them over and build on them (supersedes "wait until they stop changing" in #64 for the pieces the dashboard needs).
 - 2026-12-03: Wiki started. Builders share one checkout on a wave branch; see [building-in-parallel.md](building-in-parallel.md).
 - 2026-12-03: Models for this run come from `yoke`: DeepSeek V4.1 Flash, GPT-6.2 Sol, Claude Sonnet 5.5, Claude Haiku 5.5, four at once. Look-and-feel pieces go to Sonnet at high effort; plumbing to Sol.
+- 2026-12-03: #86 landed (wlkr-si/ui@5e7ef0c). Finding: after builders add components, the running dev server returns 404 or 500 on component pages until it is restarted with .next/dev cleared. Finding: /components/button returns 500 in dev (React.Children.only in Button asChild) while the live site is fine; unresolved. Finding: at 375px /system is 4px too wide because the two Menu popups overflow.

@@ -13,6 +13,7 @@ const pages = [
   { href: "/installation", label: "Installation" },
   { href: "/system", label: "System" },
   { href: "/components", label: "All components" },
+  { href: "/templates", label: "Templates" },
 ]
 
 /** The catalog, grouped. Filters as you type; Enter opens the first match. */

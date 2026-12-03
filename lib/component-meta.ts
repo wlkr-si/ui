@@ -69,3 +69,13 @@ export type ComponentMeta = {
 }
 
 export type CatalogEntry = ComponentMeta & { slug: string }
+
+export type TemplateMeta = Pick<ComponentMeta, "name" | "summary" | "since" | "dependencies"> & {
+  system: true
+  /** Slugs of the WLKR components installed with this page. */
+  components: string[]
+  /** Source paths are relative to registry/templates/<slug>. */
+  files: { path: string; type: "registry:page" | "registry:component" | "registry:file"; target: string }[]
+}
+
+export type TemplateEntry = TemplateMeta & { slug: string }

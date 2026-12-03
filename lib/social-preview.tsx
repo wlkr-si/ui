@@ -8,7 +8,7 @@ const green = "#33F282"
 const white = "#F7F7F7"
 const black = "#010101"
 
-type PreviewKind = "gallery" | "pixels" | "contrast" | "component"
+type PreviewKind = "gallery" | "pixels" | "contrast" | "component" | "template"
 
 function PixelArt({ cell = 24, gap = 6 }: { cell?: number; gap?: number }) {
   return <div style={{ display: "flex", flexDirection: "column", gap }}>
@@ -44,7 +44,7 @@ function ContrastSample() {
 
 export function SocialPreview({ kind, name, eyebrow }: { kind: PreviewKind; name?: string; eyebrow?: string }) {
   const title = name ?? (kind === "gallery" ? "Components" : kind === "pixels" ? "Pixels" : "Contrast")
-  const art = kind === "gallery" ? <GalleryTiles /> : kind === "pixels" || kind === "component"
+  const art = kind === "gallery" || kind === "template" ? <GalleryTiles /> : kind === "pixels" || kind === "component"
     ? <div style={{ display: "flex", width: 430, height: 300, alignItems: "center", justifyContent: "center", background: "#111111", border: "1px solid #303030" }}><PixelArt /></div>
     : <ContrastSample />
 
