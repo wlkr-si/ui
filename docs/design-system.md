@@ -42,7 +42,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 | Radius | `radius-md` for controls, `radius-lg` for overlays, `radius-xl` for cards and inline panels, `radius-full` for pills |
 | Elevation | `shadow-raised`, `shadow-overlay`, `shadow-dialog` and `z-*` |
 | Motion | `duration-{instant,fast,base,slow,slower}` and `ease-{out,in-out,spring}` |
-| Layout | `layout-header-h` (56px), `layout-rail-w` (56px), `layout-sidebar-w` (192px), `layout-panel-w` (256px), `layout-statusbar-h` (36px), `layout-gutter` (20px), `layout-gutter-sm` (16px) and `layout-break-{panel,sidebar,rail}` (1100, 900, 640px) |
+| Layout | `layout-header-h` (56px), `layout-rail-w` (56px), `layout-sidebar-w` (192px), `layout-panel-w` (288px), `layout-statusbar-h` (36px), `layout-gutter` (20px), `layout-gutter-sm` (16px) and `layout-break-{panel,sidebar,rail}` (1100, 900, 640px) |
 | Chart | `chart-line-width` (1.75px), `chart-rule-width` (1px), `chart-ring-width` (2px), `chart-point-size` (8px) and `chart-bar-radius` (4px) |
 
 ## Surface pattern
@@ -66,6 +66,7 @@ App frames and templates share these rules. A frame is a header over a row of ra
 - Size the regions with `layout-header-h`, `layout-rail-w`, `layout-sidebar-w`, `layout-panel-w` and `layout-statusbar-h`. The content column takes what is left, with `min-width: 0`. Heights include their dividing hairline, so use `box-sizing: border-box`.
 - Use `surface-page` for every region and separate them with a `border-default` hairline at `control-border` width. Regions have no radius and no shadow; what sits inside them uses the surface pattern.
 - Pad the content and the side panel with `layout-gutter` and use it between their blocks. At `layout-break-rail` and below, use `layout-gutter-sm`.
+- An app page's body is a `PageLayout`. In a flush frame it pads itself, and a strip of tabs above it stays put on a hairline. Blocks reflow by the page's own width, not the window's.
 - Header and status bar controls come from the control scale: `sm` or `md` in the header, `xs` in the status bar. Rail targets are `control-h-lg` squares.
 - Regions give way in order as the screen narrows. At `layout-break-panel` and below, the side panel moves under the content. At `layout-break-sidebar`, the sidebar goes into a drawer and the rail stays. At `layout-break-rail`, the rail joins it in that drawer.
 - Queries cannot read variables, so write the number: `(max-width: 900px)`, or `(min-width: 901px)` for the other side. A frame that has to work inside a preview uses the same numbers in `@container` queries. A component's own reflow may use any container width.

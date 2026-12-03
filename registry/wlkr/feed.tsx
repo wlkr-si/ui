@@ -19,7 +19,7 @@ export type FeedProps = Omit<React.ComponentProps<"ul">, "children" | "dangerous
 }
 
 const styles = `
-.wlkr-feed { display: grid; margin: 0; padding: 0; list-style: none; font-family: inherit; }
+.wlkr-feed { display: grid; inline-size: 100%; margin: 0; padding: 0; list-style: none; font-family: inherit; container: wlkr-feed / inline-size; }
 .wlkr-feed-row {
   display: grid;
   grid-template-columns: var(--wlkr-control-h-xs) minmax(0, 1fr);
@@ -60,6 +60,10 @@ const styles = `
   overflow-wrap: anywhere;
 }
 .wlkr-feed-text > span:first-child { min-inline-size: 0; }
+/* A narrow feed puts every time on its own line, so rows do not differ by how long their words are. */
+@container wlkr-feed (max-width: 420px) {
+  .wlkr-feed-text { flex-basis: 100%; }
+}
 .wlkr-feed-time {
   color: var(--wlkr-content-secondary);
   font-size: var(--wlkr-text-xs);

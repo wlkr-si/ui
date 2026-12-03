@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.29.0 — 2026-12-03
+
+- Templates. Whole pages assembled from the library's components, shown live at /templates with desktop, tablet and phone previews in light and dark and a full-screen view, and installed as a page with one shadcn command. The first is Dashboard: an app frame with header search, an icon rail, a sidebar, closable tabs, KPI cards with trends, a time-series chart, ranked bars, recent activity, a side panel and a status bar.
+- The app frame: App shell, App header, Nav rail, Sidebar, Side panel and Status bar, with Page layout for the heading and blocks inside it. The side panel is 288px wide and moves under the content at 1100px, the sidebar becomes a drawer at 900px and the rail joins it at 640px.
+- Charts, brought over from Bach Bench: Chart card, Chart legend, Line chart and Ranked bars, drawn in SVG with pointer and keyboard readouts.
+- The Essentials are complete. Form controls: Checkbox, Radio group, Switch, Textarea and Field. Overlays: Dialog, Popover, Tooltip and Sheet. Display: Tabs (page tabs and closable open views), Badge, Table, Avatar, Separator and Skeleton.
+- Data pieces: Feed, Progress, Checklist and Action list.
+- The design system gains layout tokens for app frames, an eight-colour chart palette with grid, axis and trend roles, and a `surface-scrim` role, with Layout and Chart patterns in docs/design-system.md and live sections on /system.
+- Command menu, Shortcut, Sparkline and Status dot are on the design system. Command menu can also be an inline search field. Stat can show a trend and a small chart. The status dot is round by default, the sparkline is a smooth chart-coloured line and keycaps are smaller.
+- `pnpm lint` also checks that templates hold composition and data only. `pnpm install:proof <item>` installs any item into a fresh Next.js project and builds it.
+- Fixed: Button `asChild` rendered from a server component; Escape in a Combobox inside a Dialog or Sheet closing the whole overlay; Menu popups overflowing on phones; the site header overflowing on small screens.
+
 ## 0.28.0 — 2026-11-23
 
 - All ten basics are on the design system: Button, Icon button, Segmented, Select, Input, Combobox, Chip, Menu, Card and Stat use only WLKR tokens, pass the token lint, install the theme with them, and each has per-variant examples and a board on /system.

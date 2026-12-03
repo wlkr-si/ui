@@ -59,6 +59,14 @@ const styles = `
   min-width: 0; min-height: 0; margin: 0; padding: var(--wlkr-layout-gutter); overflow: auto;
 }
 .wlkr-app-shell[data-flush] .wlkr-app-shell-main { gap: 0; padding: 0; }
+/* A strip of tabs heading a flush frame is a region of its own: it stays put and takes a hairline. */
+.wlkr-app-shell[data-flush] .wlkr-app-shell-main > .wlkr-tabs > .wlkr-tabs-bar {
+  box-sizing: border-box; position: sticky; top: 0; z-index: var(--wlkr-z-raised);
+  min-height: var(--wlkr-layout-header-h); padding-inline: var(--wlkr-space-3);
+  border-bottom: var(--wlkr-control-border) solid var(--wlkr-border-default); background: var(--wlkr-surface-page);
+}
+.wlkr-app-shell[data-flush] .wlkr-app-shell-main > .wlkr-tabs > .wlkr-tabs-panel { margin: 0; }
+.wlkr-app-shell[data-flush] .wlkr-app-shell-main > .wlkr-tabs > .wlkr-tabs-panel:focus-visible { outline-offset: calc(-1 * var(--wlkr-focus-width)); }
 .wlkr-app-shell-main:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
 .wlkr-app-shell-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .wlkr-app-shell-status { flex: none; }

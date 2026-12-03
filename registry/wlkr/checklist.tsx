@@ -24,6 +24,8 @@ export type ChecklistProps = Omit<React.ComponentProps<"div">, "children" | "dan
 const styles = `
 .wlkr-checklist { display: grid; gap: var(--wlkr-space-2); min-inline-size: 0; font-family: inherit; }
 .wlkr-checklist-list { display: grid; gap: var(--wlkr-space-0_5); margin: 0; padding: 0; list-style: none; }
+/* In a card the rows' padding hangs outside, so the marks line up with the heading. */
+.wlkr-card .wlkr-checklist-list { margin-inline: calc(-1 * var(--wlkr-space-2)); }
 .wlkr-checklist-row {
   position: relative;
   box-sizing: border-box;

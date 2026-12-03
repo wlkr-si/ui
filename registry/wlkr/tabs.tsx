@@ -24,6 +24,8 @@ export type TabsProps = Omit<React.ComponentProps<"div">, "children" | "defaultV
   defaultValue?: string
   onValueChange?: (value: string) => void
   onClose?: (value: string) => void
+  /** Controls pinned after the tabs, such as a button that opens another view. */
+  end?: React.ReactNode
 }
 
 const styles = `
@@ -60,6 +62,11 @@ const styles = `
   --wlkr-tabs-text: var(--wlkr-control-text-lg);
   --wlkr-tabs-icon: var(--wlkr-control-icon-lg);
 }
+.wlkr-tabs-bar { display: flex; align-items: center; min-inline-size: 0; }
+/* Only a strip with end controls measures itself; plain tabs keep their natural width. */
+.wlkr-tabs-bar:has(> .wlkr-tabs-end) { container: wlkr-tabs-bar / inline-size; }
+.wlkr-tabs-bar > .wlkr-tabs-list { flex: 1 1 0; }
+.wlkr-tabs-end { display: flex; flex: none; align-items: center; gap: var(--wlkr-space-2); padding-inline-start: var(--wlkr-space-2); }
 .wlkr-tabs-list {
   box-sizing: border-box; display: flex; min-inline-size: 0; align-items: center; gap: var(--wlkr-space-1);
   overflow-x: auto; overscroll-behavior-inline: contain; padding: var(--wlkr-tabs-focus-space);
@@ -105,6 +112,9 @@ const styles = `
 .wlkr-tabs-panel { min-inline-size: 0; }
 .wlkr-tabs-panel:not(:empty) { margin-block-start: var(--wlkr-space-3); }
 .wlkr-tabs-panel[hidden] { display: none; }
+@container wlkr-tabs-bar (max-width: 520px) {
+  .wlkr-tabs-end-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (hover: hover) and (pointer: fine) {
   .wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):enabled:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }
@@ -124,8 +134,13 @@ function revealTab(list: HTMLDivElement, tab: HTMLButtonElement) {
   else if (right > 0) list.scrollBy({ left: right })
 }
 
+/** The words of an end control. A narrow strip keeps them for screen readers and shows the icon alone. */
+export function TabsEndLabel({ className, ...props }: React.ComponentProps<"span">) {
+  return <span {...props} className={cn("wlkr-tabs-end-label", className)} />
+}
+
 export function Tabs({
-  items, size = "default", variant = "default", value, defaultValue, onValueChange, onClose,
+  items, size = "default", variant = "default", value, defaultValue, onValueChange, onClose, end,
   "aria-label": label, "aria-labelledby": labelledBy, className, ...props
 }: TabsProps) {
   const id = React.useId()
@@ -194,37 +209,40 @@ export function Tabs({
   return <>
     <style href="wlkr-tabs" precedence="default">{styles}</style>
     <div {...props} className={cn("wlkr-tabs", className)} data-size={size} data-variant={variant}>
-      <div ref={list} className="wlkr-tabs-list" role="tablist" aria-label={label} aria-labelledby={labelledBy} tabIndex={-1}>
-        {items.map((item, index) => <div key={item.value} className="wlkr-tabs-item" role="presentation">
-          <button
-            ref={node => {
-              if (node) triggers.current.set(item.value, node)
-              else triggers.current.delete(item.value)
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${index}`}
-            aria-selected={item.value === selected}
-            aria-controls={`${id}-panel-${index}`}
-            className="wlkr-tabs-trigger"
-            disabled={item.disabled}
-            tabIndex={item.value === selected ? 0 : -1}
-            onClick={() => select(item.value)}
-            onFocus={event => { if (list.current) revealTab(list.current, event.currentTarget) }}
-            onKeyDown={event => handleKey(event, item)}
-          >
-            {item.icon && <span className="wlkr-tabs-icon" aria-hidden="true">{item.icon}</span>}
-            {item.label}
-          </button>
-          {variant === "views" && item.closable && onClose && <button
-            type="button"
-            className="wlkr-tabs-close"
-            aria-label={`Close ${item.label}`}
-            disabled={item.disabled}
-            tabIndex={-1}
-            onClick={() => close(item)}
-          ><X aria-hidden="true" /></button>}
-        </div>)}
+      <div className="wlkr-tabs-bar">
+        <div ref={list} className="wlkr-tabs-list" role="tablist" aria-label={label} aria-labelledby={labelledBy} tabIndex={-1}>
+          {items.map((item, index) => <div key={item.value} className="wlkr-tabs-item" role="presentation">
+            <button
+              ref={node => {
+                if (node) triggers.current.set(item.value, node)
+                else triggers.current.delete(item.value)
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${index}`}
+              aria-selected={item.value === selected}
+              aria-controls={`${id}-panel-${index}`}
+              className="wlkr-tabs-trigger"
+              disabled={item.disabled}
+              tabIndex={item.value === selected ? 0 : -1}
+              onClick={() => select(item.value)}
+              onFocus={event => { if (list.current) revealTab(list.current, event.currentTarget) }}
+              onKeyDown={event => handleKey(event, item)}
+            >
+              {item.icon && <span className="wlkr-tabs-icon" aria-hidden="true">{item.icon}</span>}
+              {item.label}
+            </button>
+            {variant === "views" && item.closable && onClose && <button
+              type="button"
+              className="wlkr-tabs-close"
+              aria-label={`Close ${item.label}`}
+              disabled={item.disabled}
+              tabIndex={-1}
+              onClick={() => close(item)}
+            ><X aria-hidden="true" /></button>}
+          </div>)}
+        </div>
+      {end != null && <div className="wlkr-tabs-end">{end}</div>}
       </div>
       {items.map((item, index) => <div
         key={item.value}

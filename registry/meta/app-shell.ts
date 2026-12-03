@@ -51,6 +51,7 @@ export const meta: ComponentMeta = {
     "Widths are measured from the frame itself. At 1100px and below the side panel moves under the content; at 900px the sidebar moves into a drawer; at 640px the rail joins it.",
     "The drawer renders a second copy of the rail and sidebar, so keep their current page and handlers in your own state.",
     "Following a link or choosing a page closes the drawer. Escape closes it too, and focus returns to the menu button.",
+    "In a flush frame, Tabs placed first in the content keep their strip at the top as the page scrolls.",
     "The first Tab stop is a skip link to the content. The header, navigation, main, complementary and footer landmarks come from the parts.",
   ],
   related: ["app-header", "nav-rail", "sidebar", "side-panel", "status-bar", "sheet"],

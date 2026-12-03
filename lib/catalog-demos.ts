@@ -48,6 +48,7 @@ import { NavRailDemo } from "@/components/demos/nav-rail-demo"
 import { SidebarDemo } from "@/components/demos/sidebar-demo"
 import { SidePanelDemo } from "@/components/demos/side-panel-demo"
 import { StatusBarDemo } from "@/components/demos/status-bar-demo"
+import { PageLayoutDemo } from "@/components/demos/page-layout-demo"
 import { ScrollSpyDemo } from "@/components/demos/scroll-spy-demo"
 import { StepsDemo } from "@/components/demos/steps-demo"
 import { PagerDemo } from "@/components/demos/pager-demo"
@@ -161,6 +162,7 @@ export const demos: Record<string, ComponentType> = {
   "sidebar": SidebarDemo,
   "side-panel": SidePanelDemo,
   "status-bar": StatusBarDemo,
+  "page-layout": PageLayoutDemo,
   "scroll-spy": ScrollSpyDemo,
   "steps": StepsDemo,
   "pager": PagerDemo,

@@ -53,6 +53,11 @@ export const meta: ComponentMeta = {
           description: "Optional change under the value: `direction` (up, down or flat), `value` and an optional `tone` (success, danger or neutral). Tone defaults to success for up, danger for down and neutral for flat."
         },
         {
+          name: "icon",
+          type: "ReactNode",
+          description: "Optional decorative icon at the end of the label row, saying what is counted."
+        },
+        {
           name: "chart",
           type: "ReactNode",
           description: "Optional small chart, such as a Sparkline, stretched across the foot of the tile."

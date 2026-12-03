@@ -16,7 +16,7 @@ export const meta: ComponentMeta = {
   <Card>…</Card>
 </SidePanel>`,
   examples: [
-    { id: "default", title: "Default", description: "Cards stacked in a 256px column." },
+    { id: "default", title: "Default", description: "Cards stacked in a 288px column." },
     { id: "wide", title: "Wide", description: "With more room the same cards sit in a row, as they do under the content on a tablet.", stage: "fill" },
   ],
   api: [

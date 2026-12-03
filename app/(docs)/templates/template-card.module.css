@@ -1,0 +1,60 @@
+:global(.wlkr-card).card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.picture {
+  aspect-ratio: 16 / 10;
+  border-bottom: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  background: var(--wlkr-surface-sunken);
+  pointer-events: none;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wlkr-space-2);
+  margin: 0;
+  padding: var(--wlkr-space-3) var(--wlkr-space-4);
+  font-size: var(--wlkr-text-md);
+  font-weight: var(--wlkr-weight-semibold);
+}
+
+.name svg {
+  width: var(--wlkr-control-icon-md);
+  height: var(--wlkr-control-icon-md);
+}
+
+/* The link stretches over the card. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+:global(.wlkr-card).card:has(.link:focus-visible) {
+  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
+  outline-offset: var(--wlkr-focus-offset);
+}
+
+:global(.wlkr-card).card .link:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(.wlkr-card).card:hover {
+    border-color: var(--wlkr-border-strong);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--wlkr-space-5);
+  margin: var(--wlkr-space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}

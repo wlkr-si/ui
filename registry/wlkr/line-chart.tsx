@@ -167,17 +167,29 @@ function plotLayout(size: PlotSize, data: ReturnType<typeof prepare>, unit: stri
   const crossesYear = new Date(start).getUTCFullYear() !== new Date(end).getUTCFullYear()
   const tickFormat = span === 0 ? dayTick : span < 60 * 60_000 ? secondTick : span < day ? timeTick : span < 5 * month ? dayTick : crossesYear ? yearTick : monthTick
   const ticks = data.times.map(time => ({ time, label: tickFormat.format(time) }))
-  const xTicks: typeof ticks = []
-  let previousEnd = -Infinity
-  for (const [index, tick] of ticks.entries()) {
-    const edge = index === 0 ? "start" : index === ticks.length - 1 ? "end" : "middle"
+  // The first and last dates sit inside the plot's ends; the rest are centred on their point.
+  const extent = (tick: (typeof ticks)[number]) => {
     const tickWidth = tick.label.length * text * .65
-    const tickStart = x(tick.time) - (edge === "start" ? 0 : edge === "end" ? tickWidth : tickWidth / 2)
-    const finalStart = right - (ticks.at(-1)?.label.length ?? 0) * text * .65
-    if (tickStart < previousEnd + gap || (edge === "middle" && tickStart + tickWidth + gap > finalStart)) continue
-    if (xTicks.at(-1)?.label === tick.label) continue
-    xTicks.push(tick)
-    previousEnd = tickStart + tickWidth
+    const tickStart = x(tick.time) - (tick.time === start ? 0 : tick.time === end ? tickWidth : tickWidth / 2)
+    return [tickStart, tickStart + tickWidth]
+  }
+  const clear = (picked: typeof ticks) => picked.every((tick, index) => index === 0 ||
+    (tick.label !== picked[index - 1].label && extent(tick)[0] >= extent(picked[index - 1])[1] + gap))
+  // As many dates as fit, keeping the first and the last.
+  const greedy: typeof ticks = []
+  for (const [index, tick] of ticks.entries()) {
+    const final = ticks[ticks.length - 1]
+    if (index > 0 && index < ticks.length - 1 && !clear([tick, final])) continue
+    if (greedy.length && !clear([greedy[greedy.length - 1], tick])) continue
+    greedy.push(tick)
+  }
+  // Prefer an even step counted back from the latest date, unless it would drop most of them.
+  let xTicks = greedy
+  for (let stride = 1; stride <= ticks.length; stride++) {
+    const picked = ticks.filter((_, index) => (ticks.length - 1 - index) % stride === 0)
+    if (!clear(picked)) continue
+    if (picked.length * 2 > greedy.length) xTicks = picked
+    break
   }
 
   return { size, left, right, top, bottom, x, y, xTicks, yTicks, displayY, span }
@@ -310,9 +322,9 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
               })}
               <line className="wlkr-line-chart-axis" x1={layout.left} x2={layout.left} y1={layout.top} y2={layout.bottom} />
               <line className="wlkr-line-chart-axis" x1={layout.left} x2={layout.right} y1={layout.bottom} y2={layout.bottom} />
-              {layout.xTicks.map(({ time, label: tick }, index) => {
+              {layout.xTicks.map(({ time, label: tick }) => {
                 const x = layout.x(time)
-                const anchor = layout.xTicks.length === 1 ? "middle" : index === 0 ? "start" : time === data.times.at(-1) ? "end" : "middle"
+                const anchor = data.times.length === 1 ? "middle" : time === data.times[0] ? "start" : time === data.times.at(-1) ? "end" : "middle"
                 return <g key={time}>
                   <line className="wlkr-line-chart-axis" x1={x} x2={x} y1={layout.bottom} y2={layout.bottom + layout.size.gap / 2} />
                   <text className="wlkr-line-chart-tick" x={x} y={layout.bottom + layout.size.gap + layout.size.text / 2} textAnchor={anchor} dominantBaseline="central">{tick}</text>

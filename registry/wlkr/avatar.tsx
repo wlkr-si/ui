@@ -30,7 +30,7 @@ const styles = `
 .wlkr-avatar-group { display: inline-flex; flex-wrap: wrap; align-items: center; isolation: isolate; }
 .wlkr-avatar-group > .wlkr-avatar { box-shadow: 0 0 0 var(--wlkr-space-0_5) var(--wlkr-surface-raised); }
 .wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar { margin-inline-start: calc(var(--wlkr-space-1) * -1); }
-.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar[data-size=xs] { margin-inline-start: calc(var(--wlkr-space-0_5) * -1); }
+.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar:is([data-size=xs], [data-size=sm]) { margin-inline-start: calc(var(--wlkr-space-0_5) * -1); }
 `
 
 function initialsFor(name: string) {

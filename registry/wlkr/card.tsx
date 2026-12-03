@@ -3,7 +3,10 @@ import { cn } from "@/lib/utils"
 
 export type CardProps = React.ComponentProps<"div">
 export type CardHeaderProps = React.ComponentProps<"div">
-export type CardTitleProps = React.ComponentProps<"h3">
+export type CardTitleProps = React.ComponentProps<"h3"> & {
+  /** The heading level that fits the page's outline. */
+  as?: "h2" | "h3" | "h4"
+}
 export type CardToolsProps = React.ComponentProps<"div">
 export type CardContentProps = React.ComponentProps<"div">
 export type CardFooterProps = React.ComponentProps<"div">
@@ -25,6 +28,8 @@ const styles = `
   font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; overflow-wrap: anywhere;
 }
 .wlkr-card-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-1_5); margin-inline-start: auto; }
+/* A ghost button's padding is invisible at rest, so its words line up with the card's edge. */
+.wlkr-card-tools:has(> .wlkr-button[data-variant=ghost]:last-child) { margin-inline-end: calc(-1 * var(--wlkr-control-px-sm)); }
 .wlkr-card-content { position: relative; min-width: 0; font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }
 .wlkr-card-caption {
   margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-xs); line-height: 1.5; overflow-wrap: anywhere;
@@ -41,7 +46,7 @@ export function Card({ className, children, ...props }: CardProps) {
   </>
 }
 export function CardHeader({ className, ...props }: CardHeaderProps) { return <div {...props} className={cn("wlkr-card-header", className)} /> }
-export function CardTitle({ className, ...props }: CardTitleProps) { return <h3 {...props} className={cn("wlkr-card-title", className)} /> }
+export function CardTitle({ as: Heading = "h3", className, ...props }: CardTitleProps) { return <Heading {...props} className={cn("wlkr-card-title", className)} /> }
 export function CardTools({ className, ...props }: CardToolsProps) { return <div {...props} className={cn("wlkr-card-tools", className)} /> }
 export function CardContent({ className, ...props }: CardContentProps) { return <div {...props} className={cn("wlkr-card-content", className)} /> }
 export function CardFooter({ className, ...props }: CardFooterProps) { return <div {...props} className={cn("wlkr-card-footer", className)} /> }

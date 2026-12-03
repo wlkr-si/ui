@@ -125,7 +125,7 @@ export const layoutSize: Token[] = [
   { name: "layout-header-h", value: "56px", role: "The app header." },
   { name: "layout-rail-w", value: "56px", role: "The icon rail." },
   { name: "layout-sidebar-w", value: "192px", role: "The sidebar navigation." },
-  { name: "layout-panel-w", value: "256px", role: "The side panel." },
+  { name: "layout-panel-w", value: "288px", role: "The side panel." },
   { name: "layout-statusbar-h", value: "36px", role: "The status bar." },
   { name: "layout-gutter", value: "20px", role: "Padding around page content and between its blocks." },
   { name: "layout-gutter-sm", value: "16px", role: "The gutter once the rail has given way." },

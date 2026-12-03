@@ -13,6 +13,8 @@ export type StatProps = Omit<React.ComponentProps<"div">, "children"> & {
   value: React.ReactNode
   note?: React.ReactNode
   trend?: StatTrend
+  /** A small mark beside the label that says what is being counted. */
+  icon?: React.ReactNode
   /** A small chart, such as a Sparkline, across the foot of the tile. */
   chart?: React.ReactNode
 }
@@ -27,6 +29,10 @@ const styles = `
   font-family: inherit; overflow-wrap: anywhere;
 }
 .wlkr-stat-label { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; }
+.wlkr-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wlkr-space-2); }
+.wlkr-stat-head > .wlkr-stat-label { min-width: 0; }
+.wlkr-stat-icon { display: inline-grid; flex: none; color: var(--wlkr-content-secondary); }
+.wlkr-stat-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); margin-block: var(--wlkr-space-0_5); }
 .wlkr-stat-value {
   margin: 0; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-2xl);
   font-weight: var(--wlkr-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.1;
@@ -66,11 +72,12 @@ function Trend({ direction, value, tone }: StatTrend) {
   </p>
 }
 
-export function Stat({ label, value, note, trend, chart, className, ...props }: StatProps) {
+export function Stat({ label, value, note, trend, icon, chart, className, ...props }: StatProps) {
+  const name = <p className="wlkr-stat-label">{label}</p>
   return <>
     <style href="wlkr-stat" precedence="default">{styles}</style>
     <div {...props} className={cn("wlkr-stat", className)}>
-      <p className="wlkr-stat-label">{label}</p>
+      {icon != null ? <div className="wlkr-stat-head">{name}<span className="wlkr-stat-icon" aria-hidden="true">{icon}</span></div> : name}
       <p className="wlkr-stat-value">{value}</p>
       {trend && <Trend {...trend} />}
       {note != null && <p className="wlkr-stat-note">{note}</p>}

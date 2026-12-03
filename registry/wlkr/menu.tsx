@@ -23,7 +23,7 @@ const styles = `
 .wlkr-menu {
   --wlkr-menu-width: 208px;
   --wlkr-menu-max-width: 320px;
-  --wlkr-menu-list-height: min(288px, 60vh);
+  --wlkr-menu-list-height: min(384px, 60vh);
   --wlkr-menu-shift: 0px;
   --wlkr-menu-h: var(--wlkr-control-h-md);
   --wlkr-menu-px: var(--wlkr-control-px-md);

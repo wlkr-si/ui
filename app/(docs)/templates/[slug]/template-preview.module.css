@@ -15,16 +15,3 @@
   overflow: hidden;
   background: var(--wlkr-surface-sunken);
 }
-
-.viewportInner {
-  position: relative;
-  margin-inline: auto;
-  outline: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
-}
-
-.viewportInner iframe {
-  position: absolute;
-  inset: 0;
-  display: block;
-  transform-origin: top left;
-}

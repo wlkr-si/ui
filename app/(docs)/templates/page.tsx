@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
 import { getTemplates, SITE } from "@/lib/catalog"
+import { TemplateCard } from "./template-card"
+import styles from "./template-card.module.css"
 
 const description = "Installable pages built with wlkr/ui components."
 const image = { url: "/og/template.png", width: 1200, height: 630, alt: "wlkr/ui templates" }
@@ -16,11 +16,9 @@ export const metadata: Metadata = {
 export default function TemplatesPage() {
   return <div className="doc-index">
     <header className="doc-head"><h1>Templates</h1></header>
-    <ul className="catalog-grid doc-hero">
+    <ul className={`doc-hero ${styles.grid}`}>
       {getTemplates().map(template => <li key={template.slug}>
-        <Link href={`/templates/${template.slug}`} className="catalog-card" prefetch={false}>
-          <span className="catalog-name items-center gap-(--wlkr-space-2)">{template.name}<ArrowUpRight className="size-(--wlkr-control-icon-md)" aria-hidden="true" /></span>
-        </Link>
+        <TemplateCard slug={template.slug} name={template.name} />
       </li>)}
     </ul>
   </div>

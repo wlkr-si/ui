@@ -31,6 +31,9 @@ export const meta: ComponentMeta = {
     { name: "defaultValue", type: "string", description: "Sets the initial selection for uncontrolled tabs. The first enabled tab is used by default." },
     { name: "onValueChange", type: "(value: string) => void", description: "Receives the next selected value." },
     { name: "onClose", type: "(value: string) => void", description: "Remove the requested item from the list. Only closable items in the views variant expose a close action." },
+    { name: "end", type: "ReactNode", description: "Controls pinned after the strip, such as a New tab button. They stay put while the tabs scroll." },
+  ] }, { title: "TabsEndLabel", props: [
+    { name: "children", type: "ReactNode", description: "The words of an end control. In a strip narrower than 520px they are hidden from view and the icon stands alone." },
   ] }],
   notes: [
     "Left and Right arrows cycle through enabled tabs, while Home and End move to the first and last enabled tabs. Moving focus also selects the tab.",

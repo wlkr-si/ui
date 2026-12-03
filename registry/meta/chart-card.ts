@@ -22,6 +22,7 @@ import { LineChart } from "@/components/wlkr/line-chart"
   ],
   api: [{ props: [
     { name: "title", type: "React.ReactNode", description: "Heading in the card's first row." },
+    { name: "titleAs", type: '"h2" | "h3" | "h4"', default: '"h3"', description: "Heading level, so the card fits the page's outline." },
     { name: "actions", type: "React.ReactNode", description: "Controls aligned to the end of the title row." },
     { name: "legend", type: "React.ReactNode", description: "Series key placed between the title and plot." },
     { name: "children", type: "React.ReactNode", description: "The plot or ranked list." },

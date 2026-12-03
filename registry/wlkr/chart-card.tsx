@@ -1,10 +1,12 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Card, CardCaption, CardContent, CardFooter, CardHeader, CardTitle, CardTools } from "@/registry/wlkr/card"
+import { Card, CardCaption, CardContent, CardFooter, CardHeader, CardTitle, CardTools, type CardTitleProps } from "@/registry/wlkr/card"
 import { ChartLegendScope } from "@/registry/wlkr/chart-legend"
 
 export type ChartCardProps = Omit<React.ComponentProps<"div">, "title" | "children"> & {
   title: React.ReactNode
+  /** The heading level of the title. */
+  titleAs?: CardTitleProps["as"]
   actions?: React.ReactNode
   legend?: React.ReactNode
   footnote?: React.ReactNode
@@ -17,12 +19,12 @@ const styles = `
 .wlkr-chart-card-footnote { font-style: italic; }
 `
 
-export function ChartCard({ title, actions, legend, footnote, className, children, ...props }: ChartCardProps) {
+export function ChartCard({ title, titleAs, actions, legend, footnote, className, children, ...props }: ChartCardProps) {
   return <>
     <style href="wlkr-chart-card" precedence="default">{styles}</style>
     <Card {...props} className={cn("wlkr-chart-card", className)}>
       <CardHeader className="wlkr-chart-card-header">
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as={titleAs}>{title}</CardTitle>
         {actions != null && <CardTools>{actions}</CardTools>}
       </CardHeader>
       <ChartLegendScope>

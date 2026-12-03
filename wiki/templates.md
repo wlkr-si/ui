@@ -21,7 +21,8 @@ On 2026-12-03 Shane decided wlkr/ui gets page templates: whole pages assembled f
 | 07 navigation rail, 08 sidebar navigation | App frame |
 | 03 global search | Command menu (moved onto the system) |
 | 04 keyboard shortcut | Shortcut (moved onto the system) |
-| 09 tabs (closable open views) | Tabs (#86) |
+| 09 tabs (closable open views) | Tabs (#86), `views` variant with a New tab menu in its `end` slot |
+| page heading, blocks and the chart pair | Page layout |
 | 11 KPI cards | Stat with a trend and a Sparkline |
 | 12 time-series chart | Line chart, from Bach Bench |
 | 13 ranked bar chart | Ranked bars, from Bach Bench |
@@ -30,3 +31,10 @@ On 2026-12-03 Shane decided wlkr/ui gets page templates: whole pages assembled f
 | 17 action card (assistant suggestions) | Card with a suggestion list |
 | badges, unread dots | Badge (#86), Status dot |
 | rail tooltips, account popover, phone drawer | Tooltip, Popover, Sheet (#85) |
+
+## Built (2026-12-03, #106)
+
+- The side panel is 288px, not 256px: real checklist labels wrapped at 256. Sample copy is replaceable, so the layout gives way, not the words.
+- "Component reference" in the sketch's footer is a drafting aid, so that footer link points to the component library instead.
+- The templates index shows each template as a live, scaled-down page, so thumbnails never go stale.
+

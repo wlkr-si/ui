@@ -854,6 +854,23 @@
       ]
     },
     {
+      "name": "page-layout",
+      "type": "registry:component",
+      "title": "Page layout",
+      "description": "A page body with a heading row, gutter-spaced blocks and a two to one column pair that reflow by the page's own width.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/page-layout.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/page-layout.tsx"
+        }
+      ]
+    },
+    {
       "name": "scroll-spy",
       "type": "registry:component",
       "title": "Scroll spy",
@@ -1792,13 +1809,42 @@
       "name": "dashboard",
       "type": "registry:block",
       "title": "Dashboard",
-      "description": "A dashboard page with four sample metrics in a responsive Stats grid.",
+      "description": "An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone.",
       "author": "WLKR Labs",
       "categories": [
         "templates"
       ],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/stat.json"
+        "https://ui.wlkr.si/r/action-list.json",
+        "https://ui.wlkr.si/r/app-header.json",
+        "https://ui.wlkr.si/r/app-shell.json",
+        "https://ui.wlkr.si/r/avatar.json",
+        "https://ui.wlkr.si/r/button.json",
+        "https://ui.wlkr.si/r/card.json",
+        "https://ui.wlkr.si/r/chart-card.json",
+        "https://ui.wlkr.si/r/checklist.json",
+        "https://ui.wlkr.si/r/command-menu.json",
+        "https://ui.wlkr.si/r/feed.json",
+        "https://ui.wlkr.si/r/input.json",
+        "https://ui.wlkr.si/r/line-chart.json",
+        "https://ui.wlkr.si/r/menu.json",
+        "https://ui.wlkr.si/r/nav-rail.json",
+        "https://ui.wlkr.si/r/page-layout.json",
+        "https://ui.wlkr.si/r/popover.json",
+        "https://ui.wlkr.si/r/ranked-bars.json",
+        "https://ui.wlkr.si/r/select.json",
+        "https://ui.wlkr.si/r/shortcut.json",
+        "https://ui.wlkr.si/r/side-panel.json",
+        "https://ui.wlkr.si/r/sidebar.json",
+        "https://ui.wlkr.si/r/sparkline.json",
+        "https://ui.wlkr.si/r/stat.json",
+        "https://ui.wlkr.si/r/status-bar.json",
+        "https://ui.wlkr.si/r/status-dot.json",
+        "https://ui.wlkr.si/r/table.json",
+        "https://ui.wlkr.si/r/tabs.json"
       ],
       "files": [
         {
@@ -1807,9 +1853,29 @@
           "target": "app/dashboard/page.tsx"
         },
         {
-          "path": "registry/templates/dashboard/metrics.tsx",
+          "path": "registry/templates/dashboard/dashboard.tsx",
           "type": "registry:component",
-          "target": "app/dashboard/metrics.tsx"
+          "target": "app/dashboard/dashboard.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/overview.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/overview.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/list-view.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/list-view.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/context-panel.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/context-panel.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/shortcuts.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/shortcuts.tsx"
         },
         {
           "path": "registry/templates/dashboard/data.ts",
@@ -1995,7 +2061,7 @@
           "wlkr-layout-header-h": "56px",
           "wlkr-layout-rail-w": "56px",
           "wlkr-layout-sidebar-w": "192px",
-          "wlkr-layout-panel-w": "256px",
+          "wlkr-layout-panel-w": "288px",
           "wlkr-layout-statusbar-h": "36px",
           "wlkr-layout-gutter": "20px",
           "wlkr-layout-gutter-sm": "16px",

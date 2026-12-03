@@ -22,27 +22,28 @@ import b18 from "@/components/system-boards/input"
 import b19 from "@/components/system-boards/line-chart"
 import b20 from "@/components/system-boards/menu"
 import b21 from "@/components/system-boards/nav-rail"
-import b22 from "@/components/system-boards/popover"
-import b23 from "@/components/system-boards/progress"
-import b24 from "@/components/system-boards/radio-group"
-import b25 from "@/components/system-boards/ranked-bars"
-import b26 from "@/components/system-boards/segmented"
-import b27 from "@/components/system-boards/select"
-import b28 from "@/components/system-boards/separator"
-import b29 from "@/components/system-boards/sheet"
-import b30 from "@/components/system-boards/shortcut"
-import b31 from "@/components/system-boards/side-panel"
-import b32 from "@/components/system-boards/sidebar"
-import b33 from "@/components/system-boards/skeleton"
-import b34 from "@/components/system-boards/sparkline"
-import b35 from "@/components/system-boards/stat"
-import b36 from "@/components/system-boards/status-bar"
-import b37 from "@/components/system-boards/status-dot"
-import b38 from "@/components/system-boards/switch"
-import b39 from "@/components/system-boards/table"
-import b40 from "@/components/system-boards/tabs"
-import b41 from "@/components/system-boards/textarea"
-import b42 from "@/components/system-boards/tooltip"
+import b22 from "@/components/system-boards/page-layout"
+import b23 from "@/components/system-boards/popover"
+import b24 from "@/components/system-boards/progress"
+import b25 from "@/components/system-boards/radio-group"
+import b26 from "@/components/system-boards/ranked-bars"
+import b27 from "@/components/system-boards/segmented"
+import b28 from "@/components/system-boards/select"
+import b29 from "@/components/system-boards/separator"
+import b30 from "@/components/system-boards/sheet"
+import b31 from "@/components/system-boards/shortcut"
+import b32 from "@/components/system-boards/side-panel"
+import b33 from "@/components/system-boards/sidebar"
+import b34 from "@/components/system-boards/skeleton"
+import b35 from "@/components/system-boards/sparkline"
+import b36 from "@/components/system-boards/stat"
+import b37 from "@/components/system-boards/status-bar"
+import b38 from "@/components/system-boards/status-dot"
+import b39 from "@/components/system-boards/switch"
+import b40 from "@/components/system-boards/table"
+import b41 from "@/components/system-boards/tabs"
+import b42 from "@/components/system-boards/textarea"
+import b43 from "@/components/system-boards/tooltip"
 
 export const boards: Record<string, ComponentType> = {
   "action-list": b0,
@@ -67,25 +68,26 @@ export const boards: Record<string, ComponentType> = {
   "line-chart": b19,
   "menu": b20,
   "nav-rail": b21,
-  "popover": b22,
-  "progress": b23,
-  "radio-group": b24,
-  "ranked-bars": b25,
-  "segmented": b26,
-  "select": b27,
-  "separator": b28,
-  "sheet": b29,
-  "shortcut": b30,
-  "side-panel": b31,
-  "sidebar": b32,
-  "skeleton": b33,
-  "sparkline": b34,
-  "stat": b35,
-  "status-bar": b36,
-  "status-dot": b37,
-  "switch": b38,
-  "table": b39,
-  "tabs": b40,
-  "textarea": b41,
-  "tooltip": b42,
+  "page-layout": b22,
+  "popover": b23,
+  "progress": b24,
+  "radio-group": b25,
+  "ranked-bars": b26,
+  "segmented": b27,
+  "select": b28,
+  "separator": b29,
+  "sheet": b30,
+  "shortcut": b31,
+  "side-panel": b32,
+  "sidebar": b33,
+  "skeleton": b34,
+  "sparkline": b35,
+  "stat": b36,
+  "status-bar": b37,
+  "status-dot": b38,
+  "switch": b39,
+  "table": b40,
+  "tabs": b41,
+  "textarea": b42,
+  "tooltip": b43,
 }
