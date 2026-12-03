@@ -12,7 +12,7 @@ export class ConflictError extends Error {}
 export function processAdapter(command, args, spawn = spawnSync) {
   // Inherit the caller's Wrangler authentication/environment; never inspect tokens.
   try {
-    const result = spawn(command, args, { env: process.env, encoding: "utf8", timeout: command === "pnpm" && args[0] === "release:check" ? 600_000 : 120_000, maxBuffer: 10 * 1024 * 1024 })
+    const result = spawn(command, args, { env: process.env, encoding: "utf8", timeout: command === "pnpm" && (args[0] === "release:check" || args.includes("upload")) ? 600_000 : 120_000, maxBuffer: 10 * 1024 * 1024 })
     return { status: result.status, stdout: result.stdout || "", stderr: result.error?.message || result.stderr || "" }
   } catch (error) { return { status: null, stdout: "", stderr: error.message } }
 }
