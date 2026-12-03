@@ -105,6 +105,10 @@ const styles = `
   .wlkr-input, .wlkr-input-clear { transition: none; }
   .wlkr-input-clear:active { transform: none; }
 }
+/* Phones zoom into a field set under 16px and never zoom back out. */
+@media (pointer: coarse) {
+  .wlkr-input .wlkr-input-control { font-size: var(--wlkr-text-lg); }
+}
 `
 
 function clearInput(event: React.MouseEvent<HTMLButtonElement>) {

@@ -23,7 +23,7 @@ const styles = `
 .wlkr-menu {
   --wlkr-menu-width: 208px;
   --wlkr-menu-max-width: 320px;
-  --wlkr-menu-list-height: min(384px, 60vh);
+  --wlkr-menu-list-height: min(384px, 60dvh);
   --wlkr-menu-shift: 0px;
   --wlkr-menu-h: var(--wlkr-control-h-md);
   --wlkr-menu-px: var(--wlkr-control-px-md);
@@ -62,6 +62,7 @@ const styles = `
 }
 
 .wlkr-menu-popup {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   position: absolute;
   /* A closed popup takes no room, so one near an edge cannot make the page scroll sideways. */
@@ -74,7 +75,7 @@ const styles = `
   min-width: min(var(--wlkr-menu-width), 100vw - var(--wlkr-space-8));
   max-width: min(var(--wlkr-menu-max-width), 100vw - var(--wlkr-space-8));
   max-height: var(--wlkr-menu-list-height);
-  overflow: auto;
+  overflow: auto; overscroll-behavior: contain;
   padding: var(--wlkr-space-1);
   background: var(--wlkr-surface-overlay);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default);
@@ -106,6 +107,7 @@ const styles = `
   }
 }
 .wlkr-menu-item {
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;

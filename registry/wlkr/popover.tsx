@@ -26,7 +26,7 @@ const styles = `
   --wlkr-popover-width: 288px;
   --wlkr-popover-x: 0px;
   --wlkr-popover-y: 0px;
-  box-sizing: border-box; z-index: var(--wlkr-z-overlay); overflow: auto;
+  box-sizing: border-box; z-index: var(--wlkr-z-overlay); overflow: auto; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent;
   width: min(var(--wlkr-popover-width), 100vw - var(--wlkr-space-4)); max-height: var(--wlkr-popover-room);
   padding: var(--wlkr-space-1);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);

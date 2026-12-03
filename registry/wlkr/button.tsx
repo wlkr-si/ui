@@ -38,7 +38,7 @@ const styles = `
   border: var(--wlkr-control-border) solid var(--wlkr-button-line); border-radius: var(--wlkr-radius-md);
   background: var(--wlkr-button-fill); color: var(--wlkr-button-ink);
   font-family: inherit; font-weight: var(--wlkr-weight-medium); font-size: var(--wlkr-control-text-md); line-height: 1; letter-spacing: -.006em;
-  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   will-change: transform; backface-visibility: hidden;
   transition: color var(--wlkr-duration-fast) ease, border-color var(--wlkr-duration-fast) ease, background-color var(--wlkr-duration-fast) ease, transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }

@@ -49,6 +49,7 @@ const styles = `
   text-decoration: none;
 }
 .wlkr-checklist-row:is(a, button, label) {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   cursor: pointer;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }

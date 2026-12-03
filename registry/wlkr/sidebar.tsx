@@ -36,7 +36,7 @@ export type SidebarProps = Omit<React.ComponentProps<"nav">, "children" | "title
 const styles = `
 .wlkr-sidebar {
   box-sizing: border-box; display: flex; flex-direction: column; gap: var(--wlkr-space-3);
-  width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto;
+  width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto; overscroll-behavior: contain;
   border-right: var(--wlkr-control-border) solid var(--wlkr-border-default);
   background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
 }
@@ -54,7 +54,7 @@ const styles = `
 }
 .wlkr-sidebar-toggle {
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: inherit; font: inherit; text-align: start;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-toggle svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out); }
@@ -65,7 +65,7 @@ const styles = `
   width: 100%; height: var(--wlkr-control-h-md); padding: 0 var(--wlkr-control-px-sm);
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-icon { display: inline-grid; flex: none; place-items: center; }
@@ -79,6 +79,8 @@ const styles = `
 .wlkr-app-shell-drawer .wlkr-sidebar { width: auto; height: auto; padding: 0; overflow: visible; border-right: 0; background: transparent; }
 .wlkr-app-shell-drawer .wlkr-sidebar-item { height: var(--wlkr-control-h-lg); }
 
+/* Touch has no hover, so the press itself shows. */
+.wlkr-sidebar-item:not([aria-current]):active, .wlkr-sidebar-toggle:active { background: var(--wlkr-fill-active); }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-sidebar-item:not([aria-current]):hover, .wlkr-sidebar-toggle:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }

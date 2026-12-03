@@ -13,6 +13,7 @@ export type CheckboxProps = Omit<React.ComponentProps<typeof CheckboxPrimitive.R
 
 const styles = `
 .wlkr-checkbox {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   --wlkr-checkbox-h: var(--wlkr-control-h-md);
   --wlkr-checkbox-mark: var(--wlkr-control-icon-md);
   --wlkr-checkbox-gap: var(--wlkr-control-gap-md);

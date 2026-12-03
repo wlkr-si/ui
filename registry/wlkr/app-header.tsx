@@ -85,7 +85,7 @@ const styles = `
   height: var(--wlkr-control-h-md); max-width: 100%; padding: 0 var(--wlkr-space-2) 0 var(--wlkr-space-1);
   border: 0; border-radius: var(--wlkr-radius-full); background: transparent; color: var(--wlkr-content-primary);
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-app-header-account-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; line-height: var(--wlkr-control-h-xs); }

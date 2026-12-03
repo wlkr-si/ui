@@ -29,6 +29,7 @@ const styles = `
 }
 .wlkr-chart-legend > li { min-inline-size: 0; }
 .wlkr-chart-legend-item {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-control-gap-xs);
   min-block-size: var(--wlkr-control-h-xs); max-inline-size: 100%; padding: 0 var(--wlkr-control-px-xs);
   border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-primary);
@@ -41,6 +42,7 @@ const styles = `
   outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
 }
 .wlkr-chart-legend-item > svg { display: block; flex: none; inline-size: var(--wlkr-chart-point-size); block-size: var(--wlkr-chart-point-size); }
+.wlkr-chart-legend-item:active { background: var(--wlkr-fill-active); }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-chart-legend-item:hover { background: var(--wlkr-fill-hover); }
 }

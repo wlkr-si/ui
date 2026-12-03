@@ -31,7 +31,7 @@ export function ContextPanel({ data, draftRef, onViewTeam }: { data: PanelData; 
     <Card>
       <CardHeader><CardTitle as="h2">Assistant</CardTitle></CardHeader>
       <CardContent className="grid gap-(--wlkr-space-3)">
-        <Input ref={draftRef} aria-label="Question for the assistant" placeholder="Draft a question…" clearable value={draft} onChange={event => setDraft(event.target.value)} />
+        <Input ref={draftRef} aria-label="Question for the assistant" placeholder="Draft a question…" enterKeyHint="send" clearable value={draft} onChange={event => setDraft(event.target.value)} />
         <ActionList aria-label="Suggestions" items={suggestions.map(suggestion => ({
           ...suggestion,
           icon: <Wand />,

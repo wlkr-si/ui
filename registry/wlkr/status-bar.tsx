@@ -49,12 +49,13 @@ const styles = `
   height: var(--wlkr-control-h-xs); padding: 0 var(--wlkr-control-px-xs);
   border: 0; border-radius: var(--wlkr-radius-sm); background: transparent; color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-control-text-xs); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-status-bar-link svg { flex: none; width: var(--wlkr-control-icon-xs); height: var(--wlkr-control-icon-xs); }
 .wlkr-status-bar-link[aria-expanded=true] { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
 .wlkr-status-bar-link:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
+.wlkr-status-bar-link:not([aria-expanded=true]):active { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-status-bar-link:not([aria-expanded=true]):hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }

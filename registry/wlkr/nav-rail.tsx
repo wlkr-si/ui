@@ -33,7 +33,7 @@ export type NavRailProps = Omit<React.ComponentProps<"nav">, "children" | "onSel
 const styles = `
 .wlkr-nav-rail {
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--wlkr-space-1);
-  width: var(--wlkr-layout-rail-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) 0; overflow: hidden auto;
+  width: var(--wlkr-layout-rail-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) 0; overflow: hidden auto; overscroll-behavior: contain;
   border-right: var(--wlkr-control-border) solid var(--wlkr-border-default);
   background: var(--wlkr-surface-page); font-family: inherit; scrollbar-width: none;
 }
@@ -43,7 +43,7 @@ const styles = `
   width: var(--wlkr-control-h-lg); height: var(--wlkr-control-h-lg); padding: 0;
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-control-text-lg); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-nav-rail-icon { display: inline-grid; flex: none; place-items: center; }

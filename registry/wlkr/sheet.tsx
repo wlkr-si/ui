@@ -32,6 +32,7 @@ export const SheetClose = SheetPrimitive.Close
 const styles = `
 .wlkr-sheet-scrim { position: fixed; inset: 0; z-index: var(--wlkr-z-modal); background: var(--wlkr-surface-scrim); }
 .wlkr-sheet {
+  -webkit-tap-highlight-color: transparent;
   --wlkr-sheet-width: 320px;
   --wlkr-sheet-max-height: 85dvh;
   --wlkr-sheet-x: 0px;
@@ -46,8 +47,8 @@ const styles = `
   top: 0; bottom: 0; width: min(var(--wlkr-sheet-width), 100vw - var(--wlkr-space-12));
   padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom));
 }
-.wlkr-sheet[data-side=left] { --wlkr-sheet-x: -100%; left: 0; border-right-width: var(--wlkr-control-border); border-radius: 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0; }
-.wlkr-sheet[data-side=right] { --wlkr-sheet-x: 100%; right: 0; border-left-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) 0 0 var(--wlkr-radius-lg); }
+.wlkr-sheet[data-side=left] { --wlkr-sheet-x: -100%; left: 0; padding-left: env(safe-area-inset-left); border-right-width: var(--wlkr-control-border); border-radius: 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0; }
+.wlkr-sheet[data-side=right] { --wlkr-sheet-x: 100%; right: 0; padding-right: env(safe-area-inset-right); border-left-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) 0 0 var(--wlkr-radius-lg); }
 .wlkr-sheet:is([data-side=top],[data-side=bottom]) { left: 0; right: 0; max-height: var(--wlkr-sheet-max-height); }
 .wlkr-sheet[data-side=top] { --wlkr-sheet-y: -100%; top: 0; padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); border-bottom-width: var(--wlkr-control-border); border-radius: 0 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg); }
 .wlkr-sheet[data-side=bottom] { --wlkr-sheet-y: 100%; bottom: 0; padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom)); border-top-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0 0; }

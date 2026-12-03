@@ -99,7 +99,7 @@ const styles = `
   gap: var(--wlkr-tabs-gap); block-size: var(--wlkr-tabs-height); padding: 0 var(--wlkr-tabs-padding);
   border: 0; border-radius: var(--wlkr-tabs-radius); background: transparent; color: var(--wlkr-content-secondary);
   font: inherit; font-size: var(--wlkr-tabs-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-tabs-trigger { position: relative; }

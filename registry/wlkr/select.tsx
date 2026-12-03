@@ -15,6 +15,7 @@ export type SelectProps = Omit<React.ComponentProps<"select">, "size" | "multipl
 
 const styles = `
 .wlkr-select {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   --wlkr-select-h: var(--wlkr-control-h-md);
   --wlkr-select-px: var(--wlkr-control-px-md);
   --wlkr-select-gap: var(--wlkr-control-gap-md);
@@ -75,6 +76,10 @@ const styles = `
 @media (prefers-reduced-motion: reduce) {
   .wlkr-select { transition: none; }
   .wlkr-select:active { transform: none; }
+}
+/* Phones zoom into a field set under 16px and never zoom back out. */
+@media (pointer: coarse) {
+  .wlkr-select .wlkr-select-control { font-size: var(--wlkr-text-lg); }
 }
 `
 
