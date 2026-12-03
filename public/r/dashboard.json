@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dashboard",
+  "title": "Dashboard",
+  "author": "WLKR Labs",
+  "description": "A dashboard page with four sample metrics in a responsive Stats grid.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/stat.json"
+  ],
+  "files": [
+    {
+      "path": "registry/templates/dashboard/page.tsx",
+      "content": "import { DashboardMetrics } from \"./metrics\"\n\nexport default function DashboardPage() {\n  return <main className=\"min-h-screen bg-(--wlkr-surface-page) p-(--wlkr-space-5) text-(--wlkr-content-primary)\">\n    <h1 className=\"mb-(--wlkr-space-5) text-(length:--wlkr-text-3xl) font-(--wlkr-weight-semibold)\">Dashboard</h1>\n    <DashboardMetrics />\n  </main>\n}\n",
+      "type": "registry:page",
+      "target": "app/dashboard/page.tsx"
+    },
+    {
+      "path": "registry/templates/dashboard/metrics.tsx",
+      "content": "import { Stat, Stats } from \"@/components/wlkr/stat\"\nimport { metrics } from \"./data\"\n\nexport function DashboardMetrics() {\n  return <Stats role=\"group\" aria-label=\"Dashboard metrics\">\n    {metrics.map(metric => <Stat key={metric.label} label={metric.label} value={metric.value} />)}\n  </Stats>\n}\n",
+      "type": "registry:component",
+      "target": "app/dashboard/metrics.tsx"
+    },
+    {
+      "path": "registry/templates/dashboard/data.ts",
+      "content": "export const metrics = [\n  { label: \"Revenue\", value: \"$24,680\" },\n  { label: \"Orders\", value: \"1,284\" },\n  { label: \"Customers\", value: \"856\" },\n  { label: \"Conversion\", value: \"3.4%\" },\n]\n",
+      "type": "registry:file",
+      "target": "app/dashboard/data.ts"
+    }
+  ],
+  "categories": [
+    "templates"
+  ],
+  "type": "registry:block"
+}

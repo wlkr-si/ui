@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "title": "Skeleton",
+  "author": "WLKR Labs",
+  "description": "A loading placeholder in block, text and circle shapes with a reduced-motion-aware pulse.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/skeleton.tsx",
+      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type SkeletonProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  variant?: \"block\" | \"text\" | \"circle\"\n  animate?: boolean\n}\n\nconst styles = `\n.wlkr-skeleton {\n  --wlkr-skeleton-cycle: calc(var(--wlkr-duration-slower) * 3);\n  display: block; max-inline-size: 100%; min-block-size: var(--wlkr-space-2);\n  border-radius: var(--wlkr-radius-md); background: var(--wlkr-fill-secondary);\n}\n.wlkr-skeleton[data-variant=block] { block-size: var(--wlkr-space-16); }\n.wlkr-skeleton[data-variant=text] { block-size: var(--wlkr-control-text-md); border-radius: var(--wlkr-radius-xs); }\n.wlkr-skeleton[data-variant=circle] {\n  flex: none; inline-size: var(--wlkr-control-h-md); block-size: var(--wlkr-control-h-md); border-radius: var(--wlkr-radius-full);\n}\n@keyframes wlkr-skeleton-pulse {\n  50% { opacity: .55; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  .wlkr-skeleton[data-animate=true] { animation: wlkr-skeleton-pulse var(--wlkr-skeleton-cycle) var(--wlkr-ease-in-out) infinite; }\n}\n`\n\nexport function Skeleton({ variant = \"block\", animate = true, className, ...props }: SkeletonProps) {\n  return <>\n    <style href=\"wlkr-skeleton\" precedence=\"default\">{styles}</style>\n    <span {...props} className={cn(\"wlkr-skeleton\", className)} data-variant={variant} data-animate={animate} aria-hidden=\"true\" />\n  </>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/skeleton.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

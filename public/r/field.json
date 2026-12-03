@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field",
+  "title": "Field",
+  "author": "WLKR Labs",
+  "description": "A form wrapper that connects a control to its label, optional hint and validation message.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/field.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\ntype ControlProps = Pick<React.AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\"> & {\n  id?: string\n}\n\nexport type FieldProps = Omit<React.ComponentProps<\"div\">, \"children\" | \"dangerouslySetInnerHTML\"> & {\n  label: React.ReactNode\n  hint?: React.ReactNode\n  error?: React.ReactNode\n  children: React.ReactElement<ControlProps>\n}\n\nconst styles = `\n.wlkr-field {\n  display: grid; justify-items: start; gap: var(--wlkr-space-1_5); min-width: 0; max-width: 100%;\n  color: var(--wlkr-content-primary); font-family: inherit;\n}\n.wlkr-field-label {\n  font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;\n  overflow-wrap: anywhere;\n}\n.wlkr-field-hint, .wlkr-field-error {\n  margin: 0; font-size: var(--wlkr-text-xs); line-height: 1.5; overflow-wrap: anywhere;\n}\n.wlkr-field-hint { color: var(--wlkr-content-secondary); }\n.wlkr-field-error { color: var(--wlkr-danger); }\n`\n\nexport function Field({ label, hint, error, children, className, ...props }: FieldProps) {\n  const id = React.useId()\n  const resolved = React.isValidElement(children) ? null : React.Children.toArray(children)\n  const control = React.Children.only(resolved?.length === 1 ? resolved[0] : children) as React.ReactElement<ControlProps>\n  const controlId = control.props.id ?? `${id}-control`\n  const labelId = `${id}-label`\n  const hintId = hint != null && typeof hint !== \"boolean\" && hint !== \"\" ? `${id}-hint` : undefined\n  const errorId = error != null && typeof error !== \"boolean\" && error !== \"\" ? `${id}-error` : undefined\n  const describedBy = [control.props[\"aria-describedby\"], hintId, errorId].filter(Boolean).join(\" \")\n\n  return <>\n    <style href=\"wlkr-field\" precedence=\"default\">{styles}</style>\n    <div {...props} className={cn(\"wlkr-field\", className)}>\n      <label id={labelId} htmlFor={controlId} className=\"wlkr-field-label\">{label}</label>\n      {React.cloneElement(control, {\n        id: controlId,\n        \"aria-labelledby\": control.props[\"aria-labelledby\"] ?? (control.props[\"aria-label\"] ? undefined : labelId),\n        \"aria-describedby\": describedBy || undefined,\n        \"aria-invalid\": errorId ? true : control.props[\"aria-invalid\"],\n      })}\n      {hintId && <p id={hintId} className=\"wlkr-field-hint\">{hint}</p>}\n      {errorId && <p id={errorId} className=\"wlkr-field-error\" aria-live=\"polite\">{error}</p>}\n    </div>\n  </>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/field.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
