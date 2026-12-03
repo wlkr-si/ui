@@ -1,0 +1,3639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workspace UI schematic</title>
+    <style>
+      /* Workspace dashboard — standalone stylesheet.
+   Desktop target 1240x770; fluid at tablet and phone. */
+
+      .app-shell {
+        --ink: #111827;
+        --ink-2: #374151;
+        --muted: #4b5563;
+        --faint: #6b7280;
+        --line: #d1d5db;
+        --line-soft: #e5e7eb;
+        --surface: #ffffff;
+        --surface-2: #f9fafb;
+        --surface-3: #f3f4f6;
+        --accent: #2563eb;
+        --accent-ink: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --accent-line: #bfdbfe;
+        --good: #15803d;
+        --bad: #dc2626;
+        --radius: 8px;
+        --radius-sm: 6px;
+        --focus: 0 0 0 3px rgb(37 99 235 / 0.28);
+
+        --header-h: 57px;
+        --footer-h: 35px;
+        --rail-w: 57px;
+        --sidebar-w: 189px;
+        --context-w: 247px;
+
+        position: relative;
+        display: grid;
+        grid-template-rows: var(--header-h) minmax(0, 1fr) var(--footer-h);
+        width: min(100%, 1240px);
+        height: 770px;
+        margin-inline: auto;
+        overflow: hidden;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font:
+          400 13px/1.4 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .app-shell *,
+      .app-shell *::before,
+      .app-shell *::after {
+        box-sizing: border-box;
+      }
+      .app-shell :where(h1, h2, h3, p, ul, ol, li, figure) {
+        margin: 0;
+        padding: 0;
+      }
+      .app-shell :where(ul, ol) {
+        list-style: none;
+      }
+      .app-shell :where(button, input, select) {
+        font: inherit;
+        color: inherit;
+      }
+      .app-shell :where(button) {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .app-shell :where(a) {
+        color: inherit;
+        text-decoration: none;
+      }
+      .app-shell :where(button, a, input, select, [tabindex]):focus-visible {
+        outline: none;
+        box-shadow: var(--focus);
+        border-radius: var(--radius-sm);
+      }
+
+      /* Icons */
+      .app-shell svg.icon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+      }
+
+      /* Generic states */
+      .app-shell button.active,
+      .app-shell [aria-selected="true"] {
+        color: var(--accent);
+      }
+
+      /* Shared form controls */
+      .app-shell select {
+        appearance: none;
+        height: 30px;
+        padding: 0 30px 0 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E")
+          no-repeat right 9px center / 14px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .app-shell select:hover {
+        border-color: #9ca3af;
+      }
+
+      /* ───────────── Header ───────────── */
+      .app-header {
+        display: grid;
+        grid-template-columns:
+          213px minmax(200px, 344px) minmax(16px, 1fr)
+          auto auto;
+        align-items: center;
+        column-gap: 0;
+        padding: 0 14px 0 13px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+        min-width: 0;
+      }
+      .app-header .mobile-nav {
+        display: none;
+      }
+
+      .launch {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        justify-self: start;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .launch > svg,
+      .launch > .launch-icon {
+        box-sizing: border-box;
+        width: 30px;
+        height: 30px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface-3);
+        color: var(--ink-2);
+      }
+
+      .global-search {
+        grid-column: 2;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 7px 0 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--muted);
+        min-width: 0;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .global-search:focus-within {
+        border-color: var(--accent);
+        box-shadow: var(--focus);
+      }
+      .global-search > svg {
+        width: 16px;
+        height: 16px;
+      }
+      .global-search input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0 6px;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .global-search input::placeholder {
+        color: var(--faint);
+      }
+      .global-search kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 5px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .global-search kbd kbd {
+        border: 0;
+        background: none;
+        min-width: 0;
+        padding: 0;
+        height: auto;
+      }
+
+      .utility-toolbar {
+        grid-column: 4;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-right: 12px;
+        margin-right: 12px;
+        border-right: 1px solid var(--line);
+        height: 28px;
+      }
+      .utility-toolbar button {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--radius-sm);
+        color: var(--ink-2);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .utility-toolbar button:hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+      .utility-toolbar .icon {
+        width: 20px;
+        height: 20px;
+        stroke-width: 1.6;
+      }
+      .utility-toolbar .dot,
+      .utility-toolbar button[data-unread]::after,
+      .utility-toolbar button.has-unread::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        right: 4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bad);
+        box-shadow: 0 0 0 1.5px var(--surface);
+      }
+      .utility-toolbar .dot {
+        font-size: 0;
+      }
+
+      .account {
+        grid-column: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 4px 3px 3px;
+        border-radius: 20px;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .account:hover {
+        background: var(--surface-3);
+      }
+      .account .avatar,
+      .activity-list .avatar,
+      .rail-end .avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface-3);
+        color: var(--muted);
+        font-weight: 600;
+        overflow: hidden;
+      }
+      .account .avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+      }
+      .account .avatar img,
+      .activity-list .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .account :is(strong, b, .name) {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+      .account :is(small, .role) {
+        display: block;
+        font-size: 11px;
+        color: var(--faint);
+        line-height: 1.3;
+      }
+      .account > span:not(.avatar) {
+        display: flex;
+        flex-direction: column;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .account > svg.icon:last-child {
+        width: 14px;
+        height: 14px;
+        color: var(--ink-2);
+        margin-left: 2px;
+      }
+
+      /* ───────────── Body ───────────── */
+      .workspace-body {
+        display: grid;
+        grid-template-columns:
+          var(--rail-w) var(--sidebar-w) minmax(0, 1fr)
+          var(--context-w);
+        min-height: 0;
+      }
+
+      /* Rail */
+      .nav-rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 11px;
+        padding: 19px 0 14px;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+        min-height: 0;
+      }
+      .nav-rail > button,
+      .nav-rail > a {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius);
+        color: var(--ink-2);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .nav-rail > :is(button, a):hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+      .nav-rail
+        > :is(button, a):is(.active, [aria-current], [aria-selected="true"]) {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .nav-rail .icon {
+        width: 24px;
+        height: 24px;
+        stroke-width: 1.5;
+      }
+      .rail-end {
+        margin-top: auto;
+        display: grid;
+        place-items: center;
+      }
+      .rail-end .avatar,
+      .rail-end > button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 12px;
+      }
+      .rail-end > button {
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        background: var(--surface-3);
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      /* Sidebar */
+      .nav-sidebar {
+        display: flex;
+        flex-direction: column;
+        padding: 20px 11px 16px;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+        overflow-y: auto;
+        min-height: 0;
+        scrollbar-width: thin;
+      }
+      .nav-sidebar h2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 9px 12px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .nav-sidebar h2 .icon {
+        width: 14px;
+        height: 14px;
+        color: var(--ink-2);
+      }
+      .nav-sidebar h3 {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 14px 0 6px;
+        padding: 18px 9px 6px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .nav-sidebar h3 .icon {
+        width: 14px;
+        height: 14px;
+      }
+      .nav-sidebar ul {
+        display: grid;
+        gap: 2px;
+      }
+      .nav-sidebar li > :is(button, a) {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 32px;
+        padding: 0 9px;
+        border-radius: var(--radius-sm);
+        color: var(--ink-2);
+        font-size: 13px;
+        text-align: left;
+        white-space: nowrap;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .nav-sidebar li > :is(button, a) > span:not(.badge) {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav-sidebar li > :is(button, a):hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+      .nav-sidebar
+        li
+        > :is(button, a):is(.selected, .active, [aria-current="page"]) {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .nav-sidebar ul + h3 + ul li > :is(button, a) {
+        height: 34px;
+      }
+      .app-shell .badge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        margin-left: auto;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--bad);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      /* ───────────── Main panel ───────────── */
+      .main-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+      }
+
+      .tab-strip {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        min-height: 42px;
+        padding: 2px 0 0 16px;
+        border-bottom: 1px solid var(--line-soft);
+        background: var(--surface);
+      }
+      .tab-list {
+        display: flex;
+        align-items: stretch;
+        gap: 2px;
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .tab-list::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-list > button,
+      .tab-list > [role="tab"] {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        height: 36px;
+        padding: 0 12px;
+        color: var(--ink-2);
+        font-size: 13px;
+        white-space: nowrap;
+        transition: color 0.15s;
+      }
+      .tab-list > button:hover {
+        color: var(--ink);
+      }
+      .tab-list > button::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px 2px 0 0;
+        background: transparent;
+        transition: background 0.15s;
+      }
+      .tab-list > [aria-selected="true"] {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .tab-list > [aria-selected="true"]::after {
+        background: var(--accent);
+      }
+      .tab-list > button:first-child:not([role="tab"]) {
+        padding: 0 8px;
+      }
+      .tab-list .icon {
+        width: 15px;
+        height: 15px;
+      }
+      .tab-list .tab-close {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        color: var(--faint);
+      }
+      .tab-list .tab-close:hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+
+      .add-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        height: 30px;
+        margin: 0 8px 5px 0;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .add-tab:hover {
+        background: var(--surface-2);
+        border-color: #9ca3af;
+      }
+      .add-tab .icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      #tabpanel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px 7px 14px 21px;
+      }
+      #tabpanel:focus-visible {
+        box-shadow: none;
+      }
+
+      .page-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 56px;
+        margin-bottom: 10px;
+      }
+      .page-heading h1 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+      .page-heading p {
+        margin-top: 4px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .page-heading select {
+        height: 34px;
+        min-width: 180px;
+        padding-left: 36px;
+        font-size: 13px;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23374151' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='13' height='12' rx='1.5'/%3E%3Cpath d='M3.5 8.5h13M7 2.8v3.4M13 2.8v3.4'/%3E%3C/svg%3E");
+        background-position:
+          right 9px center,
+          left 11px center;
+        background-size: 14px, 16px;
+        background-repeat: no-repeat;
+      }
+
+      /* Metric cards */
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .metric {
+        display: grid;
+        grid-template-rows: auto auto auto 1fr;
+        gap: 2px;
+        min-height: 126px;
+        padding: 14px 14px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        min-width: 0;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .metric:hover {
+        border-color: #9ca3af;
+        box-shadow: 0 1px 3px rgb(17 24 39 / 0.06);
+      }
+      .metric header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .metric header .icon {
+        width: 20px;
+        height: 20px;
+        color: var(--muted);
+        stroke-width: 1.5;
+      }
+      .metric strong {
+        margin-top: 3px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .metric small {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--good);
+      }
+      .metric small .icon {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2.2;
+      }
+      .metric small.down,
+      .metric small[data-trend="down"] {
+        color: var(--bad);
+      }
+      .metric .sparkline {
+        align-self: end;
+        display: block;
+        width: 100%;
+        height: 26px;
+        margin-top: 4px;
+        color: #9ca3af;
+        overflow: visible;
+      }
+      .metric .sparkline :is(path, polyline, line) {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .metric .sparkline .fill,
+      .metric .sparkline .area {
+        fill: rgb(156 163 175 / 0.16);
+        stroke: none;
+      }
+
+      /* Panels */
+      .app-shell .panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 30px;
+        margin-bottom: 8px;
+      }
+      .panel-head h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .panel-head h2 .icon {
+        width: 18px;
+        height: 18px;
+      }
+      .panel-head p,
+      .panel-head small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .panel-head > a,
+      .panel-head > button:not(.primary-button) {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .panel-head > button:has(> .icon:only-child) {
+        color: var(--faint);
+        width: 24px;
+        height: 24px;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+      }
+      .panel-head > button:has(> .icon:only-child):hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+      .panel-head > :is(a, button) .icon {
+        width: 13px;
+        height: 13px;
+      }
+
+      .chart-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 442fr) minmax(0, 250fr);
+        gap: 12px;
+      }
+      .chart-grid > .panel {
+        min-height: 204px;
+      }
+
+      /* Trend chart: style hooks for the inline SVG */
+      .trend-chart {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 140px;
+        flex: 1;
+        overflow: visible;
+        color: #6b7280;
+        font-size: 10.5px;
+      }
+      .trend-chart text {
+        fill: var(--muted);
+        font-size: 10.5px;
+        font-family: inherit;
+      }
+      .trend-chart :is(.grid, .grid-line, .grid line) {
+        stroke: var(--line-soft);
+        stroke-width: 1;
+      }
+      .trend-chart :is(.axis, .axis-line, .axis line) {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .trend-chart :is(.area, .fill) {
+        fill: rgb(156 163 175 / 0.2);
+        stroke: none;
+      }
+      .trend-chart :is(.line, .series, polyline) {
+        fill: none;
+        stroke: #4b5563;
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .trend-chart :is(circle, .point) {
+        fill: var(--surface);
+        stroke: #4b5563;
+        stroke-width: 1.5;
+      }
+      .trend-chart :is(circle, .point):hover {
+        fill: var(--accent);
+        stroke: var(--accent);
+      }
+
+      /* Ranking */
+      .ranking {
+        display: grid;
+        gap: 4px;
+        counter-reset: rank;
+        padding-top: 2px;
+      }
+      .ranking li {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr) minmax(48px, 114px);
+        align-items: center;
+        gap: 6px;
+        min-height: 27px;
+        counter-increment: rank;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .ranking li::before {
+        content: counter(rank) ".";
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .ranking li span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ranking meter {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        height: 10px;
+        border-radius: 2px;
+        background: var(--line-soft);
+        border: 0;
+      }
+      .ranking meter::-webkit-meter-bar {
+        height: 10px;
+        border: 0;
+        border-radius: 2px;
+        background: var(--line-soft);
+      }
+      .ranking meter::-webkit-meter-optimum-value,
+      .ranking meter::-webkit-meter-suboptimum-value,
+      .ranking meter::-webkit-meter-even-less-good-value {
+        border-radius: 2px;
+        background: linear-gradient(90deg, #9ca3af, #c4c8ce);
+      }
+      .ranking meter::-moz-meter-bar {
+        border-radius: 2px;
+        background: linear-gradient(90deg, #9ca3af, #c4c8ce);
+      }
+
+      /* Activity */
+      .panel.activity {
+        padding-bottom: 6px;
+      }
+      .panel.activity .panel-head {
+        margin-bottom: 2px;
+      }
+      .activity-list {
+        display: grid;
+      }
+      .activity-list li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 36px;
+        padding: 0 30px 0 6px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .activity-list li:first-child {
+        border-top: 0;
+      }
+      .activity-list .avatar {
+        width: 22px;
+        height: 22px;
+        font-size: 9px;
+      }
+      .activity-list .avatar .icon {
+        width: 14px;
+        height: 14px;
+      }
+      .activity-list li > span:not(.avatar) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .activity-list time {
+        font-size: 11.5px;
+        color: var(--faint);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ───────────── Context panel ───────────── */
+      .context-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        padding: 13px 9px 10px 12px;
+        background: var(--surface-2);
+        overflow-y: auto;
+        min-height: 0;
+        scrollbar-width: thin;
+      }
+      .context-panel > .panel {
+        flex: none;
+        padding: 14px 15px;
+      }
+      .context-panel .panel-head {
+        margin-bottom: 6px;
+      }
+
+      /* Onboarding */
+      .context-panel progress {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        height: 8px;
+        margin-top: 4px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--line-soft);
+        overflow: hidden;
+      }
+      .context-panel progress::-webkit-progress-bar {
+        background: var(--line-soft);
+        border-radius: 4px;
+      }
+      .context-panel progress::-webkit-progress-value {
+        background: #60a5fa;
+        border-radius: 4px;
+      }
+      .context-panel progress::-moz-progress-bar {
+        background: #60a5fa;
+        border-radius: 4px;
+      }
+      .context-panel progress + small {
+        display: block;
+        margin: 8px 0 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line-soft);
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .checklist {
+        display: grid;
+        gap: 2px;
+      }
+      .checklist label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 28px;
+        font-size: 13px;
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+      .checklist input {
+        appearance: none;
+        -webkit-appearance: none;
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1.5px solid #9ca3af;
+        border-radius: 3px;
+        background: var(--surface);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .checklist input::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        margin-top: -2px;
+        border: solid #fff;
+        border-width: 0 0 2px 2px;
+        transform: rotate(-45deg) scale(0);
+        transition: transform 0.12s;
+      }
+      .checklist input:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .checklist input:checked::after {
+        transform: rotate(-45deg) scale(1);
+      }
+      .checklist input:focus-visible {
+        box-shadow: var(--focus);
+      }
+      .checklist input:checked + * {
+        color: var(--ink-2);
+      }
+
+      /* Assistant */
+      .context-panel > .panel > input[type="text"],
+      .context-panel > .panel > input:not([type]),
+      .context-panel > .panel > input[type="search"] {
+        width: 100%;
+        height: 40px;
+        margin: 4px 0 12px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .context-panel > .panel > input::placeholder {
+        color: var(--faint);
+      }
+      .context-panel > .panel > input:focus {
+        border-color: var(--accent);
+        box-shadow: var(--focus);
+      }
+      .suggestions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .suggestions button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 100%;
+        min-height: 28px;
+        padding: 4px 12px 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 12px;
+        text-align: left;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+      }
+      .suggestions button:hover {
+        border-color: var(--accent-line);
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+      }
+      .suggestions .icon {
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+      }
+
+      /* Team / upgrade card (third panel) */
+      .context-panel > .panel:nth-of-type(3),
+      .context-panel > .panel.team {
+        border-color: var(--accent-line);
+        background: var(--accent-soft);
+      }
+      .context-panel > .panel:nth-of-type(3) .panel-head,
+      .context-panel > .panel.team .panel-head {
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+      .context-panel > .panel:nth-of-type(3) p,
+      .context-panel > .panel.team p,
+      .context-panel > .panel:nth-of-type(3) .panel-head ~ small,
+      .context-panel > .panel.team .panel-head ~ small {
+        font-size: 12px;
+        color: var(--ink-2);
+        margin-bottom: 10px;
+      }
+      .primary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        align-self: center;
+        min-width: 118px;
+        height: 32px;
+        margin-top: auto;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: #fff !important;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(37 99 235 / 0.3);
+        transition:
+          background 0.15s,
+          transform 0.1s;
+      }
+      .primary-button:hover {
+        background: var(--accent-ink);
+      }
+      .primary-button:active {
+        transform: translateY(1px);
+      }
+
+      /* ───────────── Footer ───────────── */
+      .app-footer {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 16px;
+        padding: 0 16px 0 17px;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        font-size: 12px;
+        color: var(--ink);
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .service-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-self: start;
+      }
+      .service-status::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--good);
+        box-shadow: 0 0 0 3px rgb(21 128 61 / 0.14);
+      }
+
+      .footer-nav {
+        display: flex;
+        align-items: center;
+        justify-self: end;
+      }
+      .footer-nav a,
+      .footer-nav button {
+        padding: 0 10px;
+        color: var(--ink);
+        line-height: 1;
+      }
+      .footer-nav :is(a, button):hover {
+        color: var(--accent);
+      }
+      .footer-nav :is(a, button) + :is(a, button) {
+        border-left: 1px solid var(--line);
+      }
+      .app-footer small.release {
+        font-size: 12px;
+        color: var(--ink-2);
+        padding-left: 24px;
+      }
+
+      /* ───────────── Laptop: tighten the context column ───────────── */
+      @media (max-width: 1239px) {
+        .app-shell {
+          --sidebar-w: 180px;
+          --context-w: 236px;
+          border-radius: 0;
+        }
+        .app-header {
+          grid-template-columns:
+            auto minmax(180px, 344px) minmax(12px, 1fr)
+            auto auto;
+          column-gap: 0;
+        }
+        .launch {
+          margin-right: 24px;
+        }
+      }
+
+      /* ───────────── Tablet landscape: context panel drops below main ───────────── */
+      @media (max-width: 1100px) {
+        .app-shell {
+          height: auto;
+          min-height: 100vh;
+          min-height: 100dvh;
+          overflow: visible;
+          grid-template-rows: var(--header-h) auto var(--footer-h);
+        }
+        .workspace-body {
+          grid-template-columns: var(--rail-w) var(--sidebar-w) minmax(0, 1fr);
+          grid-template-rows: auto auto;
+        }
+        .nav-rail,
+        .nav-sidebar {
+          grid-row: 1 / span 2;
+        }
+        .nav-rail {
+          position: sticky;
+          top: 0;
+          height: 100dvh;
+          max-height: 100%;
+        }
+        .main-panel {
+          overflow: visible;
+          border-right: 0;
+        }
+        .tab-strip {
+          min-height: 42px;
+          padding-top: 2px;
+        }
+        .context-panel {
+          grid-column: 3;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          align-items: start;
+          gap: 12px;
+          padding: 14px 14px 18px 21px;
+          border-top: 1px solid var(--line);
+          overflow: visible;
+        }
+        .context-panel > .panel {
+          height: 100%;
+        }
+        .utility-toolbar {
+          gap: 0;
+        }
+      }
+
+      /* ───────────── Tablet portrait: sidebar becomes a drawer ───────────── */
+      @media (max-width: 900px) {
+        .app-shell {
+          --header-h: auto;
+        }
+        .app-header {
+          grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+          gap: 8px;
+          min-height: 57px;
+          padding: 10px 12px;
+        }
+        .app-header .mobile-nav {
+          display: grid;
+          place-items: center;
+          grid-column: 1;
+          grid-row: 1;
+          width: 36px;
+          height: 36px;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          color: var(--ink-2);
+        }
+        .app-header .mobile-nav .icon {
+          width: 18px;
+          height: 18px;
+        }
+        .launch {
+          grid-column: 2;
+          grid-row: 1;
+          margin-right: 4px;
+        }
+        .global-search {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .utility-toolbar {
+          grid-column: 4;
+          grid-row: 1;
+        }
+        .account {
+          grid-column: 5;
+          grid-row: 1;
+        }
+
+        .workspace-body {
+          grid-template-columns: var(--rail-w) minmax(0, 1fr);
+        }
+        .main-panel,
+        .context-panel {
+          grid-column: 2;
+        }
+        .context-panel {
+          padding-left: 16px;
+        }
+
+        .nav-sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          z-index: 40;
+          width: min(290px, 86vw);
+          padding-top: 22px;
+          border-right: 1px solid var(--line);
+          box-shadow: 0 20px 40px rgb(17 24 39 / 0.18);
+          transform: translateX(-102%);
+          visibility: hidden;
+          transition:
+            transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+            visibility 0s linear 0.22s;
+        }
+        .app-shell.nav-open .nav-sidebar {
+          transform: none;
+          visibility: visible;
+          transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .app-shell.nav-open::after {
+          content: "";
+          position: fixed;
+          inset: 0;
+          z-index: 30;
+          background: rgb(17 24 39 / 0.32);
+        }
+        .nav-sidebar li > :is(button, a) {
+          height: 40px;
+          font-size: 14px;
+        }
+
+        #tabpanel {
+          padding: 18px 16px 16px;
+        }
+        .tab-strip {
+          padding-left: 8px;
+        }
+        .metric-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .chart-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .app-footer {
+          grid-template-columns: 1fr auto;
+          row-gap: 6px;
+          padding: 8px 14px;
+        }
+
+        .footer-nav {
+          grid-column: 1;
+          justify-self: start;
+          margin-left: -10px;
+          flex-wrap: wrap;
+        }
+        .app-footer small.release {
+          justify-self: end;
+        }
+      }
+
+      /* ───────────── Phone ───────────── */
+      @media (max-width: 640px) {
+        .app-shell {
+          --rail-w: 0px;
+          border: 0;
+          font-size: 14px;
+        }
+        .nav-rail {
+          display: none;
+        }
+        .workspace-body {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .main-panel,
+        .context-panel {
+          grid-column: 1;
+        }
+
+        .app-header {
+          grid-template-columns: auto minmax(0, 1fr) auto auto;
+          row-gap: 10px;
+        }
+        .launch {
+          font-size: 16px;
+        }
+        .launch > svg,
+        .launch > .launch-icon {
+          width: 28px;
+          height: 28px;
+          padding: 5px;
+        }
+        .global-search {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          height: 40px;
+        }
+        .global-search input {
+          font-size: 16px;
+        }
+        .global-search kbd {
+          display: none;
+        }
+        .utility-toolbar {
+          grid-column: 3;
+          padding-right: 6px;
+          margin-right: 2px;
+        }
+        .utility-toolbar button {
+          width: 34px;
+          height: 34px;
+        }
+        .utility-toolbar button:nth-child(n + 3):not(:last-child) {
+          display: none;
+        }
+        .account {
+          grid-column: 4;
+        }
+        .account > span:not(.avatar),
+        .account > :is(strong, small),
+        .account > svg.icon:last-child {
+          display: none;
+        }
+
+        .tab-strip {
+          min-height: 0;
+          padding: 6px 0 0 4px;
+          gap: 6px;
+        }
+        .tab-list > button,
+        .tab-list > [role="tab"] {
+          height: 42px;
+          padding: 0 10px;
+        }
+        .add-tab {
+          width: 34px;
+          padding: 0;
+          justify-content: center;
+          font-size: 0;
+          gap: 0;
+          margin-bottom: 4px;
+        }
+        .add-tab .icon {
+          width: 16px;
+          height: 16px;
+        }
+
+        #tabpanel {
+          padding: 16px 12px;
+        }
+        .page-heading {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 12px;
+          min-height: 0;
+          margin-bottom: 4px;
+        }
+        .page-heading h1 {
+          font-size: 22px;
+        }
+        .page-heading select {
+          width: 100%;
+          height: 40px;
+          font-size: 16px;
+        }
+        .app-shell select {
+          height: 36px;
+          font-size: 16px;
+        }
+
+        .metric {
+          min-height: 118px;
+          padding: 12px;
+        }
+        .metric strong {
+          font-size: 22px;
+        }
+        .ranking li {
+          grid-template-columns: 18px minmax(0, 1fr) minmax(60px, 40%);
+          min-height: 32px;
+        }
+        .activity-list li {
+          grid-template-columns: 26px minmax(0, 1fr);
+          grid-template-rows: auto auto;
+          column-gap: 10px;
+          row-gap: 0;
+          padding: 9px 0;
+        }
+        .activity-list .avatar {
+          grid-row: 1 / span 2;
+          width: 26px;
+          height: 26px;
+        }
+        .activity-list li > span:not(.avatar) {
+          white-space: normal;
+        }
+        .activity-list time {
+          grid-column: 2;
+        }
+
+        .context-panel {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 14px 12px 18px;
+        }
+        .checklist label {
+          min-height: 36px;
+          font-size: 14px;
+        }
+        .context-panel > .panel > input {
+          height: 44px;
+          font-size: 16px;
+        }
+        .suggestions button {
+          min-height: 34px;
+          font-size: 13px;
+        }
+        .primary-button {
+          height: 40px;
+          width: 100%;
+        }
+
+        .app-footer {
+          grid-template-columns: minmax(0, 1fr);
+          white-space: normal;
+          padding: 12px 14px;
+          gap: 8px;
+        }
+        .footer-nav,
+        .app-footer small.release {
+          grid-column: 1;
+          justify-self: start;
+        }
+        .footer-nav {
+          row-gap: 6px;
+        }
+        .app-footer small.release {
+          padding-left: 0;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .metric-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .utility-toolbar button:nth-child(2):not(:last-child) {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-shell *,
+        .app-shell *::before,
+        .app-shell *::after {
+          transition: none !important;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #20252d;
+        background: #f7f8fa;
+        font:
+          14px/1.4 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .sheet {
+        max-width: 1540px;
+        margin: auto;
+        padding: 16px clamp(8px, 2vw, 30px) 24px;
+      }
+      .sheet-tools,
+      .reference > h2 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 12px;
+        font-size: 14px;
+      }
+      .mode {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mode input {
+        accent-color: #2456ad;
+      }
+      .drawing {
+        position: relative;
+        padding: 12px 0;
+      }
+      .app-shell {
+        margin: auto;
+        width: 100%;
+        background: #fff;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      #markers {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .wiring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .diagram-label {
+        position: absolute;
+        font:
+          600 11px/1.22 Inter,
+          Arial,
+          sans-serif;
+        text-align: center;
+        color: #324d70;
+        padding: 4px 6px;
+        background: #f7f8fa;
+        border: 0;
+        pointer-events: auto;
+        cursor: pointer;
+        max-width: 130px;
+      }
+      .diagram-label:hover,
+      .diagram-label:focus-visible {
+        color: #143c81;
+        background: #e8effb;
+      }
+      .focus-region {
+        outline: 2px solid #3574c8 !important;
+        outline-offset: -2px;
+      }
+      .reference {
+        margin-top: 14px;
+        border-top: 1px solid #d3dae2;
+        padding-top: 16px;
+      }
+      .ref-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+        gap: 4px 12px;
+      }
+      .ref-grid button {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        text-align: left;
+        padding: 7px 4px;
+        color: #283644;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .ref-grid button:hover,
+      .ref-grid button[aria-pressed="true"] {
+        background: #e8eff9;
+      }
+      .ref-grid small {
+        display: block;
+        color: #526274;
+        font-size: 11px;
+        font-weight: 400;
+      }
+      .ref-num {
+        color: #4b6480;
+        font:
+          11px/1.6 ui-monospace,
+          monospace;
+      }
+      .global-search {
+        position: relative;
+      }
+      .search-results {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 8;
+        padding: 6px;
+        background: white;
+        border: 1px solid #ccd3da;
+        box-shadow: 0 4px 16px #10182815;
+        border-radius: 6px;
+      }
+      .search-results button,
+      .pop button {
+        display: block;
+        width: 100%;
+        padding: 7px;
+        border: 0;
+        text-align: left;
+        background: white;
+        color: #27374b;
+      }
+      .search-results button:hover,
+      .pop button:hover {
+        background: #edf3ff;
+      }
+      .pop {
+        min-width: 230px;
+        border: 1px solid #c7cfd9;
+        border-radius: 8px;
+        padding: 14px;
+        color: #253145;
+        box-shadow: 0 6px 24px #10182818;
+      }
+      .pop h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+      }
+      .pop .icon {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        margin-right: 7px;
+        vertical-align: middle;
+      }
+      .icon {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .view-items {
+        padding: 0;
+        list-style: none;
+      }
+      .view-items li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 8px;
+        border-bottom: 1px solid #e1e5ec;
+      }
+      .view-items small {
+        color: #657184;
+      }
+
+      @media (min-width: 1180px) {
+        .sheet.annotated .drawing {
+          padding: 58px 96px 54px;
+        }
+      }
+      @media (max-width: 580px) {
+        .sheet-tools {
+          font-size: 12px;
+        }
+        .ref-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .ref-grid button {
+          font-size: 11px;
+        }
+        .ref-grid small {
+          font-size: 10px;
+        }
+      }
+      @media print {
+        .sheet-tools {
+          display: none;
+        }
+        .sheet {
+          padding: 0;
+        }
+        .reference {
+          break-inside: avoid;
+        }
+        .app-shell {
+          break-inside: avoid;
+        }
+      }
+      #overview {
+        display: grid;
+        gap: 12px;
+      }
+      #overview .page-heading {
+        margin-bottom: 0;
+        min-height: 46px;
+        align-items: center;
+      }
+      .app-shell .launch > svg.icon {
+        width: 30px;
+        height: 30px;
+      }
+      .app-shell .trend-chart {
+        height: 146px;
+        min-height: 0;
+        flex: none;
+      }
+      @media (min-width: 1101px) {
+        .app-shell {
+          min-height: 770px;
+          height: auto;
+          grid-template-rows: 57px auto 35px;
+        }
+      }
+      @media (max-width: 640px) {
+        .app-header .account .account-label {
+          display: none;
+        }
+        .app-header .launch > svg.icon {
+          display: none;
+        }
+        #overview .page-heading {
+          align-items: stretch;
+        }
+        .app-header .utility-toolbar {
+          gap: 1px;
+        }
+      }
+      @media (max-width: 375px) {
+        .app-header .utility-toolbar button:nth-child(2) {
+          display: none;
+        }
+      }
+      .ref-grid button:disabled {
+        opacity: 0.5;
+        cursor: default;
+        background: none;
+      }
+
+      .section-picker {
+        display: none;
+      }
+      .nav-rail button[aria-current="true"] {
+        color: var(--accent);
+        background: var(--accent-soft, #eff6ff);
+      }
+      .pop dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 9px 24px;
+        margin: 0;
+      }
+      .pop dd {
+        margin: 0;
+      }
+      #view-choices {
+        max-height: 55vh;
+        overflow: auto;
+      }
+      @media (max-width: 900px) {
+        .section-picker {
+          display: grid;
+          gap: 4px;
+          font-size: 12px;
+          margin: 4px 8px 10px;
+        }
+        #section-heading {
+          display: none;
+        }
+      }
+      #close-tab {
+        align-self: center;
+        padding: 2px 7px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+      .service-status::before {
+        background: #748399;
+        box-shadow: none;
+      }
+      /* Callout leaders: numbered labels, gutter alignment and active state. */
+      .diagram-label {
+        max-width: none;
+        border-radius: 4px;
+      }
+      .diagram-label--top,
+      .diagram-label--bottom,
+      .diagram-label--inset {
+        white-space: nowrap;
+      }
+      .diagram-label--left,
+      .diagram-label--right {
+        width: 84px;
+        line-height: 1.25;
+      }
+      .diagram-label--left {
+        text-align: right;
+      }
+      .diagram-label--right {
+        text-align: left;
+      }
+      .diagram-label--inset {
+        background: #fff;
+        padding: 2px 6px;
+      }
+      .diagram-num {
+        color: #6a7f97;
+        font:
+          500 10px/1.22 ui-monospace,
+          monospace;
+      }
+      .diagram-label.is-active {
+        color: #143c81;
+        background: #e8effb;
+      }
+      .diagram-label.is-active .diagram-num {
+        color: #2456ad;
+      }
+      .wiring .leader.is-active {
+        stroke: #2456ad;
+        stroke-width: 1.5;
+      }
+      .wiring .leader-dot.is-active {
+        fill: #2456ad;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <symbol id="i-arrowR" viewBox="0 0 20 20">
+          <path d="M4 10h11M11 6l4 4-4 4" />
+        </symbol>
+        <symbol id="i-bars" viewBox="0 0 20 20">
+          <path d="M4 16V11M8 16V8M12 16V5M16 16V9" />
+        </symbol>
+        <symbol id="i-bell" viewBox="0 0 20 20">
+          <path
+            d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.5h-13zM8.3 16.8a1.8 1.8 0 0 0 3.4 0"
+          />
+        </symbol>
+        <symbol id="i-bolt" viewBox="0 0 20 20">
+          <path d="M11 2.5 4.5 11h5l-1 6.5L15 9h-5z" />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 20 20">
+          <path d="M3 4.5h14v12H3zM3 8.5h14M7 2.5v4M13 2.5v4" />
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 20 20">
+          <path d="M3 3v14h14M6.5 13.5v-3M10 13.5v-6M13.5 13.5V9" />
+        </symbol>
+        <symbol id="i-chevDown" viewBox="0 0 20 20">
+          <path d="M6 8l4 4 4-4" />
+        </symbol>
+        <symbol id="i-chevUp" viewBox="0 0 20 20">
+          <path d="M6 12l4-4 4 4" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 20 20">
+          <path d="M5 5l10 10M15 5 5 15" />
+        </symbol>
+        <symbol id="i-flow" viewBox="0 0 20 20">
+          <path
+            d="M3.5 3.5h5v5h-5zM11.5 11.5h5v5h-5zM6 8.5V14h5.5M14 11.5V6H8.5"
+          />
+        </symbol>
+        <symbol id="i-folder" viewBox="0 0 20 20">
+          <path d="M2.5 5h5.5l1.5 2h8v8.5h-15z" />
+        </symbol>
+        <symbol id="i-gear" viewBox="0 0 20 20">
+          <path
+            d="M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"
+          />
+        </symbol>
+        <symbol id="i-gift" viewBox="0 0 20 20">
+          <path
+            d="M3 7h14v3.5H3zM4.5 10.5H15.5V17h-11zM10 7v10M10 7c-1-3-4.5-3.5-4.5-1.5S9 7 10 7zM10 7c1-3 4.5-3.5 4.5-1.5S11 7 10 7z"
+          />
+        </symbol>
+        <symbol id="i-grid" viewBox="0 0 20 20">
+          <path
+            d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM11.5 11.5h5v5h-5z"
+          />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 20 20">
+          <path
+            d="M10 16.5S3 12.3 3 7.5A3.5 3.5 0 0 1 10 6a3.5 3.5 0 0 1 7 1.5c0 4.8-7 9-7 9zM5 10h2.5l1-2 2 4 1-2H15"
+          />
+        </symbol>
+        <symbol id="i-help" viewBox="0 0 20 20">
+          <path
+            d="M10 2.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4zM7.8 8a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.6M10 14.2v.3"
+          />
+        </symbol>
+        <symbol id="i-home" viewBox="0 0 20 20">
+          <path d="M3 9.5 10 3.5l7 6V17h-4.5v-5h-5v5H3z" />
+        </symbol>
+        <symbol id="i-inbox" viewBox="0 0 20 20">
+          <path d="M3 4.5h14v11H3zM3 4.5l7 6 7-6" />
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 20 20">
+          <path
+            d="M10 3 17 6.8 10 10.6 3 6.8zM3 10.2l7 3.8 7-3.8M3 13.6l7 3.8 7-3.8"
+          />
+        </symbol>
+        <symbol id="i-person" viewBox="0 0 20 20">
+          <path
+            d="M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4.5 17c.4-3 2.6-4.8 5.5-4.8s5.1 1.8 5.5 4.8"
+          />
+        </symbol>
+        <symbol id="i-plug" viewBox="0 0 20 20">
+          <path d="M7 3v4M13 3v4M5 7h10v3a5 5 0 0 1-10 0zM10 15v2.5" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 20 20">
+          <path d="M10 4v12M4 10h12" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 20 20">
+          <path
+            d="M8.5 3.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12.2 12.2 16.5 16.5"
+          />
+        </symbol>
+        <symbol id="i-sparkle" viewBox="0 0 20 20">
+          <path
+            d="M10 2.5c.6 3.6 2.8 6 6.5 6.8-3.7.8-5.9 3.2-6.5 6.8-.6-3.6-2.8-6-6.5-6.8 3.7-.8 5.9-3.2 6.5-6.8z"
+          />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 20 20">
+          <path
+            d="M10 2.8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L2.8 8l5-.6z"
+          />
+        </symbol>
+        <symbol id="i-userPlus" viewBox="0 0 20 20">
+          <path
+            d="M8 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 16.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5M15 7v5M12.5 9.5h5"
+          />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 20 20">
+          <path
+            d="M7.5 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 16.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5M13 4a2.6 2.6 0 0 1 0 5.2M14.5 12.2c1.9.4 3 1.9 3 4.3"
+          />
+        </symbol>
+        <symbol id="i-wand" viewBox="0 0 20 20">
+          <path
+            d="M3.5 16.5l9-9M11 6l3 3M14.5 2.5v2.5M13.2 3.8h2.6M17 7v2M16 8h2"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="sheet">
+      <div class="sheet-tools">
+        <strong>Workspace UI schematic</strong
+        ><label class="mode"
+          ><input type="checkbox" id="annotations" checked /> Show
+          annotations</label
+        >
+      </div>
+      <div class="drawing">
+        <div class="app-shell">
+          <header class="app-header" id="app-header">
+            <button
+              type="button"
+              aria-label="Navigation"
+              class="mobile-nav"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <use href="#i-grid" />
+              </svg>
+            </button>
+            <a
+              class="launch"
+              id="launch"
+              href="#overview"
+              aria-label="Dashboard home"
+              ><svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <use href="#i-grid" /></svg
+              >Dashboard</a
+            >
+            <form class="global-search" id="search-area" role="search">
+              <label class="sr" for="search">Search workspace</label
+              ><svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <use href="#i-search" /></svg
+              ><input
+                id="search"
+                placeholder="Search workspace…"
+                autocomplete="off"
+              /><kbd id="shortcut">⌘ K</kbd>
+              <div class="search-results" hidden></div>
+            </form>
+            <div
+              class="utility-toolbar"
+              id="utilities"
+              role="toolbar"
+              aria-label="Workspace utilities"
+            >
+              <button
+                type="button"
+                aria-label="Keyboard shortcuts"
+                popovertarget="shortcuts"
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-help" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-label="Workspace assistant"
+                data-assistant
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-sparkle" />
+                </svg>
+              </button>
+            </div>
+            <button
+              class="account"
+              id="account-button"
+              aria-label="Account"
+              popovertarget="account-pop"
+            >
+              <span class="avatar"
+                ><svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-person" /></svg></span
+              ><span class="account-label">Account</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <use href="#i-chevDown" />
+              </svg>
+            </button>
+          </header>
+          <div class="workspace-body">
+            <nav class="nav-rail" id="rail" aria-label="Workspace sections">
+              <button
+                type="button"
+                data-section="Workspace"
+                title="Workspace"
+                aria-label="Workspace"
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-home" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-section="Directory"
+                title="Directory"
+                aria-label="Directory"
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-users" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-section="Insights"
+                title="Insights"
+                aria-label="Insights"
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-bars" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-section="Administration"
+                title="Administration"
+                aria-label="Administration"
+              >
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <use href="#i-gear" />
+                </svg>
+              </button>
+            </nav>
+            <aside class="nav-sidebar" id="sidebar">
+              <h2 id="section-heading">Workspace</h2>
+              <label class="section-picker"
+                >Section
+                <select id="section-select">
+                  <option>Workspace</option>
+                  <option>Directory</option>
+                  <option>Insights</option>
+                  <option>Administration</option>
+                </select></label
+              >
+              <nav id="secondary-nav" aria-label="Workspace pages">
+                <ul></ul>
+              </nav>
+              <h3>Favorites</h3>
+              <ul>
+                <li>
+                  <button data-view="Quarterly plan">
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-star" /></svg
+                    >Quarterly plan
+                  </button>
+                </li>
+                <li>
+                  <button data-view="Priority list">
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-star" /></svg
+                    >Priority list
+                  </button>
+                </li>
+                <li>
+                  <button data-view="Research notes">
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-star" /></svg
+                    >Research notes
+                  </button>
+                </li>
+              </ul>
+            </aside>
+            <main class="main-panel" id="main">
+              <nav class="tab-strip" aria-label="Open views">
+                <div
+                  id="tabs"
+                  class="tab-list"
+                  role="tablist"
+                  aria-label="Workspace views"
+                >
+                  <button
+                    role="tab"
+                    id="tab-0"
+                    aria-selected="true"
+                    tabindex="0"
+                    aria-controls="tabpanel"
+                    data-tab="Overview"
+                  >
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-layers" /></svg
+                    >Overview
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  id="close-tab"
+                  aria-label="Close active tab"
+                  title="Close active tab"
+                  hidden
+                >
+                  ×
+                </button>
+                <button
+                  type="button"
+                  aria-label="New tab"
+                  class="add-tab"
+                  popovertarget="launcher"
+                >
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <use href="#i-plus" /></svg
+                  >New tab
+                </button>
+              </nav>
+              <div id="tabpanel" role="tabpanel" aria-labelledby="tab-0">
+                <div id="overview">
+                  <div class="page-heading">
+                    <h1>Workspace overview</h1>
+                    <select id="period" aria-label="Metric reporting period">
+                      <option>Last 30 days</option>
+                      <option>Last 7 days</option>
+                      <option>Last 90 days</option>
+                    </select>
+                  </div>
+                  <div class="metric-grid" id="kpis">
+                    <article class="metric">
+                      <header>
+                        <span>Total users</span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 20 20"
+                          aria-hidden="true"
+                        >
+                          <use href="#i-users" />
+                        </svg>
+                      </header>
+                      <strong>12,482</strong><small>↑ 12%</small
+                      ><svg
+                        class="sparkline"
+                        viewBox="0 0 110 24"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <polyline
+                          points="0,17 10,14 20,15 30,16 40,12 50,16 60,10 70,12 80,8 90,10 100,9 110,5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          vector-effect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </article>
+                    <article class="metric">
+                      <header>
+                        <span>Active projects</span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 20 20"
+                          aria-hidden="true"
+                        >
+                          <use href="#i-folder" />
+                        </svg>
+                      </header>
+                      <strong>342</strong><small>↑ 8%</small
+                      ><svg
+                        class="sparkline"
+                        viewBox="0 0 110 24"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <polyline
+                          points="0,14 10,16 20,15 30,13 40,16 50,17 60,11 70,11 80,13 90,8 100,11 110,9"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          vector-effect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </article>
+                    <article class="metric">
+                      <header>
+                        <span>Revenue</span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 20 20"
+                          aria-hidden="true"
+                        >
+                          <use href="#i-bars" />
+                        </svg>
+                      </header>
+                      <strong>$128.4K</strong><small>↑ 23%</small
+                      ><svg
+                        class="sparkline"
+                        viewBox="0 0 110 24"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <polyline
+                          points="0,18 10,16 20,14 30,12 40,17 50,13 60,10 70,12 80,11 90,7 100,12 110,8"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          vector-effect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </article>
+                    <article class="metric">
+                      <header>
+                        <span>Uptime</span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 20 20"
+                          aria-hidden="true"
+                        >
+                          <use href="#i-heart" />
+                        </svg>
+                      </header>
+                      <strong>99.9%</strong><small>↑ 0.1%</small
+                      ><svg
+                        class="sparkline"
+                        viewBox="0 0 110 24"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <polyline
+                          points="0,12 10,12 20,12 30,12 40,12 50,12 60,12 70,12 80,12 90,12 100,12 110,12"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          vector-effect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </article>
+                  </div>
+                  <div class="chart-grid">
+                    <section class="panel" id="time-series">
+                      <div class="panel-head">
+                        <h2>Growth over time</h2>
+                        <select aria-label="Chart metric" id="chart-metric">
+                          <option>Users</option>
+                          <option>Projects</option>
+                        </select>
+                      </div>
+                      <svg
+                        class="trend-chart"
+                        viewBox="0 0 400 150"
+                        role="img"
+                        aria-label="Monthly user growth"
+                        id="chart"
+                      ></svg>
+                    </section>
+                    <section class="panel" id="ranking">
+                      <div class="panel-head">
+                        <h2>Top features</h2>
+                        <button data-view="Reports">View all</button>
+                      </div>
+                      <ol class="ranking">
+                        <li>
+                          <span>Analytics</span
+                          ><meter
+                            min="0"
+                            max="100"
+                            value="84"
+                            aria-label="Analytics, 84 percent"
+                          >
+                            84%
+                          </meter>
+                        </li>
+                        <li>
+                          <span>Automations</span
+                          ><meter
+                            min="0"
+                            max="100"
+                            value="63"
+                            aria-label="Automations, 63 percent"
+                          >
+                            63%
+                          </meter>
+                        </li>
+                        <li>
+                          <span>Integrations</span
+                          ><meter
+                            min="0"
+                            max="100"
+                            value="50"
+                            aria-label="Integrations, 50 percent"
+                          >
+                            50%
+                          </meter>
+                        </li>
+                        <li>
+                          <span>Reporting</span
+                          ><meter
+                            min="0"
+                            max="100"
+                            value="42"
+                            aria-label="Reporting, 42 percent"
+                          >
+                            42%
+                          </meter>
+                        </li>
+                        <li>
+                          <span>Search</span
+                          ><meter
+                            min="0"
+                            max="100"
+                            value="34"
+                            aria-label="Search, 34 percent"
+                          >
+                            34%
+                          </meter>
+                        </li>
+                      </ol>
+                    </section>
+                  </div>
+                  <section class="panel activity" id="activity">
+                    <div class="panel-head"><h2>Recent activity</h2></div>
+                    <ul class="activity-list">
+                      <li>
+                        <span class="avatar"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 20 20"
+                            aria-hidden="true"
+                          >
+                            <use href="#i-person" /></svg></span
+                        ><span>A new project was created</span
+                        ><time>2 minutes ago</time>
+                      </li>
+                      <li>
+                        <span class="avatar"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 20 20"
+                            aria-hidden="true"
+                          >
+                            <use href="#i-person" /></svg></span
+                        ><span>Workspace settings were updated</span
+                        ><time>12 minutes ago</time>
+                      </li>
+                      <li>
+                        <span class="avatar"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 20 20"
+                            aria-hidden="true"
+                          >
+                            <use href="#i-person" /></svg></span
+                        ><span>3 teammates were invited</span
+                        ><time>1 hour ago</time>
+                      </li>
+                    </ul>
+                  </section>
+                </div>
+                <div id="other-view" hidden>
+                  <div class="page-heading"><h1></h1></div>
+                  <ul class="view-items"></ul>
+                </div>
+              </div>
+            </main>
+            <aside class="context-panel" id="context" aria-label="Side panel">
+              <section class="panel">
+                <div class="panel-head"><h2>Get started</h2></div>
+                <progress
+                  id="progress"
+                  max="5"
+                  value="2"
+                  aria-label="Setup tasks complete"
+                ></progress
+                ><small id="completed" aria-live="polite"
+                  >2 of 5 complete</small
+                >
+                <ul class="checklist">
+                  <li>
+                    <label
+                      ><input type="checkbox" checked />Create your
+                      profile</label
+                    >
+                  </li>
+                  <li>
+                    <label
+                      ><input type="checkbox" checked />Invite a teammate</label
+                    >
+                  </li>
+                  <li>
+                    <label
+                      ><input type="checkbox" />Connect an integration</label
+                    >
+                  </li>
+                  <li>
+                    <label
+                      ><input type="checkbox" />Customize your workspace</label
+                    >
+                  </li>
+                  <li>
+                    <label
+                      ><input type="checkbox" />Create your first project</label
+                    >
+                  </li>
+                </ul>
+              </section>
+              <section class="panel">
+                <div class="panel-head"><h2>Assistant</h2></div>
+                <input
+                  id="ask"
+                  aria-label="Question draft"
+                  placeholder="Draft a question…"
+                />
+                <div class="suggestions">
+                  <button
+                    type="button"
+                    aria-label="Summarize this page"
+                    data-prompt
+                  >
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-wand" /></svg
+                    >Summarize this page</button
+                  ><button
+                    type="button"
+                    aria-label="Explain this chart"
+                    data-prompt
+                  >
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-wand" /></svg
+                    >Explain this chart</button
+                  ><button
+                    type="button"
+                    aria-label="List open tasks"
+                    data-prompt
+                  >
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <use href="#i-wand" /></svg
+                    >List open tasks
+                  </button>
+                </div>
+              </section>
+              <section class="panel team" id="action">
+                <div class="panel-head"><h2>Workspace team</h2></div>
+                <button class="primary-button" data-view="Team">
+                  View members
+                </button>
+              </section>
+            </aside>
+          </div>
+          <footer id="footer" class="app-footer">
+            <span class="service-status">Sample data</span>
+            <nav
+              class="footer-nav"
+              id="footer-nav"
+              aria-label="Template resources"
+            >
+              <a href="#reference" data-reference>Component reference</a>
+              <button type="button" popovertarget="shortcuts">
+                Keyboard shortcuts
+              </button>
+            </nav>
+            <small class="release">v1.0</small>
+          </footer>
+        </div>
+        <div id="markers" aria-hidden="true"></div>
+      </div>
+      <section class="reference" id="reference">
+        <h2>Component reference</h2>
+        <div class="ref-grid">
+          <button data-target="app-header" aria-pressed="false">
+            <span class="ref-num">01</span
+            ><span>Application header<small>header · banner</small></span>
+          </button>
+          <button data-target="launch" aria-pressed="false">
+            <span class="ref-num">02</span
+            ><span>Home link<small>a · link</small></span>
+          </button>
+          <button data-target="search-area" aria-pressed="false">
+            <span class="ref-num">03</span
+            ><span>Global search<small>form · search</small></span>
+          </button>
+          <button data-target="shortcut" aria-pressed="false">
+            <span class="ref-num">04</span
+            ><span>Keyboard shortcut<small>kbd</small></span>
+          </button>
+          <button data-target="utilities" aria-pressed="false">
+            <span class="ref-num">05</span
+            ><span>Utility toolbar<small>div · toolbar</small></span>
+          </button>
+          <button data-target="account-button" aria-pressed="false">
+            <span class="ref-num">06</span
+            ><span
+              >Account menu button<small>button · popover trigger</small></span
+            >
+          </button>
+          <button data-target="rail" aria-pressed="false">
+            <span class="ref-num">07</span
+            ><span>Navigation rail<small>nav · navigation</small></span>
+          </button>
+          <button data-target="secondary-nav" aria-pressed="false">
+            <span class="ref-num">08</span
+            ><span>Sidebar navigation<small>nav · navigation</small></span>
+          </button>
+          <button data-target="tabs" aria-pressed="false">
+            <span class="ref-num">09</span
+            ><span>Tabs<small>tablist · tab · tabpanel</small></span>
+          </button>
+          <button data-target="main" aria-pressed="false">
+            <span class="ref-num">10</span
+            ><span>Main content<small>main · main landmark</small></span>
+          </button>
+          <button data-target="kpis" aria-pressed="false">
+            <span class="ref-num">11</span
+            ><span>KPI cards<small>article · inline SVG</small></span>
+          </button>
+          <button data-target="time-series" aria-pressed="false">
+            <span class="ref-num">12</span
+            ><span>Time-series chart<small>svg · img</small></span>
+          </button>
+          <button data-target="ranking" aria-pressed="false">
+            <span class="ref-num">13</span
+            ><span>Ranked bar chart<small>ol · meter</small></span>
+          </button>
+          <button data-target="activity" aria-pressed="false">
+            <span class="ref-num">14</span
+            ><span>Activity feed<small>ul · time</small></span>
+          </button>
+          <button data-target="context" aria-pressed="false">
+            <span class="ref-num">15</span
+            ><span
+              >Side panel<small>aside · complementary landmark</small></span
+            >
+          </button>
+          <button data-target="progress" aria-pressed="false">
+            <span class="ref-num">16</span
+            ><span>Progress bar<small>progress · progressbar</small></span>
+          </button>
+          <button data-target="action" aria-pressed="false">
+            <span class="ref-num">17</span
+            ><span>Action card<small>section · button</small></span>
+          </button>
+          <button data-target="footer" aria-pressed="false">
+            <span class="ref-num">18</span
+            ><span>Status bar<small>footer · contentinfo</small></span>
+          </button>
+          <button data-target="footer-nav" aria-pressed="false">
+            <span class="ref-num">19</span
+            ><span>Footer links<small>nav · navigation</small></span>
+          </button>
+        </div>
+      </section>
+    </div>
+    <div popover id="launcher" class="pop">
+      <h2>Open a view</h2>
+      <div id="view-choices"></div>
+    </div>
+    <div popover id="shortcuts" class="pop">
+      <h2>Keyboard shortcuts</h2>
+      <dl>
+        <dt>Global search</dt>
+        <dd><kbd id="help-search-key"></kbd></dd>
+        <dt>Switch focused tab</dt>
+        <dd><kbd>←</kbd> <kbd>→</kbd></dd>
+        <dt>Close focused tab</dt>
+        <dd><kbd>Delete</kbd></dd>
+        <dt>Dismiss menu</dt>
+        <dd><kbd>Esc</kbd></dd>
+      </dl>
+    </div>
+    <div popover id="account-pop" class="pop">
+      <h2>Workspace account</h2>
+      <p>Workspace owner</p>
+      <small>Administrator</small>
+    </div>
+    <script>
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [
+        ...root.querySelectorAll(selector),
+      ];
+      const byId = (id) => document.getElementById(id);
+      const textElement = (tag, text) =>
+        Object.assign(document.createElement(tag), { textContent: text });
+      const pages = {
+        Overview: [],
+        Activity: [
+          ["A new project was created", "2 minutes ago"],
+          ["Workspace settings were updated", "12 minutes ago"],
+          ["3 teammates were invited", "1 hour ago"],
+        ],
+        Reports: [
+          ["Analytics", "84%"],
+          ["Automations", "63%"],
+          ["Integrations", "50%"],
+          ["Reporting", "42%"],
+          ["Search", "34%"],
+        ],
+        Team: [
+          ["Workspace owner", "Owner"],
+          ["Project editor", "Editor"],
+          ["Report viewer", "Viewer"],
+        ],
+        Settings: [
+          ["Workspace visibility", "Private"],
+          ["Default reporting period", "30 days"],
+          ["Notifications", "Enabled"],
+        ],
+        Inbox: [
+          ["Project update", "Unread"],
+          ["Weekly report", "Unread"],
+        ],
+        Projects: [
+          ["Quarterly plan", "In progress"],
+          ["Research notes", "Draft"],
+        ],
+        Customers: [
+          ["Customer segment A", "Active"],
+          ["Customer segment B", "Active"],
+        ],
+        Analytics: [
+          ["Total users", "12,482"],
+          ["Monthly growth", "12%"],
+        ],
+        Automations: [
+          ["Weekly report", "Scheduled"],
+          ["Project summary", "Scheduled"],
+        ],
+        Integrations: [
+          ["Calendar", "Available"],
+          ["Storage", "Available"],
+        ],
+        "Quarterly plan": [
+          ["Project brief", "In progress"],
+          ["Review milestones", "Scheduled"],
+        ],
+        "Priority list": [
+          ["Review reports", "Open"],
+          ["Finalize project plan", "Open"],
+        ],
+        "Research notes": [
+          ["Discovery interviews", "Draft"],
+          ["Usage observations", "Draft"],
+        ],
+      };
+
+      const sections = {
+        Workspace: [
+          ["Overview", "home"],
+          ["Inbox", "inbox"],
+          ["Projects", "folder"],
+          ["Activity", "bolt"],
+        ],
+        Directory: [
+          ["Team", "users"],
+          ["Customers", "person"],
+        ],
+        Insights: [
+          ["Analytics", "chart"],
+          ["Reports", "bars"],
+        ],
+        Administration: [
+          ["Settings", "gear"],
+          ["Integrations", "plug"],
+          ["Automations", "flow"],
+        ],
+      };
+      const pageSections = new Map(
+        Object.entries(sections).flatMap(([section, items]) =>
+          items.map(([name]) => [name, section]),
+        ),
+      );
+      let currentSection;
+      let nextTab = 1;
+      function showSection(section) {
+        if (currentSection === section) return;
+        currentSection = section;
+        byId("section-heading").textContent = section;
+        byId("section-select").value = section;
+        byId("secondary-nav").setAttribute("aria-label", section + " pages");
+        $("#secondary-nav ul").replaceChildren(
+          ...sections[section].map(([name, icon]) => {
+            const row = document.createElement("li"),
+              button = document.createElement("button");
+            button.dataset.view = name;
+            button.innerHTML =
+              '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-' +
+              icon +
+              '"></use></svg>';
+            button.append(textElement("span", name));
+            row.append(button);
+            return row;
+          }),
+        );
+        $$("#rail button").forEach((button) => {
+          if (button.dataset.section === section)
+            button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        });
+      }
+      byId("section-select").onchange = (event) =>
+        showSection(event.target.value);
+      byId("view-choices").replaceChildren(
+        ...Object.keys(pages).map((name) => {
+          const button = textElement("button", name);
+          button.dataset.view = name;
+          return button;
+        }),
+      );
+      function openView(name, focus = false) {
+        if (!(name in pages)) return;
+        showSection(pageSections.get(name) || "Workspace");
+        let tab = $$(".tab-list button").find(
+          (item) => item.dataset.tab === name,
+        );
+        if (!tab) {
+          tab = textElement("button", name);
+          tab.dataset.tab = name;
+          tab.id = "tab-" + nextTab++;
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("aria-controls", "tabpanel");
+          byId("tabs").append(tab);
+        }
+        $$(".tab-list button").forEach((item) => {
+          item.setAttribute("aria-selected", String(item === tab));
+          item.tabIndex = item === tab ? 0 : -1;
+        });
+        byId("close-tab").hidden = $$("#tabs button").length < 2;
+        byId("tabpanel").setAttribute("aria-labelledby", tab.id);
+        byId("overview").hidden = name !== "Overview";
+        byId("other-view").hidden = name === "Overview";
+        if (name !== "Overview") {
+          $("#other-view h1").textContent = name;
+          $(".view-items").replaceChildren(
+            ...pages[name].map(([label, status]) => {
+              const li = document.createElement("li");
+              li.append(
+                textElement("span", label),
+                textElement("small", status),
+              );
+              return li;
+            }),
+          );
+        }
+        $$(".nav-sidebar [data-view]").forEach((item) => {
+          item.classList.toggle("selected", item.dataset.view === name);
+          if (item.dataset.view === name)
+            item.setAttribute("aria-current", "page");
+          else item.removeAttribute("aria-current");
+        });
+        $$(".pop:popover-open").forEach((pop) => pop.hidePopover());
+        $(".app-shell").classList.remove("nav-open");
+        $(".mobile-nav").setAttribute("aria-expanded", "false");
+        $(".search-results").hidden = true;
+        if (focus) tab.focus();
+        scheduleDrawing();
+      }
+      const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      const series = {
+        Users: [22, 31, 43, 63, 51, 71, 77, 84, 103, 103, 111, 128],
+        Projects: [44, 64, 93, 127, 112, 163, 191, 215, 249, 260, 301, 342],
+      };
+      function chart() {
+        const selected = byId("chart-metric").value;
+        const values = series[selected],
+          max = selected === "Users" ? 150 : 450,
+          unit = selected === "Users" ? "K" : "";
+        const x = (i) => 37 + i * 31.4,
+          y = (v) => 121 - (v / max) * 99;
+        const points = values.map((v, i) => x(i) + "," + y(v)).join(" ");
+        byId("chart").setAttribute(
+          "aria-label",
+          selected +
+            " by month, from " +
+            values[0] +
+            unit +
+            " in January to " +
+            values[11] +
+            unit +
+            " in December",
+        );
+        byId("chart").innerHTML =
+          '<g fill="#647183" font-size="9">' +
+          [0, 1, 2, 3]
+            .map((n) => {
+              const v = (n * max) / 3;
+              return (
+                '<path d="M37 ' +
+                y(v) +
+                ' H388" stroke="#e4e8ee"/><text x="30" y="' +
+                (y(v) + 3) +
+                '" text-anchor="end">' +
+                v +
+                (v ? unit : "") +
+                "</text>"
+              );
+            })
+            .join("") +
+          months
+            .map(
+              (m, i) =>
+                '<text x="' +
+                x(i) +
+                '" y="141" text-anchor="middle">' +
+                m +
+                "</text>",
+            )
+            .join("") +
+          '</g><polygon points="37,121 ' +
+          points +
+          " " +
+          x(11) +
+          ',121" fill="#697d9915"/><polyline points="' +
+          points +
+          '" fill="none" stroke="#435570" stroke-width="2"/>' +
+          values
+            .map(
+              (v, i) =>
+                '<circle cx="' +
+                x(i) +
+                '" cy="' +
+                y(v) +
+                '" r="2.7" fill="white" stroke="#435570" stroke-width="1.5"/>',
+            )
+            .join("");
+      }
+      byId("chart-metric").onchange = chart;
+      chart();
+      byId("period").onchange = () => {
+        const valueSets = [
+          ["12,482", "342", "$128.4K", "99.9%"],
+          ["3,068", "87", "$31.2K", "100%"],
+          ["36,789", "984", "$371.6K", "99.8%"],
+        ];
+        const changes = [
+          ["12%", "8%", "23%", "0.1%"],
+          ["4%", "3%", "7%", "0.2%"],
+          ["15%", "11%", "19%", "0.1%"],
+        ];
+        $$(".metric").forEach((card, i) => {
+          $("strong", card).textContent =
+            valueSets[byId("period").selectedIndex][i];
+          $("small", card).textContent =
+            "↑ " + changes[byId("period").selectedIndex][i];
+        });
+      };
+      $(".checklist").onchange = () => {
+        const n = $$(".checklist input:checked").length;
+        byId("progress").value = n;
+        byId("completed").textContent = n + " of 5 complete";
+      };
+      const form = byId("search-area"),
+        search = byId("search"),
+        results = $(".search-results");
+      function searchViews() {
+        const q = search.value.trim().toLowerCase();
+        if (!q) {
+          results.hidden = true;
+          return [];
+        }
+        const found = Object.keys(pages).filter((item) =>
+          item.toLowerCase().includes(q),
+        );
+        results.replaceChildren(
+          ...found.map((name) => {
+            const button = textElement("button", name);
+            button.type = "button";
+            button.dataset.view = name;
+            return button;
+          }),
+        );
+        if (!found.length)
+          results.append(textElement("span", "No matching views"));
+        results.hidden = false;
+        return found;
+      }
+      search.oninput = searchViews;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const hits = searchViews() || [];
+        if (hits.length) openView(hits[0], true);
+      };
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          search.focus();
+          search.select();
+        }
+        if (e.key === "Escape") {
+          results.hidden = true;
+          $(".app-shell").classList.remove("nav-open");
+          $(".mobile-nav").setAttribute("aria-expanded", "false");
+        }
+      });
+      byId("shortcut").textContent = /Mac|iPhone|iPad/.test(navigator.platform)
+        ? "⌘ K"
+        : "Ctrl K";
+      byId("help-search-key").textContent = byId("shortcut").textContent;
+      function closeView(tab) {
+        const items = $$("#tabs [role=tab]");
+        if (items.length < 2) return;
+        const index = items.indexOf(tab);
+        const next = items[index === items.length - 1 ? index - 1 : index + 1];
+        tab.remove();
+        openView(next.dataset.tab, true);
+      }
+      byId("close-tab").onclick = () =>
+        closeView($('#tabs [aria-selected="true"]'));
+      byId("tabs").addEventListener("keydown", (e) => {
+        const items = $$("#tabs [role=tab]"),
+          idx = items.indexOf(e.target);
+        if (idx < 0) return;
+        if (e.key === "Delete" && items.length > 1) {
+          e.preventDefault();
+          closeView(items[idx]);
+          return;
+        }
+        const target = {
+          ArrowLeft: (idx + items.length - 1) % items.length,
+          ArrowRight: (idx + 1) % items.length,
+          Home: 0,
+          End: items.length - 1,
+        }[e.key];
+        if (target !== undefined) {
+          e.preventDefault();
+          openView(items[target].dataset.tab, true);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button, a");
+        if (!form.contains(e.target)) results.hidden = true;
+        if (
+          $(".app-shell").classList.contains("nav-open") &&
+          !e.target.closest(".nav-sidebar,.mobile-nav")
+        ) {
+          $(".app-shell").classList.remove("nav-open");
+          $(".mobile-nav").setAttribute("aria-expanded", "false");
+        }
+        if (!b) return;
+        if (b.id === "launch") {
+          e.preventDefault();
+          openView("Overview", true);
+          return;
+        }
+        if (b.dataset.section) {
+          openView(sections[b.dataset.section][0][0], true);
+          return;
+        }
+        if (b.dataset.view || b.dataset.tab) {
+          openView(b.dataset.view || b.dataset.tab, true);
+          return;
+        }
+
+        if (b.hasAttribute("data-assistant")) byId("ask").focus();
+        if (b.hasAttribute("data-prompt")) {
+          byId("ask").value = b.textContent.trim();
+          byId("ask").focus();
+        }
+        if (b.hasAttribute("data-reference")) {
+          e.preventDefault();
+          byId("annotations").checked = true;
+          annotations();
+          byId("reference").scrollIntoView({ block: "start" });
+        }
+        if (b.matches(".mobile-nav")) {
+          const on = $(".app-shell").classList.toggle("nav-open");
+          b.setAttribute("aria-expanded", String(on));
+        }
+      });
+      // Leaders are anchored to rendered component bounds, so labels follow the layout.
+      // [target id, side, preferred position along the target edge (0-1)]
+      // "inset" callouts sit in free space inside the shell instead of a gutter.
+      const callouts = [
+        ["launch", "top", 0.5],
+        ["search-area", "top", 0.5],
+        ["utilities", "top", 0.5],
+        ["account-button", "top", 0.5],
+        ["rail", "left", 0.5],
+        ["secondary-nav", "left", 0.5],
+        ["context", "right", 0.25],
+        ["action", "right", 0.5],
+        ["footer", "bottom", 0.12],
+        ["main", "bottom", 0.5],
+        ["footer-nav", "bottom", 0.5],
+        ["tabs", "inset", 0],
+      ];
+      const ANNOTATION_QUERY = "(min-width:1180px)";
+      const AVOID =
+        "button, a[href], input, select, textarea, summary, kbd, progress," +
+        " [role='tab'], [role='button'], .app-footer > :not(nav)";
+      const referenceButtons = $$(".ref-grid button");
+      let focused = null,
+        frame;
+      function isShown(el) {
+        if (!el || !el.getClientRects().length) return false;
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          getComputedStyle(el).visibility !== "hidden"
+        );
+      }
+      function referenceFor(id) {
+        return referenceButtons.find((b) => b.dataset.target === id);
+      }
+      function labelParts(id) {
+        const ref = referenceFor(id);
+        if (!ref) return null;
+        const num = ref.querySelector(".ref-num");
+        const nameEl = num ? num.nextElementSibling : ref.lastElementChild;
+        const name = nameEl
+          ? [...nameEl.childNodes]
+              .filter((n) => n.nodeType === Node.TEXT_NODE)
+              .map((n) => n.textContent)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim()
+          : "";
+        return { num: num ? num.textContent.trim() : "", name };
+      }
+      function highlight(id, scroll) {
+        const target = byId(id);
+        if (!target) return;
+        if (target.closest("#overview") && byId("overview").hidden)
+          openView("Overview");
+        if (
+          (id === "secondary-nav" || id === "rail") &&
+          (!target.getClientRects().length ||
+            getComputedStyle(target).visibility === "hidden")
+        ) {
+          $(".app-shell").classList.add("nav-open");
+          $(".mobile-nav").setAttribute("aria-expanded", "true");
+        }
+        $$(".focus-region").forEach((el) =>
+          el.classList.remove("focus-region"),
+        );
+        focused = focused === id ? null : id;
+        referenceButtons.forEach((el) =>
+          el.setAttribute(
+            "aria-pressed",
+            String(el.dataset.target === focused),
+          ),
+        );
+        if (focused) {
+          target.classList.add("focus-region");
+          if (scroll)
+            target.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+        scheduleDrawing();
+      }
+      referenceButtons.forEach(
+        (button) =>
+          (button.onclick = () => highlight(button.dataset.target, true)),
+      );
+      function scheduleDrawing() {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(draw);
+      }
+      // View switches, nav toggles and hidden panels move components without
+      // resizing the shell, so watch the attributes that cause them too.
+      new ResizeObserver(scheduleDrawing).observe($(".drawing"));
+      new MutationObserver(scheduleDrawing).observe($(".app-shell"), {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["hidden", "class", "aria-selected", "aria-expanded"],
+      });
+      if (document.fonts) document.fonts.ready.then(scheduleDrawing);
+      // Controls a leader must not cross, in viewport coordinates.
+      function obstaclesFor(target) {
+        return $$(".app-shell " + AVOID.split(",").join(", .app-shell "))
+          .filter(
+            (el) =>
+              el !== target &&
+              !target.contains(el) &&
+              !el.contains(target) &&
+              isShown(el),
+          )
+          .map((el) => el.getBoundingClientRect());
+      }
+      // Picks the point on a target edge whose straight run in from the shell
+      // edge stays clear of controls, preferring gap centres near "pref".
+      function findLane(r, side, pref, from, to, obstacles) {
+        const horizontal = side === "left" || side === "right";
+        const start = horizontal ? r.top : r.left,
+          size = horizontal ? r.height : r.width,
+          inset = Math.min(10, size / 4),
+          want = start + size * pref,
+          lo = Math.min(from, to),
+          hi = Math.max(from, to);
+        let best = null;
+        for (let u = start + inset; u <= start + size - inset; u += 1) {
+          let clear = 12;
+          for (const o of obstacles) {
+            const along0 = horizontal ? o.left : o.top,
+              along1 = horizontal ? o.right : o.bottom,
+              cross0 = horizontal ? o.top : o.left,
+              cross1 = horizontal ? o.bottom : o.right;
+            if (along1 <= lo || along0 >= hi) continue;
+            clear = Math.min(
+              clear,
+              u < cross0 ? cross0 - u : u > cross1 ? u - cross1 : 0,
+            );
+          }
+          if (clear < 3) continue;
+          const score = clear * 2 - Math.abs(u - want) * 0.08;
+          if (!best || score > best.score) best = { u, score };
+        }
+        return best && best.u;
+      }
+      // Spreads labels along one axis so they keep their order and never overlap.
+      function spread(items, min, max, gap) {
+        items.sort((a, b) => a.anchor - b.anchor);
+        items.forEach((it, i) => {
+          it.pos = Math.max(it.anchor, min + it.size / 2);
+          if (i)
+            it.pos = Math.max(
+              it.pos,
+              items[i - 1].pos + (items[i - 1].size + it.size) / 2 + gap,
+            );
+        });
+        for (let i = items.length - 1; i >= 0; i--) {
+          const limit =
+            i === items.length - 1
+              ? max - items[i].size / 2
+              : items[i + 1].pos -
+                (items[i + 1].size + items[i].size) / 2 -
+                gap;
+          items[i].pos = Math.min(items[i].pos, limit);
+        }
+      }
+      // Bent leaders get stacked elbow levels so neighbours never cross.
+      function assignElbows(items, near, far) {
+        const right = items
+          .filter((it) => it.anchor - it.pos > 1)
+          .sort((a, b) => b.anchor - a.anchor);
+        const left = items
+          .filter((it) => it.pos - it.anchor > 1)
+          .sort((a, b) => a.anchor - b.anchor);
+        for (const group of [right, left])
+          group.forEach(
+            (it, i) =>
+              (it.elbow = near + ((far - near) * (i + 1)) / (group.length + 1)),
+          );
+      }
+      function makeLabel(overlay, id, parts, extraClass) {
+        const label = document.createElement("button");
+        label.type = "button";
+        label.tabIndex = -1;
+        label.className =
+          "diagram-label" + (extraClass ? " " + extraClass : "");
+        label.classList.toggle("is-active", focused === id);
+        if (parts.num) {
+          const num = document.createElement("span");
+          num.className = "diagram-num";
+          num.textContent = parts.num;
+          label.append(num, " ");
+        }
+        label.append(parts.name);
+        label.onclick = () => highlight(id, false);
+        overlay.append(label);
+        return label;
+      }
+      function draw() {
+        const overlay = byId("markers");
+        overlay.replaceChildren();
+        for (const button of referenceButtons) {
+          const target = byId(button.dataset.target);
+          const collapsed =
+            !target ||
+            (!target.getClientRects().length && !target.closest("#overview"));
+          button.disabled = collapsed;
+          button.title = !target
+            ? "Not in this layout"
+            : collapsed
+              ? "Hidden at this viewport width"
+              : "Highlight this component";
+        }
+        if (
+          !byId("annotations").checked ||
+          !matchMedia(ANNOTATION_QUERY).matches
+        )
+          return;
+        const base = $(".drawing").getBoundingClientRect(),
+          shell = $(".app-shell").getBoundingClientRect();
+        const bx = base.left,
+          by = base.top,
+          sl = shell.left - bx,
+          st = shell.top - by,
+          sr = shell.right - bx,
+          sb = shell.bottom - by,
+          gutter = sl;
+        const NS = "http://www.w3.org/2000/svg",
+          svg = document.createElementNS(NS, "svg");
+        svg.classList.add("wiring");
+        overlay.append(svg);
+        const sides = { top: [], bottom: [], left: [], right: [] };
+        const leader = (points, id, ex, ey) => {
+          const line = document.createElementNS(NS, "polyline");
+          line.setAttribute("points", points.map((p) => p.join(",")).join(" "));
+          line.setAttribute("fill", "none");
+          line.setAttribute("stroke", "#8596aa");
+          line.setAttribute("stroke-width", "1");
+          line.classList.add("leader");
+          const dot = document.createElementNS(NS, "circle");
+          dot.setAttribute("cx", ex);
+          dot.setAttribute("cy", ey);
+          dot.setAttribute("r", "2.3");
+          dot.setAttribute("fill", "#45668d");
+          dot.classList.add("leader-dot");
+          if (focused === id) {
+            line.classList.add("is-active");
+            dot.classList.add("is-active");
+          }
+          svg.append(line, dot);
+        };
+        callouts.forEach(([id, side, pref]) => {
+          const target = byId(id),
+            parts = labelParts(id);
+          if (!parts || !isShown(target)) return;
+          const r = target.getBoundingClientRect();
+          if (side === "inset") {
+            placeInset(overlay, svg, id, parts, target, r, bx, by);
+            return;
+          }
+          // Main content: aim just inside its lower edge, under the tab panel.
+          const reach = id === "main" ? 7 : 0;
+          const edge = {
+            top: r.top,
+            bottom: r.bottom - reach,
+            left: r.left,
+            right: r.right,
+          }[side];
+          const shellEdge = {
+            top: shell.top,
+            bottom: shell.bottom,
+            left: shell.left,
+            right: shell.right,
+          }[side];
+          const u = findLane(
+            r,
+            side,
+            pref,
+            shellEdge,
+            edge,
+            obstaclesFor(target),
+          );
+          if (u == null) return;
+          const horizontal = side === "top" || side === "bottom";
+          const label = makeLabel(overlay, id, parts, "diagram-label--" + side);
+          sides[side].push({
+            id,
+            label,
+            anchor: u - (horizontal ? bx : by),
+            cross: edge - (horizontal ? by : bx),
+            size: horizontal ? label.offsetWidth : label.offsetHeight,
+            depth: horizontal ? label.offsetHeight : label.offsetWidth,
+          });
+        });
+        for (const [side, items] of Object.entries(sides)) {
+          if (!items.length) continue;
+          const horizontal = side === "top" || side === "bottom";
+          if (horizontal) spread(items, 4, base.width - 4, 14);
+          else spread(items, st + 4, sb - 4, 10);
+          // Distance of the label's inner edge from the shell, and the elbow band.
+          const depth = Math.max(...items.map((it) => it.depth));
+          let labelCentre, near, far;
+          if (side === "top") {
+            labelCentre = Math.max(depth / 2 + 2, st - 46);
+            near = labelCentre + depth / 2 + 4;
+            far = st - 6;
+          } else if (side === "bottom") {
+            labelCentre = sb + 34;
+            near = labelCentre - depth / 2 - 4;
+            far = sb + 6;
+          } else if (side === "left") {
+            labelCentre = gutter - 8 - depth / 2;
+            near = gutter - 6;
+            far = gutter - 2;
+          } else {
+            labelCentre = sr + 8 + depth / 2;
+            near = sr + 6;
+            far = sr + 2;
+          }
+          assignElbows(items, near, far);
+          for (const it of items) {
+            const style = it.label.style;
+            if (horizontal) {
+              style.left = it.pos - it.size / 2 + "px";
+              style.top = labelCentre - it.depth / 2 + "px";
+            } else {
+              style.left = labelCentre - it.depth / 2 + "px";
+              style.top = it.pos - it.size / 2 + "px";
+            }
+            const start =
+              side === "top"
+                ? labelCentre + it.depth / 2
+                : side === "bottom"
+                  ? labelCentre - it.depth / 2
+                  : side === "left"
+                    ? labelCentre + it.depth / 2
+                    : labelCentre - it.depth / 2;
+            const pt = (along, across) =>
+              horizontal ? [along, across] : [across, along];
+            const points =
+              it.elbow == null
+                ? [pt(it.anchor, start), pt(it.anchor, it.cross)]
+                : [
+                    pt(it.pos, start),
+                    pt(it.pos, it.elbow),
+                    pt(it.anchor, it.elbow),
+                    pt(it.anchor, it.cross),
+                  ];
+            const [ex, ey] = pt(it.anchor, it.cross);
+            leader(points, it.id, ex, ey);
+          }
+        }
+        // Inset callouts sit in free space inside the shell: first the strip
+        // beside the last visible tab, then the band above the tab list.
+        function placeInset(overlay, svg, id, parts, target, r, bx, by) {
+          const host = target.closest("main") || target.parentElement;
+          const hr = host.getBoundingClientRect();
+          const tabs = [...target.children].filter(isShown);
+          if (!tabs.length) return;
+          const visible = tabs
+            .map((t) => t.getBoundingClientRect())
+            .filter((t) => t.left < r.right - 4);
+          const last =
+            visible[visible.length - 1] || tabs[0].getBoundingClientRect();
+          const obstacles = obstaclesFor(target);
+          const label = makeLabel(overlay, id, parts, "diagram-label--inset");
+          const w = label.offsetWidth,
+            h = label.offsetHeight;
+          const fits = (box) =>
+            box.left >= hr.left + 4 &&
+            box.right <= hr.right - 4 &&
+            !obstacles.some(
+              (o) =>
+                o.left < box.right + 6 &&
+                o.right > box.left - 6 &&
+                o.top < box.bottom + 2 &&
+                o.bottom > box.top - 2,
+            );
+          const cy = last.top + last.height / 2;
+          const edgeX = Math.min(last.right, r.right) + 3;
+          const beside = {
+            left: edgeX + 26,
+            top: cy - h / 2,
+          };
+          beside.right = beside.left + w;
+          beside.bottom = beside.top + h;
+          const roomAbove = r.top - hr.top;
+          const above = {
+            left: Math.max(r.left, hr.left + 4),
+            top: hr.top + (roomAbove - h) / 2 - 3,
+          };
+          above.right = above.left + w;
+          above.bottom = above.top + h;
+          let points, dot;
+          if (fits(beside)) {
+            label.style.left = beside.left - bx + "px";
+            label.style.top = beside.top - by + "px";
+            dot = [edgeX - bx, cy - by];
+            points = [[beside.left - 4 - bx, cy - by], dot];
+          } else if (roomAbove >= h + 12 && fits(above)) {
+            label.style.left = above.left - bx + "px";
+            label.style.top = above.top - by + "px";
+            const first = tabs[0].getBoundingClientRect();
+            const x =
+              Math.min(
+                Math.max(first.left + first.width / 2, above.left + 12),
+                above.right - 12,
+              ) - bx;
+            dot = [x, r.top - by];
+            points = [[x, above.bottom - by], dot];
+          } else {
+            label.remove();
+            return;
+          }
+          leader(points, id, dot[0], dot[1]);
+        }
+      }
+
+      function annotations() {
+        const on = byId("annotations").checked;
+        $(".sheet").classList.toggle("annotated", on);
+        byId("reference").hidden = !on;
+        if (!on) {
+          focused = null;
+          $$(".focus-region").forEach((el) =>
+            el.classList.remove("focus-region"),
+          );
+          referenceButtons.forEach((el) =>
+            el.setAttribute("aria-pressed", "false"),
+          );
+        }
+        scheduleDrawing();
+      }
+      byId("annotations").onchange = annotations;
+      new ResizeObserver(scheduleDrawing).observe($(".app-shell"));
+      window.addEventListener("resize", scheduleDrawing);
+      openView("Overview");
+      annotations();
+      const toolsInHeader = $$("#utilities button");
+      toolsInHeader.forEach((button, i) => {
+        button.tabIndex = i === 0 ? 0 : -1;
+      });
+      byId("utilities").addEventListener("keydown", (e) => {
+        const idx = toolsInHeader.indexOf(e.target);
+        const next = {
+          ArrowLeft: (idx + toolsInHeader.length - 1) % toolsInHeader.length,
+          ArrowRight: (idx + 1) % toolsInHeader.length,
+          Home: 0,
+          End: toolsInHeader.length - 1,
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        toolsInHeader.forEach((button, i) => {
+          button.tabIndex = i === next ? 0 : -1;
+        });
+        toolsInHeader[next].focus();
+      });
+    </script>
+  </body>
+</html>
