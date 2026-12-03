@@ -20,12 +20,20 @@ const styles = `
 .wlkr-shortcut {
   --wlkr-shortcut-key: var(--wlkr-space-5);
   --wlkr-shortcut-text: var(--wlkr-text-xs);
-  display: inline-flex; flex: none; align-items: center; gap: var(--wlkr-space-0_5); margin: 0; vertical-align: middle;
+  display: inline-grid; flex: none; margin: 0; vertical-align: middle;
   font-family: inherit; font-size: var(--wlkr-shortcut-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .wlkr-shortcut[data-size=sm] { --wlkr-shortcut-key: var(--wlkr-space-4); --wlkr-shortcut-text: var(--wlkr-text-2xs); }
 .wlkr-shortcut[hidden] { display: none; }
+/* Both platforms' caps share one cell, so the shortcut is the same width whichever shows. A page that sets
+   data-wlkr-platform on the root before paint gets the right caps from the first frame; otherwise the script picks. */
+.wlkr-shortcut-caps { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-self: end; gap: var(--wlkr-space-0_5); }
+.wlkr-shortcut-caps[data-alternate] { visibility: hidden; }
+:root[data-wlkr-platform=apple] .wlkr-shortcut-caps[data-platform=apple],
+:root[data-wlkr-platform=other] .wlkr-shortcut-caps[data-platform=other] { visibility: visible; }
+:root[data-wlkr-platform=apple] .wlkr-shortcut-caps[data-platform=other],
+:root[data-wlkr-platform=other] .wlkr-shortcut-caps[data-platform=apple] { visibility: hidden; }
 .wlkr-shortcut-key {
   box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
   height: var(--wlkr-shortcut-key); min-width: var(--wlkr-shortcut-key); padding: 0 var(--wlkr-space-1);
@@ -95,6 +103,10 @@ function detectApple() {
 export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = false, disabled = false, size = "md", className, ...props }: ShortcutProps) {
   const apple = React.useSyncExternalStore(subscribe, detectApple, () => false)
   const tokens = React.useMemo(() => parse(keys, apple), [keys, apple])
+  const otherTokens = React.useMemo(() => parse(keys, !apple), [keys, apple])
+  const glyphs = (list: string[], forApple: boolean) => list.map(token => label(token, forApple)[0])
+  const ghost = glyphs(otherTokens, !apple)
+  const showGhost = ghost.join(" ") !== glyphs(tokens, apple).join(" ")
   const [pressed, setPressed] = React.useState(0)
   const [triggered, setTriggered] = React.useState(false)
   const triggerRef = React.useRef(onTrigger)
@@ -160,7 +172,7 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
   return <>
     <style href="wlkr-shortcut" precedence="default">{styles}</style>
     <kbd {...props} className={cn("wlkr-shortcut", className)} data-size={size === "sm" ? "sm" : "md"} data-triggered={!disabled && triggered}>
-      {tokens.map((token, index) => {
+      <span className="wlkr-shortcut-caps" data-platform={apple ? "apple" : "other"}>{tokens.map((token, index) => {
         const [glyph, name] = label(token, apple)
         return <React.Fragment key={token}>
           {index > 0 && " "}
@@ -168,7 +180,10 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
             {name ? <><span aria-hidden="true">{glyph}</span><span className="wlkr-shortcut-sr">{name}</span></> : glyph}
           </kbd>
         </React.Fragment>
-      })}
+      })}</span>
+      {showGhost && <span className="wlkr-shortcut-caps" data-platform={apple ? "other" : "apple"} data-alternate="" aria-hidden="true">
+        {ghost.map((glyph, index) => <React.Fragment key={index}>{index > 0 && " "}<kbd className="wlkr-shortcut-key">{glyph}</kbd></React.Fragment>)}
+      </span>}
     </kbd>
   </>
 }

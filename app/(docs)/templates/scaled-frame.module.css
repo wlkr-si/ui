@@ -1,5 +1,7 @@
 .frame {
   position: relative;
+  width: min(100%, var(--frame-w) * 1px);
+  aspect-ratio: var(--frame-w) / var(--frame-h);
   overflow: hidden;
   margin-inline: auto;
   outline: var(--wlkr-control-border) solid var(--wlkr-border-subtle);

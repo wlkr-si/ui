@@ -23,5 +23,5 @@ export const metadata: Metadata = {
   },
 }
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:`try{const t=localStorage.getItem('wlkr-theme');document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))}catch{}`}} /></head><body className={`${geist.variable} antialiased`}>{children}</body></html>
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:`try{const t=localStorage.getItem('wlkr-theme');document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches));const n=navigator;document.documentElement.dataset.wlkrPlatform=/mac|iphone|ipad|ipod/i.test(n.userAgentData?.platform||n.platform||n.userAgent)?'apple':'other'}catch{}`}} /></head><body className={`${geist.variable} antialiased`}>{children}</body></html>
 }

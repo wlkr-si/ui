@@ -37,7 +37,7 @@ export const meta: ComponentMeta = {
     ],
   }],
   notes: [
-    "Server HTML shows the non-Apple labels; Apple symbols appear after hydration.",
+    "Both platforms' caps take the same room, so swapping them never moves anything. Set data-wlkr-platform to apple or other on the root element from a script in the head, and the right caps show from the first frame; without it, server HTML shows the non-Apple caps until hydration.",
     "Modifiers must match exactly. Key repeat and IME composition never trigger.",
     "Pressed state clears when ⌘ is released, on blur and on tab change. Other keys release after one second, because macOS sends no key-up while ⌘ is held.",
     "Symbol caps carry a hidden name, so ⌘K reads as “Command K”.",
