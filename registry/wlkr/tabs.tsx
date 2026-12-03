@@ -65,6 +65,7 @@ const styles = `
   overflow-x: auto; overscroll-behavior-inline: contain; padding: var(--wlkr-tabs-focus-space);
   border-block-end: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
 }
+.wlkr-tabs[data-variant=views] .wlkr-tabs-list { border-block-end: 0; }
 .wlkr-tabs-item { display: flex; flex: none; align-items: center; border-radius: var(--wlkr-tabs-radius); }
 .wlkr-tabs[data-variant=views] .wlkr-tabs-item {
   box-shadow: inset 0 0 0 var(--wlkr-control-border) var(--wlkr-border-subtle);

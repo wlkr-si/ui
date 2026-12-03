@@ -153,8 +153,8 @@ export const radius: Token[] = [
   { name: "radius-xs", value: "4px", role: "Tags and tiny marks." },
   { name: "radius-sm", value: "5px", role: "Extra small controls." },
   { name: "radius-md", value: "6px", role: "Every control: buttons, inputs, selects, tabs." },
-  { name: "radius-lg", value: "8px", role: "Menus, popovers and tooltips." },
-  { name: "radius-xl", value: "12px", role: "Cards, panels, dialogs and preview frames." },
+  { name: "radius-lg", value: "8px", role: "Menus, popovers, tooltips and dialogs." },
+  { name: "radius-xl", value: "12px", role: "Cards, panels and preview frames." },
   { name: "radius-full", value: "999px", role: "Pills, chips, avatars and round icon buttons." },
 ]
 
@@ -190,16 +190,16 @@ export const control: Token[] = [
 
 export const elevation: Token[] = [
   { name: "shadow-raised", value: { light: "0 1px 2px rgb(0 0 0 / 5%)", dark: "0 1px 2px rgb(0 0 0 / 40%)" }, role: "Cards that lift slightly off the page." },
-  { name: "shadow-overlay", value: { light: "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)", dark: "0 16px 40px rgb(0 0 0 / 55%)" }, role: "Menus, popovers and tooltips." },
-  { name: "shadow-dialog", value: { light: "0 24px 64px rgb(0 0 0 / 14%)", dark: "0 24px 64px rgb(0 0 0 / 65%)" }, role: "Dialogs and sheets." },
+  { name: "shadow-overlay", value: { light: "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)", dark: "0 16px 40px rgb(0 0 0 / 55%)" }, role: "Menus, popovers, tooltips, dialogs and sheets." },
+  { name: "shadow-dialog", value: { light: "0 24px 64px rgb(0 0 0 / 14%)", dark: "0 24px 64px rgb(0 0 0 / 65%)" }, role: "Deeper than an overlay. Dialogs use shadow-overlay." },
   { name: "z-raised", value: "10" }, { name: "z-sticky", value: "20" }, { name: "z-overlay", value: "30" }, { name: "z-modal", value: "40" }, { name: "z-toast", value: "50" },
 ]
 
 export const motion: Token[] = [
   { name: "duration-instant", value: "90ms", role: "Colour changes and stepped ticks." },
   { name: "duration-fast", value: "120ms", role: "Hover, press and focus." },
-  { name: "duration-base", value: "180ms", role: "Menus, popovers and small reveals." },
-  { name: "duration-slow", value: "260ms", role: "Panels, dialogs and the leading edge of liquid motion." },
+  { name: "duration-base", value: "180ms", role: "Menus, popovers, dialogs, sheets and small reveals." },
+  { name: "duration-slow", value: "260ms", role: "Panels and the leading edge of liquid motion." },
   { name: "duration-slower", value: "460ms", role: "The trailing edge of liquid motion." },
   { name: "ease-out", value: "cubic-bezier(.23, 1, .32, 1)", role: "Things arriving or responding: the default." },
   { name: "ease-in-out", value: "cubic-bezier(.5, 0, .2, 1)", role: "Things moving from one place to another." },

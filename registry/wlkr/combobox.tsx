@@ -214,6 +214,19 @@ export function Combobox({
     if (expanded && activeIndex >= 0) list.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" })
   }, [expanded, activeIndex])
 
+  // Dialog, Sheet and Popover take Escape at the document before the input hears it, so an open list claims it first.
+  const claimed = React.useRef<KeyboardEvent | null>(null)
+  React.useEffect(() => {
+    if (!expanded) return
+    function claimEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.target !== input.current || event.isComposing || event.defaultPrevented) return
+      event.preventDefault()
+      claimed.current = event
+    }
+    window.addEventListener("keydown", claimEscape, true)
+    return () => window.removeEventListener("keydown", claimEscape, true)
+  }, [expanded])
+
   function close() {
     setQuery(null)
     setOpen(false)
@@ -228,7 +241,8 @@ export function Combobox({
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (event.defaultPrevented || event.nativeEvent.isComposing || disabled || readOnly) return
+    const prevented = event.defaultPrevented && event.nativeEvent !== claimed.current
+    if (prevented || event.nativeEvent.isComposing || disabled || readOnly) return
 
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
