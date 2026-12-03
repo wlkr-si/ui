@@ -1,0 +1,15 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  margin-inline: auto;
+  outline: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
+}
+
+.frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border: 0;
+  transform-origin: top left;
+}

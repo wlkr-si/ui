@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "title": "Separator",
+  "author": "WLKR Labs",
+  "description": "A horizontal or vertical divider with an optional accessible separator role.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/separator.tsx",
+      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type SeparatorProps = Omit<React.ComponentProps<\"div\">, \"children\" | \"role\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  decorative?: boolean\n}\n\nconst styles = `\n.wlkr-separator {\n  box-sizing: border-box; flex: none; inline-size: 100%; block-size: var(--wlkr-control-border);\n  background: var(--wlkr-border-subtle);\n}\n.wlkr-separator[data-orientation=vertical] {\n  align-self: stretch; inline-size: var(--wlkr-control-border); block-size: auto;\n  min-block-size: var(--wlkr-control-h-xs);\n}\n`\n\nexport function Separator({ orientation = \"horizontal\", decorative = true, className, ...props }: SeparatorProps) {\n  return <>\n    <style href=\"wlkr-separator\" precedence=\"default\">{styles}</style>\n    <div\n      {...props}\n      className={cn(\"wlkr-separator\", className)}\n      data-orientation={orientation}\n      role={decorative ? undefined : \"separator\"}\n      aria-orientation={decorative ? undefined : orientation}\n      aria-hidden={decorative || props[\"aria-hidden\"]}\n    />\n  </>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/separator.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

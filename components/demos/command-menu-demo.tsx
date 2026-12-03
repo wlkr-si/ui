@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { Button } from "@/registry/wlkr/button"
 import { CommandMenu, type CommandMenuItem } from "@/registry/wlkr/command-menu"
 
 export function CommandMenuDemo() {
   const [open, setOpen] = React.useState(false)
-  const [last, setLast] = React.useState<string | null>(null)
+  const [last, setLast] = React.useState("")
 
   const items = React.useMemo<CommandMenuItem[]>(() => {
     const make = (id: string, label: string, group: string, shortcut?: string, keywords?: string[]): CommandMenuItem => ({
@@ -23,19 +24,10 @@ export function CommandMenuDemo() {
     ]
   }, [])
 
-  return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="h-10 border border-foreground bg-transparent px-4 font-mono text-sm hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand,#33f282)]"
-      >
-        Open menu
-      </button>
-      <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
-        &gt; {last ?? "_"}
-      </p>
-      <CommandMenu items={items} open={open} onOpenChange={setOpen} hotkey={false} placeholder="Search commands" />
-    </div>
-  )
+  return <div className="flex min-h-[calc(var(--wlkr-space-20)*5)] w-full flex-col items-center gap-[var(--wlkr-space-3)]">
+    <CommandMenu variant="inline" items={items} label="Search commands" placeholder="Search commands…" hotkey={false} />
+    <Button variant="outline" onClick={() => setOpen(true)}>Open menu</Button>
+    <p className="min-h-[var(--wlkr-space-5)] text-[length:var(--wlkr-text-xs)] text-[var(--wlkr-content-secondary)]" aria-live="polite">{last}</p>
+    <CommandMenu items={items} open={open} onOpenChange={setOpen} hotkey={false} placeholder="Search commands" />
+  </div>
 }

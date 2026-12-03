@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-list",
+  "title": "Action list",
+  "author": "WLKR Labs",
+  "description": "A short stack of outlined buttons, each with a leading icon and label.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json",
+    "https://ui.wlkr.si/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/action-list.tsx",
+      "content": "import type * as React from \"react\"\nimport { Button } from \"@/components/wlkr/button\"\nimport { cn } from \"@/lib/utils\"\n\nexport type ActionListItem = {\n  id: string\n  icon: React.ReactNode\n  label: string\n} & (\n  | { onSelect: () => void; disabled?: boolean }\n  | { onSelect?: never; disabled: true }\n)\n\nexport type ActionListProps = Omit<React.ComponentProps<\"ul\">, \"children\" | \"dangerouslySetInnerHTML\"> & {\n  items: readonly ActionListItem[]\n}\n\nconst styles = `\n.wlkr-action-list { display: grid; gap: var(--wlkr-space-1_5); margin: 0; padding: 0; list-style: none; }\n.wlkr-action-list > li { min-inline-size: 0; }\n.wlkr-action-list .wlkr-action-list-button {\n  justify-content: flex-start;\n  inline-size: 100%;\n  block-size: auto;\n  min-block-size: var(--wlkr-control-h-md);\n  padding-block: var(--wlkr-space-1);\n  line-height: 1.3;\n  text-align: start;\n  white-space: normal;\n}\n.wlkr-action-list-button .wlkr-action-list-icon { display: inline-flex; flex: none; color: var(--wlkr-content-secondary); }\n.wlkr-action-list-label { min-inline-size: 0; overflow-wrap: anywhere; }\n`\n\nexport function ActionList({ items, className, ...props }: ActionListProps) {\n  return <>\n    <style href=\"wlkr-action-list\" precedence=\"default\">{styles}</style>\n    <ul {...props} role=\"list\" className={cn(\"wlkr-action-list\", className)}>\n      {items.map(item => <li key={item.id}>\n        <Button className=\"wlkr-action-list-button\" variant=\"outline\" disabled={item.disabled} onClick={item.onSelect}>\n          <span className=\"wlkr-action-list-icon\" aria-hidden=\"true\">{item.icon}</span>\n          <span className=\"wlkr-action-list-label\">{item.label}</span>\n        </Button>\n      </li>)}\n    </ul>\n  </>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/action-list.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

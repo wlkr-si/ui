@@ -5,11 +5,12 @@ import { cn } from "@/lib/utils"
 
 export type SparklinePoint = { index: number; value: number }
 
-export type SparklineProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & {
+export type SparklineProps = Omit<React.ComponentPropsWithRef<"span">, "children"> & {
   data: number[]
+  /** Preferred width in pixels. The line shrinks to fit a narrower container. */
   width?: number
   height?: number
-  /** Ordered-dither area under the line. */
+  /** A soft area under the line. */
   fill?: boolean
   /** Lower bound of the y scale. Defaults to the smallest value. */
   min?: number
@@ -23,29 +24,43 @@ export type SparklineProps = Omit<React.ComponentPropsWithoutRef<"span">, "child
   animate?: boolean
 }
 
-const PAD = 3
+// Room for the line's round end on the left, and for the latest point and its ring elsewhere.
+const PAD_START = 1
+const PAD_END = 6
+const PAD_BLOCK = 5
 
 const styles = `
-.wlkr-sparkline{display:inline-block;max-width:100%;line-height:0;vertical-align:middle;color:var(--foreground,currentColor)}
-.wlkr-sparkline-svg{display:block;max-width:100%;height:auto;overflow:visible;border-radius:0;touch-action:pan-y;cursor:crosshair}
-.wlkr-sparkline-svg:focus{outline:none}
-.wlkr-sparkline-svg:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-sparkline-line{fill:none;stroke:var(--foreground,currentColor);stroke-width:1.5px;stroke-linecap:square;stroke-linejoin:miter}
-.wlkr-sparkline-dot{fill:var(--foreground,currentColor);opacity:.32}
-.wlkr-sparkline-hair{stroke:var(--muted-foreground,#6b6b6b);stroke-width:1px}
-.wlkr-sparkline-mark{fill:var(--brand,#33f282)}
-@keyframes wlkr-sparkline-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes wlkr-sparkline-show{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-sparkline[data-animate] .wlkr-sparkline-line{stroke-dasharray:1;stroke-dashoffset:0;animation:wlkr-sparkline-draw 640ms steps(16,end) both}
-.wlkr-sparkline[data-animate] .wlkr-sparkline-area,.wlkr-sparkline[data-animate] .wlkr-sparkline-end{animation:wlkr-sparkline-show 1ms steps(1,end) 640ms both}
+.wlkr-sparkline {
+  --wlkr-sparkline-color: var(--wlkr-chart-1);
+  --wlkr-sparkline-surface: var(--wlkr-surface-raised);
+  position: relative; display: inline-block; width: var(--wlkr-sparkline-width); max-width: 100%;
+  line-height: 0; vertical-align: middle;
+}
+.wlkr-sparkline-svg { display: block; width: 100%; overflow: visible; border-radius: var(--wlkr-radius-xs); touch-action: pan-y; cursor: crosshair; }
+.wlkr-sparkline-svg:focus { outline: none; }
+.wlkr-sparkline-svg:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+.wlkr-sparkline-line { fill: none; stroke: var(--wlkr-sparkline-color); stroke-width: var(--wlkr-chart-line-width); stroke-linecap: round; stroke-linejoin: round; }
+.wlkr-sparkline-area { fill: color-mix(in srgb, var(--wlkr-sparkline-color) 12%, transparent); }
+.wlkr-sparkline-hair { stroke: var(--wlkr-chart-axis); stroke-width: var(--wlkr-chart-rule-width); }
+.wlkr-sparkline-point {
+  position: absolute; width: var(--wlkr-chart-point-size); height: var(--wlkr-chart-point-size);
+  border-radius: var(--wlkr-radius-full); background: var(--wlkr-sparkline-color);
+  box-shadow: 0 0 0 var(--wlkr-chart-ring-width) var(--wlkr-sparkline-surface);
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.wlkr-sparkline[data-animate] .wlkr-sparkline-svg { animation: wlkr-sparkline-draw var(--wlkr-duration-slower) var(--wlkr-ease-out) backwards; }
+.wlkr-sparkline[data-animate] .wlkr-sparkline-point[data-end] { animation: wlkr-sparkline-show var(--wlkr-duration-fast) var(--wlkr-ease-out) var(--wlkr-duration-slower) backwards; }
+@keyframes wlkr-sparkline-draw { from { clip-path: inset(-50% 100% -50% 0); } to { clip-path: inset(-50% -50% -50% 0); } }
+@keyframes wlkr-sparkline-show { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .wlkr-sparkline[data-animate] :is(.wlkr-sparkline-svg, .wlkr-sparkline-point) { animation: none; }
 }
 `
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const fmt = (n: number) => String(r2(n))
 
-/** A stepped pixel trend line. The latest point is a green square; scrub to read any point. */
+/** A small trend line ending on the latest point; scrub to read any point. */
 export function Sparkline({
   data,
   width = 160,
@@ -57,9 +72,9 @@ export function Sparkline({
   onScrub,
   animate = true,
   className,
+  style,
   ...props
 }: SparklineProps) {
-  const id = useIdSafe()
   const [active, setActive] = React.useState<number | null>(null)
 
   const values = React.useMemo(() => data.filter(v => Number.isFinite(v)), [data])
@@ -67,27 +82,21 @@ export function Sparkline({
   const lo = min ?? (n ? Math.min(...values) : 0)
   const hi = max ?? (n ? Math.max(...values) : 1)
   const span = hi - lo
-  const innerW = Math.max(0, width - PAD * 2)
-  const innerH = Math.max(0, height - PAD * 2)
+  const padY = Math.min(PAD_BLOCK, height / 6)
+  const innerW = Math.max(0, width - PAD_START - PAD_END)
+  const innerH = Math.max(0, height - padY * 2)
   const stepX = n > 1 ? innerW / (n - 1) : 0
-  const xAt = (i: number) => r2(n > 1 ? PAD + i * stepX : PAD + innerW / 2)
+  const xAt = (i: number) => r2(n > 1 ? PAD_START + i * stepX : PAD_START + innerW)
   const yAt = (v: number) => {
-    if (span <= 0) return r2(PAD + innerH / 2)
+    if (span <= 0) return r2(padY + innerH / 2)
     const t = Math.min(1, Math.max(0, (v - lo) / span))
-    return r2(PAD + (1 - t) * innerH)
+    return r2(padY + (1 - t) * innerH)
   }
 
   let line = ""
-  let area = ""
-  if (n === 1) {
-    const y = yAt(values[0])
-    line = `M${r2(PAD)} ${y}H${r2(PAD + innerW)}`
-    area = `${line}V${r2(height - PAD)}H${r2(PAD)}Z`
-  } else if (n > 1) {
-    line = `M${xAt(0)} ${yAt(values[0])}`
-    for (let i = 1; i < n; i++) line += `H${xAt(i)}V${yAt(values[i])}`
-    area = `${line}V${r2(height - PAD)}H${xAt(0)}Z`
-  }
+  if (n === 1) line = `M${PAD_START} ${yAt(values[0])}H${r2(PAD_START + innerW)}`
+  else if (n > 1) line = values.map((value, i) => `${i ? "L" : "M"}${xAt(i)} ${yAt(value)}`).join("")
+  const area = line && `${line}V${height}H${PAD_START}Z`
 
   const shown = active !== null && active < n ? active : null
   const markIndex = shown ?? (n ? n - 1 : null)
@@ -103,7 +112,7 @@ export function Sparkline({
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width) return
     const x = ((e.clientX - rect.left) * width) / rect.width
-    scrub(n > 1 ? Math.round((x - PAD) / stepX) : 0)
+    scrub(n > 1 ? Math.round((x - PAD_START) / stepX) : 0)
   }
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
@@ -124,54 +133,33 @@ export function Sparkline({
     ? `min ${fmt(Math.min(...values))}, max ${fmt(Math.max(...values))}, latest ${fmt(values[n - 1])}`
     : "no data"
   const ariaLabel = label ? `${label}: ${summary}` : summary
-  const patternId = `${id}-dither`
 
-  return (
-    <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate ? "" : undefined}>
-      <style>{styles}</style>
+  return <>
+    <style href="wlkr-sparkline" precedence="default">{styles}</style>
+    <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate ? "" : undefined} style={{ "--wlkr-sparkline-width": `${width}px`, ...style } as React.CSSProperties}>
       <svg
         className="wlkr-sparkline-svg"
-        width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
         role="img"
         aria-label={ariaLabel}
         tabIndex={0}
-        shapeRendering="crispEdges"
         onPointerMove={onPointerMove}
         onPointerLeave={() => scrub(null)}
         onKeyDown={onKeyDown}
         onBlur={() => { if (shown !== null) scrub(null) }}
       >
-        {fill && n > 0 && (
-          <>
-            <defs>
-              <pattern id={patternId} width="4" height="4" patternUnits="userSpaceOnUse">
-                <rect className="wlkr-sparkline-dot" x="0" y="0" width="2" height="2" />
-                <rect className="wlkr-sparkline-dot" x="2" y="2" width="2" height="2" />
-              </pattern>
-            </defs>
-            <path className="wlkr-sparkline-area" d={area} fill={`url(#${patternId})`} />
-          </>
-        )}
-        {line && <path className="wlkr-sparkline-line" d={line} pathLength={1} vectorEffect="non-scaling-stroke" />}
-        {shown !== null && (
-          <line className="wlkr-sparkline-hair" x1={xAt(shown)} x2={xAt(shown)} y1={0} y2={height} vectorEffect="non-scaling-stroke" />
-        )}
-        {markIndex !== null && (
-          <rect
-            className={cn("wlkr-sparkline-mark", shown === null && "wlkr-sparkline-end")}
-            x={r2(xAt(markIndex) - 2)}
-            y={r2(yAt(values[markIndex]) - 2)}
-            width={4}
-            height={4}
-          />
-        )}
+        {fill && area && <path className="wlkr-sparkline-area" d={area} />}
+        {line && <path className="wlkr-sparkline-line" d={line} vectorEffect="non-scaling-stroke" />}
+        {shown !== null && <line className="wlkr-sparkline-hair" x1={xAt(shown)} x2={xAt(shown)} y1={0} y2={height} vectorEffect="non-scaling-stroke" />}
       </svg>
+      {markIndex !== null && <span
+        className="wlkr-sparkline-point"
+        data-end={shown === null ? "" : undefined}
+        aria-hidden="true"
+        style={{ left: `${(xAt(markIndex) / width) * 100}%`, top: yAt(values[markIndex]) }}
+      />}
     </span>
-  )
-}
-
-function useIdSafe() {
-  return React.useId().replace(/:/g, "")
+  </>
 }

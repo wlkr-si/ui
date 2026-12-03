@@ -1,10 +1,22 @@
 import * as React from "react"
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+export type StatTrend = {
+  direction: "up" | "down" | "flat"
+  value: React.ReactNode
+  /** Whether the change is good news. Defaults to success for up, danger for down and neutral for flat. */
+  tone?: "success" | "danger" | "neutral"
+}
 export type StatProps = Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
   value: React.ReactNode
   note?: React.ReactNode
+  trend?: StatTrend
+  /** A small mark beside the label that says what is being counted. */
+  icon?: React.ReactNode
+  /** A small chart, such as a Sparkline, across the foot of the tile. */
+  chart?: React.ReactNode
 }
 export type StatsProps = React.ComponentProps<"div">
 
@@ -17,11 +29,25 @@ const styles = `
   font-family: inherit; overflow-wrap: anywhere;
 }
 .wlkr-stat-label { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; }
+.wlkr-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wlkr-space-2); }
+.wlkr-stat-head > .wlkr-stat-label { min-width: 0; }
+.wlkr-stat-icon { display: inline-grid; flex: none; color: var(--wlkr-content-secondary); }
+.wlkr-stat-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); margin-block: var(--wlkr-space-0_5); }
 .wlkr-stat-value {
   margin: 0; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-2xl);
   font-weight: var(--wlkr-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.1;
 }
 .wlkr-stat-note { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-xs); line-height: 1.5; }
+.wlkr-stat-trend {
+  position: relative; display: flex; align-self: flex-start; align-items: center; gap: var(--wlkr-space-0_5); max-width: 100%; margin: 0; color: var(--wlkr-content-secondary);
+  font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); font-variant-numeric: tabular-nums; line-height: 1.5;
+}
+.wlkr-stat-trend[data-tone=success] { color: var(--wlkr-success); }
+.wlkr-stat-trend[data-tone=danger] { color: var(--wlkr-danger); }
+.wlkr-stat-trend svg { flex: none; width: var(--wlkr-control-icon-xs); height: var(--wlkr-control-icon-xs); }
+.wlkr-stat-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wlkr-stat-chart { min-width: 0; margin-top: auto; padding-top: var(--wlkr-space-1_5); }
+.wlkr-stat .wlkr-stat-chart > * { display: block; width: 100%; }
 .wlkr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; gap: var(--wlkr-space-2); margin: 0; }
 .wlkr-stat:focus-visible, .wlkr-stats:focus-visible {
   outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
@@ -31,13 +57,31 @@ const styles = `
 }
 `
 
-export function Stat({ label, value, note, className, ...props }: StatProps) {
+const trends = {
+  up: { Icon: ArrowUp, name: "Up", tone: "success" },
+  down: { Icon: ArrowDown, name: "Down", tone: "danger" },
+  flat: { Icon: ArrowRight, name: "No change", tone: "neutral" },
+} as const
+
+function Trend({ direction, value, tone }: StatTrend) {
+  const { Icon, name, tone: usual } = trends[direction]
+  return <p className="wlkr-stat-trend" data-tone={tone ?? usual}>
+    <Icon aria-hidden="true" />
+    <span className="wlkr-stat-sr">{name} </span>
+    <span>{value}</span>
+  </p>
+}
+
+export function Stat({ label, value, note, trend, icon, chart, className, ...props }: StatProps) {
+  const name = <p className="wlkr-stat-label">{label}</p>
   return <>
     <style href="wlkr-stat" precedence="default">{styles}</style>
     <div {...props} className={cn("wlkr-stat", className)}>
-      <p className="wlkr-stat-label">{label}</p>
+      {icon != null ? <div className="wlkr-stat-head">{name}<span className="wlkr-stat-icon" aria-hidden="true">{icon}</span></div> : name}
       <p className="wlkr-stat-value">{value}</p>
+      {trend && <Trend {...trend} />}
       {note != null && <p className="wlkr-stat-note">{note}</p>}
+      {chart != null && <div className="wlkr-stat-chart">{chart}</div>}
     </div>
   </>
 }

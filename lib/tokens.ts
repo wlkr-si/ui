@@ -49,6 +49,7 @@ export const colour: Group[] = [
     { name: "surface-sunken", value: { light: c("gray", "50"), dark: c("gray", "950") }, role: "Wells, code blocks and preview stages set into the page." },
     { name: "surface-raised", value: { light: c("gray", "0"), dark: c("gray", "950") }, role: "Cards and panels that sit on the page." },
     { name: "surface-overlay", value: { light: c("gray", "0"), dark: c("gray", "925") }, role: "Menus, popovers and dialogs floating above everything." },
+    { name: "surface-scrim", value: { light: mix("gray-1000", 32), dark: mix("gray-1000", 64) }, role: "The veil over the page behind a dialog or a sheet." },
   ] },
   { id: "content", title: "Content", description: "Text and icons, by importance.", tokens: [
     { name: "content-primary", value: { light: c("gray", "1000"), dark: c("gray", "25") }, role: "Headings, body text, labels and icons." },
@@ -84,6 +85,63 @@ export const colour: Group[] = [
   ] },
 ]
 
+/* ---------- Charts ---------- */
+
+const themed = (name: string, light: string, dark: string, role: string): Token => ({ name, value: { light, dark }, role })
+
+/** Series colours start from the Bach Bench lab hues, re-stepped per theme. The first six separate in every pair,
+ *  including for red-green colour blindness, and all eight separate from their neighbours. Assign them in order. */
+export const chartSeries: Token[] = [
+  themed("chart-1", "#0c5dd6", "#5e9afd", "First series."),
+  themed("chart-2", "#ef6734", "#fd6325", "Second series."),
+  themed("chart-3", "#00a68f", "#16b687", "Third series."),
+  themed("chart-4", "#932273", "#ae2d89", "Fourth series."),
+  themed("chart-5", "#8c5500", "#8c5601", "Fifth series."),
+  themed("chart-6", "#9183f9", "#514bd2", "Sixth series."),
+  themed("chart-7", "#942346", "#d57d8f", "Seventh series. Label it directly as well."),
+  themed("chart-8", "#469a35", "#287716", "Eighth series. Label it directly as well."),
+]
+
+export const chartColour: Group = { id: "chart", title: "Chart", description: "Data marks and the frame around them.", tokens: [
+  ...chartSeries,
+  { name: "chart-grid", value: { light: c("gray", "150"), dark: c("gray", "900") }, role: "Grid lines behind the data." },
+  { name: "chart-axis", value: { light: c("gray", "300"), dark: c("gray", "800") }, role: "The baseline, axis lines and ticks." },
+  { name: "chart-axis-text", value: { light: c("gray", "600"), dark: c("gray", "400") }, role: "Tick values and axis titles." },
+  { name: "chart-positive", value: { light: c("green", "700"), dark: c("green", "400") }, role: "A trend that is good news." },
+  { name: "chart-negative", value: { light: c("red", "700"), dark: c("red", "300") }, role: "A trend that is bad news." },
+] }
+
+export const chartSize: Token[] = [
+  { name: "chart-line-width", value: "1.75px", role: "Data lines." },
+  { name: "chart-rule-width", value: "1px", role: "Grid lines, axis lines and ticks." },
+  { name: "chart-ring-width", value: "2px", role: "The surface-coloured gap around points and between touching marks." },
+  { name: "chart-point-size", value: "8px", role: "The diameter of a point on a line." },
+  { name: "chart-bar-radius", value: "4px", role: "The rounded data end of a bar. The baseline end stays square." },
+]
+
+/* ---------- Layout ---------- */
+
+export const layoutSize: Token[] = [
+  { name: "layout-header-h", value: "56px", role: "The app header." },
+  { name: "layout-rail-w", value: "56px", role: "The icon rail." },
+  { name: "layout-sidebar-w", value: "192px", role: "The sidebar navigation." },
+  { name: "layout-panel-w", value: "288px", role: "The side panel." },
+  { name: "layout-statusbar-h", value: "36px", role: "The status bar." },
+  { name: "layout-gutter", value: "20px", role: "Padding around page content and between its blocks." },
+  { name: "layout-gutter-sm", value: "16px", role: "The gutter once the rail has given way." },
+]
+
+/** Screen widths, in pixels, at which a frame sheds a region: at this width and below, that region gives way.
+ *  Media and container queries cannot read CSS variables, so components write the number; the token lint checks it. */
+export const breakpoints = { panel: 1100, sidebar: 900, rail: 640 }
+
+export const layout: Token[] = [
+  ...layoutSize,
+  { name: "layout-break-panel", value: `${breakpoints.panel}px`, role: "The side panel moves below the content." },
+  { name: "layout-break-sidebar", value: `${breakpoints.sidebar}px`, role: "The sidebar goes into a drawer." },
+  { name: "layout-break-rail", value: `${breakpoints.rail}px`, role: "The rail goes into the same drawer." },
+]
+
 /* ---------- Scales ---------- */
 
 export const space: Token[] = [
@@ -95,8 +153,8 @@ export const radius: Token[] = [
   { name: "radius-xs", value: "4px", role: "Tags and tiny marks." },
   { name: "radius-sm", value: "5px", role: "Extra small controls." },
   { name: "radius-md", value: "6px", role: "Every control: buttons, inputs, selects, tabs." },
-  { name: "radius-lg", value: "8px", role: "Menus, popovers and tooltips." },
-  { name: "radius-xl", value: "12px", role: "Cards, panels, dialogs and preview frames." },
+  { name: "radius-lg", value: "8px", role: "Menus, popovers, tooltips and dialogs." },
+  { name: "radius-xl", value: "12px", role: "Cards, panels and preview frames." },
   { name: "radius-full", value: "999px", role: "Pills, chips, avatars and round icon buttons." },
 ]
 
@@ -132,16 +190,16 @@ export const control: Token[] = [
 
 export const elevation: Token[] = [
   { name: "shadow-raised", value: { light: "0 1px 2px rgb(0 0 0 / 5%)", dark: "0 1px 2px rgb(0 0 0 / 40%)" }, role: "Cards that lift slightly off the page." },
-  { name: "shadow-overlay", value: { light: "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)", dark: "0 16px 40px rgb(0 0 0 / 55%)" }, role: "Menus, popovers and tooltips." },
-  { name: "shadow-dialog", value: { light: "0 24px 64px rgb(0 0 0 / 14%)", dark: "0 24px 64px rgb(0 0 0 / 65%)" }, role: "Dialogs and sheets." },
+  { name: "shadow-overlay", value: { light: "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)", dark: "0 16px 40px rgb(0 0 0 / 55%)" }, role: "Menus, popovers, tooltips, dialogs and sheets." },
+  { name: "shadow-dialog", value: { light: "0 24px 64px rgb(0 0 0 / 14%)", dark: "0 24px 64px rgb(0 0 0 / 65%)" }, role: "Deeper than an overlay. Dialogs use shadow-overlay." },
   { name: "z-raised", value: "10" }, { name: "z-sticky", value: "20" }, { name: "z-overlay", value: "30" }, { name: "z-modal", value: "40" }, { name: "z-toast", value: "50" },
 ]
 
 export const motion: Token[] = [
   { name: "duration-instant", value: "90ms", role: "Colour changes and stepped ticks." },
   { name: "duration-fast", value: "120ms", role: "Hover, press and focus." },
-  { name: "duration-base", value: "180ms", role: "Menus, popovers and small reveals." },
-  { name: "duration-slow", value: "260ms", role: "Panels, dialogs and the leading edge of liquid motion." },
+  { name: "duration-base", value: "180ms", role: "Menus, popovers, dialogs, sheets and small reveals." },
+  { name: "duration-slow", value: "260ms", role: "Panels and the leading edge of liquid motion." },
   { name: "duration-slower", value: "460ms", role: "The trailing edge of liquid motion." },
   { name: "ease-out", value: "cubic-bezier(.23, 1, .32, 1)", role: "Things arriving or responding: the default." },
   { name: "ease-in-out", value: "cubic-bezier(.5, 0, .2, 1)", role: "Things moving from one place to another." },
@@ -150,7 +208,7 @@ export const motion: Token[] = [
 
 /** Everything with a single value, for the generator. */
 export const flat: Token[] = [
-  ...space, ...radius, ...type, ...control, ...elevation, ...motion,
+  ...space, ...radius, ...type, ...control, ...elevation, ...motion, ...chartSize, ...layout,
   { name: "spectrum", value: spectrum },
   { name: "color-scheme", value: { light: "light", dark: "dark" }, role: "The browser theme for native controls and pickers." },
 ]
@@ -167,4 +225,5 @@ export const shadcnAliases: Record<string, string> = {
   destructive: "danger", border: "border-default", input: "border-default", ring: "focus-ring",
   brand: "brand", "brand-foreground": "brand-ink", success: "success", warning: "warning",
   "control-surface": "surface-sunken",
+  "chart-1": "chart-1", "chart-2": "chart-2", "chart-3": "chart-3", "chart-4": "chart-4", "chart-5": "chart-5",
 }

@@ -64,6 +64,12 @@ export const meta: ComponentMeta = {
           description: "Semibold heading in the text-md size."
         },
         {
+          name: "as",
+          type: '"h2" | "h3" | "h4"',
+          default: '"h3"',
+          description: "The heading level that fits the page's outline."
+        },
+        {
           name: "Native props and ref",
           type: "React.ComponentProps<\"h3\">",
           description: "Native h3 props and ref pass through. className is merged on the root."

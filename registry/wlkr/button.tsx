@@ -107,8 +107,12 @@ export function Button({ variant = "default", size = "default", glow = false, lo
   const blocked = disabled || loading
   const content = (label: React.ReactNode) => <><span className="wlkr-button-label">{label}</span>{loading && <span className="wlkr-button-spinner" aria-hidden="true" />}</>
   const Comp = asChild ? Slot.Root : "button"
-  // Slot takes exactly one element; its own children become the label.
-  const child = asChild ? React.Children.only(children) as React.ReactElement<{ children?: React.ReactNode }> : null
+  // Server-rendered children can arrive as lazy nodes. Traversing resolves them
+  // before Children.only validates the element that Slot will receive.
+  const resolved = asChild && !React.isValidElement(children) ? React.Children.toArray(children) : null
+  const child = asChild
+    ? React.Children.only(resolved?.length === 1 ? resolved[0] : children) as React.ReactElement<{ children?: React.ReactNode }>
+    : null
   return <>
     <style href="wlkr-button" precedence="default">{styles}</style>
     <Comp {...props} type={asChild ? undefined : type} disabled={asChild ? undefined : blocked} aria-disabled={blocked || props["aria-disabled"] || undefined} aria-busy={loading || props["aria-busy"] || undefined} tabIndex={asChild && blocked ? -1 : props.tabIndex} data-variant={variant} data-size={size} data-glow={glow || undefined} data-loading={loading || undefined} className={cn("wlkr-button", className)} onClickCapture={event => {

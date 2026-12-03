@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "title": "Avatar",
+  "author": "WLKR Labs",
+  "description": "A circular avatar with image loading, initials fallback, four control sizes and an overlapping group.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/avatar.tsx",
+      "content": "\"use client\"\n\nimport type * as React from \"react\"\nimport { Avatar as AvatarPrimitive } from \"radix-ui\"\nimport { cn } from \"@/lib/utils\"\n\nexport type AvatarSize = \"xs\" | \"sm\" | \"default\" | \"lg\"\n\nexport type AvatarProps = Omit<React.ComponentProps<\"span\">, \"children\" | \"role\"> & {\n  name: string\n  src?: string\n  initials?: string\n  size?: AvatarSize\n}\n\nconst styles = `\n.wlkr-avatar {\n  --wlkr-avatar-size: var(--wlkr-control-h-md);\n  --wlkr-avatar-text: var(--wlkr-control-text-md);\n  box-sizing: border-box; display: inline-grid; flex: none; place-items: center;\n  inline-size: var(--wlkr-avatar-size); block-size: var(--wlkr-avatar-size); overflow: hidden;\n  border: var(--wlkr-control-border) solid var(--wlkr-border-subtle); border-radius: var(--wlkr-radius-full);\n  background: var(--wlkr-fill-secondary); color: var(--wlkr-content-primary); vertical-align: middle;\n  font-family: inherit; font-size: var(--wlkr-avatar-text); font-weight: var(--wlkr-weight-medium); line-height: 1;\n}\n.wlkr-avatar[data-size=xs] { --wlkr-avatar-size: var(--wlkr-control-h-xs); --wlkr-avatar-text: var(--wlkr-control-text-xs); }\n.wlkr-avatar[data-size=sm] { --wlkr-avatar-size: var(--wlkr-control-h-sm); --wlkr-avatar-text: var(--wlkr-control-text-sm); }\n.wlkr-avatar[data-size=lg] { --wlkr-avatar-size: var(--wlkr-control-h-lg); --wlkr-avatar-text: var(--wlkr-control-text-lg); }\n.wlkr-avatar-image { display: block; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; object-fit: cover; }\n.wlkr-avatar-group { display: inline-flex; flex-wrap: wrap; align-items: center; isolation: isolate; }\n.wlkr-avatar-group > .wlkr-avatar { box-shadow: 0 0 0 var(--wlkr-space-0_5) var(--wlkr-surface-raised); }\n.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar { margin-inline-start: calc(var(--wlkr-space-1) * -1); }\n.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar:is([data-size=xs], [data-size=sm]) { margin-inline-start: calc(var(--wlkr-space-0_5) * -1); }\n`\n\nfunction initialsFor(name: string) {\n  const words = name.trim().split(/\\s+/)\n  const first = Array.from(words[0])[0] ?? \"\"\n  const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : \"\"\n  return `${first}${last}`.toLocaleUpperCase()\n}\n\nexport function Avatar({ name, src, initials = initialsFor(name), size = \"default\", className, ...props }: AvatarProps) {\n  const decorative = name.trim() === \"\"\n  return <>\n    <style href=\"wlkr-avatar\" precedence=\"default\">{styles}</style>\n    <AvatarPrimitive.Root\n      {...props}\n      className={cn(\"wlkr-avatar\", className)}\n      data-size={size}\n      role={decorative ? undefined : \"img\"}\n      aria-label={decorative ? undefined : name}\n      aria-hidden={decorative || props[\"aria-hidden\"]}\n    >\n      {src && <AvatarPrimitive.Image className=\"wlkr-avatar-image\" src={src} alt=\"\" />}\n      <AvatarPrimitive.Fallback aria-hidden=\"true\">{initials}</AvatarPrimitive.Fallback>\n    </AvatarPrimitive.Root>\n  </>\n}\n\nexport function AvatarGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div {...props} role=\"group\" className={cn(\"wlkr-avatar-group\", className)} />\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/avatar.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

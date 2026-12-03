@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table",
+  "title": "Table",
+  "author": "WLKR Labs",
+  "description": "A native HTML table with headers, numeric alignment, totals and horizontal scrolling.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/table.tsx",
+      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type TableProps = React.ComponentProps<\"table\"> & { scrollLabel?: string }\nexport type TableHeadProps = React.ComponentProps<\"th\"> & { numeric?: boolean }\nexport type TableCellProps = React.ComponentProps<\"td\"> & { numeric?: boolean }\n\nconst styles = `\n.wlkr-table-scroll { box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0; overflow-x: auto; }\n.wlkr-table-scroll:focus-visible {\n  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);\n}\n.wlkr-table {\n  inline-size: 100%; border-collapse: collapse; color: var(--wlkr-content-primary);\n  font-family: inherit; font-size: var(--wlkr-control-text-md); line-height: 1.4;\n}\n.wlkr-table :is(th, td) {\n  box-sizing: border-box; block-size: var(--wlkr-control-h-md);\n  padding: var(--wlkr-space-1) var(--wlkr-control-px-md);\n  text-align: start; vertical-align: middle;\n}\n.wlkr-table thead { border-block-end: var(--wlkr-control-border) solid var(--wlkr-border-subtle); }\n.wlkr-table tbody tr + tr, .wlkr-table tfoot {\n  border-block-start: var(--wlkr-control-border) solid var(--wlkr-border-subtle);\n}\n.wlkr-table th { font-weight: var(--wlkr-weight-medium); }\n.wlkr-table thead th { color: var(--wlkr-content-secondary); }\n.wlkr-table tfoot { background: var(--wlkr-fill-subtle); }\n.wlkr-table [data-numeric] { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }\n.wlkr-table caption {\n  padding: var(--wlkr-space-2) var(--wlkr-control-px-md); color: var(--wlkr-content-secondary);\n  font-size: var(--wlkr-text-xs); text-align: start; caption-side: bottom;\n}\n`\n\nexport function Table({ className, scrollLabel, ...props }: TableProps) {\n  return <>\n    <style href=\"wlkr-table\" precedence=\"default\">{styles}</style>\n    <div className=\"wlkr-table-scroll\" tabIndex={scrollLabel ? 0 : undefined} role={scrollLabel ? \"region\" : undefined} aria-label={scrollLabel}>\n      <table {...props} className={cn(\"wlkr-table\", className)} />\n    </div>\n  </>\n}\n\nexport function TableHeader(props: React.ComponentProps<\"thead\">) { return <thead {...props} /> }\nexport function TableBody(props: React.ComponentProps<\"tbody\">) { return <tbody {...props} /> }\nexport function TableFooter(props: React.ComponentProps<\"tfoot\">) { return <tfoot {...props} /> }\nexport function TableRow(props: React.ComponentProps<\"tr\">) { return <tr {...props} /> }\nexport function TableCaption(props: React.ComponentProps<\"caption\">) { return <caption {...props} /> }\nexport function TableHead({ numeric, scope = \"col\", ...props }: TableHeadProps) { return <th {...props} scope={scope} data-numeric={numeric || undefined} /> }\nexport function TableCell({ numeric, ...props }: TableCellProps) { return <td {...props} data-numeric={numeric || undefined} /> }\n",
+      "type": "registry:component",
+      "target": "components/wlkr/table.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

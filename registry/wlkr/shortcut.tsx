@@ -17,17 +17,34 @@ export type ShortcutProps = Omit<React.ComponentProps<"kbd">, "children"> & {
 }
 
 const styles = `
-.wlkr-shortcut{display:inline-flex;align-items:flex-start;gap:4px;height:24px;vertical-align:middle;font:inherit;font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted-foreground,#696969)}
-.wlkr-shortcut[data-size=sm]{height:20px;gap:3px;font-size:11px}
-.wlkr-shortcut-key{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;min-width:24px;padding:0 5px;font:inherit;color:inherit;background:var(--background,#fff);border:1px solid var(--border,#dedede);border-radius:2px;white-space:nowrap;transition:transform 70ms cubic-bezier(.2,.7,.2,1),color 70ms ease,background-color 160ms ease,border-color 160ms ease}
-.wlkr-shortcut[data-size=sm] .wlkr-shortcut-key{height:18px;min-width:20px;padding:0 4px}
-.wlkr-shortcut-key::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-3px;height:2px;background:var(--border,#dedede);border-radius:0 0 2px 2px;transform-origin:top;transition:transform 70ms cubic-bezier(.2,.7,.2,1),background-color 160ms ease}
-.wlkr-shortcut-key[data-pressed=true]{transform:translateY(2px);color:var(--foreground,currentColor)}
-.wlkr-shortcut-key[data-pressed=true]::after{transform:scaleY(0)}
-.wlkr-shortcut[data-triggered=true] .wlkr-shortcut-key{background:var(--brand,#33f282);border-color:var(--brand,#33f282);color:var(--brand-foreground,#010101);transition-duration:70ms}
-.wlkr-shortcut[data-triggered=true] .wlkr-shortcut-key::after{background:var(--brand,#33f282)}
-.wlkr-shortcut-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.wlkr-shortcut-key,.wlkr-shortcut-key::after{transition:none}.wlkr-shortcut-key[data-pressed=true]{transform:none}.wlkr-shortcut-key[data-pressed=true]::after{transform:none}}
+.wlkr-shortcut {
+  --wlkr-shortcut-key: var(--wlkr-space-5);
+  --wlkr-shortcut-text: var(--wlkr-text-xs);
+  display: inline-flex; flex: none; align-items: center; gap: var(--wlkr-space-0_5); margin: 0; vertical-align: middle;
+  font-family: inherit; font-size: var(--wlkr-shortcut-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.wlkr-shortcut[data-size=sm] { --wlkr-shortcut-key: var(--wlkr-space-4); --wlkr-shortcut-text: var(--wlkr-text-2xs); }
+.wlkr-shortcut[hidden] { display: none; }
+.wlkr-shortcut-key {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  height: var(--wlkr-shortcut-key); min-width: var(--wlkr-shortcut-key); padding: 0 var(--wlkr-space-1);
+  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-xs);
+  background: var(--wlkr-surface-raised); color: var(--wlkr-content-secondary);
+  font: inherit; white-space: nowrap;
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), border-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
+}
+.wlkr-shortcut-key[data-pressed=true] {
+  border-color: var(--wlkr-border-strong); color: var(--wlkr-content-primary);
+  background: color-mix(in srgb, var(--wlkr-surface-raised), var(--wlkr-content-primary) 11%);
+  transform: scale(var(--wlkr-press-scale));
+}
+.wlkr-shortcut[data-triggered=true] .wlkr-shortcut-key { border-color: var(--wlkr-brand); background: var(--wlkr-brand); color: var(--wlkr-brand-ink); }
+.wlkr-shortcut-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .wlkr-shortcut-key { transition: none; }
+  .wlkr-shortcut-key[data-pressed=true] { transform: none; }
+}
 `
 
 const modifierKeys: Record<string, string> = { meta: "Meta", ctrl: "Control", alt: "Alt", shift: "Shift" }
@@ -140,9 +157,9 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
     }
   }, [tokens, disabled, allowInInputs, hasTrigger, cancelDefault])
 
-  return (
-    <kbd className={cn("wlkr-shortcut", className)} data-size={size === "sm" ? "sm" : "md"} data-triggered={!disabled && triggered} {...props}>
-      <style>{styles}</style>
+  return <>
+    <style href="wlkr-shortcut" precedence="default">{styles}</style>
+    <kbd {...props} className={cn("wlkr-shortcut", className)} data-size={size === "sm" ? "sm" : "md"} data-triggered={!disabled && triggered}>
       {tokens.map((token, index) => {
         const [glyph, name] = label(token, apple)
         return <React.Fragment key={token}>
@@ -153,5 +170,5 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
         </React.Fragment>
       })}
     </kbd>
-  )
+  </>
 }

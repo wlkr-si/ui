@@ -17,6 +17,13 @@ export const meta: ComponentMeta = {
 
 // Without onTrigger it is a live hint only.
 <Shortcut keys="shift+?" size="sm" />`,
+  examples: [
+    { id: "default", title: "Default", description: "The 20px keycaps. Place them beside the action they stand for." },
+    { id: "sm", title: "Small", description: "The 16px keycaps, for inside buttons, menu rows and small fields." },
+    { id: "combinations", title: "Combinations", description: "Join keys with `+`. Symbols follow the platform, and `mod` is ⌘ on Apple devices and Ctrl elsewhere." },
+    { id: "trigger", title: "With an action", description: "Give `onTrigger` and the combination runs it. The caps turn brand green when it lands. Try ⌘ or Ctrl with Enter." },
+    { id: "disabled", title: "Disabled", description: "Pass `disabled` with the control it belongs to, so the caps stop listening." },
+  ],
   api: [{
     props: [
       { name: "keys", type: "string", description: "A combination such as \"mod+k\", \"shift+?\" or \"escape\". Mod is ⌘ on Apple platforms and Ctrl elsewhere. Up to eight keys." },
@@ -24,7 +31,7 @@ export const meta: ComponentMeta = {
       { name: "preventDefault", type: "boolean", default: "true with onTrigger", description: "Cancels the browser’s own action for the combination." },
       { name: "allowInInputs", type: "boolean", default: "false", description: "Also fire while typing in a field. Combinations with mod, ctrl or alt always fire." },
       { name: "disabled", type: "boolean", default: "false", description: "Stops listening and pressing." },
-      { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "20 px or 24 px keycaps." },
+      { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "16 or 20px keycaps." },
       { name: "className", type: "string", description: "Merged onto the root." },
       { name: "...props", type: "React.ComponentProps<\"kbd\">", description: "Other kbd props are passed through." },
     ],
@@ -36,5 +43,7 @@ export const meta: ComponentMeta = {
     "Symbol caps carry a hidden name, so ⌘K reads as “Command K”.",
     "The gallery’s own search hotkey uses this component.",
   ],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  system: true,
   related: ["hold-action", "filter-list"],
 }

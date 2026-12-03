@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "title": "Textarea",
+  "author": "WLKR Labs",
+  "description": "A native multiline field with four sizes, vertical resizing and an invalid state.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/textarea.tsx",
+      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type TextareaSize = \"xs\" | \"sm\" | \"default\" | \"lg\"\n\nexport type TextareaProps = React.ComponentProps<\"textarea\"> & {\n  size?: TextareaSize\n}\n\nconst styles = `\n.wlkr-textarea {\n  --wlkr-textarea-h: var(--wlkr-control-h-md);\n  --wlkr-textarea-px: var(--wlkr-control-px-md);\n  --wlkr-textarea-text: var(--wlkr-control-text-md);\n  --wlkr-textarea-line: calc(var(--wlkr-textarea-text) * 1.5);\n  box-sizing: border-box; display: block; min-width: 0; max-width: 100%;\n  min-height: var(--wlkr-textarea-h); padding-inline: var(--wlkr-textarea-px);\n  padding-block: calc((var(--wlkr-textarea-h) - var(--wlkr-textarea-line)) / 2 - var(--wlkr-control-border));\n  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md);\n  background: transparent; color: var(--wlkr-content-primary); color-scheme: var(--wlkr-color-scheme); resize: vertical;\n  font-family: inherit; font-size: var(--wlkr-textarea-text); font-weight: var(--wlkr-weight-medium); line-height: var(--wlkr-textarea-line);\n  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);\n}\n.wlkr-textarea[data-size=xs] {\n  --wlkr-textarea-h: var(--wlkr-control-h-xs); --wlkr-textarea-px: var(--wlkr-control-px-xs);\n  --wlkr-textarea-text: var(--wlkr-control-text-xs); border-radius: var(--wlkr-radius-sm);\n}\n.wlkr-textarea[data-size=sm] {\n  --wlkr-textarea-h: var(--wlkr-control-h-sm); --wlkr-textarea-px: var(--wlkr-control-px-sm);\n  --wlkr-textarea-text: var(--wlkr-control-text-sm);\n}\n.wlkr-textarea[data-size=lg] {\n  --wlkr-textarea-h: var(--wlkr-control-h-lg); --wlkr-textarea-px: var(--wlkr-control-px-lg);\n  --wlkr-textarea-text: var(--wlkr-control-text-lg);\n}\n.wlkr-textarea::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }\n.wlkr-textarea:focus {\n  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);\n}\n.wlkr-textarea:disabled { opacity: var(--wlkr-disabled-opacity); }\n@media (hover: hover) and (pointer: fine) {\n  .wlkr-textarea:where(:enabled:hover) { border-color: var(--wlkr-border-strong); }\n}\n.wlkr-textarea:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling]) { border-color: var(--wlkr-danger); }\n@media (prefers-reduced-motion: reduce) {\n  .wlkr-textarea { transition: none; }\n}\n`\n\nexport function Textarea({ size = \"default\", rows = 3, className, ...props }: TextareaProps) {\n  return <>\n    <style href=\"wlkr-textarea\" precedence=\"default\">{styles}</style>\n    <textarea {...props} rows={rows} data-size={size} className={cn(\"wlkr-textarea\", className)} />\n  </>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/textarea.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

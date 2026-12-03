@@ -6,15 +6,26 @@ import { SegmentedDemo } from "@/components/demos/segmented-demo"
 import { SelectDemo } from "@/components/demos/select-demo"
 import { InputDemo } from "@/components/demos/input-demo"
 import { ComboboxDemo } from "@/components/demos/combobox-demo"
+import { CheckboxDemo } from "@/components/demos/checkbox-demo"
 import { ChipDemo } from "@/components/demos/chip-demo"
 import { MenuDemo } from "@/components/demos/menu-demo"
+import { RadioGroupDemo } from "@/components/demos/radio-group-demo"
 import { CardDemo } from "@/components/demos/card-demo"
+import { SwitchDemo } from "@/components/demos/switch-demo"
 import { StatDemo } from "@/components/demos/stat-demo"
+import { TextareaDemo } from "@/components/demos/textarea-demo"
+import { FieldDemo } from "@/components/demos/field-demo"
+import { DialogDemo } from "@/components/demos/dialog-demo"
+import { PopoverDemo } from "@/components/demos/popover-demo"
+import { TooltipDemo } from "@/components/demos/tooltip-demo"
+import { SheetDemo } from "@/components/demos/sheet-demo"
+import { SeparatorDemo } from "@/components/demos/separator-demo"
 import { CopyCommandDemo } from "@/components/demos/copy-command-demo"
 import { AsyncActionDemo } from "@/components/demos/async-action-demo"
 import { HoldActionDemo } from "@/components/demos/hold-action-demo"
 import { ShortcutDemo } from "@/components/demos/shortcut-demo"
 import { GithubStarDemo } from "@/components/demos/github-star-demo"
+import { ActionListDemo } from "@/components/demos/action-list-demo"
 import { PixelButtonDemo } from "@/components/demos/pixel-button-demo"
 import { FilterListDemo } from "@/components/demos/filter-list-demo"
 import { ScrubInputDemo } from "@/components/demos/scrub-input-demo"
@@ -30,7 +41,14 @@ import { TagInputDemo } from "@/components/demos/tag-input-demo"
 import { LiquidTabsDemo } from "@/components/demos/liquid-tabs-demo"
 import { IndexRowDemo } from "@/components/demos/index-row-demo"
 import { TextLinkDemo } from "@/components/demos/text-link-demo"
+import { AppShellDemo } from "@/components/demos/app-shell-demo"
 import { DockDemo } from "@/components/demos/dock-demo"
+import { AppHeaderDemo } from "@/components/demos/app-header-demo"
+import { NavRailDemo } from "@/components/demos/nav-rail-demo"
+import { SidebarDemo } from "@/components/demos/sidebar-demo"
+import { SidePanelDemo } from "@/components/demos/side-panel-demo"
+import { StatusBarDemo } from "@/components/demos/status-bar-demo"
+import { PageLayoutDemo } from "@/components/demos/page-layout-demo"
 import { ScrollSpyDemo } from "@/components/demos/scroll-spy-demo"
 import { StepsDemo } from "@/components/demos/steps-demo"
 import { PagerDemo } from "@/components/demos/pager-demo"
@@ -39,6 +57,7 @@ import { ScrollProgressDemo } from "@/components/demos/scroll-progress-demo"
 import { CommandMenuDemo } from "@/components/demos/command-menu-demo"
 import { CrumbsDemo } from "@/components/demos/crumbs-demo"
 import { PopMenuDemo } from "@/components/demos/pop-menu-demo"
+import { TabsDemo } from "@/components/demos/tabs-demo"
 import { PixelProgressDemo } from "@/components/demos/pixel-progress-demo"
 import { WlkrLoaderDemo } from "@/components/demos/wlkr-loader-demo"
 import { ToasterDemo } from "@/components/demos/toaster-demo"
@@ -48,6 +67,8 @@ import { ShimmerTextDemo } from "@/components/demos/shimmer-text-demo"
 import { DitherDialogDemo } from "@/components/demos/dither-dialog-demo"
 import { HintDemo } from "@/components/demos/hint-demo"
 import { PixelSpinnerDemo } from "@/components/demos/pixel-spinner-demo"
+import { ProgressDemo } from "@/components/demos/progress-demo"
+import { SkeletonDemo } from "@/components/demos/skeleton-demo"
 import { RollingNumberDemo } from "@/components/demos/rolling-number-demo"
 import { DotMatrixDemo } from "@/components/demos/dot-matrix-demo"
 import { CountdownDemo } from "@/components/demos/countdown-demo"
@@ -55,9 +76,17 @@ import { PixelBarsDemo } from "@/components/demos/pixel-bars-demo"
 import { HeatGridDemo } from "@/components/demos/heat-grid-demo"
 import { PixelAvatarDemo } from "@/components/demos/pixel-avatar-demo"
 import { SecretFieldDemo } from "@/components/demos/secret-field-demo"
+import { BadgeDemo } from "@/components/demos/badge-demo"
+import { ChartCardDemo } from "@/components/demos/chart-card-demo"
+import { ChartLegendDemo } from "@/components/demos/chart-legend-demo"
+import { ChecklistDemo } from "@/components/demos/checklist-demo"
 import { DiffViewDemo } from "@/components/demos/diff-view-demo"
+import { FeedDemo } from "@/components/demos/feed-demo"
+import { LineChartDemo } from "@/components/demos/line-chart-demo"
+import { RankedBarsDemo } from "@/components/demos/ranked-bars-demo"
 import { RingMeterDemo } from "@/components/demos/ring-meter-demo"
 import { SparklineDemo } from "@/components/demos/sparkline-demo"
+import { TableDemo } from "@/components/demos/table-demo"
 import { PageIntroDemo } from "@/components/demos/page-intro-demo"
 import { DecodeTextDemo } from "@/components/demos/decode-text-demo"
 import { TypewriterDemo } from "@/components/demos/typewriter-demo"
@@ -70,6 +99,7 @@ import { PixelObjectDemo } from "@/components/demos/pixel-object-demo"
 import { PixelImageDemo } from "@/components/demos/pixel-image-demo"
 import { CompareDemo } from "@/components/demos/compare-demo"
 import { PixelWaveDemo } from "@/components/demos/pixel-wave-demo"
+import { AvatarDemo } from "@/components/demos/avatar-demo"
 import { DotFieldDemo } from "@/components/demos/dot-field-demo"
 import { DitherFieldDemo } from "@/components/demos/dither-field-demo"
 import { PixelTrailDemo } from "@/components/demos/pixel-trail-demo"
@@ -90,15 +120,26 @@ export const demos: Record<string, ComponentType> = {
   "select": SelectDemo,
   "input": InputDemo,
   "combobox": ComboboxDemo,
+  "checkbox": CheckboxDemo,
   "chip": ChipDemo,
   "menu": MenuDemo,
+  "radio-group": RadioGroupDemo,
   "card": CardDemo,
+  "switch": SwitchDemo,
   "stat": StatDemo,
+  "textarea": TextareaDemo,
+  "field": FieldDemo,
+  "dialog": DialogDemo,
+  "popover": PopoverDemo,
+  "tooltip": TooltipDemo,
+  "sheet": SheetDemo,
+  "separator": SeparatorDemo,
   "copy-command": CopyCommandDemo,
   "async-action": AsyncActionDemo,
   "hold-action": HoldActionDemo,
   "shortcut": ShortcutDemo,
   "github-star": GithubStarDemo,
+  "action-list": ActionListDemo,
   "pixel-button": PixelButtonDemo,
   "filter-list": FilterListDemo,
   "scrub-input": ScrubInputDemo,
@@ -114,7 +155,14 @@ export const demos: Record<string, ComponentType> = {
   "liquid-tabs": LiquidTabsDemo,
   "index-row": IndexRowDemo,
   "text-link": TextLinkDemo,
+  "app-shell": AppShellDemo,
   "dock": DockDemo,
+  "app-header": AppHeaderDemo,
+  "nav-rail": NavRailDemo,
+  "sidebar": SidebarDemo,
+  "side-panel": SidePanelDemo,
+  "status-bar": StatusBarDemo,
+  "page-layout": PageLayoutDemo,
   "scroll-spy": ScrollSpyDemo,
   "steps": StepsDemo,
   "pager": PagerDemo,
@@ -123,6 +171,7 @@ export const demos: Record<string, ComponentType> = {
   "command-menu": CommandMenuDemo,
   "crumbs": CrumbsDemo,
   "pop-menu": PopMenuDemo,
+  "tabs": TabsDemo,
   "pixel-progress": PixelProgressDemo,
   "wlkr-loader": WlkrLoaderDemo,
   "toaster": ToasterDemo,
@@ -132,6 +181,8 @@ export const demos: Record<string, ComponentType> = {
   "dither-dialog": DitherDialogDemo,
   "hint": HintDemo,
   "pixel-spinner": PixelSpinnerDemo,
+  "progress": ProgressDemo,
+  "skeleton": SkeletonDemo,
   "rolling-number": RollingNumberDemo,
   "dot-matrix": DotMatrixDemo,
   "countdown": CountdownDemo,
@@ -139,9 +190,17 @@ export const demos: Record<string, ComponentType> = {
   "heat-grid": HeatGridDemo,
   "pixel-avatar": PixelAvatarDemo,
   "secret-field": SecretFieldDemo,
+  "badge": BadgeDemo,
+  "chart-card": ChartCardDemo,
+  "chart-legend": ChartLegendDemo,
+  "checklist": ChecklistDemo,
   "diff-view": DiffViewDemo,
+  "feed": FeedDemo,
+  "line-chart": LineChartDemo,
+  "ranked-bars": RankedBarsDemo,
   "ring-meter": RingMeterDemo,
   "sparkline": SparklineDemo,
+  "table": TableDemo,
   "page-intro": PageIntroDemo,
   "decode-text": DecodeTextDemo,
   "typewriter": TypewriterDemo,
@@ -154,6 +213,7 @@ export const demos: Record<string, ComponentType> = {
   "pixel-image": PixelImageDemo,
   "compare": CompareDemo,
   "pixel-wave": PixelWaveDemo,
+  "avatar": AvatarDemo,
   "dot-field": DotFieldDemo,
   "dither-field": DitherFieldDemo,
   "pixel-trail": PixelTrailDemo,

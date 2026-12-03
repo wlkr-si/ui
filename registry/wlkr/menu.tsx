@@ -23,7 +23,8 @@ const styles = `
 .wlkr-menu {
   --wlkr-menu-width: 208px;
   --wlkr-menu-max-width: 320px;
-  --wlkr-menu-list-height: min(288px, 60vh);
+  --wlkr-menu-list-height: min(384px, 60vh);
+  --wlkr-menu-shift: 0px;
   --wlkr-menu-h: var(--wlkr-control-h-md);
   --wlkr-menu-px: var(--wlkr-control-px-md);
   --wlkr-menu-text: var(--wlkr-control-text-md);
@@ -63,7 +64,9 @@ const styles = `
 .wlkr-menu-popup {
   box-sizing: border-box;
   position: absolute;
-  display: block;
+  /* A closed popup takes no room, so one near an edge cannot make the page scroll sideways. */
+  display: none;
+  translate: var(--wlkr-menu-shift) 0;
   inset-inline-end: 0;
   top: calc(100% + var(--wlkr-space-1_5));
   z-index: var(--wlkr-z-overlay);
@@ -81,19 +84,26 @@ const styles = `
   visibility: hidden;
   pointer-events: none;
   transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out);
+  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out), display var(--wlkr-duration-base) allow-discrete;
 }
 .wlkr-menu[data-align=start] .wlkr-menu-popup {
   inset-inline-start: 0;
   inset-inline-end: auto;
 }
 .wlkr-menu[data-open=true] .wlkr-menu-popup {
+  display: block;
   opacity: 1;
   visibility: visible;
   transform: none;
   pointer-events: auto;
   /* Make items focusable immediately while opacity and position animate in. */
   transition-property: opacity, transform;
+}
+@starting-style {
+  .wlkr-menu[data-open=true] .wlkr-menu-popup {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
+  }
 }
 .wlkr-menu-item {
   box-sizing: border-box;
@@ -143,6 +153,17 @@ function menuItems(popup: HTMLSpanElement | null) {
   return Array.from(popup?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])
 }
 
+/** Slides an open popup back inside the window when its alignment would push it past an edge. */
+function keepInView(popup: HTMLSpanElement | null) {
+  if (!popup) return
+  popup.style.removeProperty("--wlkr-menu-shift")
+  const { left, right } = popup.getBoundingClientRect()
+  const margin = parseFloat(getComputedStyle(popup).paddingLeft) * 2
+  const limit = document.documentElement.clientWidth - margin
+  const shift = left < margin ? margin - left : Math.min(0, limit - right)
+  if (shift) popup.style.setProperty("--wlkr-menu-shift", `${shift}px`)
+}
+
 function focusMenuEdge(popup: HTMLSpanElement | null, edge: "first" | "last") {
   const rows = menuItems(popup)
   const target = edge === "first" ? rows[0] : rows.at(-1)
@@ -152,7 +173,7 @@ function focusMenuEdge(popup: HTMLSpanElement | null, edge: "first" | "last") {
 
 export function Menu({ trigger, items, size = "default", align = "end", label, className, ref, ...props }: MenuProps) {
   const id = React.useId()
-  const triggerId = trigger?.props.id ?? `${id}-trigger`
+  const triggerId = trigger?.props?.id ?? `${id}-trigger`
   const [open, setOpen] = React.useState(false)
   const root = React.useRef<HTMLSpanElement>(null)
   const triggerRef = React.useRef<HTMLElement>(null)
@@ -161,7 +182,9 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
   const search = React.useRef({ text: "", time: 0 })
 
   React.useLayoutEffect(() => {
-    if (open) focusMenuEdge(popup.current, openAt.current)
+    if (!open) return
+    keepInView(popup.current)
+    focusMenuEdge(popup.current, openAt.current)
   }, [open])
 
   React.useEffect(() => {

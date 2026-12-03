@@ -12,19 +12,15 @@ const rows = [
 function Row({ name, data, fill }: (typeof rows)[number]) {
   const [value, setValue] = React.useState<number | null>(null)
   const shown = value ?? data[data.length - 1]
-  return (
-    <li className="flex items-center gap-4">
-      <span className="w-16 font-mono text-xs text-muted-foreground">{name}</span>
-      <Sparkline data={data} fill={fill} label={name} width={180} height={36} onScrub={point => setValue(point ? point.value : null)} />
-      <span className="w-10 text-right font-mono text-sm tabular-nums">{shown}</span>
-    </li>
-  )
+  return <li className="flex items-center justify-center gap-[var(--wlkr-space-4)] text-[length:var(--wlkr-text-xs)]">
+    <span className="w-[var(--wlkr-space-12)] flex-none text-[var(--wlkr-content-secondary)]">{name}</span>
+    <Sparkline data={data} fill={fill} label={name} width={180} height={36} onScrub={point => setValue(point ? point.value : null)} />
+    <span className="w-[var(--wlkr-space-8)] flex-none text-right font-[family-name:var(--wlkr-font-mono)] tabular-nums">{shown}</span>
+  </li>
 }
 
 export function SparklineDemo() {
-  return (
-    <ul className="flex flex-col gap-4">
-      {rows.map(row => <Row key={row.name} {...row} />)}
-    </ul>
-  )
+  return <ul className="flex w-full min-w-0 flex-col gap-[var(--wlkr-space-4)]">
+    {rows.map(row => <Row key={row.name} {...row} />)}
+  </ul>
 }

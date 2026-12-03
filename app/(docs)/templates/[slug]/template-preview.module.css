@@ -1,0 +1,17 @@
+:global(.doc-preview-bar).bar {
+  height: auto;
+  min-height: calc(var(--wlkr-control-h-md) + var(--wlkr-space-3));
+  gap: var(--wlkr-space-2);
+  padding: var(--wlkr-space-1) var(--wlkr-space-2);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--wlkr-space-1);
+}
+
+.viewport {
+  overflow: hidden;
+  background: var(--wlkr-surface-sunken);
+}

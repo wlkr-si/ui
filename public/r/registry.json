@@ -118,6 +118,27 @@
       ]
     },
     {
+      "name": "checkbox",
+      "type": "registry:component",
+      "title": "Checkbox",
+      "description": "A checkbox with checked, unchecked and mixed states on the shared control scale.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/checkbox.tsx"
+        }
+      ]
+    },
+    {
       "name": "chip",
       "type": "registry:component",
       "title": "Chip",
@@ -157,6 +178,26 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:component",
+      "title": "Radio Group",
+      "description": "A single-selection radio group with four sizes, horizontal and vertical layouts, and arrow-key navigation.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/radio-group.tsx"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:component",
       "title": "Card",
@@ -174,11 +215,34 @@
       ]
     },
     {
+      "name": "switch",
+      "type": "registry:component",
+      "title": "Switch",
+      "description": "An on and off control with four sizes on the shared control scale.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/switch.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/switch.tsx"
+        }
+      ]
+    },
+    {
       "name": "stat",
       "type": "registry:component",
       "title": "Stat",
-      "description": "A metric tile with a monospaced value and an optional note, alongside a responsive Stats grid.",
+      "description": "A metric tile with a monospaced value and an optional trend, note and chart slot, alongside a responsive Stats grid.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json"
       ],
@@ -187,6 +251,141 @@
           "path": "registry/wlkr/stat.tsx",
           "type": "registry:component",
           "target": "components/wlkr/stat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:component",
+      "title": "Textarea",
+      "description": "A native multiline field with four sizes, vertical resizing and an invalid state.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/textarea.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:component",
+      "title": "Field",
+      "description": "A form wrapper that connects a control to its label, optional hint and validation message.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/field.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:component",
+      "title": "Dialog",
+      "description": "An accessible modal dialog with a title, description, scrolling body, action footer, three widths and controlled or uncontrolled state.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/dialog.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:component",
+      "title": "Popover",
+      "description": "An accessible popover with a title or label, four sides, three alignments, edge-to-edge rows and controlled or uncontrolled state.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/popover.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:component",
+      "title": "Tooltip",
+      "description": "An accessible tooltip for hover and keyboard focus with four sides, a shared delay for toolbars and icon rails, and popover-friendly triggers.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:component",
+      "title": "Sheet",
+      "description": "An accessible modal drawer that slides from any of four edges with a title, scrolling body, footer, edge-to-edge rows and trapped focus.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/sheet.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/sheet.tsx"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:component",
+      "title": "Separator",
+      "description": "A horizontal or vertical divider with an optional accessible separator role.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/separator.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/separator.tsx"
         }
       ]
     },
@@ -253,6 +452,9 @@
       "title": "Shortcut",
       "description": "Platform-aware keycaps that press with the real keys and run a handler when the combination lands.",
       "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/shortcut.tsx",
@@ -275,6 +477,24 @@
           "path": "registry/wlkr/github-star.tsx",
           "type": "registry:component",
           "target": "components/wlkr/github-star.tsx"
+        }
+      ]
+    },
+    {
+      "name": "action-list",
+      "type": "registry:component",
+      "title": "Action list",
+      "description": "A short stack of outlined buttons, each with a leading icon and label.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/action-list.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/action-list.tsx"
         }
       ]
     },
@@ -499,6 +719,28 @@
       ]
     },
     {
+      "name": "app-shell",
+      "type": "registry:component",
+      "title": "App shell",
+      "description": "An application frame with header, icon rail, sidebar, scrolling main, side panel and status bar slots that fold into a drawer on smaller screens, with a skip link and landmarks.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/icon-button.json",
+        "https://ui.wlkr.si/r/sheet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/app-shell.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/app-shell.tsx"
+        }
+      ]
+    },
+    {
       "name": "dock",
       "type": "registry:component",
       "title": "Dock",
@@ -509,6 +751,122 @@
           "path": "registry/wlkr/dock.tsx",
           "type": "registry:component",
           "target": "components/wlkr/dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "app-header",
+      "type": "registry:component",
+      "title": "App header",
+      "description": "An application header with a home link, a centred search slot, an arrow-key toolbar of icon buttons with unread dots and an account button, which reflows to two rows on a phone.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/app-shell.json",
+        "https://ui.wlkr.si/r/avatar.json",
+        "https://ui.wlkr.si/r/badge.json",
+        "https://ui.wlkr.si/r/icon-button.json",
+        "https://ui.wlkr.si/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/app-header.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/app-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "nav-rail",
+      "type": "registry:component",
+      "title": "Nav rail",
+      "description": "A vertical icon navigation rail with tooltips, a current section and a bottom slot, which becomes a labelled list inside the app shell drawer.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/app-shell.json",
+        "https://ui.wlkr.si/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/nav-rail.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/nav-rail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:component",
+      "title": "Sidebar",
+      "description": "A titled sidebar navigation with labelled and collapsible groups, icons, a current page and count badges.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/sidebar.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/sidebar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "side-panel",
+      "type": "registry:component",
+      "title": "Side panel",
+      "description": "A complementary right-hand column of stacked cards which lays them side by side when the app shell moves it under the content.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/side-panel.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/side-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "status-bar",
+      "type": "registry:component",
+      "title": "Status bar",
+      "description": "A footer strip with a status on one side and links and a version on the other, wrapping to two lines when narrow.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/status-bar.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/status-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "page-layout",
+      "type": "registry:component",
+      "title": "Page layout",
+      "description": "A page body with a heading row, gutter-spaced blocks and a two to one column pair that reflow by the page's own width.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/page-layout.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/page-layout.tsx"
         }
       ]
     },
@@ -586,8 +944,15 @@
       "name": "command-menu",
       "type": "registry:component",
       "title": "Command menu",
-      "description": "A command palette in a native modal dialog with a mono prompt, subsequence filtering, grouped commands, shortcuts and combobox ARIA.",
+      "description": "A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/shortcut.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/command-menu.tsx",
@@ -621,6 +986,26 @@
           "path": "registry/wlkr/pop-menu.tsx",
           "type": "registry:component",
           "target": "components/wlkr/pop-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:component",
+      "title": "Tabs",
+      "description": "Keyboard-operated tabs with panels, four control sizes and a horizontally scrollable strip for closable views.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/tabs.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/tabs.tsx"
         }
       ]
     },
@@ -678,8 +1063,11 @@
       "name": "status-dot",
       "type": "registry:component",
       "title": "Status dot",
-      "description": "An inline status indicator: a small square dot with a label, a pixel-stepped ping when live and a caret blink when busy.",
+      "description": "An inline status indicator: a small dot with a label, a ping when live and a slow pulse when busy.",
       "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/status-dot.tsx",
@@ -755,6 +1143,40 @@
           "path": "registry/wlkr/pixel-spinner.tsx",
           "type": "registry:component",
           "target": "components/wlkr/pixel-spinner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:component",
+      "title": "Progress",
+      "description": "A plain progress bar with a label, readable value and four control sizes.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/progress.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:component",
+      "title": "Skeleton",
+      "description": "A loading placeholder in block, text and circle shapes with a reduced-motion-aware pulse.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/skeleton.tsx"
         }
       ]
     },
@@ -860,6 +1282,80 @@
       ]
     },
     {
+      "name": "badge",
+      "type": "registry:component",
+      "title": "Badge",
+      "description": "A compact status label, count or dot in five semantic tones.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/badge.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart-card",
+      "type": "registry:component",
+      "title": "Chart Card",
+      "description": "A chart surface with a title row, optional controls, a coordinated legend and a footnote.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/card.json",
+        "https://ui.wlkr.si/r/chart-legend.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/chart-card.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/chart-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart-legend",
+      "type": "registry:component",
+      "title": "Chart Legend",
+      "description": "A wrapping series key that coordinates emphasis with a line chart in the same card.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/chart-legend.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/chart-legend.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checklist",
+      "type": "registry:component",
+      "title": "Checklist",
+      "description": "A list of completed and outstanding tasks with a progress bar, checkbox rows and optional links or actions.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/progress.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/checklist.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/checklist.tsx"
+        }
+      ]
+    },
+    {
       "name": "diff-view",
       "type": "registry:component",
       "title": "Diff view",
@@ -870,6 +1366,60 @@
           "path": "registry/wlkr/diff-view.tsx",
           "type": "registry:component",
           "target": "components/wlkr/diff-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "feed",
+      "type": "registry:component",
+      "title": "Feed",
+      "description": "An activity list with avatars, event icons, unread markers and machine-readable timestamps.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/avatar.json",
+        "https://ui.wlkr.si/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/feed.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/feed.tsx"
+        }
+      ]
+    },
+    {
+      "name": "line-chart",
+      "type": "registry:component",
+      "title": "Line Chart",
+      "description": "A responsive SVG time series with one value axis, a point readout and a data table.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/chart-legend.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/line-chart.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/line-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ranked-bars",
+      "type": "registry:component",
+      "title": "Ranked Bars",
+      "description": "An ordered list, sorted by value, with a native meter and a tabular readout for every row.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/ranked-bars.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/ranked-bars.tsx"
         }
       ]
     },
@@ -891,13 +1441,33 @@
       "name": "sparkline",
       "type": "registry:component",
       "title": "Sparkline",
-      "description": "A small inline SVG trend line drawn as pixel steps, with an optional dithered fill and pointer or keyboard scrubbing.",
+      "description": "A small inline SVG trend line with an optional soft area and pointer or keyboard scrubbing.",
       "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/sparkline.tsx",
           "type": "registry:component",
           "target": "components/wlkr/sparkline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:component",
+      "title": "Table",
+      "description": "A native HTML table with headers, numeric alignment, totals and horizontal scrolling.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/table.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/table.tsx"
         }
       ]
     },
@@ -1070,6 +1640,26 @@
       ]
     },
     {
+      "name": "avatar",
+      "type": "registry:component",
+      "title": "Avatar",
+      "description": "A circular avatar with image loading, initials fallback, four control sizes and an overlapping group.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/avatar.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/avatar.tsx"
+        }
+      ]
+    },
+    {
       "name": "dot-field",
       "type": "registry:component",
       "title": "Dot field",
@@ -1216,16 +1806,96 @@
       ]
     },
     {
+      "name": "dashboard",
+      "type": "registry:block",
+      "title": "Dashboard",
+      "description": "An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone.",
+      "author": "WLKR Labs",
+      "categories": [
+        "templates"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/action-list.json",
+        "https://ui.wlkr.si/r/app-header.json",
+        "https://ui.wlkr.si/r/app-shell.json",
+        "https://ui.wlkr.si/r/avatar.json",
+        "https://ui.wlkr.si/r/button.json",
+        "https://ui.wlkr.si/r/card.json",
+        "https://ui.wlkr.si/r/chart-card.json",
+        "https://ui.wlkr.si/r/checklist.json",
+        "https://ui.wlkr.si/r/command-menu.json",
+        "https://ui.wlkr.si/r/feed.json",
+        "https://ui.wlkr.si/r/input.json",
+        "https://ui.wlkr.si/r/line-chart.json",
+        "https://ui.wlkr.si/r/menu.json",
+        "https://ui.wlkr.si/r/nav-rail.json",
+        "https://ui.wlkr.si/r/page-layout.json",
+        "https://ui.wlkr.si/r/popover.json",
+        "https://ui.wlkr.si/r/ranked-bars.json",
+        "https://ui.wlkr.si/r/select.json",
+        "https://ui.wlkr.si/r/shortcut.json",
+        "https://ui.wlkr.si/r/side-panel.json",
+        "https://ui.wlkr.si/r/sidebar.json",
+        "https://ui.wlkr.si/r/sparkline.json",
+        "https://ui.wlkr.si/r/stat.json",
+        "https://ui.wlkr.si/r/status-bar.json",
+        "https://ui.wlkr.si/r/status-dot.json",
+        "https://ui.wlkr.si/r/table.json",
+        "https://ui.wlkr.si/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/dashboard/page.tsx",
+          "type": "registry:page",
+          "target": "app/dashboard/page.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/dashboard.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/dashboard.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/overview.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/overview.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/list-view.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/list-view.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/context-panel.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/context-panel.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/shortcuts.tsx",
+          "type": "registry:component",
+          "target": "app/dashboard/shortcuts.tsx"
+        },
+        {
+          "path": "registry/templates/dashboard/data.ts",
+          "type": "registry:file",
+          "target": "app/dashboard/data.ts"
+        }
+      ]
+    },
+    {
       "name": "theme",
       "type": "registry:theme",
       "title": "WLKR theme",
-      "description": "The WLKR design tokens: neutral and brand primitives, semantic light and dark roles, and the control, type, space, radius, elevation and motion scales, with shadcn/ui aliases.",
+      "description": "The WLKR design tokens: neutral and brand primitives, semantic light and dark roles, and the control, type, space, radius, elevation, motion, layout and chart scales, with shadcn/ui aliases.",
       "cssVars": {
         "theme": {
           "color-surface-page": "var(--wlkr-surface-page)",
           "color-surface-sunken": "var(--wlkr-surface-sunken)",
           "color-surface-raised": "var(--wlkr-surface-raised)",
           "color-surface-overlay": "var(--wlkr-surface-overlay)",
+          "color-surface-scrim": "var(--wlkr-surface-scrim)",
           "color-content-primary": "var(--wlkr-content-primary)",
           "color-content-secondary": "var(--wlkr-content-secondary)",
           "color-content-tertiary": "var(--wlkr-content-tertiary)",
@@ -1248,6 +1918,19 @@
           "color-danger-subtle": "var(--wlkr-danger-subtle)",
           "color-danger-subtle-hover": "var(--wlkr-danger-subtle-hover)",
           "color-warning": "var(--wlkr-warning)",
+          "color-chart-1": "var(--wlkr-chart-1)",
+          "color-chart-2": "var(--wlkr-chart-2)",
+          "color-chart-3": "var(--wlkr-chart-3)",
+          "color-chart-4": "var(--wlkr-chart-4)",
+          "color-chart-5": "var(--wlkr-chart-5)",
+          "color-chart-6": "var(--wlkr-chart-6)",
+          "color-chart-7": "var(--wlkr-chart-7)",
+          "color-chart-8": "var(--wlkr-chart-8)",
+          "color-chart-grid": "var(--wlkr-chart-grid)",
+          "color-chart-axis": "var(--wlkr-chart-axis)",
+          "color-chart-axis-text": "var(--wlkr-chart-axis-text)",
+          "color-chart-positive": "var(--wlkr-chart-positive)",
+          "color-chart-negative": "var(--wlkr-chart-negative)",
           "color-brand-foreground": "var(--brand-foreground)"
         },
         "light": {
@@ -1370,11 +2053,27 @@
           "wlkr-ease-out": "cubic-bezier(.23, 1, .32, 1)",
           "wlkr-ease-in-out": "cubic-bezier(.5, 0, .2, 1)",
           "wlkr-ease-spring": "cubic-bezier(.3, 1.3, .5, 1)",
+          "wlkr-chart-line-width": "1.75px",
+          "wlkr-chart-rule-width": "1px",
+          "wlkr-chart-ring-width": "2px",
+          "wlkr-chart-point-size": "8px",
+          "wlkr-chart-bar-radius": "4px",
+          "wlkr-layout-header-h": "56px",
+          "wlkr-layout-rail-w": "56px",
+          "wlkr-layout-sidebar-w": "192px",
+          "wlkr-layout-panel-w": "288px",
+          "wlkr-layout-statusbar-h": "36px",
+          "wlkr-layout-gutter": "20px",
+          "wlkr-layout-gutter-sm": "16px",
+          "wlkr-layout-break-panel": "1100px",
+          "wlkr-layout-break-sidebar": "900px",
+          "wlkr-layout-break-rail": "640px",
           "wlkr-spectrum": "linear-gradient(90deg,#ff6d1b,#ffee55,#5bff89,#4d8aff,#6b5fff,#ff64f9,#ff6565,#ff6d1b)",
           "wlkr-surface-page": "var(--wlkr-gray-0)",
           "wlkr-surface-sunken": "var(--wlkr-gray-50)",
           "wlkr-surface-raised": "var(--wlkr-gray-0)",
           "wlkr-surface-overlay": "var(--wlkr-gray-0)",
+          "wlkr-surface-scrim": "color-mix(in srgb, var(--wlkr-gray-1000) 32%, transparent)",
           "wlkr-content-primary": "var(--wlkr-gray-1000)",
           "wlkr-content-secondary": "var(--wlkr-gray-600)",
           "wlkr-content-tertiary": "var(--wlkr-gray-500)",
@@ -1397,6 +2096,19 @@
           "wlkr-danger-subtle": "color-mix(in srgb, var(--wlkr-danger) 12%, transparent)",
           "wlkr-danger-subtle-hover": "color-mix(in srgb, var(--wlkr-danger) 18%, transparent)",
           "wlkr-warning": "var(--wlkr-amber-700)",
+          "wlkr-chart-1": "#0c5dd6",
+          "wlkr-chart-2": "#ef6734",
+          "wlkr-chart-3": "#00a68f",
+          "wlkr-chart-4": "#932273",
+          "wlkr-chart-5": "#8c5500",
+          "wlkr-chart-6": "#9183f9",
+          "wlkr-chart-7": "#942346",
+          "wlkr-chart-8": "#469a35",
+          "wlkr-chart-grid": "var(--wlkr-gray-150)",
+          "wlkr-chart-axis": "var(--wlkr-gray-300)",
+          "wlkr-chart-axis-text": "var(--wlkr-gray-600)",
+          "wlkr-chart-positive": "var(--wlkr-green-700)",
+          "wlkr-chart-negative": "var(--wlkr-red-700)",
           "wlkr-shadow-raised": "0 1px 2px rgb(0 0 0 / 5%)",
           "wlkr-shadow-overlay": "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)",
           "wlkr-shadow-dialog": "0 24px 64px rgb(0 0 0 / 14%)",
@@ -1424,6 +2136,11 @@
           "success": "var(--wlkr-success)",
           "warning": "var(--wlkr-warning)",
           "control-surface": "var(--wlkr-surface-sunken)",
+          "chart-1": "var(--wlkr-chart-1)",
+          "chart-2": "var(--wlkr-chart-2)",
+          "chart-3": "var(--wlkr-chart-3)",
+          "chart-4": "var(--wlkr-chart-4)",
+          "chart-5": "var(--wlkr-chart-5)",
           "radius": ".375rem"
         },
         "dark": {
@@ -1431,6 +2148,7 @@
           "wlkr-surface-sunken": "var(--wlkr-gray-950)",
           "wlkr-surface-raised": "var(--wlkr-gray-950)",
           "wlkr-surface-overlay": "var(--wlkr-gray-925)",
+          "wlkr-surface-scrim": "color-mix(in srgb, var(--wlkr-gray-1000) 64%, transparent)",
           "wlkr-content-primary": "var(--wlkr-gray-25)",
           "wlkr-content-secondary": "var(--wlkr-gray-400)",
           "wlkr-content-tertiary": "var(--wlkr-gray-600)",
@@ -1453,6 +2171,19 @@
           "wlkr-danger-subtle": "color-mix(in srgb, var(--wlkr-danger) 12%, transparent)",
           "wlkr-danger-subtle-hover": "color-mix(in srgb, var(--wlkr-danger) 18%, transparent)",
           "wlkr-warning": "var(--wlkr-amber-300)",
+          "wlkr-chart-1": "#5e9afd",
+          "wlkr-chart-2": "#fd6325",
+          "wlkr-chart-3": "#16b687",
+          "wlkr-chart-4": "#ae2d89",
+          "wlkr-chart-5": "#8c5601",
+          "wlkr-chart-6": "#514bd2",
+          "wlkr-chart-7": "#d57d8f",
+          "wlkr-chart-8": "#287716",
+          "wlkr-chart-grid": "var(--wlkr-gray-900)",
+          "wlkr-chart-axis": "var(--wlkr-gray-800)",
+          "wlkr-chart-axis-text": "var(--wlkr-gray-400)",
+          "wlkr-chart-positive": "var(--wlkr-green-400)",
+          "wlkr-chart-negative": "var(--wlkr-red-300)",
           "wlkr-shadow-raised": "0 1px 2px rgb(0 0 0 / 40%)",
           "wlkr-shadow-overlay": "0 16px 40px rgb(0 0 0 / 55%)",
           "wlkr-shadow-dialog": "0 24px 64px rgb(0 0 0 / 65%)",
@@ -1479,7 +2210,12 @@
           "brand-foreground": "var(--wlkr-brand-ink)",
           "success": "var(--wlkr-success)",
           "warning": "var(--wlkr-warning)",
-          "control-surface": "var(--wlkr-surface-sunken)"
+          "control-surface": "var(--wlkr-surface-sunken)",
+          "chart-1": "var(--wlkr-chart-1)",
+          "chart-2": "var(--wlkr-chart-2)",
+          "chart-3": "var(--wlkr-chart-3)",
+          "chart-4": "var(--wlkr-chart-4)",
+          "chart-5": "var(--wlkr-chart-5)"
         }
       }
     },
