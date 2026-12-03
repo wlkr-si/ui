@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { SITE, getCatalog } from "@/lib/catalog"
-import { colour, control, elevation, motion, radius, ramps, space, type, type Token } from "@/lib/tokens"
+import { chartColour, chartSize, colour, control, elevation, layout, layoutSize, motion, radius, ramps, space, type, type Group, type Token } from "@/lib/tokens"
+import { Board } from "./board"
+import { BreakSpecimen, ChartSpecimen, FrameSpecimen } from "./specimens"
 import { boards } from "@/lib/system-boards"
 import { ScrollSpy } from "@/registry/wlkr/scroll-spy"
 
-const description = "The WLKR design system: colour, type, space, radius, elevation, motion and the shared control scale, rendered from the tokens every component uses."
+const description = "The WLKR design system: colour, type, space, radius, elevation, motion, layout, charts and the shared control scale, rendered from the tokens every component uses."
 export const metadata: Metadata = {
   title: "System",
   description,
@@ -22,6 +24,8 @@ const sections = [
   { id: "radius", label: "Radius" },
   { id: "elevation", label: "Elevation" },
   { id: "motion", label: "Motion" },
+  { id: "layout", label: "Layout" },
+  { id: "charts", label: "Charts" },
   { id: "controls", label: "Controls" },
   { id: "coverage", label: "Coverage" },
 ]
@@ -45,6 +49,20 @@ function Rows({ tokens, render }: { tokens: Token[]; render: (token: Token) => R
     <div className="sys-row-sample">{render(token)}</div>
     <code className="sys-row-value">{short(valueOf(token, "light"))}</code>
   </div>)}</div>
+}
+
+/** Each role with its light and dark value, drawn in its own theme. */
+function Roles({ group }: { group: Group }) {
+  return <div className="sys-roles">
+    <div className="sys-roles-head"><span>Role</span><span>Light</span><span>Dark</span></div>
+    {group.tokens.map(token => <div key={token.name} className="sys-role">
+      <div className="sys-row-name"><code>{token.name}</code>{token.role && <span>{token.role}</span>}</div>
+      {(["light", "dark"] as const).map(mode => <div key={mode} className={`sys-role-chip wlkr-${mode}`}>
+        <span className="sys-role-well"><span style={{ background: v(token.name) }} /></span>
+        <code>{short(valueOf(token, mode))}</code>
+      </div>)}
+    </div>)}
+  </div>
 }
 
 export default async function SystemPage() {
@@ -79,16 +97,7 @@ export default async function SystemPage() {
         {colour.map(group => <div key={group.id} className="sys-group">
           <h3>{group.title}</h3>
           <p className="sys-note">{group.description}</p>
-          <div className="sys-roles">
-            <div className="sys-roles-head"><span>Role</span><span>Light</span><span>Dark</span></div>
-            {group.tokens.map(token => <div key={token.name} className="sys-role">
-              <div className="sys-row-name"><code>{token.name}</code>{token.role && <span>{token.role}</span>}</div>
-              {(["light", "dark"] as const).map(mode => <div key={mode} className={`sys-role-chip wlkr-${mode}`}>
-                <span className="sys-role-well"><span style={{ background: v(token.name) }} /></span>
-                <code>{short(valueOf(token, mode))}</code>
-              </div>)}
-            </div>)}
-          </div>
+          <Roles group={group} />
         </div>)}
       </section>
 
@@ -124,6 +133,26 @@ export default async function SystemPage() {
         <Rows tokens={motion} render={token => <span className="sys-motion" style={token.name.startsWith("duration") ? { ["--sys-duration" as string]: v(token.name) } : { ["--sys-ease" as string]: v(token.name) }}><span /></span>} />
       </section>
 
+      <section id="layout" aria-labelledby="layout-title">
+        <h2 id="layout-title">Layout</h2>
+        <p className="sys-note">One set of region sizes for every app frame. As the screen narrows, the side panel, then the sidebar, then the rail give way.</p>
+        <Both><FrameSpecimen /></Both>
+        <h3 className="sys-sub">Sizes</h3>
+        <Rows tokens={layoutSize} render={token => <span className="sys-space" style={{ width: v(token.name) }} />} />
+        <h3 className="sys-sub">Breaks</h3>
+        <Rows tokens={layout.filter(token => token.name.startsWith("layout-break-"))} render={token => <BreakSpecimen name={token.name} />} />
+      </section>
+
+      <section id="charts" aria-labelledby="charts-title">
+        <h2 id="charts-title">Charts</h2>
+        <p className="sys-note">Series colours in a fixed order, a quiet grid, and text that never wears a series colour.</p>
+        <Both><ChartSpecimen /></Both>
+        <h3 className="sys-sub">Colour</h3>
+        <Roles group={chartColour} />
+        <h3 className="sys-sub">Strokes and marks</h3>
+        <Rows tokens={chartSize} render={token => <span className="sys-mark" data-mark={token.name} style={{ ["--sys-mark" as string]: v(token.name) }} />} />
+      </section>
+
       <section id="controls" aria-labelledby="controls-title">
         <h2 id="controls-title">Controls</h2>
         <p className="sys-note">One scale for every control, so a button, an input and a select of the same size line up exactly.</p>
@@ -131,13 +160,10 @@ export default async function SystemPage() {
           <div role="row" className="sys-scale-head"><span role="columnheader">Size</span><span role="columnheader">Height</span><span role="columnheader">Padding</span><span role="columnheader">Text</span><span role="columnheader">Icon</span><span role="columnheader">Gap</span></div>
           {sizes.map(size => <div role="row" key={size}>{[size, `control-h-${size}`, `control-px-${size}`, `control-text-${size}`, `control-icon-${size}`, `control-gap-${size}`].map((cell, index) => <span role="cell" key={cell}>{index === 0 ? <strong>{cell}</strong> : <code>{control.find(token => token.name === cell)?.value as string}</code>}</span>)}</div>)}
         </div>
-        {onSystem.filter(entry => boards[entry.slug]).map(entry => {
-          const Board = boards[entry.slug]
-          return <div key={entry.slug}>
-            <h3 className="sys-sub"><Link href={`/components/${entry.slug}`} prefetch={false}>{entry.name}</Link></h3>
-            <Both className="sys-board"><Board /></Both>
-          </div>
-        })}
+        {onSystem.filter(entry => boards[entry.slug]).map(entry => <div key={entry.slug}>
+          <h3 className="sys-sub"><Link href={`/components/${entry.slug}`} prefetch={false}>{entry.name}</Link></h3>
+          <Both className="sys-board"><Board slug={entry.slug} /></Both>
+        </div>)}
       </section>
 
       <section id="coverage" aria-labelledby="coverage-title">

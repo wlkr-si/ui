@@ -2,11 +2,24 @@
 // Rules and the reasoning behind them: docs/design-system.md.
 import { readFile, readdir } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
+import { breakpoints } from "../lib/tokens.ts"
 
 const THEME = "https://ui.wlkr.si/r/theme.json"
 const slugs = (await readdir("registry/meta")).filter(file => file.endsWith(".ts")).map(file => file.slice(0, -3))
 const problems = []
 let checked = 0
+
+// Media queries cannot read variables, so screen widths are written out and must be the layout break tokens.
+// "min-width: 901px" is the other side of "max-width: 900px", so a minimum may also be one pixel past a break.
+const widths = Object.values(breakpoints)
+const widthQuery = /(?:(min-width|max-width|width)\s*(?::|[<>]=?)\s*(\d*\.?\d+)(px|r?em))|(?:(\d*\.?\d+)(px|r?em)\s*[<>]=?\s*width)/g
+function strayWidths(prelude) {
+  return [...prelude.matchAll(widthQuery)].flatMap(match => {
+    const [, feature, number = match[4], unit = match[5]] = match
+    const px = Number(number) * (unit === "px" ? 1 : 16)
+    return widths.includes(px) || (feature === "min-width" && widths.includes(px - 1)) ? [] : [`${number}${unit}`]
+  })
+}
 
 for (const slug of slugs) {
   const { meta } = await import(pathToFileURL(`registry/meta/${slug}.ts`).href)
@@ -27,6 +40,9 @@ for (const slug of slugs) {
 
   css.split("\n").forEach((text, index) => {
     const line = firstLine + index
+    for (const [prelude] of text.matchAll(/@media[^{]*/g)) {
+      for (const width of strayWidths(prelude)) report(line, `@media: screen width ${width} is not a layout break (${widths.join("px, ")}px); use one of the --wlkr-layout-break-* values.`)
+    }
     // Split declarations; a component's own knobs (--wlkr-<slug>-*) may hold literal values for effects unique to it.
     for (const declaration of text.split(/[;{}]/)) {
       const colon = declaration.indexOf(":")
@@ -43,9 +59,10 @@ for (const slug of slugs) {
       if (/var\(--wlkr-[a-z0-9-]+\s*,/.test(value)) say("token fallback; tokens always install with the component.")
       if (ownKnob) continue
       if (/cubic-bezier\(/.test(value)) say("raw easing; use --wlkr-ease-*.")
+      if (property === "stroke-width" && !/^\s*(0|inherit|none|var\(--wlkr-.+\)|calc\(.*var\(--wlkr-.+\))\s*(!important)?\s*$/.test(value)) say("raw stroke width; use --wlkr-chart-*-width or a component knob.")
       if (/(^|[\s(,])-?\d*\.?\d+m?s\b/.test(value)) say("raw duration; use --wlkr-duration-* or a component knob.")
       for (const match of value.matchAll(/(^|[\s(,])(-?\d*\.?\d+)px\b/g)) {
-        if (Math.abs(Number(match[2])) > 2) say(`raw ${match[2]}px; use a space, control, radius or type token.`)
+        if (Math.abs(Number(match[2])) > 2) say(`raw ${match[2]}px; use a space, control, radius, type, layout or chart token.`)
       }
       if (/^font-size$/.test(property) && !/var\(--wlkr-/.test(value) && !/inherit/.test(value)) say("font size must come from --wlkr-text-* or --wlkr-control-text-*.")
     }

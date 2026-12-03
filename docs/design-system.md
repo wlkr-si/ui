@@ -21,7 +21,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 
 ## The roles
 
-- **Surface:** `surface-page`, `surface-sunken`, `surface-raised` and `surface-overlay`. Pick by depth.
+- **Surface:** `surface-page`, `surface-sunken`, `surface-raised` and `surface-overlay`. Pick by depth. `surface-scrim` is the veil behind a dialog or sheet.
 - **Content:** `content-primary`, `content-secondary`, `content-tertiary` and `content-inverse`. Pick by importance.
 - **Border:** `border-subtle` (dividers), `border-default` (outlines) and `border-strong` (hovered or pressed outlines).
 - **Fill:** `fill-subtle`, `fill-hover`, `fill-active` and `fill-secondary`. The first three are translucent washes that work on any surface. Use them for hover, pressed and selected states instead of a solid grey.
@@ -30,6 +30,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
   - `brand` and `brand-ink`.
   - `focus-ring`.
   - `success`, `danger`, `danger-subtle`, `danger-subtle-hover` and `warning`.
+- **Chart:** `chart-1` to `chart-8` (series), `chart-grid`, `chart-axis`, `chart-axis-text`, `chart-positive` and `chart-negative`.
 
 ## The scales
 
@@ -41,6 +42,8 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 | Radius | `radius-md` for controls, `radius-lg` for overlays, `radius-xl` for cards and inline panels, `radius-full` for pills |
 | Elevation | `shadow-raised`, `shadow-overlay`, `shadow-dialog` and `z-*` |
 | Motion | `duration-{instant,fast,base,slow,slower}` and `ease-{out,in-out,spring}` |
+| Layout | `layout-header-h` (56px), `layout-rail-w` (56px), `layout-sidebar-w` (192px), `layout-panel-w` (256px), `layout-statusbar-h` (36px), `layout-gutter` (20px), `layout-gutter-sm` (16px) and `layout-break-{panel,sidebar,rail}` (1100, 900, 640px) |
+| Chart | `chart-line-width` (1.75px), `chart-rule-width` (1px), `chart-ring-width` (2px), `chart-point-size` (8px) and `chart-bar-radius` (4px) |
 
 ## Surface pattern
 
@@ -55,6 +58,30 @@ Combobox, Menu, Popover, Tooltip and Dialog share these rules for floating panel
 - Use `surface-overlay`, a `border-default` hairline at `control-border` width, `shadow-overlay` and `radius-lg`.
 - Give the panel `space-1` inner padding. Where it has options, use the matching control height and `radius-md` for each row. Use `fill-hover` for the active row and `content-primary` for selected text.
 - Layer the panel at `z-overlay`. On open and close, transition opacity and a small translate or scale with `duration-base` and `ease-out`. Remove the transition and transform when reduced motion is requested.
+
+## Layout pattern
+
+App frames and templates share these rules. A frame is a header over a row of rail, sidebar, content and side panel, with a status bar underneath.
+
+- Size the regions with `layout-header-h`, `layout-rail-w`, `layout-sidebar-w`, `layout-panel-w` and `layout-statusbar-h`. The content column takes what is left, with `min-width: 0`. Heights include their dividing hairline, so use `box-sizing: border-box`.
+- Use `surface-page` for every region and separate them with a `border-default` hairline at `control-border` width. Regions have no radius and no shadow; what sits inside them uses the surface pattern.
+- Pad the content and the side panel with `layout-gutter` and use it between their blocks. At `layout-break-rail` and below, use `layout-gutter-sm`.
+- Header and status bar controls come from the control scale: `sm` or `md` in the header, `xs` in the status bar. Rail targets are `control-h-lg` squares.
+- Regions give way in order as the screen narrows. At `layout-break-panel` and below, the side panel moves under the content. At `layout-break-sidebar`, the sidebar goes into a drawer and the rail stays. At `layout-break-rail`, the rail joins it in that drawer.
+- Queries cannot read variables, so write the number: `(max-width: 900px)`, or `(min-width: 901px)` for the other side. A frame that has to work inside a preview uses the same numbers in `@container` queries. A component's own reflow may use any container width.
+- A fixed header or status bar sits at `z-sticky`. A drawer follows the overlay pattern at `z-modal`.
+
+## Chart pattern
+
+Every chart, from a line chart to the mark inside a stat, shares these rules. The marks follow Bach Bench.
+
+- Give series `chart-1`, `chart-2` and so on in order, and keep a series on its colour when others are filtered out. The first six separate in every pair, including for red-green colour blindness. All eight separate from their neighbours. With a seventh or eighth, label the marks directly; past eight, group the rest.
+- Colour is never the only cue. Two or more series get a legend, plus direct labels or a table of the values. One series gets neither: the title names it.
+- Text uses content roles, never the series colour: `chart-axis-text` for ticks and axis titles, `content-primary` for values and names. Ticks are `text-2xs` and values are tabular figures in `font-mono`.
+- Draw grid lines in `chart-grid` and the baseline and axes in `chart-axis`, both at `chart-rule-width`. Draw data lines at `chart-line-width` with round joins. Use one value axis.
+- Points are `chart-point-size` across with a `chart-ring-width` ring in the surface colour. Bars round their data end with `chart-bar-radius` and keep the baseline end square. Touching marks keep a `chart-ring-width` gap.
+- Use `chart-positive` and `chart-negative` for whether a change is good news, not for which way it points, and show an arrow or a sign with them. Never use them as series colours.
+- A chart sits on a surface-pattern container. Its tooltip follows the overlay pattern. Make hover targets larger than the marks, give the same reading to the keyboard, and turn off drawing transitions under reduced motion.
 
 ## Building a component
 
@@ -86,6 +113,8 @@ Combobox, Menu, Popover, Tooltip and Dialog share these rules for floating panel
 - Raw durations and easing.
 - Pixel values over 2px.
 - Font sizes that don't come from a token.
+- Stroke widths that don't come from a token or a component knob.
+- `@media` screen widths other than the layout breaks.
 - A meta file missing the theme dependency or examples.
 
 ## Reviewing a new component
