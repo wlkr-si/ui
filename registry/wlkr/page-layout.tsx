@@ -21,7 +21,7 @@ const styles = `
 
 .wlkr-page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wlkr-space-2) var(--wlkr-space-3); min-height: var(--wlkr-control-h-md); }
 .wlkr-page-title { min-width: 0; margin: 0; font-size: var(--wlkr-text-2xl); font-weight: var(--wlkr-weight-semibold); line-height: 1.25; overflow-wrap: anywhere; }
-.wlkr-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-2); }
+.wlkr-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-2); min-width: 0; max-width: 100%; }
 
 .wlkr-page-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wlkr-layout-gutter); min-width: 0; }
 .wlkr-page-columns > * { min-width: 0; }
@@ -29,6 +29,9 @@ const styles = `
 /* Metric grids follow the width of the page, not of the window. */
 .wlkr-page-layout .wlkr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wlkr-layout-gutter); }
 
+@container wlkr-page-layout (max-width: 320px) {
+  .wlkr-page-layout .wlkr-stats { grid-template-columns: minmax(0, 1fr); }
+}
 @container wlkr-page-layout (min-width: 640px) {
   .wlkr-page-columns { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }

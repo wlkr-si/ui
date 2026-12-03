@@ -1,4 +1,4 @@
-// Sample data for the dashboard. Replace this file with your own; the other files only read these shapes.
+// Sample data for the dashboard. Replace it with your own: the other files only read the DashboardData shape.
 import {
   Activity, BarChart3, ChartColumn, Folder, HeartPulse, House, Inbox, Layers, ListTodo, NotebookPen, Plug,
   Settings, Star, UserRound, Users, Workflow, type LucideIcon,
@@ -28,7 +28,8 @@ export type Metric = {
   id: string
   label: string
   icon: LucideIcon
-  readings: Record<Period, { value: string; change: string; trend: readonly number[] }>
+  /** Each period's reading. direction says which way the change went; tone says whether that is good news, when it is not the usual (up is good). */
+  readings: Record<Period, { value: string; change: string; direction: "up" | "down" | "flat"; tone?: "success" | "danger" | "neutral"; trend: readonly number[] }>
 }
 
 export type SeriesId = "users" | "projects"
@@ -122,24 +123,24 @@ export const periods: readonly { id: Period; label: string }[] = [
 
 export const metrics: readonly Metric[] = [
   { id: "users", label: "Total users", icon: Users, readings: {
-    "30": { value: "12,482", change: "12%", trend: [31, 34, 33, 32, 37, 33, 39, 37, 41, 39, 40, 44] },
-    "7": { value: "3,068", change: "4%", trend: [27, 29, 28, 31, 30, 33, 34] },
-    "90": { value: "36,789", change: "15%", trend: [22, 25, 24, 28, 31, 30, 34, 37, 36, 40, 43, 46] },
+    "30": { value: "12,482", change: "12%", direction: "up", trend: [31, 34, 33, 32, 37, 33, 39, 37, 41, 39, 40, 44] },
+    "7": { value: "3,068", change: "4%", direction: "up", trend: [27, 29, 28, 31, 30, 33, 34] },
+    "90": { value: "36,789", change: "15%", direction: "up", trend: [22, 25, 24, 28, 31, 30, 34, 37, 36, 40, 43, 46] },
   } },
   { id: "projects", label: "Active projects", icon: Folder, readings: {
-    "30": { value: "342", change: "8%", trend: [30, 28, 29, 31, 28, 27, 33, 33, 31, 36, 33, 35] },
-    "7": { value: "87", change: "3%", trend: [21, 22, 21, 23, 22, 24, 24] },
-    "90": { value: "984", change: "11%", trend: [18, 20, 19, 23, 22, 25, 27, 26, 29, 31, 30, 33] },
+    "30": { value: "342", change: "8%", direction: "up", trend: [30, 28, 29, 31, 28, 27, 33, 33, 31, 36, 33, 35] },
+    "7": { value: "87", change: "3%", direction: "up", trend: [21, 22, 21, 23, 22, 24, 24] },
+    "90": { value: "984", change: "11%", direction: "up", trend: [18, 20, 19, 23, 22, 25, 27, 26, 29, 31, 30, 33] },
   } },
   { id: "revenue", label: "Revenue", icon: BarChart3, readings: {
-    "30": { value: "$128.4K", change: "23%", trend: [26, 28, 30, 32, 27, 31, 34, 32, 33, 37, 32, 36] },
-    "7": { value: "$31.2K", change: "7%", trend: [19, 21, 20, 22, 24, 23, 25] },
-    "90": { value: "$371.6K", change: "19%", trend: [20, 22, 25, 24, 28, 30, 29, 33, 35, 34, 38, 41] },
+    "30": { value: "$128.4K", change: "23%", direction: "up", trend: [26, 28, 30, 32, 27, 31, 34, 32, 33, 37, 32, 36] },
+    "7": { value: "$31.2K", change: "7%", direction: "up", trend: [19, 21, 20, 22, 24, 23, 25] },
+    "90": { value: "$371.6K", change: "19%", direction: "up", trend: [20, 22, 25, 24, 28, 30, 29, 33, 35, 34, 38, 41] },
   } },
   { id: "uptime", label: "Uptime", icon: HeartPulse, readings: {
-    "30": { value: "99.9%", change: "0.1%", trend: [99.9, 99.9, 99.9, 99.9, 99.9, 99.9, 99.9, 99.9] },
-    "7": { value: "100%", change: "0.2%", trend: [100, 100, 100, 100, 100, 100, 100] },
-    "90": { value: "99.8%", change: "0.1%", trend: [99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8] },
+    "30": { value: "99.9%", change: "0.1%", direction: "up", trend: [99.9, 99.9, 99.9, 99.9, 99.9, 99.9, 99.9, 99.9] },
+    "7": { value: "100%", change: "0.2%", direction: "up", trend: [100, 100, 100, 100, 100, 100, 100] },
+    "90": { value: "99.8%", change: "0.1%", direction: "up", trend: [99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 99.8] },
   } },
 ]
 
@@ -179,3 +180,25 @@ export const suggestions = [
 ]
 
 export const team = ["Avery Quinn", "Mina Okafor", "Jonas Weber", "Priya Raman"]
+
+export type DashboardData = {
+  workspace: { name: string; version: string; status: string }
+  account: { name: string }
+  links: readonly { label: string; href: string }[]
+  sections: readonly Section[]
+  views: readonly View[]
+  /** The views already open when the dashboard loads. */
+  openViews: readonly string[]
+  periods: readonly { id: Period; label: string }[]
+  metrics: readonly Metric[]
+  growth: Record<SeriesId, { label: string; points: { time: number; value: number }[] }>
+  features: readonly { id: string; label: string; value: number }[]
+  events: readonly { id: string; person: string; text: string; dateTime: string; relativeTime: string; unread: boolean }[]
+  setupTasks: readonly { id: string; label: string; done: boolean }[]
+  suggestions: readonly { id: string; label: string }[]
+  team: readonly string[]
+}
+
+export const sampleData: DashboardData = {
+  workspace, account, links, sections, views, openViews, periods, metrics, growth, features, events, setupTasks, suggestions, team,
+}

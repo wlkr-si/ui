@@ -12,6 +12,7 @@ export default function SidebarBoard() {
       ] },
       { id: "favorites", label: "Favorites", collapsible: true, items: [{ id: "plan", label: "Quarterly plan", icon: <Star /> }] },
       { id: "closed", label: "Closed group", collapsible: true, defaultOpen: false, items: [{ id: "old", label: "Old notes" }] },
+      { id: "empty", label: "Empty group, not shown", items: [] },
       { id: "plain", label: "No icons", items: [{ id: "notes", label: "Research notes" }] },
     ]} />
   </div></div>

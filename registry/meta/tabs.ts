@@ -38,6 +38,8 @@ export const meta: ComponentMeta = {
   notes: [
     "Left and Right arrows cycle through enabled tabs, while Home and End move to the first and last enabled tabs. Moving focus also selects the tab.",
     "Delete closes the focused view when it is closable. Closing the selected view moves to the next enabled view, then the previous one if needed.",
+    "A long label is cut with an ellipsis; the full label stays its accessible name and tooltip.",
+    "An edge of the strip fades while tabs are hidden past it.",
     "The selected tab scrolls into view when it overflows. Panels stay mounted so switching tabs preserves their state.",
   ],
   related: ["segmented", "liquid-tabs"],

@@ -38,6 +38,7 @@ export const meta: ComponentMeta = {
     ] },
   ],
   notes: [
+    "A group with no items is left out, heading and all.",
     "The current page carries `aria-current=\"page\"`.",
     "A collapsible group heading is a button with `aria-expanded`. Enter and Space open and close it.",
   ],

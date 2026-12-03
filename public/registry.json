@@ -840,7 +840,7 @@
       "name": "status-bar",
       "type": "registry:component",
       "title": "Status bar",
-      "description": "A footer strip with a status on one side and links and a version on the other, wrapping to two lines when narrow.",
+      "description": "A footer strip with a status on one side and links and a version on the other, staying on one line when narrow: the status truncates and the links scroll sideways.",
       "author": "WLKR Labs",
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json"
@@ -1646,7 +1646,8 @@
       "description": "A circular avatar with image loading, initials fallback, four control sizes and an overlapping group.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json"

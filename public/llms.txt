@@ -77,7 +77,7 @@ The CLI installs original source and pulls stock shadcn dependencies directly fr
 - [Nav rail](/components/nav-rail): A vertical icon navigation rail with tooltips, a current section and a bottom slot, which becomes a labelled list inside the app shell drawer. [Source JSON](/r/nav-rail.json)
 - [Sidebar](/components/sidebar): A titled sidebar navigation with labelled and collapsible groups, icons, a current page and count badges. [Source JSON](/r/sidebar.json)
 - [Side panel](/components/side-panel): A complementary right-hand column of stacked cards which lays them side by side when the app shell moves it under the content. [Source JSON](/r/side-panel.json)
-- [Status bar](/components/status-bar): A footer strip with a status on one side and links and a version on the other, wrapping to two lines when narrow. [Source JSON](/r/status-bar.json)
+- [Status bar](/components/status-bar): A footer strip with a status on one side and links and a version on the other, staying on one line when narrow: the status truncates and the links scroll sideways. [Source JSON](/r/status-bar.json)
 - [Page layout](/components/page-layout): A page body with a heading row, gutter-spaced blocks and a two to one column pair that reflow by the page's own width. [Source JSON](/r/page-layout.json)
 - [Scroll spy](/components/scroll-spy): An on-this-page list of section links with a liquid marker that tracks the section at the reading line. [Source JSON](/r/scroll-spy.json)
 - [Steps](/components/steps): A numbered step indicator whose connecting line fills in pixel increments, with numbers that roll over to a pixel check and optional jump-back navigation. [Source JSON](/r/steps.json)

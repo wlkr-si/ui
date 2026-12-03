@@ -126,7 +126,7 @@ export function AppHeaderTool({ label, unread = false, children, className, ...p
 export function AppHeaderAccount({ name, src, className, type = "button", ...props }: AppHeaderAccountProps) {
   return <button {...props} type={type} className={cn("wlkr-app-header-account", className)}>
     <Avatar name={name} src={src} size="xs" aria-hidden="true" />
-    <span className="wlkr-app-header-account-name">{name}</span>
+    <span className="wlkr-app-header-account-name" title={name}>{name}</span>
     <ChevronDown aria-hidden="true" />
   </button>
 }
@@ -171,7 +171,7 @@ export function AppHeader({ home, search, tools, account, toolsLabel = "Utilitie
             <AppShellMenuButton />
             <a className="wlkr-app-header-home" href={home.href} onClick={home.onSelect}>
               {home.icon && <span className="wlkr-app-header-mark" aria-hidden="true">{home.icon}</span>}
-              <span className="wlkr-app-header-name">{home.label}</span>
+              <span className="wlkr-app-header-name" title={home.label}>{home.label}</span>
             </a>
           </div>
           {search && <div className="wlkr-app-header-search">{search}</div>}

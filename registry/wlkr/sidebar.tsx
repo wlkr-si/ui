@@ -131,7 +131,7 @@ export function Sidebar({ title, groups, current, onSelect, className, ...props 
     <style href="wlkr-sidebar" precedence="default">{styles}</style>
     <nav aria-label={title} {...props} className={cn("wlkr-sidebar", className)}>
       <h2 className="wlkr-sidebar-title">{title}</h2>
-      {groups.map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} />)}
+      {groups.filter(group => group.items.length > 0).map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} />)}
     </nav>
   </>
 }

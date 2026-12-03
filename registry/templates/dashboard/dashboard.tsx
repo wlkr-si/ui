@@ -14,21 +14,21 @@ import { StatusBar, StatusBarLink } from "@/registry/wlkr/status-bar"
 import { StatusDot } from "@/registry/wlkr/status-dot"
 import { Tabs, TabsEndLabel } from "@/registry/wlkr/tabs"
 import { ContextPanel } from "./context-panel"
-import { account, links, openViews, sections, views, workspace, type View } from "./data"
+import { sampleData, type DashboardData, type View } from "./data"
 import { ListView } from "./list-view"
 import { Overview } from "./overview"
 import { ShortcutList } from "./shortcuts"
-
-const find = (id: string) => views.find(view => view.id === id) ?? views[0]
-const sectionName = (view: View) => sections.find(section => section.id === view.section)?.label
 
 function sidebarItem({ id, label, icon: Icon, count }: View): SidebarItem {
   return { id, label, icon: <Icon />, count }
 }
 
-export function Dashboard() {
-  const [open, setOpen] = React.useState(openViews)
-  const [current, setCurrent] = React.useState(openViews[0])
+export function Dashboard({ data = sampleData }: { data?: DashboardData }) {
+  const { account, links, openViews, sections, views, workspace } = data
+  const find = (id: string) => views.find(view => view.id === id) ?? views[0]
+  const sectionName = (view: View) => sections.find(section => section.id === view.section)?.label
+  const [open, setOpen] = React.useState<readonly string[]>(openViews.length ? openViews : [views[0].id])
+  const [current, setCurrent] = React.useState(open[0])
   const draft = React.useRef<HTMLInputElement>(null)
   const view = find(current)
   const section = sections.find(item => item.id === view.section) ?? sections[0]
@@ -80,7 +80,7 @@ export function Dashboard() {
         { id: "favorites", label: "Favorites", collapsible: true, items: views.filter(item => item.favorite).map(sidebarItem) },
       ]}
     />}
-    panel={<ContextPanel draftRef={draft} onViewTeam={() => show("team")} />}
+    panel={<ContextPanel data={data} draftRef={draft} onViewTeam={() => show("team")} />}
     statusBar={<StatusBar status={<StatusDot status="idle" size="sm">{workspace.status}</StatusDot>} meta={workspace.version}>
       {links.map(link => <StatusBarLink key={link.href} href={link.href}>{link.label}</StatusBarLink>)}
       <Popover side="top" align="end" title="Keyboard shortcuts" trigger={<StatusBarLink>Keyboard shortcuts</StatusBarLink>}>
@@ -108,7 +108,7 @@ export function Dashboard() {
           label: item.label,
           icon: <Icon />,
           closable: open.length > 1,
-          panel: item.rows ? <ListView view={item} /> : <Overview title={item.title ?? item.label} onViewReports={() => show("reports")} />,
+          panel: item.rows ? <ListView view={item} /> : <Overview data={data} title={item.title ?? item.label} onViewReports={() => show("reports")} />,
         }
       })}
     />

@@ -11,9 +11,12 @@ import { RankedBars } from "@/registry/wlkr/ranked-bars"
 import { Select } from "@/registry/wlkr/select"
 import { Sparkline } from "@/registry/wlkr/sparkline"
 import { Stat, Stats } from "@/registry/wlkr/stat"
-import { events, features, growth, metrics, periods, type Period, type SeriesId } from "./data"
+import type { DashboardData, Period, SeriesId } from "./data"
 
-export function Overview({ title, onViewReports }: { title: string; onViewReports: () => void }) {
+type OverviewData = Pick<DashboardData, "periods" | "metrics" | "growth" | "features" | "events">
+
+export function Overview({ data, title, onViewReports }: { data: OverviewData; title: string; onViewReports: () => void }) {
+  const { events, features, growth, metrics, periods } = data
   const [period, setPeriod] = React.useState<Period>("30")
   const [series, setSeries] = React.useState<SeriesId>("users")
   const shown = growth[series]
@@ -27,14 +30,14 @@ export function Overview({ title, onViewReports }: { title: string; onViewReport
     />
     <Stats role="group" aria-label="Key metrics">
       {metrics.map(({ id, label, icon: Icon, readings }) => {
-        const { value, change, trend } = readings[period]
+        const { value, change, direction, tone, trend } = readings[period]
         const steady = trend.every(point => point === trend[0])
         return <Stat
           key={id}
           label={label}
           icon={<Icon />}
           value={value}
-          trend={{ direction: "up", value: change }}
+          trend={{ direction, tone, value: change }}
           chart={<Sparkline data={[...trend]} label={`${label} trend`} min={steady ? trend[0] - 1 : undefined} max={steady ? trend[0] + 1 : undefined} />}
         />
       })}

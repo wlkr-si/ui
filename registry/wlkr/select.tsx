@@ -20,7 +20,7 @@ const styles = `
   --wlkr-select-gap: var(--wlkr-control-gap-md);
   --wlkr-select-icon: var(--wlkr-control-icon-md);
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center;
-  max-width: 100%; height: var(--wlkr-select-h);
+  max-width: 100%; min-width: 0; height: var(--wlkr-select-h);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md);
   color: var(--wlkr-content-primary); cursor: pointer;
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;

@@ -9,16 +9,17 @@ export const meta: ComponentMeta = {
   since: "0.29.0",
   usage: `import { Avatar, AvatarGroup } from "@/components/wlkr/avatar"
 
-<AvatarGroup aria-label="Project members">
+<AvatarGroup aria-label="Project members" max={2}>
   <Avatar name="Mina Chen" src="/people/mina.jpg" />
   <Avatar name="Sam Lee" />
+  <Avatar name="Priya Raman" />
 </AvatarGroup>`,
   examples: [
     { id: "image", title: "Image", description: "Use a profile or team image when one is available." },
     { id: "initials", title: "Initials", description: "Lead with initials when a person has no profile image." },
     { id: "fallback", title: "Image fallback", description: "Keep the person's initials visible when their image is loading or fails to load." },
     { id: "sizes", title: "Sizes", description: "Use the same size as an adjacent control to keep their heights aligned." },
-    { id: "group", title: "Stacked group", description: "Group avatars at the same size to represent the members of a project." },
+    { id: "group", title: "Stacked group", description: "Group avatars at the same size and use max to collapse additional members into a count." },
   ],
   api: [
     { title: "Avatar", props: [
@@ -29,12 +30,13 @@ export const meta: ComponentMeta = {
     ] },
     { title: "AvatarGroup", props: [
       { name: "children", type: "React.ReactNode", description: "The avatars in display order." },
+      { name: "max", type: "number", description: "Maximum number of avatars to show before the remaining members appear as a count." },
       { name: "aria-label", type: "string", description: "Names the group, such as Project members." },
     ] },
   ],
   notes: ["The accessible name stays the same when the image is replaced by initials."],
   related: ["pixel-avatar"],
-  dependencies: ["radix-ui"],
+  dependencies: ["radix-ui", "lucide-react"],
   registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
   system: true,
 }

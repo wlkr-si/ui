@@ -19,6 +19,8 @@ export type ChecklistItem = {
 export type ChecklistProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
   items: readonly ChecklistItem[]
   progressLabel?: string
+  /** Shown when there are no items. */
+  emptyText?: string
 }
 
 const styles = `
@@ -30,11 +32,12 @@ const styles = `
   position: relative;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--wlkr-space-2);
   inline-size: 100%;
   min-block-size: var(--wlkr-control-h-md);
-  padding: var(--wlkr-space-1) var(--wlkr-space-2);
+  /* One line sits centred in the row; the marks stay with the first line when a label wraps. */
+  padding: calc((var(--wlkr-control-h-md) - 1lh) / 2) var(--wlkr-space-2);
   border: 0;
   border-radius: var(--wlkr-radius-md);
   background: transparent;
@@ -62,6 +65,7 @@ const styles = `
   display: grid;
   flex: none;
   place-items: center;
+  margin-block-start: calc((1lh - var(--wlkr-control-icon-md)) / 2);
   inline-size: var(--wlkr-control-icon-md);
   block-size: var(--wlkr-control-icon-md);
   border: var(--wlkr-control-border) solid var(--wlkr-border-strong);
@@ -73,7 +77,8 @@ const styles = `
   background: var(--wlkr-action-primary);
   color: var(--wlkr-action-primary-ink);
 }
-.wlkr-checklist-end { flex: none; inline-size: var(--wlkr-control-icon-sm); block-size: var(--wlkr-control-icon-sm); color: var(--wlkr-content-secondary); }
+.wlkr-checklist-end { flex: none; margin-block-start: calc((1lh - var(--wlkr-control-icon-sm)) / 2); inline-size: var(--wlkr-control-icon-sm); block-size: var(--wlkr-control-icon-sm); color: var(--wlkr-content-secondary); }
+.wlkr-checklist-empty { margin: 0; color: var(--wlkr-chart-axis-text); font-size: var(--wlkr-text-xs); }
 .wlkr-checklist-sr {
   position: absolute;
   inline-size: 1px;
@@ -117,13 +122,13 @@ function ChecklistRow({ item }: { item: ChecklistItem }) {
   return <div {...row}>{content}</div>
 }
 
-export function Checklist({ items, progressLabel = "Tasks complete", className, ...props }: ChecklistProps) {
+export function Checklist({ items, progressLabel = "Tasks complete", emptyText = "No tasks", className, ...props }: ChecklistProps) {
   const complete = items.filter(item => item.done).length
 
   return <>
     <style href="wlkr-checklist" precedence="default">{styles}</style>
     <div {...props} className={cn("wlkr-checklist", className)}>
-      {items.length > 0 && <>
+      {items.length === 0 ? <p className="wlkr-checklist-empty">{emptyText}</p> : <>
         <Progress label={progressLabel} value={complete} max={items.length} size="xs" hideLabel announce />
         <ul role="list" className="wlkr-checklist-list">
           {items.map(item => <li key={item.id}><ChecklistRow item={item} /></li>)}

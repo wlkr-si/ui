@@ -5,7 +5,7 @@ export const meta: ComponentMeta = {
   category: "navigation",
   order: 45,
   description: "The thin strip at the bottom: how things are on one side, a few links on the other.",
-  summary: "A footer strip with a status on one side and links and a version on the other, wrapping to two lines when narrow.",
+  summary: "A footer strip with a status on one side and links and a version on the other, staying on one line when narrow: the status truncates and the links scroll sideways.",
   keywords: ["status bar", "footer", "links", "version", "contentinfo"],
   since: "0.29.0",
   stage: "fill",
@@ -33,6 +33,7 @@ export const meta: ComponentMeta = {
   notes: [
     "It renders a `<footer>`, which is the contentinfo landmark when it is not inside other sectioning content.",
     "Links use the extra small control size, 24px tall.",
+    "It stays one line tall. On a narrow screen the status truncates, the links scroll sideways and fade at any edge with links beyond it, and the version never wraps.",
   ],
   related: ["app-shell", "status-dot", "popover"],
   dependencies: [],

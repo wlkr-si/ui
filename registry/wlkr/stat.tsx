@@ -22,11 +22,13 @@ export type StatsProps = React.ComponentProps<"div">
 
 const styles = `
 .wlkr-stat {
+  --wlkr-stat-chars: 8;
+  --wlkr-stat-value-fit: calc(100cqi / (var(--wlkr-stat-chars) * 0.62));
   box-sizing: border-box; display: flex; flex-direction: column;
   min-width: 0; gap: var(--wlkr-space-1_5); padding: var(--wlkr-space-4);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-xl);
   background: var(--wlkr-surface-raised); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-raised);
-  font-family: inherit; overflow-wrap: anywhere;
+  container: wlkr-stat / inline-size; font-family: inherit; overflow-wrap: anywhere;
 }
 .wlkr-stat-label { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; }
 .wlkr-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wlkr-space-2); }
@@ -34,9 +36,11 @@ const styles = `
 .wlkr-stat-icon { display: inline-grid; flex: none; color: var(--wlkr-content-secondary); }
 .wlkr-stat-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); margin-block: var(--wlkr-space-0_5); }
 .wlkr-stat-value {
-  margin: 0; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-2xl);
+  margin: 0; font-family: var(--wlkr-font-mono);
   font-weight: var(--wlkr-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.1;
+  font-size: clamp(var(--wlkr-text-md), var(--wlkr-stat-value-fit), var(--wlkr-text-2xl));
 }
+.wlkr-stat-reading { direction: ltr; unicode-bidi: isolate; }
 .wlkr-stat-note { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-xs); line-height: 1.5; }
 .wlkr-stat-trend {
   position: relative; display: flex; align-self: flex-start; align-items: center; gap: var(--wlkr-space-0_5); max-width: 100%; margin: 0; color: var(--wlkr-content-secondary);
@@ -68,17 +72,19 @@ function Trend({ direction, value, tone }: StatTrend) {
   return <p className="wlkr-stat-trend" data-tone={tone ?? usual}>
     <Icon aria-hidden="true" />
     <span className="wlkr-stat-sr">{name} </span>
-    <span>{value}</span>
+    <span className="wlkr-stat-reading">{value}</span>
   </p>
 }
 
-export function Stat({ label, value, note, trend, icon, chart, className, ...props }: StatProps) {
+export function Stat({ label, value, note, trend, icon, chart, className, style, ...props }: StatProps) {
+  // A long reading steps its size down to fit the tile instead of overflowing or being cut off.
+  const chars = typeof value === "string" || typeof value === "number" ? String(value).length : undefined
   const name = <p className="wlkr-stat-label">{label}</p>
   return <>
     <style href="wlkr-stat" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-stat", className)}>
+    <div {...props} style={chars ? { ...style, ["--wlkr-stat-chars" as string]: chars } : style} className={cn("wlkr-stat", className)}>
       {icon != null ? <div className="wlkr-stat-head">{name}<span className="wlkr-stat-icon" aria-hidden="true">{icon}</span></div> : name}
-      <p className="wlkr-stat-value">{value}</p>
+      <p className="wlkr-stat-value"><span className="wlkr-stat-reading">{value}</span></p>
       {trend && <Trend {...trend} />}
       {note != null && <p className="wlkr-stat-note">{note}</p>}
       {chart != null && <div className="wlkr-stat-chart">{chart}</div>}
