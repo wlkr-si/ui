@@ -38,12 +38,14 @@ const styles = `
 .wlkr-tooltip[data-side=top] { --wlkr-tooltip-y: var(--wlkr-space-0_5); }
 .wlkr-tooltip[data-side=right] { --wlkr-tooltip-x: calc(-1 * var(--wlkr-space-0_5)); }
 .wlkr-tooltip[data-side=left] { --wlkr-tooltip-x: var(--wlkr-space-0_5); }
-.wlkr-tooltip:is([data-state=delayed-open],[data-state=instant-open]) { animation: wlkr-tooltip-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-tooltip[data-state=closed] { animation: wlkr-tooltip-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
+/* Only the first tooltip eases in; moving along a toolbar shows the next one at once. Closing is quicker than opening. */
+.wlkr-tooltip[data-state=delayed-open] { animation: wlkr-tooltip-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+.wlkr-tooltip[data-state=closed] { animation: wlkr-tooltip-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
 @keyframes wlkr-tooltip-in { from { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)); } }
 @keyframes wlkr-tooltip-out { to { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)); } }
+/* Reduced motion keeps the fade and drops the movement. */
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-tooltip[data-state] { animation: none; }
+  .wlkr-tooltip[data-side] { --wlkr-tooltip-x: 0px; --wlkr-tooltip-y: 0px; }
 }
 `
 

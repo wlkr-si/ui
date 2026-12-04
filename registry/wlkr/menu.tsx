@@ -62,6 +62,7 @@ const styles = `
 }
 
 .wlkr-menu-popup {
+  --wlkr-menu-scale: .97;
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   position: absolute;
@@ -84,13 +85,18 @@ const styles = `
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out), display var(--wlkr-duration-base) allow-discrete;
+  /* It grows out of the corner by its trigger, and closes quicker than it opens. */
+  transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
+  transform-origin: top right;
+  transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out), visibility var(--wlkr-duration-fast) var(--wlkr-ease-out), display var(--wlkr-duration-fast) allow-discrete;
 }
+.wlkr-menu-popup:dir(rtl) { transform-origin: top left; }
 .wlkr-menu[data-align=start] .wlkr-menu-popup {
   inset-inline-start: 0;
   inset-inline-end: auto;
+  transform-origin: top left;
 }
+.wlkr-menu[data-align=start] .wlkr-menu-popup:dir(rtl) { transform-origin: top right; }
 .wlkr-menu[data-open=true] .wlkr-menu-popup {
   display: block;
   opacity: 1;
@@ -99,11 +105,12 @@ const styles = `
   pointer-events: auto;
   /* Make items focusable immediately while opacity and position animate in. */
   transition-property: opacity, transform;
+  transition-duration: var(--wlkr-duration-base);
 }
 @starting-style {
   .wlkr-menu[data-open=true] .wlkr-menu-popup {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
+    transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
   }
 }
 .wlkr-menu-item {
@@ -146,8 +153,12 @@ const styles = `
   .wlkr-menu-popup:not(:has(.wlkr-menu-item:focus)) .wlkr-menu-item:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-menu-popup, .wlkr-menu-item { transition: none; }
-  .wlkr-menu-popup, .wlkr-menu-item:not([aria-disabled=true]):active { transform: none; }
+  /* Reduced motion keeps the fade and drops the movement. */
+  .wlkr-menu-item { transition: none; }
+  .wlkr-menu-popup, .wlkr-menu[data-open=true] .wlkr-menu-popup, .wlkr-menu-item:not([aria-disabled=true]):active { transform: none; }
+  @starting-style {
+    .wlkr-menu[data-open=true] .wlkr-menu-popup { transform: none; }
+  }
 }
 `
 

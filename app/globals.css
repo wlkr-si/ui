@@ -123,8 +123,9 @@
  .preview { min-height:190px; padding:35px 0; } .component-section { padding-bottom:60px; } .component-heading p { font-size:13px; }
  .site-footer { align-items:start; flex-direction:column; padding-bottom:35px; } .demo-actions { gap:15px; }
 }
-@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } }
-@media(prefers-reduced-motion:no-preference) { a,button { transition:color 130ms ease, opacity 130ms ease, transform 130ms ease; } button:active { transform:translateY(1px); } }
+/* Site chrome only: the full-screen previews outside .site show components exactly as they install. */
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .site *,.site *::before,.site *::after { animation:none!important; transition:none!important; } }
+@media(prefers-reduced-motion:no-preference) { .site a,.site button { transition:color 130ms ease, opacity 130ms ease, transform 130ms ease; } .site button:active { transform:translateY(1px); } }
 /* Quiet controls retain a distinct keyboard focus indicator after chrome removal. */
 .site [data-slot=button]:focus-visible,
 .site .docs-tabs [data-slot=tabs-trigger]:focus-visible,

@@ -68,16 +68,19 @@ const styles = `
 .wlkr-sheet[data-side=bottom] > .wlkr-sheet-close { margin-top: 0; }
 .wlkr-sheet:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
 
-.wlkr-sheet[data-state=open] { animation: wlkr-sheet-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+/* A drawer slides in whole, takes a little longer to arrive than a menu, and leaves quicker than it came. */
+.wlkr-sheet[data-state=open] { animation: wlkr-sheet-in var(--wlkr-duration-slow) var(--wlkr-ease-out); }
 .wlkr-sheet[data-state=closed] { animation: wlkr-sheet-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
 .wlkr-sheet-scrim[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .wlkr-sheet-scrim[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-sheet-in { from { opacity: 0; transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
-@keyframes wlkr-sheet-out { to { opacity: 0; transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
+@keyframes wlkr-sheet-in { from { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
+@keyframes wlkr-sheet-out { to { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
 @keyframes wlkr-sheet-fade-in { from { opacity: 0; } }
 @keyframes wlkr-sheet-fade-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-sheet[data-state], .wlkr-sheet-scrim[data-state] { animation: none; }
+  /* Reduced motion keeps the fade and drops the slide. */
+  .wlkr-sheet[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+  .wlkr-sheet[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
 }
 `
 

@@ -26,6 +26,7 @@ const styles = `
   --wlkr-popover-width: 288px;
   --wlkr-popover-x: 0px;
   --wlkr-popover-y: 0px;
+  --wlkr-popover-scale: .97;
   box-sizing: border-box; z-index: var(--wlkr-z-overlay); overflow: auto; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent;
   width: min(var(--wlkr-popover-width), 100vw - var(--wlkr-space-4)); max-height: var(--wlkr-popover-room);
   padding: var(--wlkr-space-1);
@@ -44,12 +45,15 @@ const styles = `
 .wlkr-popover[data-side=top] { --wlkr-popover-y: var(--wlkr-space-0_5); }
 .wlkr-popover[data-side=right] { --wlkr-popover-x: calc(-1 * var(--wlkr-space-0_5)); }
 .wlkr-popover[data-side=left] { --wlkr-popover-x: var(--wlkr-space-0_5); }
+/* It grows out of its trigger and closes quicker than it opens. */
+.wlkr-popover { transform-origin: var(--wlkr-popover-origin); }
 .wlkr-popover[data-state=open] { animation: wlkr-popover-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-popover[data-state=closed] { animation: wlkr-popover-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-popover-in { from { opacity: 0; transform: translate(var(--wlkr-popover-x), var(--wlkr-popover-y)); } }
-@keyframes wlkr-popover-out { to { opacity: 0; transform: translate(var(--wlkr-popover-x), var(--wlkr-popover-y)); } }
+.wlkr-popover[data-state=closed] { animation: wlkr-popover-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
+@keyframes wlkr-popover-in { from { opacity: 0; transform: translate(var(--wlkr-popover-x), var(--wlkr-popover-y)) scale(var(--wlkr-popover-scale)); } }
+@keyframes wlkr-popover-out { to { opacity: 0; transform: translate(var(--wlkr-popover-x), var(--wlkr-popover-y)) scale(var(--wlkr-popover-scale)); } }
+/* Reduced motion keeps the fade and drops the movement. */
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-popover[data-state] { animation: none; }
+  .wlkr-popover[data-side] { --wlkr-popover-x: 0px; --wlkr-popover-y: 0px; --wlkr-popover-scale: 1; }
 }
 `
 
@@ -88,7 +92,7 @@ export function Popover({
           className={cn("wlkr-popover", theme, className)}
           data-sheet={inSheet || undefined}
           // The room left on screen is measured at run time, so it arrives here and not from a token.
-          style={{ "--wlkr-popover-room": "var(--radix-popover-content-available-height)", ...style } as React.CSSProperties}
+          style={{ "--wlkr-popover-room": "var(--radix-popover-content-available-height)", "--wlkr-popover-origin": "var(--radix-popover-content-transform-origin)", ...style } as React.CSSProperties}
         >
           {title && <h2 id={titleId} className="wlkr-popover-title">{title}</h2>}
           <div className="wlkr-popover-body" data-flush={flush || undefined}>{children}</div>
