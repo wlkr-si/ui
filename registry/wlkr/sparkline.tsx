@@ -139,6 +139,7 @@ export function Sparkline({
   return <>
     <style href="wlkr-sparkline" precedence="default">{styles}</style>
     <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate && !drawn ? "" : undefined} onAnimationEnd={event => {
+      props.onAnimationEnd?.(event)
       if (event.animationName === "wlkr-sparkline-show" || (event.animationName === "wlkr-sparkline-draw" && markIndex === null)) setDrawn(true)
     }} style={{ "--wlkr-sparkline-width": `${width}px`, ...style } as React.CSSProperties}>
       <svg

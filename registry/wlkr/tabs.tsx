@@ -103,7 +103,10 @@ const styles = `
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-tabs-trigger { position: relative; }
-.wlkr-tabs-label { max-inline-size: var(--wlkr-tabs-label-max); overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+.wlkr-tabs-label { min-inline-size: 0; max-inline-size: var(--wlkr-tabs-label-max); overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+/* A tab, close button included, always fits inside the strip clear of its fades, so a focused tab is never cut off. */
+.wlkr-tabs-item { max-inline-size: calc(100% - 2 * var(--wlkr-tabs-fade)); }
+.wlkr-tabs-item > .wlkr-tabs-trigger { min-inline-size: 0; }
 .wlkr-tabs-trigger[aria-selected=true] { color: var(--wlkr-content-primary); }
 .wlkr-tabs[data-variant=default] .wlkr-tabs-trigger[aria-selected=true]::after {
   content: ''; position: absolute; inset-inline: var(--wlkr-tabs-padding); inset-block-end: 0;

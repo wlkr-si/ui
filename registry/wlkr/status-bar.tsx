@@ -52,6 +52,9 @@ const styles = `
   white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
+/* A link is never wider than the strip; a long label ends in an ellipsis and shows in full on hover. */
+.wlkr-status-bar-link { max-inline-size: 100%; }
+.wlkr-status-bar-link-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .wlkr-status-bar-link svg { flex: none; width: var(--wlkr-control-icon-xs); height: var(--wlkr-control-icon-xs); }
 .wlkr-status-bar-link[aria-expanded=true] { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
 .wlkr-status-bar-link:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
@@ -67,10 +70,12 @@ const styles = `
 `
 
 /** A footer link. Without `href` it is a button, so it can open a Popover or Sheet. */
-export function StatusBarLink({ className, href, ...props }: StatusBarLinkProps) {
+export function StatusBarLink({ className, href, children, title, ...props }: StatusBarLinkProps) {
   const classes = cn("wlkr-status-bar-link", className)
-  if (href !== undefined) return <a {...props} href={href} className={classes} />
-  return <button {...props as unknown as React.ComponentProps<"button">} type="button" className={classes} />
+  const label = typeof children === "string" ? children : undefined
+  const content = React.Children.map(children, child => typeof child === "string" ? <span className="wlkr-status-bar-link-text">{child}</span> : child)
+  if (href !== undefined) return <a {...props} href={href} title={title ?? label} className={classes}>{content}</a>
+  return <button {...props as unknown as React.ComponentProps<"button">} type="button" title={title ?? label} className={classes}>{content}</button>
 }
 
 /** The links strip. It marks the edges that have links clipped beyond them, so the fade shows only where more can be scrolled to. */

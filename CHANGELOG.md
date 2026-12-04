@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.29.1 — 2026-12-03
+
+A polish pass over the Dashboard template and every component it uses, in five rounds.
+
+- Worst-case data. Long names, emails, huge counts, empty lists and right-to-left text no longer break the dashboard. Stat readings shrink to fit instead of wrapping mid-number, and trends show their real direction. Ranked bars show values past 100% or below zero as they are. Badge counts get separators and stop at 999+. Avatar initials handle emoji, accents and name suffixes, show a person icon when there is no name, and AvatarGroup takes `max` to fold the rest into +N. Long tab labels are capped and the tab strip fades the side with hidden tabs. Table text columns keep a readable width and the new TableEmpty fills an empty table. The status bar stays on one line on a phone. Checklist and Feed have empty states and Sidebar hides empty groups. The Dashboard template takes its data as a prop.
+- Layout shift. Template previews no longer jump the page down while they load. Shortcut keycaps take the same room on every platform, and a page that sets `data-wlkr-platform` on the root shows the right ones from the first frame.
+- Phones. The template runs edge to edge with room for the notch and home bar. No grey flash on tap, no text selection on a long press, taps fire at once, fields no longer zoom the page in, scroll areas no longer drag the whole page, and sidebar items, status bar links and legend items show a pressed state on touch.
+- Motion. The search menu opens with no animation. Sparklines draw once instead of every time a tab comes back. Popovers, menus and tooltips grow out of their trigger and close quicker than they open; only the first tooltip in a row eases in. The drawer slides in solid. Progress bars animate without relaying out. With reduced motion, overlays fade instead of moving.
+- Feel. Tooltips are quicker, and every pressable control, sidebar items included, answers a press the same way.
+
 ## 0.29.0 — 2026-12-03
 
 - Templates. Whole pages assembled from the library's components, shown live at /templates with desktop, tablet and phone previews in light and dark and a full-screen view, and installed as a page with one shadcn command. The first is Dashboard: an app frame with header search, an icon rail, a sidebar, closable tabs, KPI cards with trends, a time-series chart, ranked bars, recent activity, a side panel and a status bar.

@@ -172,7 +172,7 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
   return <>
     <style href="wlkr-shortcut" precedence="default">{styles}</style>
     <kbd {...props} className={cn("wlkr-shortcut", className)} data-size={size === "sm" ? "sm" : "md"} data-triggered={!disabled && triggered}>
-      <span className="wlkr-shortcut-caps" data-platform={apple ? "apple" : "other"}>{tokens.map((token, index) => {
+      <span className="wlkr-shortcut-caps" data-platform={showGhost ? (apple ? "apple" : "other") : undefined}>{tokens.map((token, index) => {
         const [glyph, name] = label(token, apple)
         return <React.Fragment key={token}>
           {index > 0 && " "}

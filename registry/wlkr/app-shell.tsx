@@ -50,7 +50,7 @@ const styles = `
   font-family: inherit; text-align: start; container: wlkr-app-shell / inline-size;
   /* Touch: no grey flash on tap anywhere in the frame, and room for a notch in landscape. */
   -webkit-tap-highlight-color: transparent;
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
 }
 .wlkr-app-shell-header { position: relative; flex: none; z-index: var(--wlkr-z-sticky); }
 .wlkr-app-shell-body { display: flex; flex: 1 1 0; min-height: 0; }

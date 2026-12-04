@@ -28,7 +28,7 @@ const styles = `
   min-width: 0; gap: var(--wlkr-space-1_5); padding: var(--wlkr-space-4);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-xl);
   background: var(--wlkr-surface-raised); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-raised);
-  container: wlkr-stat / inline-size; font-family: inherit; overflow-wrap: anywhere;
+  font-family: inherit; overflow-wrap: anywhere;
 }
 .wlkr-stat-label { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; }
 .wlkr-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--wlkr-space-2); }
@@ -52,6 +52,8 @@ const styles = `
 .wlkr-stat-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wlkr-stat-chart { min-width: 0; margin-top: auto; padding-top: var(--wlkr-space-1_5); }
 .wlkr-stat .wlkr-stat-chart > * { display: block; width: 100%; }
+/* Inside Stats the grid sets each tile's width, so a tile can measure itself and fit a long reading. */
+.wlkr-stats > .wlkr-stat { container: wlkr-stat / inline-size; }
 .wlkr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; gap: var(--wlkr-space-2); margin: 0; }
 .wlkr-stat:focus-visible, .wlkr-stats:focus-visible {
   outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);

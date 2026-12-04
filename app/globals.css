@@ -125,7 +125,7 @@
 }
 /* Site chrome only: the full-screen previews outside .site show components exactly as they install. */
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .site *,.site *::before,.site *::after { animation:none!important; transition:none!important; } }
-@media(prefers-reduced-motion:no-preference) { .site a,.site button { transition:color 130ms ease, opacity 130ms ease, transform 130ms ease; } .site button:active { transform:translateY(1px); } }
+@media(prefers-reduced-motion:no-preference) { :where(.site) a,:where(.site) button { transition:color 130ms ease, opacity 130ms ease, transform 130ms ease; } :where(.site) button:active { transform:translateY(1px); } }
 /* Quiet controls retain a distinct keyboard focus indicator after chrome removal. */
 .site [data-slot=button]:focus-visible,
 .site .docs-tabs [data-slot=tabs-trigger]:focus-visible,

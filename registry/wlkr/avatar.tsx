@@ -75,8 +75,14 @@ export function Avatar({ name, src, initials = initialsFor(name), size = "defaul
   </>
 }
 
+/** The avatars in order, with fragments opened up so each one counts. */
+function flatten(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap(child =>
+    React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment ? flatten(child.props.children) : [child])
+}
+
 export function AvatarGroup({ children, className, max, ...props }: AvatarGroupProps) {
-  const avatars = max != null && Number.isFinite(max) ? React.Children.toArray(children) : undefined
+  const avatars = max != null && Number.isFinite(max) ? flatten(children) : undefined
   const visible = avatars?.slice(0, Math.max(0, max ?? 0))
   const extra = avatars && visible ? avatars.length - visible.length : 0
   const sibling = visible?.[visible.length - 1] ?? avatars?.[0]
