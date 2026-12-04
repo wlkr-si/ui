@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import type * as React from "react"
 import { useDisplayTheme } from "@/hooks/use-display-theme"
 import styles from "./scaled-frame.module.css"
 
@@ -38,7 +39,8 @@ export function ScaledFrame({ title, src, width, height, available, decorative =
   decorative?: boolean
 }) {
   const scale = available === undefined ? 0 : Math.min(1, available / width)
-  return <div className={styles.frame} style={{ width: width * scale, aspectRatio: `${width} / ${height}` }}>
+  // The box takes its final size from CSS, so it is in place before the room is measured and the page arrives.
+  return <div className={styles.frame} style={{ "--frame-w": width, "--frame-h": height } as React.CSSProperties}>
     {src && scale > 0 && <iframe
       title={title}
       src={src}

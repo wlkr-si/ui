@@ -32,6 +32,7 @@ export const SheetClose = SheetPrimitive.Close
 const styles = `
 .wlkr-sheet-scrim { position: fixed; inset: 0; z-index: var(--wlkr-z-modal); background: var(--wlkr-surface-scrim); }
 .wlkr-sheet {
+  -webkit-tap-highlight-color: transparent;
   --wlkr-sheet-width: 320px;
   --wlkr-sheet-max-height: 85dvh;
   --wlkr-sheet-x: 0px;
@@ -46,8 +47,8 @@ const styles = `
   top: 0; bottom: 0; width: min(var(--wlkr-sheet-width), 100vw - var(--wlkr-space-12));
   padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom));
 }
-.wlkr-sheet[data-side=left] { --wlkr-sheet-x: -100%; left: 0; border-right-width: var(--wlkr-control-border); border-radius: 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0; }
-.wlkr-sheet[data-side=right] { --wlkr-sheet-x: 100%; right: 0; border-left-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) 0 0 var(--wlkr-radius-lg); }
+.wlkr-sheet[data-side=left] { --wlkr-sheet-x: -100%; left: 0; padding-left: env(safe-area-inset-left); border-right-width: var(--wlkr-control-border); border-radius: 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0; }
+.wlkr-sheet[data-side=right] { --wlkr-sheet-x: 100%; right: 0; padding-right: env(safe-area-inset-right); border-left-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) 0 0 var(--wlkr-radius-lg); }
 .wlkr-sheet:is([data-side=top],[data-side=bottom]) { left: 0; right: 0; max-height: var(--wlkr-sheet-max-height); }
 .wlkr-sheet[data-side=top] { --wlkr-sheet-y: -100%; top: 0; padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); border-bottom-width: var(--wlkr-control-border); border-radius: 0 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg); }
 .wlkr-sheet[data-side=bottom] { --wlkr-sheet-y: 100%; bottom: 0; padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom)); border-top-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0 0; }
@@ -67,16 +68,19 @@ const styles = `
 .wlkr-sheet[data-side=bottom] > .wlkr-sheet-close { margin-top: 0; }
 .wlkr-sheet:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
 
-.wlkr-sheet[data-state=open] { animation: wlkr-sheet-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+/* A drawer slides in whole, takes a little longer to arrive than a menu, and leaves quicker than it came. */
+.wlkr-sheet[data-state=open] { animation: wlkr-sheet-in var(--wlkr-duration-slow) var(--wlkr-ease-out); }
 .wlkr-sheet[data-state=closed] { animation: wlkr-sheet-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
 .wlkr-sheet-scrim[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .wlkr-sheet-scrim[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-sheet-in { from { opacity: 0; transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
-@keyframes wlkr-sheet-out { to { opacity: 0; transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
+@keyframes wlkr-sheet-in { from { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
+@keyframes wlkr-sheet-out { to { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
 @keyframes wlkr-sheet-fade-in { from { opacity: 0; } }
 @keyframes wlkr-sheet-fade-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-sheet[data-state], .wlkr-sheet-scrim[data-state] { animation: none; }
+  /* Reduced motion keeps the fade and drops the slide. */
+  .wlkr-sheet[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+  .wlkr-sheet[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
 }
 `
 

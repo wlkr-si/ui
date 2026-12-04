@@ -27,7 +27,7 @@ const styles = `
   display: flex; align-items: center; flex: auto; gap: var(--wlkr-space-2); min-width: 0; margin: 0;
   font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; overflow-wrap: anywhere;
 }
-.wlkr-card-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-1_5); margin-inline-start: auto; }
+.wlkr-card-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-1_5); min-width: 0; max-width: 100%; margin-inline-start: auto; }
 /* A ghost button's padding is invisible at rest, so its words line up with the card's edge. */
 .wlkr-card-tools:has(> .wlkr-button[data-variant=ghost]:last-child) { margin-inline-end: calc(-1 * var(--wlkr-control-px-sm)); }
 .wlkr-card-content { position: relative; min-width: 0; font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }

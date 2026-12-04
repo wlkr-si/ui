@@ -14,4 +14,10 @@
 .viewport {
   overflow: hidden;
   background: var(--wlkr-surface-sunken);
+  container-type: inline-size;
+}
+
+/* Until a size is picked, the frame follows the same rule as the script (phone below the tablet width), so it has its size before the script runs. */
+@container (max-width: 767.98px) {
+  .viewport[data-auto] > * { --frame-w: 375 !important; --frame-h: 740 !important; }
 }

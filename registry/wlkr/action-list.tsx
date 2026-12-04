@@ -28,7 +28,9 @@ const styles = `
   text-align: start;
   white-space: normal;
 }
-.wlkr-action-list-button .wlkr-action-list-icon { display: inline-flex; flex: none; color: var(--wlkr-content-secondary); }
+/* The icon sits with the first line when a label wraps. */
+.wlkr-action-list-button .wlkr-button-label { align-items: flex-start; }
+.wlkr-action-list-button .wlkr-action-list-icon { display: inline-flex; flex: none; align-items: center; block-size: 1lh; color: var(--wlkr-content-secondary); }
 .wlkr-action-list-label { min-inline-size: 0; overflow-wrap: anywhere; }
 `
 

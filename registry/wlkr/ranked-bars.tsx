@@ -54,14 +54,14 @@ export function RankedBars({ label, items, max, unit = "", formatValue, classNam
     <style href="wlkr-ranked-bars" precedence="default">{styles}</style>
     {ranked.length > 0 ? <ol {...props} role="list" aria-label={label} className={cn("wlkr-ranked-bars", className)}>
       {ranked.map(({ id, label: itemLabel, value }, index) => {
-        const reading = Math.min(limit, Math.max(0, value))
-        const text = formatValue?.(reading) ?? `${number.format(reading)}${unit}`
+        const fill = Math.min(limit, Math.max(0, value))
+        const text = formatValue?.(value) ?? `${number.format(value)}${unit}`
         return <li key={id ?? index} className="wlkr-ranked-bars-row">
           <span className="wlkr-ranked-bars-label" aria-hidden="true">
             <span>{itemLabel}</span><span className="wlkr-ranked-bars-value">{text}</span>
           </span>
-          <span className="wlkr-ranked-bars-track" style={{ "--wlkr-ranked-bars-fill": `${(reading / limit) * 100}%` } as React.CSSProperties}>
-            <meter className="wlkr-ranked-bars-meter" min={0} max={limit} value={reading} aria-label={itemLabel} aria-valuetext={text}>{text}</meter>
+          <span className="wlkr-ranked-bars-track" style={{ "--wlkr-ranked-bars-fill": `${(fill / limit) * 100}%` } as React.CSSProperties}>
+            <meter className="wlkr-ranked-bars-meter" min={0} max={limit} value={value} aria-label={itemLabel} aria-valuetext={text}>{text}</meter>
           </span>
         </li>
       })}

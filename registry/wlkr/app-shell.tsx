@@ -48,6 +48,9 @@ const styles = `
   width: 100%; min-width: 0; height: var(--wlkr-app-shell-height);
   background: var(--wlkr-surface-page); color: var(--wlkr-content-primary);
   font-family: inherit; text-align: start; container: wlkr-app-shell / inline-size;
+  /* Touch: no grey flash on tap anywhere in the frame, and room for a notch in landscape. */
+  -webkit-tap-highlight-color: transparent;
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
 }
 .wlkr-app-shell-header { position: relative; flex: none; z-index: var(--wlkr-z-sticky); }
 .wlkr-app-shell-body { display: flex; flex: 1 1 0; min-height: 0; }
@@ -56,7 +59,7 @@ const styles = `
 .wlkr-app-shell-content[data-panel] { grid-template-columns: minmax(0, 1fr) auto; }
 .wlkr-app-shell-main {
   box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wlkr-layout-gutter);
-  min-width: 0; min-height: 0; margin: 0; padding: var(--wlkr-layout-gutter); overflow: auto;
+  min-width: 0; min-height: 0; margin: 0; padding: var(--wlkr-layout-gutter); overflow: auto; overscroll-behavior: contain;
 }
 .wlkr-app-shell[data-flush] .wlkr-app-shell-main { gap: 0; padding: 0; }
 /* A strip of tabs heading a flush frame is a region of its own: it stays put and takes a hairline. */
@@ -85,7 +88,7 @@ const styles = `
 .wlkr-sheet.wlkr-app-shell-drawer { --wlkr-app-shell-drawer-width: 288px; --wlkr-sheet-width: var(--wlkr-app-shell-drawer-width); }
 
 @container wlkr-app-shell (max-width: 1100px) {
-  .wlkr-app-shell-content, .wlkr-app-shell-content[data-panel] { display: flex; flex-direction: column; overflow: auto; }
+  .wlkr-app-shell-content, .wlkr-app-shell-content[data-panel] { display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; }
   .wlkr-app-shell-main { flex: 1 0 auto; overflow: visible; }
   .wlkr-app-shell-panel { flex: none; }
   .wlkr-app-shell-panel > .wlkr-side-panel {

@@ -11,12 +11,14 @@ export type BadgeProps = Omit<React.ComponentProps<"span">, "children" | "role">
   tone?: BadgeTone
 }
 
+const countFormat = new Intl.NumberFormat("en")
+
 const styles = `
 .wlkr-badge {
   --wlkr-badge-ink: var(--wlkr-content-secondary);
   --wlkr-badge-fill: var(--wlkr-fill-secondary);
   --wlkr-badge-dot: var(--wlkr-content-tertiary);
-  box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center;
+  box-sizing: border-box; position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center;
   min-block-size: var(--wlkr-space-5); padding-inline: var(--wlkr-space-2);
   border-radius: var(--wlkr-radius-full); background: var(--wlkr-badge-fill); color: var(--wlkr-badge-ink);
   font-family: inherit; font-size: var(--wlkr-text-2xs); font-weight: var(--wlkr-weight-medium);
@@ -27,6 +29,7 @@ const styles = `
 .wlkr-badge[data-tone=warning] { --wlkr-badge-ink: var(--wlkr-warning); --wlkr-badge-fill: color-mix(in srgb, var(--wlkr-warning) 12%, transparent); --wlkr-badge-dot: var(--wlkr-warning); }
 .wlkr-badge[data-tone=danger] { --wlkr-badge-ink: var(--wlkr-danger); --wlkr-badge-fill: var(--wlkr-danger-subtle); --wlkr-badge-dot: var(--wlkr-danger); }
 .wlkr-badge[data-variant=count] { min-inline-size: var(--wlkr-space-5); padding-inline: var(--wlkr-space-1); font-variant-numeric: tabular-nums; }
+.wlkr-badge-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wlkr-badge[data-variant=dot] {
   min-block-size: 0; block-size: var(--wlkr-space-2); inline-size: var(--wlkr-space-2); padding: 0;
   background: var(--wlkr-badge-dot);
@@ -36,6 +39,8 @@ const styles = `
 export function Badge({ variant = "status", tone = "neutral", className, children, ...props }: BadgeProps) {
   const dot = variant === "dot"
   const named = Boolean(props["aria-label"] || props["aria-labelledby"])
+  const count = variant === "count" && typeof children === "number" ? children : undefined
+  const formatted = count === undefined ? undefined : countFormat.format(count)
   return <>
     <style href="wlkr-badge" precedence="default">{styles}</style>
     <span
@@ -45,6 +50,9 @@ export function Badge({ variant = "status", tone = "neutral", className, childre
       data-tone={tone}
       role={dot && named ? "img" : undefined}
       aria-hidden={dot && !named ? true : props["aria-hidden"]}
-    >{children}</span>
+    >{count !== undefined && count > 999 ? <>
+      <span dir="ltr" aria-hidden="true">999+</span>
+      <span className="wlkr-badge-sr">{formatted}</span>
+    </> : formatted ?? children}</span>
   </>
 }

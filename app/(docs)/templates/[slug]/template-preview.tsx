@@ -43,7 +43,7 @@ export function TemplatePreview({ label, url }: { label: string; url: string }) 
         </Button>
       </div>
     </div>
-    <div ref={viewport} className={styles.viewport}>
+    <div ref={viewport} className={styles.viewport} data-auto={selected ? undefined : ""}>
       <ScaledFrame title={`${label} preview`} src={theme && src} width={device.width} height={device.height} available={available} />
     </div>
   </div>

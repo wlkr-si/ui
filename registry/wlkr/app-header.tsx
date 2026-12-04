@@ -85,7 +85,7 @@ const styles = `
   height: var(--wlkr-control-h-md); max-width: 100%; padding: 0 var(--wlkr-space-2) 0 var(--wlkr-space-1);
   border: 0; border-radius: var(--wlkr-radius-full); background: transparent; color: var(--wlkr-content-primary);
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-app-header-account-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; line-height: var(--wlkr-control-h-xs); }
@@ -126,7 +126,7 @@ export function AppHeaderTool({ label, unread = false, children, className, ...p
 export function AppHeaderAccount({ name, src, className, type = "button", ...props }: AppHeaderAccountProps) {
   return <button {...props} type={type} className={cn("wlkr-app-header-account", className)}>
     <Avatar name={name} src={src} size="xs" aria-hidden="true" />
-    <span className="wlkr-app-header-account-name">{name}</span>
+    <span className="wlkr-app-header-account-name" title={name}>{name}</span>
     <ChevronDown aria-hidden="true" />
   </button>
 }
@@ -171,7 +171,7 @@ export function AppHeader({ home, search, tools, account, toolsLabel = "Utilitie
             <AppShellMenuButton />
             <a className="wlkr-app-header-home" href={home.href} onClick={home.onSelect}>
               {home.icon && <span className="wlkr-app-header-mark" aria-hidden="true">{home.icon}</span>}
-              <span className="wlkr-app-header-name">{home.label}</span>
+              <span className="wlkr-app-header-name" title={home.label}>{home.label}</span>
             </a>
           </div>
           {search && <div className="wlkr-app-header-search">{search}</div>}

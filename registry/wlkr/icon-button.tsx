@@ -21,7 +21,7 @@ const styles = `
   width: var(--wlkr-icon-button-h); height: var(--wlkr-icon-button-h); padding: 0;
   border: var(--wlkr-control-border) solid var(--wlkr-icon-button-line); border-radius: var(--wlkr-radius-full);
   background: var(--wlkr-icon-button-fill); color: var(--wlkr-icon-button-ink);
-  font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out),
     border-color var(--wlkr-duration-fast) var(--wlkr-ease-out),
     color var(--wlkr-duration-fast) var(--wlkr-ease-out),

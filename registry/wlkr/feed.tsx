@@ -16,10 +16,13 @@ export type FeedEvent = {
 
 export type FeedProps = Omit<React.ComponentProps<"ul">, "children" | "dangerouslySetInnerHTML"> & {
   events: readonly FeedEvent[]
+  /** Shown when there are no events. */
+  emptyText?: string
 }
 
 const styles = `
 .wlkr-feed { display: grid; inline-size: 100%; margin: 0; padding: 0; list-style: none; font-family: inherit; container: wlkr-feed / inline-size; }
+.wlkr-feed-empty { color: var(--wlkr-chart-axis-text); font-size: var(--wlkr-text-xs); }
 .wlkr-feed-row {
   display: grid;
   grid-template-columns: var(--wlkr-control-h-xs) minmax(0, 1fr);
@@ -73,10 +76,11 @@ const styles = `
 }
 `
 
-export function Feed({ events, className, ...props }: FeedProps) {
+export function Feed({ events, emptyText = "No activity yet", className, ...props }: FeedProps) {
   return <>
     <style href="wlkr-feed" precedence="default">{styles}</style>
     <ul {...props} role="list" className={cn("wlkr-feed", className)}>
+      {events.length === 0 && <li className="wlkr-feed-empty">{emptyText}</li>}
       {events.map(event => <li className="wlkr-feed-row" key={event.id}>
         {event.avatar
           ? <Avatar {...event.avatar} size="xs" aria-hidden="true" />

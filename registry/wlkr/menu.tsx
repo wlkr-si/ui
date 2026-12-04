@@ -23,7 +23,7 @@ const styles = `
 .wlkr-menu {
   --wlkr-menu-width: 208px;
   --wlkr-menu-max-width: 320px;
-  --wlkr-menu-list-height: min(384px, 60vh);
+  --wlkr-menu-list-height: min(384px, 60dvh);
   --wlkr-menu-shift: 0px;
   --wlkr-menu-h: var(--wlkr-control-h-md);
   --wlkr-menu-px: var(--wlkr-control-px-md);
@@ -62,6 +62,8 @@ const styles = `
 }
 
 .wlkr-menu-popup {
+  --wlkr-menu-scale: .97;
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   position: absolute;
   /* A closed popup takes no room, so one near an edge cannot make the page scroll sideways. */
@@ -74,7 +76,7 @@ const styles = `
   min-width: min(var(--wlkr-menu-width), 100vw - var(--wlkr-space-8));
   max-width: min(var(--wlkr-menu-max-width), 100vw - var(--wlkr-space-8));
   max-height: var(--wlkr-menu-list-height);
-  overflow: auto;
+  overflow: auto; overscroll-behavior: contain;
   padding: var(--wlkr-space-1);
   background: var(--wlkr-surface-overlay);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default);
@@ -83,13 +85,18 @@ const styles = `
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out), display var(--wlkr-duration-base) allow-discrete;
+  /* It grows out of the corner by its trigger, and closes quicker than it opens. */
+  transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
+  transform-origin: top right;
+  transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out), visibility var(--wlkr-duration-fast) var(--wlkr-ease-out), display var(--wlkr-duration-fast) allow-discrete;
 }
+.wlkr-menu-popup:dir(rtl) { transform-origin: top left; }
 .wlkr-menu[data-align=start] .wlkr-menu-popup {
   inset-inline-start: 0;
   inset-inline-end: auto;
+  transform-origin: top left;
 }
+.wlkr-menu[data-align=start] .wlkr-menu-popup:dir(rtl) { transform-origin: top right; }
 .wlkr-menu[data-open=true] .wlkr-menu-popup {
   display: block;
   opacity: 1;
@@ -98,14 +105,16 @@ const styles = `
   pointer-events: auto;
   /* Make items focusable immediately while opacity and position animate in. */
   transition-property: opacity, transform;
+  transition-duration: var(--wlkr-duration-base);
 }
 @starting-style {
   .wlkr-menu[data-open=true] .wlkr-menu-popup {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
+    transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
   }
 }
 .wlkr-menu-item {
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -144,8 +153,12 @@ const styles = `
   .wlkr-menu-popup:not(:has(.wlkr-menu-item:focus)) .wlkr-menu-item:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-menu-popup, .wlkr-menu-item { transition: none; }
-  .wlkr-menu-popup, .wlkr-menu-item:not([aria-disabled=true]):active { transform: none; }
+  /* Reduced motion keeps the fade and drops the movement. */
+  .wlkr-menu-item { transition: none; }
+  .wlkr-menu-popup, .wlkr-menu[data-open=true] .wlkr-menu-popup, .wlkr-menu-item:not([aria-disabled=true]):active { transform: none; }
+  @starting-style {
+    .wlkr-menu[data-open=true] .wlkr-menu-popup { transform: none; }
+  }
 }
 `
 

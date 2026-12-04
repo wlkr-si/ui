@@ -48,8 +48,9 @@ const styles = `
   box-shadow: 0 0 0 var(--wlkr-chart-ring-width) var(--wlkr-sparkline-surface);
   transform: translate(-50%, -50%); pointer-events: none;
 }
-.wlkr-sparkline[data-animate] .wlkr-sparkline-svg { animation: wlkr-sparkline-draw var(--wlkr-duration-slower) var(--wlkr-ease-out) backwards; }
-.wlkr-sparkline[data-animate] .wlkr-sparkline-point[data-end] { animation: wlkr-sparkline-show var(--wlkr-duration-fast) var(--wlkr-ease-out) var(--wlkr-duration-slower) backwards; }
+/* The line draws once, quickly, the first time it appears; showing it again later (a tab coming back) does not replay it. */
+.wlkr-sparkline[data-animate] .wlkr-sparkline-svg { animation: wlkr-sparkline-draw var(--wlkr-duration-slow) var(--wlkr-ease-out) backwards; }
+.wlkr-sparkline[data-animate] .wlkr-sparkline-point[data-end] { animation: wlkr-sparkline-show var(--wlkr-duration-fast) var(--wlkr-ease-out) var(--wlkr-duration-slow) backwards; }
 @keyframes wlkr-sparkline-draw { from { clip-path: inset(-50% 100% -50% 0); } to { clip-path: inset(-50% -50% -50% 0); } }
 @keyframes wlkr-sparkline-show { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -76,6 +77,7 @@ export function Sparkline({
   ...props
 }: SparklineProps) {
   const [active, setActive] = React.useState<number | null>(null)
+  const [drawn, setDrawn] = React.useState(!animate)
 
   const values = React.useMemo(() => data.filter(v => Number.isFinite(v)), [data])
   const n = values.length
@@ -136,7 +138,10 @@ export function Sparkline({
 
   return <>
     <style href="wlkr-sparkline" precedence="default">{styles}</style>
-    <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate ? "" : undefined} style={{ "--wlkr-sparkline-width": `${width}px`, ...style } as React.CSSProperties}>
+    <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate && !drawn ? "" : undefined} onAnimationEnd={event => {
+      props.onAnimationEnd?.(event)
+      if (event.animationName === "wlkr-sparkline-show" || (event.animationName === "wlkr-sparkline-draw" && markIndex === null)) setDrawn(true)
+    }} style={{ "--wlkr-sparkline-width": `${width}px`, ...style } as React.CSSProperties}>
       <svg
         className="wlkr-sparkline-svg"
         height={height}

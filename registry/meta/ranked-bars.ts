@@ -26,7 +26,7 @@ export const meta: ComponentMeta = {
     { name: "items", type: "readonly RankedBar[]", description: "Labels and finite values, sorted from highest to lowest. Supply an id when items can change." },
     { name: "max", type: "number", description: "Positive ceiling for every meter. Defaults to the largest positive value." },
     { name: "unit", type: "string", description: "Suffix for the visible and accessible readings." },
-    { name: "formatValue", type: "(value: number) => string", description: "Custom formatting for the value within the meter's scale." },
+    { name: "formatValue", type: "(value: number) => string", description: "Custom formatting for the original value, including readings outside the meter's scale." },
   ] }],
   notes: ["Every row exposes its name, scale and reading through a native HTML meter."],
   related: ["chart-card", "line-chart", "progress"],

@@ -2,7 +2,7 @@ import { Keyboard } from "lucide-react"
 import { StatusBar, StatusBarLink } from "@/registry/wlkr/status-bar"
 import { StatusDot } from "@/registry/wlkr/status-dot"
 
-/** Status, links, an open link and the wrapped phone layout, for the System page. */
+/** Status, links, an open link and the narrow layout, where the status truncates and the links scroll, for the System page. */
 export default function StatusBarBoard() {
   return <>
     <div className="sys-board-row"><code>full</code><div>
@@ -12,11 +12,12 @@ export default function StatusBarBoard() {
         <StatusBarLink aria-expanded>Open</StatusBarLink>
       </StatusBar>
     </div></div>
-    <div className="sys-board-row"><code>wrapped</code><div>
+    <div className="sys-board-row"><code>narrow</code><div>
       <div style={{ width: 280, maxWidth: "100%" }}>
-        <StatusBar status="Sample data" meta="v1.0">
+        <StatusBar status="Syncing 1,284 changes from the shared drive" meta="v1.0">
           <StatusBarLink href="#">Component reference</StatusBarLink>
           <StatusBarLink>Keyboard shortcuts</StatusBarLink>
+          <StatusBarLink>Release notes</StatusBarLink>
         </StatusBar>
       </div>
     </div></div>

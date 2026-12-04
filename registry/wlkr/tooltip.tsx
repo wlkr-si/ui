@@ -24,6 +24,7 @@ const styles = `
   --wlkr-tooltip-max-width: 240px;
   --wlkr-tooltip-x: 0px;
   --wlkr-tooltip-y: 0px;
+  --wlkr-tooltip-scale: .97;
   box-sizing: border-box; z-index: var(--wlkr-z-overlay); display: flex; align-items: center;
   min-height: var(--wlkr-control-h-sm); max-width: min(var(--wlkr-tooltip-max-width), 100vw - var(--wlkr-space-4));
   padding: var(--wlkr-space-1);
@@ -38,12 +39,15 @@ const styles = `
 .wlkr-tooltip[data-side=top] { --wlkr-tooltip-y: var(--wlkr-space-0_5); }
 .wlkr-tooltip[data-side=right] { --wlkr-tooltip-x: calc(-1 * var(--wlkr-space-0_5)); }
 .wlkr-tooltip[data-side=left] { --wlkr-tooltip-x: var(--wlkr-space-0_5); }
-.wlkr-tooltip:is([data-state=delayed-open],[data-state=instant-open]) { animation: wlkr-tooltip-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-tooltip[data-state=closed] { animation: wlkr-tooltip-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-tooltip-in { from { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)); } }
-@keyframes wlkr-tooltip-out { to { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)); } }
+/* Only the first tooltip eases in, quickly and out of its trigger; moving along a toolbar shows the next one at once. Closing is quicker still. */
+.wlkr-tooltip { transform-origin: var(--wlkr-tooltip-origin); }
+.wlkr-tooltip[data-state=delayed-open] { animation: wlkr-tooltip-in var(--wlkr-duration-fast) var(--wlkr-ease-out); }
+.wlkr-tooltip[data-state=closed] { animation: wlkr-tooltip-out var(--wlkr-duration-instant) var(--wlkr-ease-out) forwards; }
+@keyframes wlkr-tooltip-in { from { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)) scale(var(--wlkr-tooltip-scale)); } }
+@keyframes wlkr-tooltip-out { to { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)) scale(var(--wlkr-tooltip-scale)); } }
+/* Reduced motion keeps the fade and drops the movement. */
 @media (prefers-reduced-motion: reduce) {
-  .wlkr-tooltip[data-state] { animation: none; }
+  .wlkr-tooltip[data-side] { --wlkr-tooltip-x: 0px; --wlkr-tooltip-y: 0px; --wlkr-tooltip-scale: 1; }
 }
 `
 
@@ -96,7 +100,7 @@ export function Tooltip({ label, children, side = "top", align = "center", delay
       {children}
     </TooltipPrimitive.Trigger>
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content className={cn("wlkr-tooltip", theme)} data-sheet={inSheet || undefined} side={side} align={align} sideOffset={6} collisionPadding={8}>
+      <TooltipPrimitive.Content className={cn("wlkr-tooltip", theme)} style={{ "--wlkr-tooltip-origin": "var(--radix-tooltip-content-transform-origin)" } as React.CSSProperties} data-sheet={inSheet || undefined} side={side} align={align} sideOffset={6} collisionPadding={8}>
         <span className="wlkr-tooltip-label">{label}</span>
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>

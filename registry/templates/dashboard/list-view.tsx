@@ -12,10 +12,10 @@ export function ListView({ view }: { view: View }) {
       <CardContent>
         <Table aria-label={title}>
           <TableHeader>
-            <TableRow><TableHead>Name</TableHead><TableHead numeric>Detail</TableHead></TableRow>
+            <TableRow><TableHead>Name</TableHead><TableHead>Detail</TableHead></TableRow>
           </TableHeader>
           <TableBody>
-            {view.rows?.map(row => <TableRow key={row.name}><TableCell>{row.name}</TableCell><TableCell numeric>{row.detail}</TableCell></TableRow>)}
+            {view.rows?.map(row => <TableRow key={row.name}><TableCell>{row.name}</TableCell><TableCell>{row.detail}</TableCell></TableRow>)}
           </TableBody>
         </Table>
       </CardContent>

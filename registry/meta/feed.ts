@@ -32,6 +32,7 @@ export const meta: ComponentMeta = {
   api: [
     { title: "Feed", props: [
       { name: "events", type: "readonly FeedEvent[]", description: "Events in display order." },
+      { name: "emptyText", type: "string", default: '"No activity yet"', description: "Shown when there are no events." },
     ] },
     { title: "FeedEvent", props: [
       { name: "id", type: "string", description: "A stable key for the event." },

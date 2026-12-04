@@ -43,10 +43,9 @@ const styles = `
   --wlkr-command-menu-inset: var(--wlkr-space-1_5);
   --wlkr-command-menu-width: 560px;
   --wlkr-command-menu-height: 440px;
-  --wlkr-command-menu-top: 12vh;
+  --wlkr-command-menu-top: 12dvh;
   --wlkr-command-menu-field-width: 280px;
-  --wlkr-command-menu-results-height: min(320px, 60vh);
-  --wlkr-command-menu-enter-scale: .98;
+  --wlkr-command-menu-results-height: min(320px, 60dvh);
   box-sizing: border-box; color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
 }
 .wlkr-command-menu[data-size=xs] {
@@ -80,7 +79,8 @@ dialog.wlkr-command-menu {
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
 }
-dialog.wlkr-command-menu[open] { display: flex; flex-direction: column; animation: wlkr-command-menu-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
+/* Opened from the keyboard many times a day, so it appears at once, with no motion. */
+dialog.wlkr-command-menu[open] { display: flex; flex-direction: column; }
 dialog.wlkr-command-menu::backdrop { background: var(--wlkr-surface-scrim); }
 .wlkr-command-menu-header {
   display: flex; flex: none; align-items: center; gap: var(--wlkr-command-menu-gap);
@@ -90,6 +90,7 @@ dialog.wlkr-command-menu::backdrop { background: var(--wlkr-surface-scrim); }
 
 div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--wlkr-command-menu-field-width); max-width: 100%; }
 .wlkr-command-menu-field {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-command-menu-gap); width: 100%;
   height: var(--wlkr-command-menu-h); padding: 0 var(--wlkr-command-menu-px);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md); cursor: text;
@@ -110,14 +111,14 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
 .wlkr-command-menu-input::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
 
 .wlkr-command-menu-popup {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box; position: absolute; inset-inline: 0; top: calc(100% + var(--wlkr-space-1_5)); z-index: var(--wlkr-z-overlay);
   display: flex; flex-direction: column; max-height: var(--wlkr-command-menu-results-height);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
-  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out);
+  visibility: hidden; pointer-events: none;
 }
-.wlkr-command-menu[data-open=true] .wlkr-command-menu-popup { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.wlkr-command-menu[data-open=true] .wlkr-command-menu-popup { visibility: visible; pointer-events: auto; }
 
 .wlkr-command-menu-list { box-sizing: border-box; min-height: 0; padding: var(--wlkr-space-1); overflow-y: auto; overscroll-behavior: contain; }
 .wlkr-command-menu-group + .wlkr-command-menu-group { margin-top: var(--wlkr-space-1); }
@@ -131,14 +132,13 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
   border-radius: var(--wlkr-radius-md); color: var(--wlkr-content-secondary);
   font-size: var(--wlkr-command-menu-text); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
 }
-.wlkr-command-menu-option { cursor: pointer; user-select: none; transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out); }
+.wlkr-command-menu-option { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out); }
 .wlkr-command-menu-option[aria-selected=true] { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 .wlkr-command-menu-option:active { transform: scale(var(--wlkr-press-scale)); }
 .wlkr-command-menu-option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wlkr-command-menu-keys { flex: none; color: var(--wlkr-content-tertiary); font-family: inherit; font-size: var(--wlkr-text-xs); font-variant-numeric: tabular-nums; }
 .wlkr-command-menu-empty { justify-content: flex-start; }
 
-@keyframes wlkr-command-menu-in { from { opacity: 0; transform: translateY(var(--wlkr-space-2)) scale(var(--wlkr-command-menu-enter-scale)); } }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-command-menu-field:hover { border-color: var(--wlkr-border-strong); }
 }
@@ -147,9 +147,12 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
   .wlkr-command-menu-field:has(.wlkr-shortcut) { padding-inline-end: var(--wlkr-command-menu-px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  dialog.wlkr-command-menu[open] { animation: none; }
-  .wlkr-command-menu-field, .wlkr-command-menu-popup, .wlkr-command-menu-option { transition: none; }
-  .wlkr-command-menu-popup, .wlkr-command-menu-option:active { transform: none; }
+  .wlkr-command-menu-field, .wlkr-command-menu-option { transition: none; }
+  .wlkr-command-menu-option:active { transform: none; }
+}
+/* Phones zoom into a field set under 16px and never zoom back out. */
+@media (pointer: coarse) {
+  input.wlkr-command-menu-input { font-size: var(--wlkr-text-lg); }
 }
 `
 
@@ -317,6 +320,8 @@ export function CommandMenu({
     aria-keyshortcuts={hotkey ? `Meta+${hotkey.toUpperCase()} Control+${hotkey.toUpperCase()}` : undefined}
     aria-label={label}
     autoComplete="off"
+    autoCapitalize="none"
+    enterKeyHint="go"
     spellCheck={false}
     placeholder={placeholder}
     value={query}

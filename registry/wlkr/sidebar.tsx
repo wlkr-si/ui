@@ -36,7 +36,7 @@ export type SidebarProps = Omit<React.ComponentProps<"nav">, "children" | "title
 const styles = `
 .wlkr-sidebar {
   box-sizing: border-box; display: flex; flex-direction: column; gap: var(--wlkr-space-3);
-  width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto;
+  width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto; overscroll-behavior: contain;
   border-right: var(--wlkr-control-border) solid var(--wlkr-border-default);
   background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
 }
@@ -54,8 +54,8 @@ const styles = `
 }
 .wlkr-sidebar-toggle {
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: inherit; font: inherit; text-align: start;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-toggle svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .wlkr-sidebar-toggle[aria-expanded=false] svg { transform: rotate(-90deg); }
@@ -65,8 +65,8 @@ const styles = `
   width: 100%; height: var(--wlkr-control-h-md); padding: 0 var(--wlkr-control-px-sm);
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-icon { display: inline-grid; flex: none; place-items: center; }
 .wlkr-sidebar-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
@@ -79,11 +79,15 @@ const styles = `
 .wlkr-app-shell-drawer .wlkr-sidebar { width: auto; height: auto; padding: 0; overflow: visible; border-right: 0; background: transparent; }
 .wlkr-app-shell-drawer .wlkr-sidebar-item { height: var(--wlkr-control-h-lg); }
 
+/* Every control answers a press the same way; touch has no hover, so the press also shows a fill. */
+.wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: scale(var(--wlkr-press-scale)); }
+.wlkr-sidebar-item:not([aria-current]):active, .wlkr-sidebar-toggle:active { background: var(--wlkr-fill-active); }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-sidebar-item:not([aria-current]):hover, .wlkr-sidebar-toggle:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wlkr-sidebar-item, .wlkr-sidebar-toggle, .wlkr-sidebar-toggle svg { transition: none; }
+  .wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: none; }
 }
 `
 
@@ -131,7 +135,7 @@ export function Sidebar({ title, groups, current, onSelect, className, ...props 
     <style href="wlkr-sidebar" precedence="default">{styles}</style>
     <nav aria-label={title} {...props} className={cn("wlkr-sidebar", className)}>
       <h2 className="wlkr-sidebar-title">{title}</h2>
-      {groups.map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} />)}
+      {groups.filter(group => group.items.length > 0).map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} />)}
     </nav>
   </>
 }

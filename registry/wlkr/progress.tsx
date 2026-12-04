@@ -60,21 +60,29 @@ const styles = `
   background: var(--wlkr-fill-secondary);
   border-radius: var(--wlkr-radius-full);
 }
+/* The fill spans the track and is clipped to the value, so a change animates without relaying out the bar. */
 .wlkr-progress-fill {
+  --wlkr-progress-rest: 100%;
   display: block;
   block-size: 100%;
   background: var(--wlkr-action-primary);
   border-radius: inherit;
-  transition: inline-size var(--wlkr-duration-base) var(--wlkr-ease-out);
+  clip-path: inset(0 var(--wlkr-progress-rest) 0 0 round var(--wlkr-radius-full));
+  transition: clip-path var(--wlkr-duration-base) var(--wlkr-ease-out);
 }
+.wlkr-progress-fill:dir(rtl) { clip-path: inset(0 0 0 var(--wlkr-progress-rest) round var(--wlkr-radius-full)); }
 .wlkr-progress[data-indeterminate] .wlkr-progress-fill {
+  --wlkr-progress-travel: 186%;
   position: absolute;
+  inset-inline-start: 0;
   inline-size: 35%;
+  clip-path: none;
   animation: wlkr-progress-sweep calc(var(--wlkr-duration-slower) * 3) var(--wlkr-ease-in-out) infinite alternate;
 }
+.wlkr-progress[data-indeterminate] .wlkr-progress-fill:dir(rtl) { --wlkr-progress-travel: -186%; }
 @keyframes wlkr-progress-sweep {
-  from { inset-inline-start: 0; }
-  to { inset-inline-start: 65%; }
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--wlkr-progress-travel)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wlkr-progress-fill { transition: none; }
@@ -109,7 +117,7 @@ export function Progress({ label, value, max = 100, valueText, size = "default",
         aria-valuenow={current}
         aria-valuetext={readout}
       >
-        <span className="wlkr-progress-fill" style={indeterminate ? undefined : { inlineSize: `${current / limit * 100}%` }} />
+        <span className="wlkr-progress-fill" style={indeterminate ? undefined : { "--wlkr-progress-rest": `${100 - current / limit * 100}%` } as React.CSSProperties} />
       </div>
     </div>
   </>

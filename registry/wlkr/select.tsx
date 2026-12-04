@@ -15,12 +15,13 @@ export type SelectProps = Omit<React.ComponentProps<"select">, "size" | "multipl
 
 const styles = `
 .wlkr-select {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   --wlkr-select-h: var(--wlkr-control-h-md);
   --wlkr-select-px: var(--wlkr-control-px-md);
   --wlkr-select-gap: var(--wlkr-control-gap-md);
   --wlkr-select-icon: var(--wlkr-control-icon-md);
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center;
-  max-width: 100%; height: var(--wlkr-select-h);
+  max-width: 100%; min-width: 0; height: var(--wlkr-select-h);
   border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md);
   color: var(--wlkr-content-primary); cursor: pointer;
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;
@@ -75,6 +76,10 @@ const styles = `
 @media (prefers-reduced-motion: reduce) {
   .wlkr-select { transition: none; }
   .wlkr-select:active { transform: none; }
+}
+/* Phones zoom into a field set under 16px and never zoom back out. */
+@media (pointer: coarse) {
+  .wlkr-select .wlkr-select-control { font-size: var(--wlkr-text-lg); }
 }
 `
 

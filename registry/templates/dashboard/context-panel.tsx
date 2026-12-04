@@ -9,9 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/registry/wlkr/card"
 import { Checklist } from "@/registry/wlkr/checklist"
 import { Input } from "@/registry/wlkr/input"
 import { SidePanel } from "@/registry/wlkr/side-panel"
-import { setupTasks, suggestions, team } from "./data"
+import type { DashboardData } from "./data"
 
-export function ContextPanel({ draftRef, onViewTeam }: { draftRef: React.Ref<HTMLInputElement>; onViewTeam: () => void }) {
+type PanelData = Pick<DashboardData, "setupTasks" | "suggestions" | "team">
+
+export function ContextPanel({ data, draftRef, onViewTeam }: { data: PanelData; draftRef: React.Ref<HTMLInputElement>; onViewTeam: () => void }) {
+  const { setupTasks, suggestions, team } = data
   const [tasks, setTasks] = React.useState(setupTasks)
   const [draft, setDraft] = React.useState("")
 
@@ -28,7 +31,7 @@ export function ContextPanel({ draftRef, onViewTeam }: { draftRef: React.Ref<HTM
     <Card>
       <CardHeader><CardTitle as="h2">Assistant</CardTitle></CardHeader>
       <CardContent className="grid gap-(--wlkr-space-3)">
-        <Input ref={draftRef} aria-label="Question for the assistant" placeholder="Draft a question…" clearable value={draft} onChange={event => setDraft(event.target.value)} />
+        <Input ref={draftRef} aria-label="Question for the assistant" placeholder="Draft a question…" enterKeyHint="send" clearable value={draft} onChange={event => setDraft(event.target.value)} />
         <ActionList aria-label="Suggestions" items={suggestions.map(suggestion => ({
           ...suggestion,
           icon: <Wand />,
@@ -39,7 +42,7 @@ export function ContextPanel({ draftRef, onViewTeam }: { draftRef: React.Ref<HTM
     <Card>
       <CardHeader><CardTitle as="h2">Workspace team</CardTitle></CardHeader>
       <CardContent className="grid gap-(--wlkr-space-3)">
-        <AvatarGroup aria-label="Team members">
+        <AvatarGroup aria-label="Team members" max={6}>
           {team.map(name => <Avatar key={name} name={name} size="sm" />)}
         </AvatarGroup>
         <Button onClick={onViewTeam}>View members</Button>
