@@ -55,7 +55,7 @@ const styles = `
 .wlkr-sidebar-toggle {
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: inherit; font: inherit; text-align: start;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-toggle svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .wlkr-sidebar-toggle[aria-expanded=false] svg { transform: rotate(-90deg); }
@@ -66,7 +66,7 @@ const styles = `
   border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
   text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-sidebar-icon { display: inline-grid; flex: none; place-items: center; }
 .wlkr-sidebar-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
@@ -79,13 +79,15 @@ const styles = `
 .wlkr-app-shell-drawer .wlkr-sidebar { width: auto; height: auto; padding: 0; overflow: visible; border-right: 0; background: transparent; }
 .wlkr-app-shell-drawer .wlkr-sidebar-item { height: var(--wlkr-control-h-lg); }
 
-/* Touch has no hover, so the press itself shows. */
+/* Every control answers a press the same way; touch has no hover, so the press also shows a fill. */
+.wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: scale(var(--wlkr-press-scale)); }
 .wlkr-sidebar-item:not([aria-current]):active, .wlkr-sidebar-toggle:active { background: var(--wlkr-fill-active); }
 @media (hover: hover) and (pointer: fine) {
   .wlkr-sidebar-item:not([aria-current]):hover, .wlkr-sidebar-toggle:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wlkr-sidebar-item, .wlkr-sidebar-toggle, .wlkr-sidebar-toggle svg { transition: none; }
+  .wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: none; }
 }
 `
 
