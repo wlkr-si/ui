@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.30.0 — 2026-12-04
+
+Seventeen new components, all on the design system, each with examples and a board on /system.
+
+- Inputs: Slider, Number input with steppers, Rating with half stars, Dropzone for files, and Toggle, a button that stays pressed.
+- Layout and structure: Accordion, Split pane with a draggable divider, Timeline, Data list for a record's details, Alert and Empty state.
+- Charts: Bar chart, Donut chart, Gauge and Stacked bar, all on the chart palette with keyboard readouts or a legend, so colour is never the only cue.
+- Effects: Spotlight card, whose glow follows the pointer, and Tilt card, which leans toward it. Both stay still for touch and reduced motion.
+
 ## 0.29.1 — 2026-12-03
 
 A polish pass over the Dashboard template and every component it uses, in five rounds.

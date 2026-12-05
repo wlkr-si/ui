@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "data-list",
+  "title": "Data list",
+  "author": "WLKR Labs",
+  "description": "A description list with aligned labels, side-by-side or stacked layouts, dividers and mono values.",
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/wlkr/data-list.tsx",
+      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type DataListProps = React.ComponentProps<\"dl\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  size?: \"sm\" | \"default\"\n  dividers?: boolean\n}\nexport type DataListItemProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  label: React.ReactNode\n  children: React.ReactNode\n  /** Sets the value in mono with tabular figures, for ids, amounts and dates. */\n  mono?: boolean\n}\n\nconst styles = `\n.wlkr-data-list {\n  --wlkr-data-list-label-w: 9rem;\n  --wlkr-data-list-text: var(--wlkr-text-md);\n  --wlkr-data-list-gap: var(--wlkr-space-3);\n  box-sizing: border-box;\n  display: grid;\n  gap: var(--wlkr-data-list-gap);\n  inline-size: 100%;\n  min-inline-size: 0;\n  margin: 0;\n  font-family: inherit;\n  font-size: var(--wlkr-data-list-text);\n  line-height: 1.4;\n}\n.wlkr-data-list[data-size=sm] { --wlkr-data-list-text: var(--wlkr-text-sm); --wlkr-data-list-gap: var(--wlkr-space-2); --wlkr-data-list-label-w: 7.5rem; }\n.wlkr-data-list-item { display: grid; grid-template-columns: var(--wlkr-data-list-label-w) minmax(0, 1fr); align-items: baseline; gap: var(--wlkr-space-0_5) var(--wlkr-space-4); min-inline-size: 0; }\n.wlkr-data-list[data-orientation=vertical] .wlkr-data-list-item { grid-template-columns: minmax(0, 1fr); }\n.wlkr-data-list[data-dividers] .wlkr-data-list-item + .wlkr-data-list-item { padding-block-start: var(--wlkr-data-list-gap); border-block-start: var(--wlkr-control-border) solid var(--wlkr-border-subtle); }\n.wlkr-data-list-label { color: var(--wlkr-content-secondary); overflow-wrap: anywhere; }\n.wlkr-data-list[data-orientation=vertical] .wlkr-data-list-label { font-size: var(--wlkr-text-xs); }\n.wlkr-data-list-value { margin: 0; min-inline-size: 0; color: var(--wlkr-content-primary); overflow-wrap: anywhere; }\n.wlkr-data-list-value[data-mono] { font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-sm); font-variant-numeric: tabular-nums; }\n`\n\nexport function DataList({ orientation = \"horizontal\", size = \"default\", dividers, className, ...props }: DataListProps) {\n  return <>\n    <style href=\"wlkr-data-list\" precedence=\"default\">{styles}</style>\n    <dl {...props} className={cn(\"wlkr-data-list\", className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined} />\n  </>\n}\n\nexport function DataListItem({ label, mono, children, className, ...props }: DataListItemProps) {\n  return <div {...props} className={cn(\"wlkr-data-list-item\", className)}>\n    <dt className=\"wlkr-data-list-label\">{label}</dt>\n    <dd className=\"wlkr-data-list-value\" data-mono={mono || undefined}>{children}</dd>\n  </div>\n}\n",
+      "type": "registry:component",
+      "target": "components/wlkr/data-list.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

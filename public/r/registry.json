@@ -373,6 +373,26 @@
       ]
     },
     {
+      "name": "accordion",
+      "type": "registry:component",
+      "title": "Accordion",
+      "description": "Stacked disclosure rows with animated height, single or multiple open sections and full keyboard movement.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/accordion.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/accordion.tsx"
+        }
+      ]
+    },
+    {
       "name": "separator",
       "type": "registry:component",
       "title": "Separator",
@@ -513,6 +533,26 @@
       ]
     },
     {
+      "name": "toggle",
+      "type": "registry:component",
+      "title": "Toggle",
+      "description": "A two-state button with ghost and outline variants on the four control sizes.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/toggle.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/toggle.tsx"
+        }
+      ]
+    },
+    {
       "name": "filter-list",
       "type": "registry:component",
       "title": "Filter list",
@@ -604,6 +644,46 @@
       ]
     },
     {
+      "name": "dropzone",
+      "type": "registry:component",
+      "title": "Dropzone",
+      "description": "A file drop target with type and size limits, a chosen-file list and notes for rejected files.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/dropzone.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/dropzone.tsx"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:component",
+      "title": "Number Input",
+      "description": "A numeric field with joined stepper buttons, limits, hold to repeat and optional prefix or suffix text.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/number-input.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/number-input.tsx"
+        }
+      ]
+    },
+    {
       "name": "pixel-calendar",
       "type": "registry:component",
       "title": "Pixel calendar",
@@ -656,6 +736,43 @@
           "path": "registry/wlkr/pixel-rating.tsx",
           "type": "registry:component",
           "target": "components/wlkr/pixel-rating.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:component",
+      "title": "Rating",
+      "description": "A star rating input with radio semantics, half steps, hover preview and a fractional read-only display.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/rating.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/rating.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:component",
+      "title": "Slider",
+      "description": "A single-thumb range control on a native input, with a filled track, optional label and value readout, and four control sizes.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/slider.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/slider.tsx"
         }
       ]
     },
@@ -990,6 +1107,23 @@
       ]
     },
     {
+      "name": "split-pane",
+      "type": "registry:component",
+      "title": "Split Pane",
+      "description": "A resizable two-panel layout, horizontal or vertical, with pointer, keyboard and double-click reset.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/split-pane.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/split-pane.tsx"
+        }
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:component",
       "title": "Tabs",
@@ -1105,6 +1239,26 @@
       ]
     },
     {
+      "name": "alert",
+      "type": "registry:component",
+      "title": "Alert",
+      "description": "An inline callout with five tones, a leading icon, an action slot and an optional dismiss button.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/alert.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/alert.tsx"
+        }
+      ]
+    },
+    {
       "name": "dither-dialog",
       "type": "registry:component",
       "title": "Dither dialog",
@@ -1115,6 +1269,23 @@
           "path": "registry/wlkr/dither-dialog.tsx",
           "type": "registry:component",
           "target": "components/wlkr/dither-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:component",
+      "title": "Empty State",
+      "description": "A centred empty state with an icon tile, title, description, action slot, two sizes and a dashed bordered variant.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/empty-state.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/empty-state.tsx"
         }
       ]
     },
@@ -1299,6 +1470,23 @@
       ]
     },
     {
+      "name": "bar-chart",
+      "type": "registry:component",
+      "title": "Bar Chart",
+      "description": "A responsive SVG bar chart with single or grouped series, a hover and keyboard readout and a table for screen readers.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/bar-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "chart-card",
       "type": "registry:component",
       "title": "Chart Card",
@@ -1356,6 +1544,23 @@
       ]
     },
     {
+      "name": "data-list",
+      "type": "registry:component",
+      "title": "Data list",
+      "description": "A description list with aligned labels, side-by-side or stacked layouts, dividers and mono values.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/data-list.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/data-list.tsx"
+        }
+      ]
+    },
+    {
       "name": "diff-view",
       "type": "registry:component",
       "title": "Diff view",
@@ -1366,6 +1571,23 @@
           "path": "registry/wlkr/diff-view.tsx",
           "type": "registry:component",
           "target": "components/wlkr/diff-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "donut-chart",
+      "type": "registry:component",
+      "title": "Donut Chart",
+      "description": "An SVG donut chart with a centre readout, a legend with values and percentages, and hover and keyboard focus per segment.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/donut-chart.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/donut-chart.tsx"
         }
       ]
     },
@@ -1385,6 +1607,23 @@
           "path": "registry/wlkr/feed.tsx",
           "type": "registry:component",
           "target": "components/wlkr/feed.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gauge",
+      "type": "registry:component",
+      "title": "Gauge",
+      "description": "A half-arc SVG meter with a mono value, a label, range ends, four tones and three sizes.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/gauge.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/gauge.tsx"
         }
       ]
     },
@@ -1455,6 +1694,23 @@
       ]
     },
     {
+      "name": "stacked-bar",
+      "type": "registry:component",
+      "title": "Stacked bar",
+      "description": "A part-to-whole bar in the chart palette with a value and percentage legend.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/stacked-bar.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/stacked-bar.tsx"
+        }
+      ]
+    },
+    {
       "name": "table",
       "type": "registry:component",
       "title": "Table",
@@ -1468,6 +1724,26 @@
           "path": "registry/wlkr/table.tsx",
           "type": "registry:component",
           "target": "components/wlkr/table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:component",
+      "title": "Timeline",
+      "description": "A vertical event history with toned markers, icon slots, mono timestamps and a pulsing current step.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/timeline.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/timeline.tsx"
         }
       ]
     },
@@ -1755,6 +2031,40 @@
           "path": "registry/wlkr/pixel-burst.tsx",
           "type": "registry:component",
           "target": "components/wlkr/pixel-burst.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spotlight-card",
+      "type": "registry:component",
+      "title": "Spotlight Card",
+      "description": "A surface card with a pointer-tracked border glow and radial wash, plus title and description helpers.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/spotlight-card.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/spotlight-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:component",
+      "title": "Tilt card",
+      "description": "A raised card that tilts in 3D under the mouse with an optional glare, and stays flat for touch and reduced motion.",
+      "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/tilt-card.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/tilt-card.tsx"
         }
       ]
     },
