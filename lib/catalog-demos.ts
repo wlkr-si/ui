@@ -19,6 +19,7 @@ import { DialogDemo } from "@/components/demos/dialog-demo"
 import { PopoverDemo } from "@/components/demos/popover-demo"
 import { TooltipDemo } from "@/components/demos/tooltip-demo"
 import { SheetDemo } from "@/components/demos/sheet-demo"
+import { AccordionDemo } from "@/components/demos/accordion-demo"
 import { SeparatorDemo } from "@/components/demos/separator-demo"
 import { CopyCommandDemo } from "@/components/demos/copy-command-demo"
 import { AsyncActionDemo } from "@/components/demos/async-action-demo"
@@ -27,16 +28,21 @@ import { ShortcutDemo } from "@/components/demos/shortcut-demo"
 import { GithubStarDemo } from "@/components/demos/github-star-demo"
 import { ActionListDemo } from "@/components/demos/action-list-demo"
 import { PixelButtonDemo } from "@/components/demos/pixel-button-demo"
+import { ToggleDemo } from "@/components/demos/toggle-demo"
 import { FilterListDemo } from "@/components/demos/filter-list-demo"
 import { ScrubInputDemo } from "@/components/demos/scrub-input-demo"
 import { CodeInputDemo } from "@/components/demos/code-input-demo"
 import { PixelSliderDemo } from "@/components/demos/pixel-slider-demo"
 import { LiquidSwitchDemo } from "@/components/demos/liquid-switch-demo"
 import { DialDemo } from "@/components/demos/dial-demo"
+import { DropzoneDemo } from "@/components/demos/dropzone-demo"
+import { NumberInputDemo } from "@/components/demos/number-input-demo"
 import { PixelCalendarDemo } from "@/components/demos/pixel-calendar-demo"
 import { PixelCanvasDemo } from "@/components/demos/pixel-canvas-demo"
 import { PixelCheckboxDemo } from "@/components/demos/pixel-checkbox-demo"
 import { PixelRatingDemo } from "@/components/demos/pixel-rating-demo"
+import { RatingDemo } from "@/components/demos/rating-demo"
+import { SliderDemo } from "@/components/demos/slider-demo"
 import { TagInputDemo } from "@/components/demos/tag-input-demo"
 import { LiquidTabsDemo } from "@/components/demos/liquid-tabs-demo"
 import { IndexRowDemo } from "@/components/demos/index-row-demo"
@@ -57,6 +63,7 @@ import { ScrollProgressDemo } from "@/components/demos/scroll-progress-demo"
 import { CommandMenuDemo } from "@/components/demos/command-menu-demo"
 import { CrumbsDemo } from "@/components/demos/crumbs-demo"
 import { PopMenuDemo } from "@/components/demos/pop-menu-demo"
+import { SplitPaneDemo } from "@/components/demos/split-pane-demo"
 import { TabsDemo } from "@/components/demos/tabs-demo"
 import { PixelProgressDemo } from "@/components/demos/pixel-progress-demo"
 import { WlkrLoaderDemo } from "@/components/demos/wlkr-loader-demo"
@@ -64,7 +71,9 @@ import { ToasterDemo } from "@/components/demos/toaster-demo"
 import { StatusDotDemo } from "@/components/demos/status-dot-demo"
 import { PixelSkeletonDemo } from "@/components/demos/pixel-skeleton-demo"
 import { ShimmerTextDemo } from "@/components/demos/shimmer-text-demo"
+import { AlertDemo } from "@/components/demos/alert-demo"
 import { DitherDialogDemo } from "@/components/demos/dither-dialog-demo"
+import { EmptyStateDemo } from "@/components/demos/empty-state-demo"
 import { HintDemo } from "@/components/demos/hint-demo"
 import { PixelSpinnerDemo } from "@/components/demos/pixel-spinner-demo"
 import { ProgressDemo } from "@/components/demos/progress-demo"
@@ -77,16 +86,22 @@ import { HeatGridDemo } from "@/components/demos/heat-grid-demo"
 import { PixelAvatarDemo } from "@/components/demos/pixel-avatar-demo"
 import { SecretFieldDemo } from "@/components/demos/secret-field-demo"
 import { BadgeDemo } from "@/components/demos/badge-demo"
+import { BarChartDemo } from "@/components/demos/bar-chart-demo"
 import { ChartCardDemo } from "@/components/demos/chart-card-demo"
 import { ChartLegendDemo } from "@/components/demos/chart-legend-demo"
 import { ChecklistDemo } from "@/components/demos/checklist-demo"
+import { DataListDemo } from "@/components/demos/data-list-demo"
 import { DiffViewDemo } from "@/components/demos/diff-view-demo"
+import { DonutChartDemo } from "@/components/demos/donut-chart-demo"
 import { FeedDemo } from "@/components/demos/feed-demo"
+import { GaugeDemo } from "@/components/demos/gauge-demo"
 import { LineChartDemo } from "@/components/demos/line-chart-demo"
 import { RankedBarsDemo } from "@/components/demos/ranked-bars-demo"
 import { RingMeterDemo } from "@/components/demos/ring-meter-demo"
 import { SparklineDemo } from "@/components/demos/sparkline-demo"
+import { StackedBarDemo } from "@/components/demos/stacked-bar-demo"
 import { TableDemo } from "@/components/demos/table-demo"
+import { TimelineDemo } from "@/components/demos/timeline-demo"
 import { PageIntroDemo } from "@/components/demos/page-intro-demo"
 import { DecodeTextDemo } from "@/components/demos/decode-text-demo"
 import { TypewriterDemo } from "@/components/demos/typewriter-demo"
@@ -107,6 +122,8 @@ import { DissolveDemo } from "@/components/demos/dissolve-demo"
 import { MagneticDemo } from "@/components/demos/magnetic-demo"
 import { BinaryRainDemo } from "@/components/demos/binary-rain-demo"
 import { PixelBurstDemo } from "@/components/demos/pixel-burst-demo"
+import { SpotlightCardDemo } from "@/components/demos/spotlight-card-demo"
+import { TiltCardDemo } from "@/components/demos/tilt-card-demo"
 import { ThemeToggleDemo } from "@/components/demos/theme-toggle-demo"
 import { FooterControlsDemo } from "@/components/demos/footer-controls-demo"
 import { TypographyDemo } from "@/components/demos/typography-demo"
@@ -133,6 +150,7 @@ export const demos: Record<string, ComponentType> = {
   "popover": PopoverDemo,
   "tooltip": TooltipDemo,
   "sheet": SheetDemo,
+  "accordion": AccordionDemo,
   "separator": SeparatorDemo,
   "copy-command": CopyCommandDemo,
   "async-action": AsyncActionDemo,
@@ -141,16 +159,21 @@ export const demos: Record<string, ComponentType> = {
   "github-star": GithubStarDemo,
   "action-list": ActionListDemo,
   "pixel-button": PixelButtonDemo,
+  "toggle": ToggleDemo,
   "filter-list": FilterListDemo,
   "scrub-input": ScrubInputDemo,
   "code-input": CodeInputDemo,
   "pixel-slider": PixelSliderDemo,
   "liquid-switch": LiquidSwitchDemo,
   "dial": DialDemo,
+  "dropzone": DropzoneDemo,
+  "number-input": NumberInputDemo,
   "pixel-calendar": PixelCalendarDemo,
   "pixel-canvas": PixelCanvasDemo,
   "pixel-checkbox": PixelCheckboxDemo,
   "pixel-rating": PixelRatingDemo,
+  "rating": RatingDemo,
+  "slider": SliderDemo,
   "tag-input": TagInputDemo,
   "liquid-tabs": LiquidTabsDemo,
   "index-row": IndexRowDemo,
@@ -171,6 +194,7 @@ export const demos: Record<string, ComponentType> = {
   "command-menu": CommandMenuDemo,
   "crumbs": CrumbsDemo,
   "pop-menu": PopMenuDemo,
+  "split-pane": SplitPaneDemo,
   "tabs": TabsDemo,
   "pixel-progress": PixelProgressDemo,
   "wlkr-loader": WlkrLoaderDemo,
@@ -178,7 +202,9 @@ export const demos: Record<string, ComponentType> = {
   "status-dot": StatusDotDemo,
   "pixel-skeleton": PixelSkeletonDemo,
   "shimmer-text": ShimmerTextDemo,
+  "alert": AlertDemo,
   "dither-dialog": DitherDialogDemo,
+  "empty-state": EmptyStateDemo,
   "hint": HintDemo,
   "pixel-spinner": PixelSpinnerDemo,
   "progress": ProgressDemo,
@@ -191,16 +217,22 @@ export const demos: Record<string, ComponentType> = {
   "pixel-avatar": PixelAvatarDemo,
   "secret-field": SecretFieldDemo,
   "badge": BadgeDemo,
+  "bar-chart": BarChartDemo,
   "chart-card": ChartCardDemo,
   "chart-legend": ChartLegendDemo,
   "checklist": ChecklistDemo,
+  "data-list": DataListDemo,
   "diff-view": DiffViewDemo,
+  "donut-chart": DonutChartDemo,
   "feed": FeedDemo,
+  "gauge": GaugeDemo,
   "line-chart": LineChartDemo,
   "ranked-bars": RankedBarsDemo,
   "ring-meter": RingMeterDemo,
   "sparkline": SparklineDemo,
+  "stacked-bar": StackedBarDemo,
   "table": TableDemo,
+  "timeline": TimelineDemo,
   "page-intro": PageIntroDemo,
   "decode-text": DecodeTextDemo,
   "typewriter": TypewriterDemo,
@@ -221,6 +253,8 @@ export const demos: Record<string, ComponentType> = {
   "magnetic": MagneticDemo,
   "binary-rain": BinaryRainDemo,
   "pixel-burst": PixelBurstDemo,
+  "spotlight-card": SpotlightCardDemo,
+  "tilt-card": TiltCardDemo,
   "theme-toggle": ThemeToggleDemo,
   "footer-controls": FooterControlsDemo,
   "typography": TypographyDemo,
