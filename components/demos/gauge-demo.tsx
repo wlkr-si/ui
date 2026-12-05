@@ -12,5 +12,7 @@ export function GaugeDemo() {
     return () => clearInterval(timer)
   }, [])
   const value = readings[step]
-  return <Gauge label="Storage" value={value} tone={value >= 90 ? "danger" : value >= 80 ? "warning" : "neutral"} />
+  return <div className="flex justify-center">
+    <Gauge label="Storage" value={value} tone={value >= 90 ? "danger" : value >= 80 ? "warning" : "neutral"} />
+  </div>
 }
