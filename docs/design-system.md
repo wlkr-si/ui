@@ -118,7 +118,7 @@ Components are written with [StyleX](https://stylexjs.com). It compiles `stylex.
    - Hover: only under `media.hover`: `{ default: x, [media.hover]: { default: x, ":hover": y } }`.
    - Reduced motion: `[media.reducedMotion]: "none"` on transitions and animations.
    - Screen widths: `media.panelDown`, `media.sidebarUp` and the other layout breaks.
-7. Parent state reaches a child through JavaScript (pass the state down and pick a style) or `stylex.when.ancestor(":hover")` with `stylex.defaultMarker()` on the parent. Icons that apps pass in as children are the exception: mark the element `data-wlkr-icons` and set `"--wlkr-icon-size"`, and `slots.css` sizes them.
+7. Parent state reaches a child through JavaScript (pass the state down and pick a style) or `stylex.when.ancestor(":hover")` with `stylex.defaultMarker()` on the parent. To react to what an app passes in as children, such as a leading icon, use a `:has()` key (`":has(> span > svg:first-child)"`); never inspect children in JavaScript, because frameworks such as Astro wrap them. Icons that apps pass in as children are the exception: mark the element `data-wlkr-icons` and set `"--wlkr-icon-size"`, and `slots.css` sizes them.
 8. Dynamic values use a function style: `bar: (width: string) => ({ width })`.
 9. Never style another component's insides. If a parent needs a child to look different, give the child a prop. Apps get two hooks: `xstyle?: LayoutStyles` for where the component sits, and `className`, added after the component's own classes, which win any conflict. Components omit `style` from their props.
 10. Text inherits the page font (`fontFamily: "inherit"`).

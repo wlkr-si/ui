@@ -99,11 +99,12 @@ const styles = stylex.create({
   squareSm: { width: control.hSm, minWidth: control.hSm, paddingInline: 0 },
   squareMd: { width: control.hMd, minWidth: control.hMd, paddingInline: 0 },
   squareLg: { width: control.hLg, minWidth: control.hLg, paddingInline: 0 },
-  /** A leading icon sits a little closer to the edge than text would. */
-  leadXs: { paddingInlineStart: `calc(${control.pxXs} * .75)` },
-  leadSm: { paddingInlineStart: `calc(${control.pxSm} * .75)` },
-  leadMd: { paddingInlineStart: `calc(${control.pxMd} * .75)` },
-  leadLg: { paddingInlineStart: `calc(${control.pxLg} * .75)` },
+  /** A leading icon sits a little closer to the edge than text would. Decided in CSS, because frameworks such as
+   *  Astro hand children over in wrappers that JavaScript cannot see through. */
+  leadXs: { paddingInlineStart: { default: null, ":has(> span > svg:first-child)": `calc(${control.pxXs} * .75)` } },
+  leadSm: { paddingInlineStart: { default: null, ":has(> span > svg:first-child)": `calc(${control.pxSm} * .75)` } },
+  leadMd: { paddingInlineStart: { default: null, ":has(> span > svg:first-child)": `calc(${control.pxMd} * .75)` } },
+  leadLg: { paddingInlineStart: { default: null, ":has(> span > svg:first-child)": `calc(${control.pxLg} * .75)` } },
 
   default: {
     "--wlkr-button-fill": { default: color.actionPrimary, [media.hover]: { default: color.actionPrimary, ":hover": color.actionPrimaryHover } },
@@ -205,13 +206,6 @@ const leadStyle = { xs: styles.leadXs, sm: styles.leadSm, default: styles.leadMd
 const squareStyle = { xs: styles.squareXs, sm: styles.squareSm, default: styles.squareMd, lg: styles.squareLg } as const
 const linkStyle = { xs: styles.linkXs, sm: styles.linkSm, default: styles.linkMd, lg: styles.linkLg } as const
 
-/** True when the label starts with an element (an icon) rather than text. Server-rendered children can arrive as
- *  lazy nodes that are not yet valid elements, so anything that is not text counts. */
-function leadsWithIcon(label: React.ReactNode) {
-  const first = React.Children.toArray(label)[0]
-  return first != null && typeof first !== "string" && typeof first !== "number"
-}
-
 /** The everyday action: five variants, four sizes each with a square icon twin, loading and an optional spectrum glow. */
 export function Button({ variant = "default", size = "default", align = "center", glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
   const blocked = disabled || loading
@@ -231,7 +225,7 @@ export function Button({ variant = "default", size = "default", align = "center"
     sizeStyle[step],
     square && squareStyle[step],
     align === "start" && styles.start,
-    !square && variant !== "link" && leadsWithIcon(label) && leadStyle[step],
+    !square && variant !== "link" && leadStyle[step],
     styles[variant],
     variant === "link" && linkStyle[step],
     pressed && (variant === "secondary" || variant === "ghost") && styles.pressed,
