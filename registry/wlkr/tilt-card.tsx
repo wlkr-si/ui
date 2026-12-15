@@ -23,7 +23,7 @@ const styles = `
   position: relative;
   overflow: hidden;
   padding: var(--wlkr-space-5);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-xl);
   background: var(--wlkr-surface-raised);
   box-shadow: var(--wlkr-shadow-raised);

@@ -23,7 +23,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 
 - **Surface:** `surface-page`, `surface-sunken`, `surface-raised` and `surface-overlay`. Pick by depth. `surface-scrim` is the veil behind a dialog or sheet.
 - **Content:** `content-primary`, `content-secondary`, `content-tertiary` and `content-inverse`. Pick by importance.
-- **Border:** `border-subtle` (dividers), `border-default` (outlines) and `border-strong` (hovered or pressed outlines).
+- **Border:** `border-subtle` (dividers), `border-default` (the line under a field, and the edge of a floating panel) and `border-strong` (that line under the pointer).
 - **Fill:** `fill-subtle`, `fill-hover`, `fill-active` and `fill-secondary`. The first three are translucent washes that work on any surface. Use them for hover, pressed and selected states instead of a solid grey.
 - **Action:** `action-primary`, `action-primary-hover` and `action-primary-ink`.
 - **Brand and status:**
@@ -39,23 +39,37 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 | Controls | `control-h-{xs,sm,md,lg}` (24, 28, 32, 36px), with `control-px-*`, `control-text-*`, `control-icon-*` and `control-gap-*`. Every control (button, input, select, segmented, chip, combobox) uses this one scale, so equal sizes line up. Also `control-border`, `focus-width`, `focus-offset`, `press-scale` and `disabled-opacity`. |
 | Space | `space-{0_5,1,1_5,2,2_5,3,4,5,6,8,10,12,16,20}`, a 4px grid |
 | Type | `text-{2xs…5xl}`, `weight-{regular,medium,semibold}` and `font-mono` |
-| Radius | `radius-md` for controls, `radius-lg` for overlays, `radius-xl` for cards and inline panels, `radius-full` for pills |
+| Radius | `radius-md` (4px) for controls, `radius-lg` (6px) for overlays, `radius-xl` (8px) for panels, `radius-full` for pills. Corners are tight on purpose |
 | Elevation | `shadow-raised`, `shadow-overlay`, `shadow-dialog` and `z-*` |
 | Motion | `duration-{instant,fast,base,slow,slower}` and `ease-{out,in-out,spring}` |
 | Layout | `layout-header-h` (56px), `layout-rail-w` (56px), `layout-sidebar-w` (192px), `layout-panel-w` (288px), `layout-statusbar-h` (36px), `layout-gutter` (20px), `layout-gutter-sm` (16px) and `layout-break-{panel,sidebar,rail}` (1100, 900, 640px) |
 | Chart | `chart-line-width` (1.75px), `chart-rule-width` (1px), `chart-ring-width` (2px), `chart-point-size` (8px) and `chart-bar-radius` (4px) |
 
+## Reduction
+
+WLKR is interfaces, reduced: the interface draws as little as it can and still reads. Every component follows these rules, and a review should ask of each line, box and shadow what it would cost to take it away.
+
+- **Space first, then a surface, then a line.** Group with space. If space is not enough, set the group on a surface. Use a hairline only where neither works, and never use two of the three for the same job.
+- **Nothing has an outline or a shadow, floating or not.** Menus, popovers, tooltips and dialogs are `surface-overlay` and nothing else: a tint a step further from the page than a panel, which is enough to separate them from what is underneath. The shadow tokens resolve to `none`.
+- **A group needs no surface.** Card and Stat draw nothing by default: a title, the spacing inside and the space around are the group. Pass `tint` to set one on `surface-raised` only where space cannot do the job, such as a tile over busy content. Leave at least twice the space between groups that there is inside them.
+- **A field is its words.** Input, Textarea, Select, NumberInput and the inline CommandMenu draw no line and no box, and have no side padding, so the text lines up with its label. A `fill-subtle` wash appears under the pointer and a `fill-hover` wash on focus, with the caret in `focus-ring`. So every field needs a label or a placeholder: without one there is nothing to see.
+- **A button is its fill or its words.** The primary action is solid ink, secondary is a quiet wash and ghost is words alone. There is no outline variant.
+- **Rows are separated by space.** Reach for a divider only in long, dense tables.
+- **A chart is its marks.** No grid lines and no axis lines: the marks, the tick values and the tooltip carry the scale. `chart-grid` and `chart-axis` resolve to `transparent`.
+- **A key is a letter.** Shortcut draws its keys as text, not as caps.
+- **One ink and one green.** Colour is for meaning: the brand accent, a status, or telling several series apart.
+
 ## Surface pattern
 
-Use `surface-raised`, a `control-border` hairline in `border-default`, `radius-xl` and `shadow-raised` for cards, tiles and other raised containers. Pad compact tiles with `space-4` and roomier panels with `space-5`.
+A card or a tile has no surface unless it asks for one. With `tint` it is `surface-raised` and `radius-xl`, with no border and no shadow: `surface-raised` is a tint one step from the page in both themes. Pad tinted tiles with `space-4` and tinted panels with `space-5`; an untinted group has no padding, so its text lines up with everything else on the page.
 
-Set titles in `text-md` with `weight-semibold` and captions in `text-xs` with `content-secondary`. Stat uses the title style for its label and the caption style for its optional note. Use `text-2xl` and tabular figures in `font-mono` for the value.
+Set titles in `text-md` with `weight-semibold` and captions in `text-sm` with `content-secondary`. A caption straight after the header sits close to its title. Stat uses the title style for its label and the caption style for its optional note. Use `text-2xl` and tabular figures in the page font for the value. `font-mono` is for code, ids, axis ticks and small readouts, never for a headline figure.
 
 ## Overlay pattern
 
 Combobox, Menu, Popover, Tooltip and Dialog share these rules for floating panels.
 
-- Use `surface-overlay`, a `border-default` hairline at `control-border` width, `shadow-overlay` and `radius-lg`.
+- Use `surface-overlay` and `radius-lg`, with no border and no shadow.
 - Give the panel `space-1` inner padding. Where it has options, use the matching control height and `radius-md` for each row. Use `fill-hover` for the active row and `content-primary` for selected text.
 - Layer the panel at `z-overlay`. On open and close, transition opacity and a small translate or scale with `duration-base` and `ease-out`. Remove the transition and transform when reduced motion is requested.
 
@@ -76,10 +90,10 @@ App frames and templates share these rules. A frame is a header over a row of ra
 
 Every chart, from a line chart to the mark inside a stat, shares these rules. The marks follow Bach Bench.
 
-- Give series `chart-1`, `chart-2` and so on in order, and keep a series on its colour when others are filtered out. The first six separate in every pair, including for red-green colour blindness. All eight separate from their neighbours. With a seventh or eighth, label the marks directly; past eight, group the rest.
+- A chart with one series draws it in `content-primary`: there is nothing to tell apart, so it needs no colour. With two or more, give series `chart-1`, `chart-2` and so on in order, and keep a series on its colour when others are filtered out. The first six separate in every pair, including for red-green colour blindness. All eight separate from their neighbours. With a seventh or eighth, label the marks directly; past eight, group the rest.
 - Colour is never the only cue. Two or more series get a legend, plus direct labels or a table of the values. One series gets neither: the title names it.
 - Text uses content roles, never the series colour: `chart-axis-text` for ticks and axis titles, `content-primary` for values and names. Ticks are `text-2xs` and values are tabular figures in `font-mono`.
-- Draw grid lines in `chart-grid` and the baseline and axes in `chart-axis`, both at `chart-rule-width`. Draw data lines at `chart-line-width` with round joins. Use one value axis.
+- Do not draw grid lines, a baseline or axes. Draw data lines at `chart-line-width` with round joins. Use one value axis.
 - Points are `chart-point-size` across with a `chart-ring-width` ring in the surface colour. Bars round their data end with `chart-bar-radius` and keep the baseline end square. Touching marks keep a `chart-ring-width` gap.
 - Use `chart-positive` and `chart-negative` for whether a change is good news, not for which way it points, and show an arrow or a sign with them. Never use them as series colours.
 - A chart sits on a surface-pattern container. Its tooltip follows the overlay pattern. Make hover targets larger than the marks, give the same reading to the keyboard, and turn off drawing transitions under reduced motion.

@@ -6,6 +6,6 @@ export default function SeparatorVertical() {
     <Button variant="ghost">Undo</Button>
     <Button variant="ghost">Redo</Button>
     <Separator orientation="vertical" />
-    <Button variant="outline">Share</Button>
+    <Button variant="secondary">Share</Button>
   </div>
 }

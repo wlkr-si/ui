@@ -14,7 +14,7 @@ export default function AlertAction() {
       >
         Projects stay readable after the trial, and editing pauses until a plan is chosen.
       </Alert>
-      <Alert tone="danger" title="Deploy failed" action={<Button size="sm" variant="outline">View build log</Button>}>
+      <Alert tone="danger" title="Deploy failed" action={<Button size="sm" variant="secondary">View build log</Button>}>
         The build for main stopped at the type check step.
       </Alert>
     </div>

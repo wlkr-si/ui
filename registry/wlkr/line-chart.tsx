@@ -29,6 +29,8 @@ const styles = `
   --wlkr-line-chart-dim: .22;
   container-type: inline-size; min-inline-size: 0; color: var(--wlkr-content-primary); font-family: inherit;
 }
+/* One series needs no colour to tell it apart, so it is drawn in ink. */
+.wlkr-line-chart[data-single] { --wlkr-chart-1: var(--wlkr-content-primary); }
 .wlkr-line-chart-plot {
   position: relative; border-radius: var(--wlkr-radius-sm); touch-action: pan-y;
 }
@@ -64,7 +66,7 @@ const styles = `
   box-sizing: border-box; position: absolute; inset-block-start: var(--wlkr-space-2); z-index: var(--wlkr-z-overlay);
   inset-inline-start: calc(var(--wlkr-line-chart-readout-x) + var(--wlkr-space-2));
   max-inline-size: calc(50% - var(--wlkr-space-2)); padding: var(--wlkr-space-2) var(--wlkr-space-2_5);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
   color: var(--wlkr-content-primary); font-size: var(--wlkr-text-2xs); line-height: 1.4;
   overflow-wrap: anywhere; pointer-events: none;
@@ -295,7 +297,7 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
 
   return <>
     <style href="wlkr-line-chart" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-line-chart", className)}>
+    <div {...props} className={cn("wlkr-line-chart", className)} data-single={series.length === 1 || undefined}>
       {!hasData ? <p className="wlkr-line-chart-empty">No data</p> : <>
         <span id={helpId} className="wlkr-line-chart-sr">Use Left and Right to read each date. Home and End jump to the first and last dates. Escape clears the readout.</span>
         <div

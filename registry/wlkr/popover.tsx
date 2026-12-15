@@ -30,7 +30,7 @@ const styles = `
   box-sizing: border-box; z-index: var(--wlkr-z-overlay); overflow: auto; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent;
   width: min(var(--wlkr-popover-width), 100vw - var(--wlkr-space-4)); max-height: var(--wlkr-popover-room);
   padding: var(--wlkr-space-1);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
   font-family: inherit; font-size: var(--wlkr-text-md); line-height: 1.5; text-align: start; overflow-wrap: anywhere;
 }

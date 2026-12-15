@@ -79,7 +79,7 @@ const styles = `
   overflow: auto; overscroll-behavior: contain;
   padding: var(--wlkr-space-1);
   background: var(--wlkr-surface-overlay);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-lg);
   box-shadow: var(--wlkr-shadow-overlay);
   opacity: 0;
@@ -135,22 +135,20 @@ const styles = `
   cursor: pointer;
   transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
+/* The active row wakes the same way in every floating list: a wash, and its words go to full ink. */
 .wlkr-menu-item:focus {
   outline: none;
-  background: var(--wlkr-fill-hover);
+  background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary);
 }
 .wlkr-menu-item:not([aria-disabled=true]):active { transform: scale(var(--wlkr-press-scale)); }
 .wlkr-menu-item[aria-disabled=true] { opacity: var(--wlkr-disabled-opacity); cursor: default; }
 .wlkr-menu-icon { display: inline-flex; flex: none; }
 .wlkr-menu-icon svg { width: var(--wlkr-menu-icon); height: var(--wlkr-menu-icon); }
-.wlkr-menu-separator {
-  display: block;
-  border-top: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
-  margin: var(--wlkr-space-1) var(--wlkr-space-0_5);
-}
+/* A separator is a pause, not a line. */
+.wlkr-menu-separator { display: block; block-size: var(--wlkr-space-2); }
 
 @media (hover: hover) and (pointer: fine) {
-  .wlkr-menu-popup:not(:has(.wlkr-menu-item:focus)) .wlkr-menu-item:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); }
+  .wlkr-menu-popup:not(:has(.wlkr-menu-item:focus)) .wlkr-menu-item:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Reduced motion keeps the fade and drops the movement. */
@@ -306,7 +304,7 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
         }}
         onKeyDown={handleTriggerKey}
       >
-        {trigger ?? <Button variant="outline" size={size}>Actions<ChevronDown aria-hidden="true" /></Button>}
+        {trigger ?? <Button variant="secondary" size={size}>Actions<ChevronDown aria-hidden="true" /></Button>}
       </Slot.Root>
       <span
         ref={popup}

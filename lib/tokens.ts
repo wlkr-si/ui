@@ -16,7 +16,7 @@ export type Ramp = { name: string; steps: [step: string, hex: string][] }
 export const ramps: Ramp[] = [
   { name: "gray", steps: [
     ["0", "#ffffff"], ["25", "#f7f7f7"], ["50", "#fafafa"], ["100", "#f3f3f3"], ["150", "#ebebeb"], ["200", "#dedede"], ["300", "#c4c4c4"],
-    ["400", "#a0a0a0"], ["500", "#8a8a8a"], ["600", "#696969"], ["700", "#4d4d4d"], ["800", "#343434"], ["850", "#262626"],
+    ["400", "#a0a0a0"], ["500", "#8a8a8a"], ["550", "#757575"], ["600", "#696969"], ["700", "#4d4d4d"], ["800", "#343434"], ["850", "#262626"],
     ["900", "#191919"], ["925", "#141414"], ["950", "#0a0a0a"], ["1000", "#010101"],
   ] },
   { name: "green", steps: [
@@ -46,27 +46,27 @@ export type Group = { id: string; title: string; description: string; tokens: To
 export const colour: Group[] = [
   { id: "surface", title: "Surface", description: "What things sit on. Pick by depth, never by colour.", tokens: [
     { name: "surface-page", value: { light: c("gray", "0"), dark: c("gray", "1000") }, role: "The page canvas." },
-    { name: "surface-sunken", value: { light: c("gray", "50"), dark: c("gray", "950") }, role: "Wells, code blocks and preview stages set into the page." },
-    { name: "surface-raised", value: { light: c("gray", "0"), dark: c("gray", "950") }, role: "Cards and panels that sit on the page." },
-    { name: "surface-overlay", value: { light: c("gray", "0"), dark: c("gray", "925") }, role: "Menus, popovers and dialogs floating above everything." },
+    { name: "surface-sunken", value: { light: c("gray", "25"), dark: c("gray", "950") }, role: "Wells, code blocks and preview stages set into the page." },
+    { name: "surface-raised", value: { light: c("gray", "25"), dark: c("gray", "925") }, role: "Cards and panels: a flat tint of the page. A panel reads by its surface alone, with no outline and no shadow." },
+    { name: "surface-overlay", value: { light: c("gray", "150"), dark: c("gray", "850") }, role: "Menus, popovers and dialogs. A step further from the page than a panel, because the surface is all that separates them from what is underneath." },
     { name: "surface-scrim", value: { light: mix("gray-1000", 32), dark: mix("gray-1000", 64) }, role: "The veil over the page behind a dialog or a sheet." },
   ] },
   { id: "content", title: "Content", description: "Text and icons, by importance.", tokens: [
     { name: "content-primary", value: { light: c("gray", "1000"), dark: c("gray", "25") }, role: "Headings, body text, labels and icons." },
     { name: "content-secondary", value: { light: c("gray", "600"), dark: c("gray", "400") }, role: "Descriptions and supporting text." },
-    { name: "content-tertiary", value: { light: c("gray", "500"), dark: c("gray", "600") }, role: "Placeholders, hints and the least important metadata." },
+    { name: "content-tertiary", value: { light: c("gray", "550"), dark: c("gray", "500") }, role: "Placeholders, hints and the least important metadata." },
     { name: "content-inverse", value: { light: c("gray", "0"), dark: c("gray", "1000") }, role: "Text on a primary action fill." },
   ] },
   { id: "border", title: "Border", description: "Hairlines that separate and outline.", tokens: [
-    { name: "border-subtle", value: { light: c("gray", "150"), dark: c("gray", "900") }, role: "Dividers inside a surface." },
-    { name: "border-default", value: { light: c("gray", "200"), dark: c("gray", "800") }, role: "Control and card outlines." },
-    { name: "border-strong", value: { light: c("gray", "300"), dark: c("gray", "700") }, role: "Hovered or pressed outlines." },
+    { name: "border-subtle", value: { light: c("gray", "150"), dark: c("gray", "850") }, role: "Dividers inside a surface, where space alone is not enough." },
+    { name: "border-default", value: { light: c("gray", "200"), dark: c("gray", "800") }, role: "The line under a field, and the edge of a floating panel." },
+    { name: "border-strong", value: { light: c("gray", "300"), dark: c("gray", "700") }, role: "That line under the pointer." },
   ] },
   { id: "fill", title: "Fill", description: "Washes over any surface. They tint whatever is underneath, so they work on the page, a card or a menu alike.", tokens: [
     { name: "fill-subtle", value: mix("content-primary", 4), role: "The quietest wash, for resting toggles and striped rows." },
     { name: "fill-hover", value: mix("content-primary", 7), role: "Hover on ghost and outline controls, menu rows and list items." },
     { name: "fill-active", value: mix("content-primary", 11), role: "Pressed and selected rows." },
-    { name: "fill-secondary", value: { light: c("gray", "100"), dark: c("gray", "900") }, role: "Solid soft fill for secondary actions." },
+    { name: "fill-secondary", value: mix("content-primary", 6), role: "The soft fill of secondary actions and tracks. A wash, so it shows on the page and on a panel alike." },
   ] },
   { id: "action", title: "Action", description: "The one thing to do.", tokens: [
     { name: "action-primary", value: { light: c("gray", "1000"), dark: c("gray", "25") }, role: "Fill of the primary action." },
@@ -104,8 +104,8 @@ export const chartSeries: Token[] = [
 
 export const chartColour: Group = { id: "chart", title: "Chart", description: "Data marks and the frame around them.", tokens: [
   ...chartSeries,
-  { name: "chart-grid", value: { light: c("gray", "150"), dark: c("gray", "900") }, role: "Grid lines behind the data." },
-  { name: "chart-axis", value: { light: c("gray", "300"), dark: c("gray", "800") }, role: "The baseline, axis lines and ticks." },
+  { name: "chart-grid", value: "transparent", role: "Grid lines are not drawn: the marks and the tick values carry the scale. Kept so charts written against it still resolve." },
+  { name: "chart-axis", value: "transparent", role: "Axis lines are not drawn. As chart-grid." },
   { name: "chart-axis-text", value: { light: c("gray", "600"), dark: c("gray", "400") }, role: "Tick values and axis titles." },
   { name: "chart-positive", value: { light: c("green", "700"), dark: c("green", "400") }, role: "A trend that is good news." },
   { name: "chart-negative", value: { light: c("red", "700"), dark: c("red", "300") }, role: "A trend that is bad news." },
@@ -150,11 +150,11 @@ export const space: Token[] = [
 ].map(([step, value]) => ({ name: `space-${step.replace(".", "_")}`, value }))
 
 export const radius: Token[] = [
-  { name: "radius-xs", value: "4px", role: "Tags and tiny marks." },
-  { name: "radius-sm", value: "5px", role: "Extra small controls." },
-  { name: "radius-md", value: "6px", role: "Every control: buttons, inputs, selects, tabs." },
-  { name: "radius-lg", value: "8px", role: "Menus, popovers, tooltips and dialogs." },
-  { name: "radius-xl", value: "12px", role: "Cards, panels and preview frames." },
+  { name: "radius-xs", value: "2px", role: "Tags and tiny marks." },
+  { name: "radius-sm", value: "3px", role: "Extra small controls." },
+  { name: "radius-md", value: "4px", role: "Every control: buttons, inputs, selects, tabs." },
+  { name: "radius-lg", value: "6px", role: "Menus, popovers, tooltips and dialogs." },
+  { name: "radius-xl", value: "8px", role: "Cards, panels and preview frames." },
   { name: "radius-full", value: "999px", role: "Pills, chips, avatars and round icon buttons." },
 ]
 
@@ -172,7 +172,7 @@ export const type: Token[] = [
   { name: "weight-regular", value: "400" },
   { name: "weight-medium", value: "500", role: "Controls and labels." },
   { name: "weight-semibold", value: "600", role: "Headings." },
-  { name: "font-mono", value: "ui-monospace, SFMono-Regular, Menlo, monospace", role: "Numbers, code and readouts." },
+  { name: "font-mono", value: "ui-monospace, SFMono-Regular, Menlo, monospace", role: "Code, ids, axis ticks and small readouts. Headline figures use the page font with tabular figures." },
 ]
 
 /** One scale shared by every control (button, input, select, segmented, chip, combobox) so they line up. */
@@ -189,9 +189,9 @@ export const control: Token[] = [
 ]
 
 export const elevation: Token[] = [
-  { name: "shadow-raised", value: { light: "0 1px 2px rgb(0 0 0 / 5%)", dark: "0 1px 2px rgb(0 0 0 / 40%)" }, role: "Cards that lift slightly off the page." },
-  { name: "shadow-overlay", value: { light: "0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 4%)", dark: "0 16px 40px rgb(0 0 0 / 55%)" }, role: "Menus, popovers, tooltips, dialogs and sheets." },
-  { name: "shadow-dialog", value: { light: "0 24px 64px rgb(0 0 0 / 14%)", dark: "0 24px 64px rgb(0 0 0 / 65%)" }, role: "Deeper than an overlay. Dialogs use shadow-overlay." },
+  { name: "shadow-raised", value: "none", role: "Nothing at rest casts a shadow. Kept so components written against it still resolve." },
+  { name: "shadow-overlay", value: "none", role: "Nothing casts a shadow, floating or not. Kept so components written against it still resolve." },
+  { name: "shadow-dialog", value: "none", role: "As shadow-overlay." },
   { name: "z-raised", value: "10" }, { name: "z-sticky", value: "20" }, { name: "z-overlay", value: "30" }, { name: "z-modal", value: "40" }, { name: "z-toast", value: "50" },
 ]
 

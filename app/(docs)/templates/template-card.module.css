@@ -6,7 +6,6 @@
 
 .picture {
   aspect-ratio: 16 / 10;
-  border-bottom: var(--wlkr-control-border) solid var(--wlkr-border-default);
   background: var(--wlkr-surface-sunken);
   pointer-events: none;
 }

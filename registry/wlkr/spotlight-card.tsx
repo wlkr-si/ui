@@ -26,7 +26,7 @@ const styles = `
   padding: var(--wlkr-space-5);
   color: var(--wlkr-content-primary);
   background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-xl);
   box-shadow: var(--wlkr-shadow-raised);
   font-family: inherit;

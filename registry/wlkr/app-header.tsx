@@ -47,8 +47,7 @@ const styles = `
 .wlkr-app-header {
   --wlkr-app-header-search-width: 360px;
   box-sizing: border-box; width: 100%; min-width: 0; padding-top: env(safe-area-inset-top);
-  border-bottom: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-page); color: var(--wlkr-content-primary);
+    background: var(--wlkr-surface-page); color: var(--wlkr-content-primary);
   font-family: inherit; text-align: start; container: wlkr-app-header / inline-size;
 }
 .wlkr-app-header-bar {
@@ -73,7 +72,7 @@ const styles = `
 .wlkr-app-header-mark {
   box-sizing: border-box; display: inline-grid; flex: none; place-items: center;
   width: var(--wlkr-control-h-md); height: var(--wlkr-control-h-md);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md);
+  border-radius: var(--wlkr-radius-md); background: var(--wlkr-fill-subtle);
 }
 .wlkr-app-header-mark svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
 .wlkr-app-header-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

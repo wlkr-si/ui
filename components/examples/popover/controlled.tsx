@@ -6,7 +6,7 @@ import { Popover } from "@/registry/wlkr/popover"
 
 export default function PopoverControlled() {
   const [open, setOpen] = useState(false)
-  return <Popover open={open} onOpenChange={setOpen} title="Reset filters?" trigger={<Button variant="outline">Filters</Button>}>
+  return <Popover open={open} onOpenChange={setOpen} title="Reset filters?" trigger={<Button variant="secondary">Filters</Button>}>
     <Button size="sm" onClick={() => setOpen(false)}>Reset</Button>
   </Popover>
 }

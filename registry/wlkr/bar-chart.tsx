@@ -31,6 +31,8 @@ const styles = `
   color: var(--wlkr-content-primary);
   font-family: inherit;
 }
+/* One series needs no colour to tell it apart, so it is drawn in ink. */
+.wlkr-bar-chart[data-single] { --wlkr-chart-1: var(--wlkr-content-primary); }
 .wlkr-bar-chart [data-series="1"] { --wlkr-bar-chart-color: var(--wlkr-chart-1); }
 .wlkr-bar-chart [data-series="2"] { --wlkr-bar-chart-color: var(--wlkr-chart-2); }
 .wlkr-bar-chart [data-series="3"] { --wlkr-bar-chart-color: var(--wlkr-chart-3); }
@@ -79,7 +81,7 @@ const styles = `
   gap: var(--wlkr-space-1);
   padding: var(--wlkr-space-1_5) var(--wlkr-space-2);
   background: var(--wlkr-surface-overlay);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-md);
   box-shadow: var(--wlkr-shadow-overlay);
   color: var(--wlkr-content-primary);
@@ -229,7 +231,7 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
 
   return <>
     <style href="wlkr-bar-chart" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-bar-chart", className)}>
+    <div {...props} className={cn("wlkr-bar-chart", className)} data-single={rows.length === 1 || undefined}>
       <div
         ref={plotRef}
         className="wlkr-bar-chart-plot"

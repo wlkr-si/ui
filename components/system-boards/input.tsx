@@ -11,7 +11,7 @@ export default function InputBoard() {
       <div style={{ columnGap: "var(--wlkr-space-3)" }}>
         <span className="sys-board-pair">
           <Input size={size} className="w-28" aria-label="Track title" placeholder="Track title" />
-          <Button size={size} variant="outline">Save</Button>
+          <Button size={size} variant="secondary">Save</Button>
         </span>
         <Input size={size} className="w-28" aria-label="Search tracks" placeholder="Search" icon={<Search />} />
         <Input size={size} className="w-28" aria-label="Filter tracks" defaultValue="Piano" clearable />

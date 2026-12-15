@@ -5,7 +5,7 @@ export default function DataListDividers() {
     <DataList dividers>
       <DataListItem label="Project">Website refresh</DataListItem>
       <DataListItem label="Summary">New home page, pricing and docs, with the design system rolled out across all three.</DataListItem>
-      <DataListItem label="Due" mono>2027-02-01</DataListItem>
+      <DataListItem label="Due" tabular>2027-02-01</DataListItem>
     </DataList>
   </div>
 }

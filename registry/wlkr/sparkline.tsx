@@ -31,7 +31,7 @@ const PAD_BLOCK = 5
 
 const styles = `
 .wlkr-sparkline {
-  --wlkr-sparkline-color: var(--wlkr-chart-1);
+  --wlkr-sparkline-color: var(--wlkr-content-primary);
   --wlkr-sparkline-surface: var(--wlkr-surface-raised);
   position: relative; display: inline-block; width: var(--wlkr-sparkline-width); max-width: 100%;
   line-height: 0; vertical-align: middle;
@@ -41,7 +41,7 @@ const styles = `
 .wlkr-sparkline-svg:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
 .wlkr-sparkline-line { fill: none; stroke: var(--wlkr-sparkline-color); stroke-width: var(--wlkr-chart-line-width); stroke-linecap: round; stroke-linejoin: round; }
 .wlkr-sparkline-area { fill: color-mix(in srgb, var(--wlkr-sparkline-color) 12%, transparent); }
-.wlkr-sparkline-hair { stroke: var(--wlkr-chart-axis); stroke-width: var(--wlkr-chart-rule-width); }
+.wlkr-sparkline-hair { stroke: var(--wlkr-border-strong); stroke-width: var(--wlkr-chart-rule-width); }
 .wlkr-sparkline-point {
   position: absolute; width: var(--wlkr-chart-point-size); height: var(--wlkr-chart-point-size);
   border-radius: var(--wlkr-radius-full); background: var(--wlkr-sparkline-color);

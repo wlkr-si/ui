@@ -5,10 +5,10 @@ import { Input } from "@/registry/wlkr/input"
 export function DialogDemo() {
   return <div className="flex justify-center">
     <Dialog
-      trigger={<Button variant="outline">Rename file</Button>}
+      trigger={<Button variant="secondary">Rename file</Button>}
       title="Rename file"
       footer={<>
-        <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+        <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
         <DialogClose asChild><Button>Save</Button></DialogClose>
       </>}
     >

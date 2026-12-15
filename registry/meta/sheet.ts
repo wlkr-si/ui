@@ -11,7 +11,7 @@ export const meta: ComponentMeta = {
   usage: `import { Button } from "@/components/wlkr/button"
 import { Sheet } from "@/components/wlkr/sheet"
 
-<Sheet side="left" title="Menu" trigger={<Button variant="outline">Menu</Button>}>
+<Sheet side="left" title="Menu" trigger={<Button variant="secondary">Menu</Button>}>
   Navigation
 </Sheet>`,
   examples: [

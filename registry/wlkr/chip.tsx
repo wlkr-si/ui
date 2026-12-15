@@ -42,7 +42,7 @@ const styles = `
   max-width: 100%;
   height: var(--wlkr-chip-h);
   padding: 0 var(--wlkr-chip-px);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-full);
   background: var(--wlkr-fill-subtle);
   color: var(--wlkr-content-primary);
@@ -84,7 +84,6 @@ button.wlkr-chip {
 
 .wlkr-chip[aria-pressed=false] { color: var(--wlkr-content-secondary); }
 .wlkr-chip[aria-pressed=true] {
-  border-color: var(--wlkr-border-strong);
   background: var(--wlkr-fill-active);
 }
 

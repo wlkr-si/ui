@@ -2,7 +2,7 @@ import { Plus } from "lucide-react"
 import { Button, type ButtonVariant } from "@/registry/wlkr/button"
 
 const sizes = [["xs", "icon-xs"], ["sm", "icon-sm"], ["default", "icon"], ["lg", "icon-lg"]] as const
-const variants: ButtonVariant[] = ["default", "secondary", "outline", "ghost", "destructive", "link"]
+const variants: ButtonVariant[] = ["default", "secondary", "ghost", "destructive", "link"]
 
 /** Every Button variant at every size, plus its states, for the System page. */
 export default function ButtonBoard() {
@@ -15,7 +15,7 @@ export default function ButtonBoard() {
       </span>)}</div>
     </div>)}
     <div className="sys-board-row"><code>states</code><div>
-      <Button variant="outline" aria-pressed>Pressed</Button>
+      <Button variant="secondary" aria-pressed>Pressed</Button>
       <Button loading>Saving</Button>
       <Button disabled>Disabled</Button>
       <Button glow>Glow</Button>

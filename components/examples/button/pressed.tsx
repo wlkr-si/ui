@@ -6,5 +6,5 @@ import { Button } from "@/registry/wlkr/button"
 
 export default function ButtonPressed() {
   const [on, setOn] = useState(true)
-  return <Button variant="outline" aria-pressed={on} onClick={() => setOn(!on)}><Repeat aria-hidden="true" />Repeat</Button>
+  return <Button variant="secondary" aria-pressed={on} onClick={() => setOn(!on)}><Repeat aria-hidden="true" />Repeat</Button>
 }

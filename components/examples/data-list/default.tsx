@@ -7,8 +7,8 @@ export default function DataListDefault() {
       <DataListItem label="Status"><Badge>Active</Badge></DataListItem>
       <DataListItem label="Invoice" mono>INV-2048</DataListItem>
       <DataListItem label="Owner">Mara Lindqvist</DataListItem>
-      <DataListItem label="Renews" mono>2027-01-14</DataListItem>
-      <DataListItem label="Amount" mono>$1,240.00</DataListItem>
+      <DataListItem label="Renews" tabular>2027-01-14</DataListItem>
+      <DataListItem label="Amount" tabular>$1,240.00</DataListItem>
     </DataList>
   </div>
 }

@@ -14,16 +14,17 @@ const styles = `
   --wlkr-textarea-text: var(--wlkr-control-text-md);
   --wlkr-textarea-line: calc(var(--wlkr-textarea-text) * 1.5);
   box-sizing: border-box; display: block; min-width: 0; max-width: 100%;
-  min-height: var(--wlkr-textarea-h); padding-inline: var(--wlkr-textarea-px);
+  min-height: var(--wlkr-textarea-h); padding-inline: 0;
   padding-block: calc((var(--wlkr-textarea-h) - var(--wlkr-textarea-line)) / 2 - var(--wlkr-control-border));
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md);
-  background: transparent; color: var(--wlkr-content-primary); color-scheme: var(--wlkr-color-scheme); resize: vertical;
+  border: 0; border-radius: var(--wlkr-radius-md);
+  /* No grip: where the browser can, the field grows with what is written in it. */
+  background: transparent; color: var(--wlkr-content-primary); color-scheme: var(--wlkr-color-scheme); resize: none; field-sizing: content; caret-color: var(--wlkr-focus-ring);
   font-family: inherit; font-size: var(--wlkr-textarea-text); font-weight: var(--wlkr-weight-medium); line-height: var(--wlkr-textarea-line);
-  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), box-shadow var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-textarea[data-size=xs] {
   --wlkr-textarea-h: var(--wlkr-control-h-xs); --wlkr-textarea-px: var(--wlkr-control-px-xs);
-  --wlkr-textarea-text: var(--wlkr-control-text-xs); border-radius: var(--wlkr-radius-sm);
+  --wlkr-textarea-text: var(--wlkr-control-text-xs);
 }
 .wlkr-textarea[data-size=sm] {
   --wlkr-textarea-h: var(--wlkr-control-h-sm); --wlkr-textarea-px: var(--wlkr-control-px-sm);
@@ -34,14 +35,12 @@ const styles = `
   --wlkr-textarea-text: var(--wlkr-control-text-lg);
 }
 .wlkr-textarea::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
-.wlkr-textarea:focus {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
-}
+.wlkr-textarea:focus { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
 .wlkr-textarea:disabled { opacity: var(--wlkr-disabled-opacity); }
 @media (hover: hover) and (pointer: fine) {
-  .wlkr-textarea:where(:enabled:hover) { border-color: var(--wlkr-border-strong); }
+  .wlkr-textarea:where(:enabled:hover) { background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle); }
 }
-.wlkr-textarea:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling]) { border-color: var(--wlkr-danger); }
+.wlkr-textarea:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling]) { background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle); }
 @media (prefers-reduced-motion: reduce) {
   .wlkr-textarea { transition: none; }
 }

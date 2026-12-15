@@ -43,9 +43,8 @@ const styles = `
 .wlkr-accordion[data-variant=contained] {
   padding-inline: var(--wlkr-space-4);
   background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-xl);
-  box-shadow: var(--wlkr-shadow-raised);
 }
 .wlkr-accordion-item {
   min-inline-size: 0;

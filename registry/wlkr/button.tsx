@@ -4,7 +4,7 @@ import * as React from "react"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
-export type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive" | "link"
+export type ButtonVariant = "default" | "secondary" | "ghost" | "destructive" | "link"
 export type ButtonSize = "xs" | "sm" | "default" | "lg" | "icon-xs" | "icon-sm" | "icon" | "icon-lg"
 
 type IconSize = "icon-xs" | "icon-sm" | "icon" | "icon-lg"
@@ -52,10 +52,8 @@ const styles = `
 .wlkr-button:not([data-size^=icon]):has(> .wlkr-button-label > svg:first-child) { padding-left: calc(var(--wlkr-button-px) * .75); }
 
 .wlkr-button[data-variant=secondary] { --wlkr-button-fill: var(--wlkr-fill-secondary); --wlkr-button-ink: var(--wlkr-content-primary); }
-.wlkr-button[data-variant=outline] { --wlkr-button-fill: transparent; --wlkr-button-ink: var(--wlkr-content-primary); --wlkr-button-line: var(--wlkr-border-default); }
 .wlkr-button[data-variant=ghost] { --wlkr-button-fill: transparent; --wlkr-button-ink: var(--wlkr-content-primary); }
-.wlkr-button:is([data-variant=outline],[data-variant=ghost])[aria-pressed=true] { --wlkr-button-fill: var(--wlkr-fill-active); --wlkr-button-line: var(--wlkr-border-strong); }
-.wlkr-button[data-variant=ghost][aria-pressed=true] { --wlkr-button-line: transparent; }
+.wlkr-button:is([data-variant=secondary],[data-variant=ghost])[aria-pressed=true] { --wlkr-button-fill: var(--wlkr-fill-active); }
 .wlkr-button[data-variant=destructive] { --wlkr-button-fill: var(--wlkr-danger-subtle); --wlkr-button-ink: var(--wlkr-danger); }
 .wlkr-button[data-variant=link] { --wlkr-button-fill: transparent; --wlkr-button-ink: var(--wlkr-content-primary); --wlkr-button-px: 0px; height: auto; min-height: var(--wlkr-button-h); text-underline-offset: var(--wlkr-space-1); text-decoration-thickness: 1px; }
 
@@ -87,9 +85,8 @@ const styles = `
 
 @media (hover: hover) and (pointer: fine) {
   .wlkr-button[data-variant=default]:hover { --wlkr-button-fill: var(--wlkr-action-primary-hover); }
-  .wlkr-button[data-variant=secondary]:hover { --wlkr-button-fill: color-mix(in srgb, var(--wlkr-fill-secondary), var(--wlkr-content-primary) 7%); }
-  .wlkr-button:is([data-variant=outline],[data-variant=ghost]):not([aria-pressed=true]):hover { --wlkr-button-fill: var(--wlkr-fill-hover); }
-  .wlkr-button[data-variant=outline]:hover { --wlkr-button-line: var(--wlkr-border-strong); }
+  .wlkr-button[data-variant=secondary]:not([aria-pressed=true]):hover { --wlkr-button-fill: color-mix(in srgb, var(--wlkr-fill-secondary), var(--wlkr-content-primary) 7%); }
+  .wlkr-button[data-variant=ghost]:not([aria-pressed=true]):hover { --wlkr-button-fill: var(--wlkr-fill-hover); }
   .wlkr-button[data-variant=destructive]:hover { --wlkr-button-fill: var(--wlkr-danger-subtle-hover); }
   .wlkr-button[data-variant=link]:hover { text-decoration-line: underline; }
   .wlkr-button[data-glow=true]:hover::before, .wlkr-button[data-glow=true]:hover::after { animation-duration: calc(var(--wlkr-button-glow-cycle) * .4); }

@@ -4,10 +4,10 @@ import { Input } from "@/registry/wlkr/input"
 
 export default function DialogForm() {
   return <Dialog
-    trigger={<Button variant="outline">Edit project</Button>}
+    trigger={<Button variant="secondary">Edit project</Button>}
     title="Edit project"
     footer={<>
-      <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
       <DialogClose asChild><Button>Save</Button></DialogClose>
     </>}
   >

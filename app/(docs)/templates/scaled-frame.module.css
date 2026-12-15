@@ -4,7 +4,6 @@
   aspect-ratio: var(--frame-w) / var(--frame-h);
   overflow: hidden;
   margin-inline: auto;
-  outline: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
 }
 
 .frame iframe {

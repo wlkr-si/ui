@@ -97,7 +97,7 @@ export function Dashboard({ data = sampleData }: { data?: DashboardData }) {
       end={<Menu
         label="Open a view"
         size="sm"
-        trigger={<Button variant="outline" size="sm" disabled={closed.length === 0}><Plus aria-hidden="true" /><TabsEndLabel>New tab</TabsEndLabel></Button>}
+        trigger={<Button variant="secondary" size="sm" disabled={closed.length === 0}><Plus aria-hidden="true" /><TabsEndLabel>New tab</TabsEndLabel></Button>}
         items={closed.map(({ id, label, icon: Icon }) => ({ id, label, icon: <Icon />, onSelect: () => show(id) }))}
       />}
       items={open.map(id => {

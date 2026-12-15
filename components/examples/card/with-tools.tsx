@@ -8,7 +8,7 @@ export default function CardWithTools() {
       <CardHeader>
         <CardTitle>Listening activity</CardTitle>
         <CardTools>
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary">
             <Link href="/components/stat">View stats</Link>
           </Button>
         </CardTools>

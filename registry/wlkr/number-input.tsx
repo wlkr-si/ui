@@ -39,14 +39,14 @@ const styles = `
   min-inline-size: 0;
   block-size: var(--wlkr-number-input-height);
   overflow: hidden;
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-md);
-  background: var(--wlkr-surface-raised);
+  background: transparent;
   color: var(--wlkr-content-primary);
   font-family: inherit;
   font-size: var(--wlkr-number-input-text);
   line-height: 1.2;
-  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
 .wlkr-number-input[data-size=xs] {
   --wlkr-number-input-height: var(--wlkr-control-h-xs);
@@ -66,11 +66,8 @@ const styles = `
   --wlkr-number-input-icon: var(--wlkr-control-icon-lg);
   --wlkr-number-input-px: var(--wlkr-control-px-lg);
 }
-.wlkr-number-input:has(.wlkr-number-input-field:focus-visible) {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-number-input[data-invalid] { border-color: var(--wlkr-danger); }
+.wlkr-number-input:has(.wlkr-number-input-field:focus-visible) { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
+.wlkr-number-input[data-invalid] { background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle); }
 .wlkr-number-input[data-disabled] { opacity: var(--wlkr-disabled-opacity); cursor: not-allowed; }
 .wlkr-number-input-body {
   flex: 1;
@@ -129,8 +126,6 @@ const styles = `
   user-select: none;
   transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
-.wlkr-number-input-step[data-direction=down] { border-inline-end: var(--wlkr-control-border) solid var(--wlkr-border-default); }
-.wlkr-number-input-step[data-direction=up] { border-inline-start: var(--wlkr-control-border) solid var(--wlkr-border-default); }
 .wlkr-number-input-step svg {
   inline-size: var(--wlkr-number-input-icon);
   block-size: var(--wlkr-number-input-icon);
@@ -145,7 +140,7 @@ const styles = `
 .wlkr-number-input-step:disabled { cursor: not-allowed; }
 .wlkr-number-input-step:disabled svg { opacity: var(--wlkr-disabled-opacity); }
 @media (hover: hover) and (pointer: fine) {
-  .wlkr-number-input:not([data-disabled], [data-invalid]):hover { border-color: var(--wlkr-border-strong); }
+  .wlkr-number-input:not([data-disabled], [data-invalid]):hover { background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle); }
   .wlkr-number-input-step:hover:not(:disabled, :active) { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
 }
 @media (prefers-reduced-motion: reduce) {

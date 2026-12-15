@@ -28,6 +28,7 @@ export const meta: ComponentMeta = {
     {
       title: "Card",
       props: [
+        { name: "tint", type: "boolean", description: "Sets the group on a flat tint of the page. Off by default: space and the title hold it together." },
         {
           name: "children",
           type: "ReactNode",

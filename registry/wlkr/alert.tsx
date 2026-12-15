@@ -30,7 +30,7 @@ const styles = `
   padding-inline: calc(var(--wlkr-space-4) + var(--wlkr-alert-rule)) var(--wlkr-space-3);
   overflow: hidden;
   background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-lg);
   color: var(--wlkr-content-primary);
   font-family: inherit;

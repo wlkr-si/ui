@@ -12,10 +12,10 @@ export const meta: ComponentMeta = {
 import { Dialog, DialogClose } from "@/components/wlkr/dialog"
 
 <Dialog
-  trigger={<Button variant="outline">Rename</Button>}
+  trigger={<Button variant="secondary">Rename</Button>}
   title="Rename file"
   footer={<>
-    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+    <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
     <DialogClose asChild><Button>Save</Button></DialogClose>
   </>}
 />`,

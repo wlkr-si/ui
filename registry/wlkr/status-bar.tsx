@@ -23,8 +23,7 @@ const styles = `
   box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; column-gap: var(--wlkr-space-4);
   width: 100%; min-width: 0; min-height: var(--wlkr-layout-statusbar-h);
   padding: 0 var(--wlkr-space-3) env(safe-area-inset-bottom);
-  border-top: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-page); color: var(--wlkr-content-secondary);
+    background: var(--wlkr-surface-page); color: var(--wlkr-content-secondary);
   font-family: inherit; font-size: var(--wlkr-text-xs); line-height: 1.4; text-align: start;
 }
 .wlkr-status-bar-status { display: flex; flex: 0 1 auto; align-items: center; gap: var(--wlkr-space-2); min-width: 0; min-height: var(--wlkr-control-h-xs); }

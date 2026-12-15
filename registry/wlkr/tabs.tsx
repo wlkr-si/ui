@@ -72,8 +72,7 @@ const styles = `
 .wlkr-tabs-list {
   box-sizing: border-box; display: flex; min-inline-size: 0; align-items: center; gap: var(--wlkr-space-1);
   overflow-x: auto; overscroll-behavior-inline: contain; padding: var(--wlkr-tabs-focus-space);
-  border-block-end: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
-  scroll-padding-inline: var(--wlkr-tabs-fade);
+    scroll-padding-inline: var(--wlkr-tabs-fade);
 }
 /* The side with hidden tabs fades out. The second mask layer keeps the hairline whole. */
 .wlkr-tabs-list:is([data-fade-left], [data-fade-right]) {
@@ -88,11 +87,10 @@ const styles = `
 .wlkr-tabs[data-variant=views] .wlkr-tabs-list { border-block-end: 0; }
 .wlkr-tabs-item { display: flex; flex: none; align-items: center; border-radius: var(--wlkr-tabs-radius); }
 .wlkr-tabs[data-variant=views] .wlkr-tabs-item {
-  box-shadow: inset 0 0 0 var(--wlkr-control-border) var(--wlkr-border-subtle);
-  background: var(--wlkr-surface-raised);
+    background: var(--wlkr-surface-raised);
 }
 .wlkr-tabs[data-variant=views] .wlkr-tabs-item:has([aria-selected=true]) {
-  box-shadow: inset 0 0 0 var(--wlkr-control-border) var(--wlkr-border-default); background: var(--wlkr-fill-active);
+  background: var(--wlkr-fill-active);
 }
 .wlkr-tabs-trigger, .wlkr-tabs-close {
   box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center;

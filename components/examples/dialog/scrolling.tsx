@@ -5,7 +5,7 @@ const releases = Array.from({ length: 40 }, (_, index) => `Version 1.${40 - inde
 
 export default function DialogScrolling() {
   return <Dialog
-    trigger={<Button variant="outline">Releases</Button>}
+    trigger={<Button variant="secondary">Releases</Button>}
     title="Releases"
     footer={<DialogClose asChild><Button>Done</Button></DialogClose>}
   >

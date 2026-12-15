@@ -10,5 +10,5 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Animation room", description: "Tune the liquid Open Lens motion and logo hover.", images: ["/opengraph-image"] },
 }
 export default function Animation() {
-  return <div className="site shell"><a href="#animation" className="sr-only focus:not-sr-only">Skip to animation room</a><SiteHeader /><main id="animation" tabIndex={-1}><div className="pixels-heading"><h1>Animation room</h1></div><AnimationRoom /></main><SiteFooter /></div>
+  return <><a href="#animation" className="sr-only focus:not-sr-only">Skip to animation room</a><SiteHeader /><div className="site shell"><main id="animation" tabIndex={-1}><div className="pixels-heading"><h1>Animation room</h1></div><AnimationRoom /></main></div><SiteFooter /></>
 }

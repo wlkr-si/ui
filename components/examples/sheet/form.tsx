@@ -5,9 +5,9 @@ import { Sheet, SheetClose } from "@/registry/wlkr/sheet"
 export default function SheetForm() {
   return <Sheet
     title="Edit profile"
-    trigger={<Button variant="outline">Edit profile</Button>}
+    trigger={<Button variant="secondary">Edit profile</Button>}
     footer={<>
-      <SheetClose asChild><Button variant="outline">Cancel</Button></SheetClose>
+      <SheetClose asChild><Button variant="secondary">Cancel</Button></SheetClose>
       <SheetClose asChild><Button>Save</Button></SheetClose>
     </>}
   >

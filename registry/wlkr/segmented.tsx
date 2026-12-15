@@ -28,8 +28,9 @@ const styles = `
   max-width: 100%;
   height: var(--wlkr-segmented-h);
   padding: var(--wlkr-space-0_5);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-md);
+  background: var(--wlkr-fill-subtle);
   font-family: inherit;
   font-size: var(--wlkr-segmented-text);
   font-weight: var(--wlkr-weight-medium);

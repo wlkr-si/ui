@@ -21,7 +21,7 @@ export default function SegmentedBoard() {
       <code>{size}</code>
       <div>
         <Segmented size={size} label="View" options={options} defaultValue="week" />
-        <Button size={size} variant="outline">Today</Button>
+        <Button size={size} variant="secondary">Today</Button>
         <Select size={size} aria-label="Time zone">
           <option>Local time</option>
           <option>UTC</option>

@@ -32,7 +32,7 @@ export function Overview({ data, title, onViewReports }: { data: OverviewData; t
       {metrics.map(({ id, label, icon: Icon, readings }) => {
         const { value, change, direction, tone, trend } = readings[period]
         const steady = trend.every(point => point === trend[0])
-        return <Stat
+        return <Stat tint
           key={id}
           label={label}
           icon={<Icon />}
@@ -43,7 +43,7 @@ export function Overview({ data, title, onViewReports }: { data: OverviewData; t
       })}
     </Stats>
     <PageColumns>
-      <ChartCard
+      <ChartCard tint
         title="Growth over time"
         titleAs="h2"
         actions={<Select size="sm" aria-label="Chart metric" value={series} onChange={event => setSeries(event.target.value as SeriesId)}>
@@ -52,11 +52,11 @@ export function Overview({ data, title, onViewReports }: { data: OverviewData; t
       >
         <LineChart label={`${shown.label} by month`} series={[{ id: series, label: shown.label, points: shown.points }]} />
       </ChartCard>
-      <ChartCard title="Top features" titleAs="h2" actions={<Button variant="ghost" size="sm" onClick={onViewReports}>View all</Button>}>
+      <ChartCard tint title="Top features" titleAs="h2" actions={<Button variant="ghost" size="sm" onClick={onViewReports}>View all</Button>}>
         <RankedBars label="Top features by adoption" items={features} max={100} unit="%" />
       </ChartCard>
     </PageColumns>
-    <Card>
+    <Card tint>
       <CardHeader><CardTitle as="h2">Recent activity</CardTitle></CardHeader>
       <CardContent>
         <Feed events={events.map(({ person, ...event }) => ({ ...event, avatar: { name: person } }))} />

@@ -7,7 +7,7 @@ import { Sheet } from "@/registry/wlkr/sheet"
 export default function SheetControlled() {
   const [open, setOpen] = useState(false)
   return <>
-    <Button variant="outline" onClick={() => setOpen(true)}>Show queue</Button>
+    <Button variant="secondary" onClick={() => setOpen(true)}>Show queue</Button>
     <Sheet side="bottom" hideTitle title="Queue" open={open} onOpenChange={setOpen}>Three exports are waiting.</Sheet>
   </>
 }

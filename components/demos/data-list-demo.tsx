@@ -9,8 +9,8 @@ export function DataListDemo() {
       <DataList size="sm" dividers>
         <DataListItem label="Status"><Badge>Active</Badge></DataListItem>
         <DataListItem label="Plan">Team, yearly</DataListItem>
-        <DataListItem label="Renews" mono>2027-01-14</DataListItem>
-        <DataListItem label="Amount" mono>$1,240.00</DataListItem>
+        <DataListItem label="Renews" tabular>2027-01-14</DataListItem>
+        <DataListItem label="Amount" tabular>$1,240.00</DataListItem>
       </DataList>
     </CardContent>
   </Card>

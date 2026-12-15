@@ -7,7 +7,7 @@ export default function AvatarSizes() {
   return <div className="flex flex-wrap items-center gap-[var(--wlkr-space-4)]">
     {sizes.map(size => <div key={size} className="flex items-center gap-[var(--wlkr-space-2)]">
       <Avatar name="Mina Chen" size={size} />
-      <Button variant="outline" size={size}>Invite</Button>
+      <Button variant="secondary" size={size}>Invite</Button>
     </div>)}
   </div>
 }

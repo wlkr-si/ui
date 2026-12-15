@@ -15,7 +15,7 @@ const items: CommandMenuItem[] = [
 export default function CommandMenuDialog() {
   const [open, setOpen] = React.useState(false)
   return <>
-    <Button variant="outline" onClick={() => setOpen(true)}>Open commands</Button>
+    <Button variant="secondary" onClick={() => setOpen(true)}>Open commands</Button>
     <CommandMenu items={items} open={open} onOpenChange={setOpen} hotkey={false} />
   </>
 }

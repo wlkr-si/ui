@@ -37,8 +37,8 @@ const styles = `
 .wlkr-shortcut-key {
   box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
   height: var(--wlkr-shortcut-key); min-width: var(--wlkr-shortcut-key); padding: 0 var(--wlkr-space-1);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-xs);
-  background: var(--wlkr-surface-raised); color: var(--wlkr-content-secondary);
+  border: 0; border-radius: var(--wlkr-radius-xs);
+  background: transparent; color: var(--wlkr-content-tertiary);
   font: inherit; white-space: nowrap;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), border-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }

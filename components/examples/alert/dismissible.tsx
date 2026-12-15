@@ -15,7 +15,7 @@ export default function AlertDismissible() {
         </Alert>
       ) : (
         <div>
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Show the alert again</Button>
+          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Show the alert again</Button>
         </div>
       )}
     </div>

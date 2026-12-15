@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.31.0 — 2026-12-15
+
+Interfaces, reduced. The library stops drawing what space can say: no outlines, no shadows and no rules, on the components and on this site. The rules are written down in docs/design-system.md under Reduction.
+
+Breaking changes for installed components:
+
+- Button has no `outline` variant. Use `secondary` for a quiet wash or `ghost` for words alone. Secondary and ghost show `aria-pressed`.
+- Card and Stat draw no surface by default: no fill, padding or radius. Pass `tint` to set one on a flat tint of the page. Chart card passes it through.
+- Input, Textarea, Select, Number input and the inline Command menu draw no box and no line, and have no side padding. A wash appears under the pointer and on focus, with the caret in the focus colour. Give every field a label or a placeholder. Textarea has no resize grip and grows with its text where the browser allows.
+- Menus, popovers, tooltips, dialogs and the command list have no border and no shadow; they are a tint a step further from the page than a panel. The three shadow tokens resolve to `none`.
+- Charts draw no grid or axis lines, and a chart with one series is drawn in ink, not blue: Bar chart, Line chart, Sparkline and Ranked bars. Two or more series keep the palette.
+- Stat values use the page font with tabular figures, not mono. Data list gains `tabular` for amounts and dates; `mono` stays for ids and code.
+- The app frame draws no hairlines between its regions, Tabs has no strip underline or tab outlines, and Feed has no row dividers. Segmented, Chip, Icon button, Alert, Accordion, Spotlight card and Tilt card lost their outlines. Shortcut keys are plain letters.
+- Tokens: corners are tighter (4px controls, 6px overlays, 8px panels); `surface-raised` is a tint in both themes; `surface-overlay` is a further step; `fill-secondary` is a wash; `content-tertiary` meets 4.5:1; `chart-grid` and `chart-axis` are transparent.
+
+Also:
+
+- New: QR code. Encoded in the component with no dependency, drawn as one shape in the page's ink, rendered on the server.
+- Menu and Command menu rows now look and behave the same: the active row gets a wash and full ink, and a Menu separator is a pause of space.
+- Card captions sit close to their title and are 13px. `--wlkr-card-gap` sets the spacing between a card's blocks.
+- The site has a new home page and one reduced header and footer on every page.
+- Fixed: a hydration mismatch in GitHub star.
+
 ## 0.30.0 — 2026-12-04
 
 Seventeen new components, all on the design system, each with examples and a board on /system.
