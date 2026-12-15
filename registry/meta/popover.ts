@@ -11,7 +11,7 @@ export const meta: ComponentMeta = {
   usage: `import { Button } from "@/components/wlkr/button"
 import { Popover } from "@/components/wlkr/popover"
 
-<Popover trigger={<Button variant="outline">Details</Button>} title="Storage">
+<Popover trigger={<Button variant="secondary">Details</Button>} title="Storage">
   4.2 of 10 GB used
 </Popover>`,
   examples: [

@@ -6,7 +6,7 @@ export default function DialogSizes() {
     {(["sm", "default", "lg"] as const).map(size => <Dialog
       key={size}
       size={size}
-      trigger={<Button variant="outline">{size}</Button>}
+      trigger={<Button variant="secondary">{size}</Button>}
       title="Invite people"
       description="They get an email with a link to join."
       footer={<DialogClose asChild><Button>Done</Button></DialogClose>}

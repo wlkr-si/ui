@@ -5,6 +5,6 @@ export function SeparatorDemo() {
   return <div className="flex items-center justify-center gap-[var(--wlkr-space-2)]">
     <Button variant="ghost">Preview</Button>
     <Separator orientation="vertical" />
-    <Button variant="outline">Publish</Button>
+    <Button variant="secondary">Publish</Button>
   </div>
 }

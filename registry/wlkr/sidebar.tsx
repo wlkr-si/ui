@@ -37,8 +37,7 @@ const styles = `
 .wlkr-sidebar {
   box-sizing: border-box; display: flex; flex-direction: column; gap: var(--wlkr-space-3);
   width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto; overscroll-behavior: contain;
-  border-right: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
+    background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
 }
 .wlkr-sidebar-title {
   flex: none; margin: 0; padding: 0 var(--wlkr-control-px-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

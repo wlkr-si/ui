@@ -4,7 +4,7 @@ import { PageColumns, PageHeader, PageLayout } from "@/registry/wlkr/page-layout
 
 export default function PageLayoutDefault() {
   return <PageLayout>
-    <PageHeader title="Overview" actions={<Button variant="outline">Export</Button>} />
+    <PageHeader title="Overview" actions={<Button variant="secondary">Export</Button>} />
     <PageColumns>
       <Card>
         <CardHeader><CardTitle as="h2">Growth over time</CardTitle></CardHeader>

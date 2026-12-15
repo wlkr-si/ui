@@ -9,8 +9,7 @@ const styles = `
   box-sizing: border-box; display: grid; align-content: start; gap: var(--wlkr-layout-gutter);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wlkr-side-panel-card-min)), 1fr));
   width: var(--wlkr-layout-panel-w); height: 100%; min-height: 0; padding: var(--wlkr-layout-gutter); overflow: hidden auto; overscroll-behavior: contain;
-  border-left: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
+    background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
 }
 .wlkr-side-panel > * { min-width: 0; }
 .wlkr-side-panel > .wlkr-card { padding: var(--wlkr-space-4); }

@@ -10,6 +10,8 @@ export type ChartCardProps = Omit<React.ComponentProps<"div">, "title" | "childr
   actions?: React.ReactNode
   legend?: React.ReactNode
   footnote?: React.ReactNode
+  /** Sets the chart on a flat tint of the page, as Card does. */
+  tint?: boolean
   children: React.ReactNode
 }
 

@@ -27,7 +27,6 @@ type Layout = { height: number; slots: [number, number][] }
 const styles = `
 .wlkr-scroll-spy{display:block;font-size:13px;line-height:18px;letter-spacing:-.005em}
 .wlkr-scroll-spy-track{position:relative}
-.wlkr-scroll-spy-track::before{content:"";position:absolute;top:0;bottom:0;left:0;width:1px;background:var(--border,#dedede)}
 .wlkr-scroll-spy-track>svg{position:absolute;width:0;height:0}
 .wlkr-scroll-spy-marker{position:absolute;top:0;bottom:0;left:-6px;width:14px;pointer-events:none;visibility:hidden}
 .wlkr-scroll-spy[data-ready=true] .wlkr-scroll-spy-marker{visibility:visible}

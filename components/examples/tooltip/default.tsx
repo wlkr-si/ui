@@ -4,6 +4,6 @@ import { Tooltip } from "@/registry/wlkr/tooltip"
 
 export default function TooltipDefault() {
   return <Tooltip label="Archive">
-    <Button variant="outline" size="icon" aria-label="Archive"><Archive aria-hidden="true" /></Button>
+    <Button variant="secondary" size="icon" aria-label="Archive"><Archive aria-hidden="true" /></Button>
   </Tooltip>
 }

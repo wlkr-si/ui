@@ -8,7 +8,7 @@ export default function ShortcutTrigger() {
   const [sent, setSent] = React.useState(0)
   const send = () => setSent(count => count + 1)
   return <div className="flex flex-wrap items-center gap-[var(--wlkr-space-3)]">
-    <Button variant="outline" onClick={send}>
+    <Button variant="secondary" onClick={send}>
       Send
       <Shortcut keys="mod+enter" size="sm" onTrigger={send} />
     </Button>

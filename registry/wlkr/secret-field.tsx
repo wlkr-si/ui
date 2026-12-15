@@ -24,7 +24,7 @@ const styles = `
 .wlkr-secret-field{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;color:var(--foreground,currentColor)}
 .wlkr-secret-field-label{font-size:12px;line-height:16px;color:var(--muted-foreground,#696969)}
 .wlkr-secret-field-row{display:flex;align-items:center;gap:2px;min-width:0}
-.wlkr-secret-field-box{position:relative;flex:1 1 auto;min-width:0;contain:inline-size;margin-right:6px;border-bottom:1px solid var(--border,#dedede)}
+.wlkr-secret-field-box{position:relative;flex:1 1 auto;min-width:0;contain:inline-size;margin-right:6px}
 .wlkr-secret-field-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:12px 0 11px;font:13px/20px ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;white-space:pre}
 .wlkr-secret-field-scroll::-webkit-scrollbar{display:none}
 .wlkr-secret-field-scroll:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}

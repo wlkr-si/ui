@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   name: "Data list",
   category: "data",
   description: "Labels and their values, lined up. For the details of one record.",
-  summary: "A description list with aligned labels, side-by-side or stacked layouts, dividers and mono values.",
+  summary: "A description list with aligned labels, side-by-side or stacked layouts, dividers, and tabular or mono values.",
   keywords: ["data list", "description list", "key value", "details", "properties", "metadata"],
   since: "0.30.0",
   system: true,
@@ -31,7 +31,8 @@ export const meta: ComponentMeta = {
     { title: "DataListItem", props: [
       { name: "label", type: "ReactNode", description: "The name of the value." },
       { name: "children", type: "ReactNode", description: "The value. Text, a badge, a link or anything else." },
-      { name: "mono", type: "boolean", description: "Sets the value in mono with tabular figures." },
+      { name: "tabular", type: "boolean", description: "Keeps the page font and lines the figures up, for amounts, counts and dates." },
+      { name: "mono", type: "boolean", description: "Sets the value in mono, for ids, hashes and code." },
     ] },
   ],
   notes: ["It renders a real dl with dt and dd pairs, so screen readers pair each label with its value.", "Long values wrap inside their column instead of pushing the labels."],

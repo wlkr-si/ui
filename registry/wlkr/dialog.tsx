@@ -33,7 +33,7 @@ const styles = `
   box-sizing: border-box; position: fixed; inset: 0; z-index: var(--wlkr-z-overlay); display: flex; flex-direction: column;
   width: min(var(--wlkr-dialog-width), 100vw - var(--wlkr-space-8)); height: fit-content; max-height: calc(100dvh - var(--wlkr-space-8));
   margin: auto; padding: var(--wlkr-space-1);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
   font-family: inherit; text-align: start;
 }

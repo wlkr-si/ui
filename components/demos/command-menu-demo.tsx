@@ -26,7 +26,7 @@ export function CommandMenuDemo() {
 
   return <div className="flex min-h-[calc(var(--wlkr-space-20)*5)] w-full flex-col items-center gap-[var(--wlkr-space-3)]">
     <CommandMenu variant="inline" items={items} label="Search commands" placeholder="Search commands…" hotkey={false} />
-    <Button variant="outline" onClick={() => setOpen(true)}>Open menu</Button>
+    <Button variant="secondary" onClick={() => setOpen(true)}>Open menu</Button>
     <p className="min-h-[var(--wlkr-space-5)] text-[length:var(--wlkr-text-xs)] text-[var(--wlkr-content-secondary)]" aria-live="polite">{last}</p>
     <CommandMenu items={items} open={open} onOpenChange={setOpen} hotkey={false} placeholder="Search commands" />
   </div>

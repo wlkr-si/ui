@@ -9,7 +9,7 @@ export default function EmptyStateNoResults() {
       title="No issues match these filters"
       description="Nothing is open, assigned to you and labelled billing. Try removing a filter."
       actions={<>
-        <Button variant="outline">Clear filters</Button>
+        <Button variant="secondary">Clear filters</Button>
         <Button variant="ghost">Search all issues</Button>
       </>}
     />

@@ -34,8 +34,7 @@ const styles = `
 .wlkr-nav-rail {
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--wlkr-space-1);
   width: var(--wlkr-layout-rail-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) 0; overflow: hidden auto; overscroll-behavior: contain;
-  border-right: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-page); font-family: inherit; scrollbar-width: none;
+    background: var(--wlkr-surface-page); font-family: inherit; scrollbar-width: none;
 }
 .wlkr-nav-rail-end { display: flex; flex-direction: column; align-items: center; gap: var(--wlkr-space-1); margin-top: auto; padding-top: var(--wlkr-space-3); }
 .wlkr-nav-rail-link {
@@ -56,7 +55,7 @@ const styles = `
 /* In the frame's drawer the rail has room for names, so it reads as a list. */
 .wlkr-app-shell-drawer .wlkr-nav-rail {
   align-items: stretch; gap: var(--wlkr-space-0_5); width: auto; height: auto; padding: 0 0 var(--wlkr-space-2); margin-bottom: var(--wlkr-space-2);
-  overflow: visible; border-right: 0; border-bottom: var(--wlkr-control-border) solid var(--wlkr-border-subtle); background: transparent;
+  overflow: visible; border-right: 0; background: transparent;
 }
 .wlkr-app-shell-drawer .wlkr-nav-rail-end { align-items: stretch; gap: var(--wlkr-space-0_5); padding-top: 0; }
 .wlkr-app-shell-drawer .wlkr-nav-rail-link { justify-content: flex-start; width: 100%; padding: 0 var(--wlkr-control-px-sm); }

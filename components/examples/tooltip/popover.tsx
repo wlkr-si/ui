@@ -5,7 +5,7 @@ import { Tooltip } from "@/registry/wlkr/tooltip"
 
 export default function TooltipPopover() {
   return <Popover title="Sam Rivera" trigger={<Tooltip label="Account">
-    <Button variant="outline" size="icon" aria-label="Account"><User aria-hidden="true" /></Button>
+    <Button variant="secondary" size="icon" aria-label="Account"><User aria-hidden="true" /></Button>
   </Tooltip>}>
     Administrator
   </Popover>

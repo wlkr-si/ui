@@ -34,7 +34,7 @@ const styles = `
 }
 .wlkr-ranked-bars-track::after {
   content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
-  inline-size: var(--wlkr-ranked-bars-fill); border-radius: inherit; background: var(--wlkr-chart-1);
+  inline-size: var(--wlkr-ranked-bars-fill); border-radius: inherit; background: var(--wlkr-content-primary);
 }
 .wlkr-ranked-bars-meter {
   position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0;

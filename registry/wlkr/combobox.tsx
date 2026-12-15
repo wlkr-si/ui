@@ -131,7 +131,7 @@ const styles = `
   padding: var(--wlkr-space-1);
   list-style: none;
   background: var(--wlkr-surface-overlay);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
+  border: 0;
   border-radius: var(--wlkr-radius-lg);
   box-shadow: var(--wlkr-shadow-overlay);
   opacity: 0;

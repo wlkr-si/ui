@@ -115,6 +115,7 @@ import { PixelImageDemo } from "@/components/demos/pixel-image-demo"
 import { CompareDemo } from "@/components/demos/compare-demo"
 import { PixelWaveDemo } from "@/components/demos/pixel-wave-demo"
 import { AvatarDemo } from "@/components/demos/avatar-demo"
+import { QrCodeDemo } from "@/components/demos/qr-code-demo"
 import { DotFieldDemo } from "@/components/demos/dot-field-demo"
 import { DitherFieldDemo } from "@/components/demos/dither-field-demo"
 import { PixelTrailDemo } from "@/components/demos/pixel-trail-demo"
@@ -246,6 +247,7 @@ export const demos: Record<string, ComponentType> = {
   "compare": CompareDemo,
   "pixel-wave": PixelWaveDemo,
   "avatar": AvatarDemo,
+  "qr-code": QrCodeDemo,
   "dot-field": DotFieldDemo,
   "dither-field": DitherFieldDemo,
   "pixel-trail": PixelTrailDemo,

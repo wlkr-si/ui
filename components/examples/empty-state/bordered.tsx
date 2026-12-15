@@ -12,7 +12,7 @@ export default function EmptyStateBordered() {
         description="Group related issues into a project to plan and track them together."
         actions={<>
           <Button>New project</Button>
-          <Button variant="outline">Import from CSV</Button>
+          <Button variant="secondary">Import from CSV</Button>
         </>}
       />
     </div>

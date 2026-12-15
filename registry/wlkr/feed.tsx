@@ -30,7 +30,6 @@ const styles = `
   gap: var(--wlkr-space-2);
   padding-block: var(--wlkr-space-2);
 }
-.wlkr-feed-row + .wlkr-feed-row { border-block-start: var(--wlkr-control-border) solid var(--wlkr-border-subtle); }
 .wlkr-feed-row:first-child { padding-block-start: 0; }
 .wlkr-feed-row:last-child { padding-block-end: 0; }
 .wlkr-feed-icon {

@@ -115,20 +115,21 @@ import { meta as m111 } from "@/registry/meta/pixel-image"
 import { meta as m112 } from "@/registry/meta/compare"
 import { meta as m113 } from "@/registry/meta/pixel-wave"
 import { meta as m114 } from "@/registry/meta/avatar"
-import { meta as m115 } from "@/registry/meta/dot-field"
-import { meta as m116 } from "@/registry/meta/dither-field"
-import { meta as m117 } from "@/registry/meta/pixel-trail"
-import { meta as m118 } from "@/registry/meta/dissolve"
-import { meta as m119 } from "@/registry/meta/magnetic"
-import { meta as m120 } from "@/registry/meta/binary-rain"
-import { meta as m121 } from "@/registry/meta/pixel-burst"
-import { meta as m122 } from "@/registry/meta/spotlight-card"
-import { meta as m123 } from "@/registry/meta/tilt-card"
-import { meta as m124 } from "@/registry/meta/theme-toggle"
-import { meta as m125 } from "@/registry/meta/footer-controls"
-import { meta as m126 } from "@/registry/meta/typography"
-import { meta as m127 } from "@/registry/meta/theme"
-import { meta as m128 } from "@/registry/meta/primitives"
+import { meta as m115 } from "@/registry/meta/qr-code"
+import { meta as m116 } from "@/registry/meta/dot-field"
+import { meta as m117 } from "@/registry/meta/dither-field"
+import { meta as m118 } from "@/registry/meta/pixel-trail"
+import { meta as m119 } from "@/registry/meta/dissolve"
+import { meta as m120 } from "@/registry/meta/magnetic"
+import { meta as m121 } from "@/registry/meta/binary-rain"
+import { meta as m122 } from "@/registry/meta/pixel-burst"
+import { meta as m123 } from "@/registry/meta/spotlight-card"
+import { meta as m124 } from "@/registry/meta/tilt-card"
+import { meta as m125 } from "@/registry/meta/theme-toggle"
+import { meta as m126 } from "@/registry/meta/footer-controls"
+import { meta as m127 } from "@/registry/meta/typography"
+import { meta as m128 } from "@/registry/meta/theme"
+import { meta as m129 } from "@/registry/meta/primitives"
 
 export const metas: [slug: string, meta: ComponentMeta][] = [
   ["button", m0],
@@ -246,18 +247,19 @@ export const metas: [slug: string, meta: ComponentMeta][] = [
   ["compare", m112],
   ["pixel-wave", m113],
   ["avatar", m114],
-  ["dot-field", m115],
-  ["dither-field", m116],
-  ["pixel-trail", m117],
-  ["dissolve", m118],
-  ["magnetic", m119],
-  ["binary-rain", m120],
-  ["pixel-burst", m121],
-  ["spotlight-card", m122],
-  ["tilt-card", m123],
-  ["theme-toggle", m124],
-  ["footer-controls", m125],
-  ["typography", m126],
-  ["theme", m127],
-  ["primitives", m128],
+  ["qr-code", m115],
+  ["dot-field", m116],
+  ["dither-field", m117],
+  ["pixel-trail", m118],
+  ["dissolve", m119],
+  ["magnetic", m120],
+  ["binary-rain", m121],
+  ["pixel-burst", m122],
+  ["spotlight-card", m123],
+  ["tilt-card", m124],
+  ["theme-toggle", m125],
+  ["footer-controls", m126],
+  ["typography", m127],
+  ["theme", m128],
+  ["primitives", m129],
 ]

@@ -34,33 +34,34 @@ import b30 from "@/components/system-boards/number-input"
 import b31 from "@/components/system-boards/page-layout"
 import b32 from "@/components/system-boards/popover"
 import b33 from "@/components/system-boards/progress"
-import b34 from "@/components/system-boards/radio-group"
-import b35 from "@/components/system-boards/ranked-bars"
-import b36 from "@/components/system-boards/rating"
-import b37 from "@/components/system-boards/segmented"
-import b38 from "@/components/system-boards/select"
-import b39 from "@/components/system-boards/separator"
-import b40 from "@/components/system-boards/sheet"
-import b41 from "@/components/system-boards/shortcut"
-import b42 from "@/components/system-boards/side-panel"
-import b43 from "@/components/system-boards/sidebar"
-import b44 from "@/components/system-boards/skeleton"
-import b45 from "@/components/system-boards/slider"
-import b46 from "@/components/system-boards/sparkline"
-import b47 from "@/components/system-boards/split-pane"
-import b48 from "@/components/system-boards/spotlight-card"
-import b49 from "@/components/system-boards/stacked-bar"
-import b50 from "@/components/system-boards/stat"
-import b51 from "@/components/system-boards/status-bar"
-import b52 from "@/components/system-boards/status-dot"
-import b53 from "@/components/system-boards/switch"
-import b54 from "@/components/system-boards/table"
-import b55 from "@/components/system-boards/tabs"
-import b56 from "@/components/system-boards/textarea"
-import b57 from "@/components/system-boards/tilt-card"
-import b58 from "@/components/system-boards/timeline"
-import b59 from "@/components/system-boards/toggle"
-import b60 from "@/components/system-boards/tooltip"
+import b34 from "@/components/system-boards/qr-code"
+import b35 from "@/components/system-boards/radio-group"
+import b36 from "@/components/system-boards/ranked-bars"
+import b37 from "@/components/system-boards/rating"
+import b38 from "@/components/system-boards/segmented"
+import b39 from "@/components/system-boards/select"
+import b40 from "@/components/system-boards/separator"
+import b41 from "@/components/system-boards/sheet"
+import b42 from "@/components/system-boards/shortcut"
+import b43 from "@/components/system-boards/side-panel"
+import b44 from "@/components/system-boards/sidebar"
+import b45 from "@/components/system-boards/skeleton"
+import b46 from "@/components/system-boards/slider"
+import b47 from "@/components/system-boards/sparkline"
+import b48 from "@/components/system-boards/split-pane"
+import b49 from "@/components/system-boards/spotlight-card"
+import b50 from "@/components/system-boards/stacked-bar"
+import b51 from "@/components/system-boards/stat"
+import b52 from "@/components/system-boards/status-bar"
+import b53 from "@/components/system-boards/status-dot"
+import b54 from "@/components/system-boards/switch"
+import b55 from "@/components/system-boards/table"
+import b56 from "@/components/system-boards/tabs"
+import b57 from "@/components/system-boards/textarea"
+import b58 from "@/components/system-boards/tilt-card"
+import b59 from "@/components/system-boards/timeline"
+import b60 from "@/components/system-boards/toggle"
+import b61 from "@/components/system-boards/tooltip"
 
 export const boards: Record<string, ComponentType> = {
   "accordion": b0,
@@ -97,31 +98,32 @@ export const boards: Record<string, ComponentType> = {
   "page-layout": b31,
   "popover": b32,
   "progress": b33,
-  "radio-group": b34,
-  "ranked-bars": b35,
-  "rating": b36,
-  "segmented": b37,
-  "select": b38,
-  "separator": b39,
-  "sheet": b40,
-  "shortcut": b41,
-  "side-panel": b42,
-  "sidebar": b43,
-  "skeleton": b44,
-  "slider": b45,
-  "sparkline": b46,
-  "split-pane": b47,
-  "spotlight-card": b48,
-  "stacked-bar": b49,
-  "stat": b50,
-  "status-bar": b51,
-  "status-dot": b52,
-  "switch": b53,
-  "table": b54,
-  "tabs": b55,
-  "textarea": b56,
-  "tilt-card": b57,
-  "timeline": b58,
-  "toggle": b59,
-  "tooltip": b60,
+  "qr-code": b34,
+  "radio-group": b35,
+  "ranked-bars": b36,
+  "rating": b37,
+  "segmented": b38,
+  "select": b39,
+  "separator": b40,
+  "sheet": b41,
+  "shortcut": b42,
+  "side-panel": b43,
+  "sidebar": b44,
+  "skeleton": b45,
+  "slider": b46,
+  "sparkline": b47,
+  "split-pane": b48,
+  "spotlight-card": b49,
+  "stacked-bar": b50,
+  "stat": b51,
+  "status-bar": b52,
+  "status-dot": b53,
+  "switch": b54,
+  "table": b55,
+  "tabs": b56,
+  "textarea": b57,
+  "tilt-card": b58,
+  "timeline": b59,
+  "toggle": b60,
+  "tooltip": b61,
 }

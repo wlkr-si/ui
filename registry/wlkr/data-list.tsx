@@ -9,8 +9,10 @@ export type DataListProps = React.ComponentProps<"dl"> & {
 export type DataListItemProps = Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
   children: React.ReactNode
-  /** Sets the value in mono with tabular figures, for ids, amounts and dates. */
+  /** Sets the value in mono, for ids, hashes and code. */
   mono?: boolean
+  /** Keeps the page font and lines the figures up, for amounts, counts and dates. */
+  tabular?: boolean
 }
 
 const styles = `
@@ -35,6 +37,7 @@ const styles = `
 .wlkr-data-list-label { color: var(--wlkr-content-secondary); overflow-wrap: anywhere; }
 .wlkr-data-list[data-orientation=vertical] .wlkr-data-list-label { font-size: var(--wlkr-text-xs); }
 .wlkr-data-list-value { margin: 0; min-inline-size: 0; color: var(--wlkr-content-primary); overflow-wrap: anywhere; }
+.wlkr-data-list-value[data-tabular] { font-variant-numeric: tabular-nums; }
 .wlkr-data-list-value[data-mono] { font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-sm); font-variant-numeric: tabular-nums; }
 `
 
@@ -45,9 +48,9 @@ export function DataList({ orientation = "horizontal", size = "default", divider
   </>
 }
 
-export function DataListItem({ label, mono, children, className, ...props }: DataListItemProps) {
+export function DataListItem({ label, mono, tabular, children, className, ...props }: DataListItemProps) {
   return <div {...props} className={cn("wlkr-data-list-item", className)}>
     <dt className="wlkr-data-list-label">{label}</dt>
-    <dd className="wlkr-data-list-value" data-mono={mono || undefined}>{children}</dd>
+    <dd className="wlkr-data-list-value" data-mono={mono || undefined} data-tabular={tabular || undefined}>{children}</dd>
   </div>
 }

@@ -76,7 +76,7 @@ dialog.wlkr-command-menu {
   width: min(var(--wlkr-command-menu-width), 100vw - var(--wlkr-space-8));
   max-width: none; max-height: min(var(--wlkr-command-menu-height), 100dvh - var(--wlkr-command-menu-top) - var(--wlkr-space-4));
   margin: var(--wlkr-command-menu-top) auto auto; padding: 0; overflow: hidden;
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
 }
 /* Opened from the keyboard many times a day, so it appears at once, with no motion. */
@@ -92,13 +92,11 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
 .wlkr-command-menu-field {
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-command-menu-gap); width: 100%;
-  height: var(--wlkr-command-menu-h); padding: 0 var(--wlkr-command-menu-px);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-md); cursor: text;
-  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+  height: var(--wlkr-command-menu-h); padding: 0;
+  border: 0; border-radius: var(--wlkr-radius-md); cursor: text;
+  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
-.wlkr-command-menu[data-size=xs] .wlkr-command-menu-field { border-radius: var(--wlkr-radius-sm); }
-.wlkr-command-menu-field:has(.wlkr-shortcut:not([hidden])) { padding-inline-end: calc(var(--wlkr-command-menu-inset) - var(--wlkr-control-border)); }
-.wlkr-command-menu-field:has(> .wlkr-command-menu-input:focus) { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+.wlkr-command-menu-field:has(> .wlkr-command-menu-input:focus) { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
 
 .wlkr-command-menu-field > svg, .wlkr-command-menu-header > svg {
   flex: none; width: var(--wlkr-command-menu-icon); height: var(--wlkr-command-menu-icon); color: var(--wlkr-content-secondary);
@@ -114,7 +112,7 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box; position: absolute; inset-inline: 0; top: calc(100% + var(--wlkr-space-1_5)); z-index: var(--wlkr-z-overlay);
   display: flex; flex-direction: column; max-height: var(--wlkr-command-menu-results-height);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
   visibility: hidden; pointer-events: none;
 }
@@ -140,7 +138,7 @@ div.wlkr-command-menu { position: relative; display: inline-flex; width: var(--w
 .wlkr-command-menu-empty { justify-content: flex-start; }
 
 @media (hover: hover) and (pointer: fine) {
-  .wlkr-command-menu-field:hover { border-color: var(--wlkr-border-strong); }
+  .wlkr-command-menu-field:hover { background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle); }
 }
 @media (hover: none) {
   .wlkr-command-menu-field > .wlkr-shortcut { display: none; }

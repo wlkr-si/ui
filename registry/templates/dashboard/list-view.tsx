@@ -8,7 +8,7 @@ export function ListView({ view }: { view: View }) {
   const title = view.title ?? view.label
   return <PageLayout>
     <PageHeader title={title} />
-    <Card>
+    <Card tint>
       <CardContent>
         <Table aria-label={title}>
           <TableHeader>

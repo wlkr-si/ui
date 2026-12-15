@@ -19,7 +19,7 @@ export function ContextPanel({ data, draftRef, onViewTeam }: { data: PanelData; 
   const [draft, setDraft] = React.useState("")
 
   return <SidePanel>
-    <Card>
+    <Card tint>
       <CardHeader><CardTitle as="h2">Get started</CardTitle></CardHeader>
       <CardContent>
         <Checklist progressLabel="Setup tasks" items={tasks.map(task => ({
@@ -28,7 +28,7 @@ export function ContextPanel({ data, draftRef, onViewTeam }: { data: PanelData; 
         }))} />
       </CardContent>
     </Card>
-    <Card>
+    <Card tint>
       <CardHeader><CardTitle as="h2">Assistant</CardTitle></CardHeader>
       <CardContent className="grid gap-(--wlkr-space-3)">
         <Input ref={draftRef} aria-label="Question for the assistant" placeholder="Draft a question…" enterKeyHint="send" clearable value={draft} onChange={event => setDraft(event.target.value)} />
@@ -39,7 +39,7 @@ export function ContextPanel({ data, draftRef, onViewTeam }: { data: PanelData; 
         }))} />
       </CardContent>
     </Card>
-    <Card>
+    <Card tint>
       <CardHeader><CardTitle as="h2">Workspace team</CardTitle></CardHeader>
       <CardContent className="grid gap-(--wlkr-space-3)">
         <AvatarGroup aria-label="Team members" max={6}>

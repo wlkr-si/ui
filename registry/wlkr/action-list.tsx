@@ -39,7 +39,7 @@ export function ActionList({ items, className, ...props }: ActionListProps) {
     <style href="wlkr-action-list" precedence="default">{styles}</style>
     <ul {...props} role="list" className={cn("wlkr-action-list", className)}>
       {items.map(item => <li key={item.id}>
-        <Button className="wlkr-action-list-button" variant="outline" disabled={item.disabled} onClick={item.onSelect}>
+        <Button className="wlkr-action-list-button" variant="secondary" disabled={item.disabled} onClick={item.onSelect}>
           <span className="wlkr-action-list-icon" aria-hidden="true">{item.icon}</span>
           <span className="wlkr-action-list-label">{item.label}</span>
         </Button>

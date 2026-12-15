@@ -128,7 +128,7 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
       <Card>
         <CardHeader><CardTitle>Workspace team</CardTitle></CardHeader>
         <CardContent className="grid gap-[var(--wlkr-space-2)]">
-          <Button variant="outline"><UserPlus aria-hidden="true" />Invite teammate</Button>
+          <Button variant="secondary"><UserPlus aria-hidden="true" />Invite teammate</Button>
           <Button variant="ghost"><Plug aria-hidden="true" />Add integration</Button>
         </CardContent>
       </Card>
@@ -142,7 +142,7 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
   >
     <div className="flex min-h-[var(--wlkr-control-h-md)] flex-wrap items-center justify-between gap-[var(--wlkr-space-3)]">
       <h1 className="m-0 text-[length:var(--wlkr-text-2xl)] font-[var(--wlkr-weight-semibold)] leading-tight">{current.label}</h1>
-      <Button variant="outline">Last 30 days</Button>
+      <Button variant="secondary">Last 30 days</Button>
     </div>
     <div className="@container">
       <div className="grid grid-cols-2 gap-[var(--wlkr-space-3)] @2xl:grid-cols-4">

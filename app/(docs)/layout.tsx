@@ -10,13 +10,11 @@ export default async function DocsLayout({ children }: { children: React.ReactNo
     items: group.items.map(entry => ({ slug: entry.slug, name: entry.name, search: `${entry.name} ${entry.keywords.join(" ")} ${group.name}`.toLowerCase(), fresh: entry.since === fresh })),
   }))
   const total = groups.reduce((count, group) => count + group.items.length, 0)
-  return <div className="site shell">
-    <a href="#content" className="sr-only focus:not-sr-only">Skip to content</a>
-    <SiteHeader />
+  return <><a href="#content" className="sr-only focus:not-sr-only">Skip to content</a><SiteHeader searchHotkey={false} /><div className="site shell">
     <div className="docs">
       <DocsSidebar groups={sidebar} total={total} />
       <main id="content" className="docs-main" tabIndex={-1}>{children}</main>
     </div>
-    <SiteFooter />
-  </div>
+    </div>
+  <SiteFooter /></>
 }

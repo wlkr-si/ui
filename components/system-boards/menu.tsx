@@ -18,12 +18,12 @@ export default function MenuBoard() {
     <div className="sys-board-row">
       <code>states</code>
       <div>
-        <Menu align="start" trigger={<Button variant="outline">File actions</Button>} items={[
+        <Menu align="start" trigger={<Button variant="secondary">File actions</Button>} items={[
           { id: "rename", label: "Rename", icon: <Pencil /> },
           { id: "divider", type: "separator" },
           { id: "archive", label: "Archive", icon: <Archive />, disabled: true },
         ]} />
-        <Menu align="start" trigger={<Button size="icon" variant="outline" aria-label="More file actions"><Ellipsis aria-hidden="true" /></Button>} items={items} />
+        <Menu align="start" trigger={<Button size="icon" variant="secondary" aria-label="More file actions"><Ellipsis aria-hidden="true" /></Button>} items={items} />
       </div>
     </div>
   </>

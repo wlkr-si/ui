@@ -8,7 +8,7 @@ export default function DialogDestructive() {
     title="Delete project?"
     description="Its pages and files are removed. This cannot be undone."
     footer={<>
-      <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
       <DialogClose asChild><Button variant="destructive">Delete</Button></DialogClose>
     </>}
   />

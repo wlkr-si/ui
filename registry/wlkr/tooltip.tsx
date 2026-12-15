@@ -28,7 +28,7 @@ const styles = `
   box-sizing: border-box; z-index: var(--wlkr-z-overlay); display: flex; align-items: center;
   min-height: var(--wlkr-control-h-sm); max-width: min(var(--wlkr-tooltip-max-width), 100vw - var(--wlkr-space-4));
   padding: var(--wlkr-space-1);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default); border-radius: var(--wlkr-radius-lg);
+  border: 0; border-radius: var(--wlkr-radius-lg);
   background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
   font-family: inherit; font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); line-height: 1.4; overflow-wrap: anywhere;
 }

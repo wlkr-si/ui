@@ -34,12 +34,11 @@ const styles = `
 
 .wlkr-icon-button[data-variant=glass] {
   --wlkr-icon-button-fill: color-mix(in srgb, var(--wlkr-surface-overlay) var(--wlkr-icon-button-glass-opacity), transparent);
-  --wlkr-icon-button-line: var(--wlkr-border-subtle);
   -webkit-backdrop-filter: blur(var(--wlkr-icon-button-glass-blur)) saturate(var(--wlkr-icon-button-glass-saturation));
   backdrop-filter: blur(var(--wlkr-icon-button-glass-blur)) saturate(var(--wlkr-icon-button-glass-saturation));
 }
 .wlkr-icon-button[data-variant=plain] { --wlkr-icon-button-ink: var(--wlkr-content-secondary); }
-.wlkr-icon-button[data-variant=outline] { --wlkr-icon-button-line: var(--wlkr-border-default); }
+.wlkr-icon-button[data-variant=outline] { --wlkr-icon-button-fill: var(--wlkr-fill-subtle); }
 .wlkr-icon-button[aria-pressed=true] {
   --wlkr-icon-button-fill: var(--wlkr-brand);
   --wlkr-icon-button-ink: var(--wlkr-brand-ink);
@@ -58,9 +57,6 @@ const styles = `
   .wlkr-icon-button:not(:disabled, [aria-pressed=true]):hover {
     --wlkr-icon-button-fill: var(--wlkr-fill-hover);
     --wlkr-icon-button-ink: var(--wlkr-content-primary);
-  }
-  .wlkr-icon-button:is([data-variant=glass], [data-variant=outline]):not(:disabled, [aria-pressed=true]):hover {
-    --wlkr-icon-button-line: var(--wlkr-border-strong);
   }
   .wlkr-icon-button[data-variant=glass]:not(:disabled, [aria-pressed=true]):hover {
     --wlkr-icon-button-fill: color-mix(in srgb, var(--wlkr-fill-secondary) var(--wlkr-icon-button-glass-opacity), transparent);

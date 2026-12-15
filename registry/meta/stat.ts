@@ -32,6 +32,7 @@ export const meta: ComponentMeta = {
     {
       title: "Stat",
       props: [
+        { name: "tint", type: "boolean", description: "Sets the stat on a flat tint of the page. Off by default: space and the title hold it together." },
         {
           name: "label",
           type: "ReactNode",

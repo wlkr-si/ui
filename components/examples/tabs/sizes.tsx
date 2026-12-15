@@ -15,7 +15,7 @@ export default function TabsSizes() {
           { value: "notes", label: "Notes", panel: null },
         ]}
       />
-      <Button variant="outline" size={size}>New</Button>
+      <Button variant="secondary" size={size}>New</Button>
     </div>)}
   </div>
 }
