@@ -32,8 +32,10 @@ export const meta: ComponentMeta = {
       { name: "loading", type: "boolean", default: "false", description: "Shows a spinner in place of the label, keeps the width, sets `aria-busy` and blocks presses." },
       { name: "glow", type: "boolean", default: "false", description: "Adds the moving spectrum rim and light. One per screen." },
       { name: "asChild", type: "boolean", default: "false", description: "Renders the single child with the button's look and behaviour." },
+      { name: "align", type: "\"center\" | \"start\"", default: "\"center\"", description: "Where the label sits. `start` suits rows of ghost buttons in menus, sheets and side navigation." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the button sits: margins, width, flex and grid placement. Nothing that changes its look." },
       { name: "disabled", type: "boolean", default: "false", description: "Fades the button and blocks presses. Links rendered with `asChild` also leave the tab order." },
-      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Native button props and ref pass through; `className` is merged. `type` defaults to `button`." },
+      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Native button props and ref pass through, except `style`. `className` is added after the button's own classes, which win any conflict. `type` defaults to `button`." },
     ],
   }],
   notes: [
@@ -43,7 +45,7 @@ export const meta: ComponentMeta = {
     "Focus shows a 2px brand ring. Presses scale to 97%, and reduced motion turns that and the glow animation off.",
   ],
   related: ["icon-button", "menu", "segmented"],
-  dependencies: ["radix-ui"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

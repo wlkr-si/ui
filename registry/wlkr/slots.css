@@ -1,0 +1,3 @@
+/* The one place WLKR writes plain CSS outside StyleX. StyleX styles an element only through its own props, so it
+   cannot reach icons that apps pass in as children. A component marks where icons sit and sets --wlkr-icon-size. */
+[data-wlkr-icons] svg { flex: none; width: var(--wlkr-icon-size); height: var(--wlkr-icon-size); }

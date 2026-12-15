@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Slot } from "radix-ui"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, weight } from "./tokens.stylex"
 
 export type ButtonVariant = "default" | "secondary" | "ghost" | "destructive" | "link"
 export type ButtonSize = "xs" | "sm" | "default" | "lg" | "icon-xs" | "icon-sm" | "icon" | "icon-lg"
@@ -11,7 +13,7 @@ type IconSize = "icon-xs" | "icon-sm" | "icon" | "icon-lg"
 /** An icon-only button has no visible text, so it must be named. */
 type SizeProps = { size?: Exclude<ButtonSize, IconSize> } | { size: IconSize; "aria-label": string } | { size: IconSize; "aria-labelledby": string }
 
-export type ButtonProps = React.ComponentProps<"button"> & SizeProps & {
+export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & SizeProps & {
   variant?: ButtonVariant
   /** A moving spectrum rim and a soft light beneath. One per screen. */
   glow?: boolean
@@ -19,90 +21,203 @@ export type ButtonProps = React.ComponentProps<"button"> & SizeProps & {
   loading?: boolean
   /** Renders the single child (a link, usually) with the button's look and behaviour. */
   asChild?: boolean
+  /** Where the label sits. `start` suits rows of ghost buttons in menus, sheets and side navigation. */
+  align?: "center" | "start"
+  /** Where the button sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-button {
-  --wlkr-button-fill: var(--wlkr-action-primary);
-  --wlkr-button-ink: var(--wlkr-action-primary-ink);
-  --wlkr-button-line: transparent;
-  --wlkr-button-h: var(--wlkr-control-h-md);
-  --wlkr-button-px: var(--wlkr-control-px-md);
-  --wlkr-button-icon: var(--wlkr-control-icon-md);
-  --wlkr-button-glow-blur: 9px;
-  --wlkr-button-glow-drop: 4px;
-  --wlkr-button-glow-cycle: 3s;
-  --wlkr-button-spin: 800ms;
-  box-sizing: border-box; position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center;
-  gap: var(--wlkr-control-gap-md); max-width: 100%; height: var(--wlkr-button-h); padding: 0 var(--wlkr-button-px);
-  border: var(--wlkr-control-border) solid var(--wlkr-button-line); border-radius: var(--wlkr-radius-md);
-  background: var(--wlkr-button-fill); color: var(--wlkr-button-ink);
-  font-family: inherit; font-weight: var(--wlkr-weight-medium); font-size: var(--wlkr-control-text-md); line-height: 1; letter-spacing: -.006em;
-  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  will-change: transform; backface-visibility: hidden;
-  transition: color var(--wlkr-duration-fast) ease, border-color var(--wlkr-duration-fast) ease, background-color var(--wlkr-duration-fast) ease, transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-button-label { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.wlkr-button svg { flex: none; width: var(--wlkr-button-icon); height: var(--wlkr-button-icon); }
-
-.wlkr-button:is([data-size=xs],[data-size=icon-xs]) { --wlkr-button-h: var(--wlkr-control-h-xs); --wlkr-button-px: var(--wlkr-control-px-xs); --wlkr-button-icon: var(--wlkr-control-icon-xs); gap: var(--wlkr-control-gap-xs); font-size: var(--wlkr-control-text-xs); border-radius: var(--wlkr-radius-sm); }
-.wlkr-button:is([data-size=sm],[data-size=icon-sm]) { --wlkr-button-h: var(--wlkr-control-h-sm); --wlkr-button-px: var(--wlkr-control-px-sm); --wlkr-button-icon: var(--wlkr-control-icon-sm); gap: var(--wlkr-control-gap-sm); font-size: var(--wlkr-control-text-sm); }
-.wlkr-button:is([data-size=lg],[data-size=icon-lg]) { --wlkr-button-h: var(--wlkr-control-h-lg); --wlkr-button-px: var(--wlkr-control-px-lg); --wlkr-button-icon: var(--wlkr-control-icon-lg); gap: var(--wlkr-control-gap-lg); font-size: var(--wlkr-control-text-lg); }
-.wlkr-button[data-size^=icon] { width: var(--wlkr-button-h); min-width: var(--wlkr-button-h); padding: 0; }
-.wlkr-button:not([data-size^=icon]):has(> .wlkr-button-label > svg:first-child) { padding-left: calc(var(--wlkr-button-px) * .75); }
-
-.wlkr-button[data-variant=secondary] { --wlkr-button-fill: var(--wlkr-fill-secondary); --wlkr-button-ink: var(--wlkr-content-primary); }
-.wlkr-button[data-variant=ghost] { --wlkr-button-fill: transparent; --wlkr-button-ink: var(--wlkr-content-primary); }
-.wlkr-button:is([data-variant=secondary],[data-variant=ghost])[aria-pressed=true] { --wlkr-button-fill: var(--wlkr-fill-active); }
-.wlkr-button[data-variant=destructive] { --wlkr-button-fill: var(--wlkr-danger-subtle); --wlkr-button-ink: var(--wlkr-danger); }
-.wlkr-button[data-variant=link] { --wlkr-button-fill: transparent; --wlkr-button-ink: var(--wlkr-content-primary); --wlkr-button-px: 0px; height: auto; min-height: var(--wlkr-button-h); text-underline-offset: var(--wlkr-space-1); text-decoration-thickness: 1px; }
-
-.wlkr-button:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-button:not([data-variant=link]):active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-button:is(:disabled,[aria-disabled=true]) { opacity: var(--wlkr-disabled-opacity); cursor: default; transform: none; pointer-events: none; }
-.wlkr-button[data-loading=true] { opacity: 1; }
-.wlkr-button[data-loading=true] .wlkr-button-label { visibility: hidden; }
-.wlkr-button-spinner {
-  position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: var(--wlkr-button-icon); height: var(--wlkr-button-icon);
-  border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: var(--wlkr-radius-full);
-  animation: wlkr-button-spin var(--wlkr-button-spin) linear infinite;
+/** Effects only Button has. Everything else comes from the tokens. */
+const local = {
+  tracking: "-.006em",
+  spinnerLine: "1.5px",
+  spin: "800ms",
+  spinSlow: "2000ms",
+  glowBlur: "9px",
+  glowDrop: "-4px",
+  glowCycle: "3s",
+  glowCycleFast: "1.2s",
 }
 
-.wlkr-button[data-glow=true] { isolation: isolate; background: transparent; border-color: transparent; }
-.wlkr-button[data-glow=true]::before, .wlkr-button[data-glow=true]::after { content: ''; position: absolute; pointer-events: none; border-radius: inherit; }
-.wlkr-button[data-glow=true]::after {
-  inset: -1px; z-index: -1; border: 1.5px solid transparent;
-  background: linear-gradient(var(--wlkr-button-fill), var(--wlkr-button-fill)) padding-box, linear-gradient(var(--wlkr-button-fill) 15%, transparent 70%) border-box, var(--wlkr-spectrum) border-box;
-  background-size: 100% 100%, 100% 100%, 200% 100%; animation: wlkr-button-rim var(--wlkr-button-glow-cycle) linear infinite;
-}
-.wlkr-button[data-glow=true]::before {
-  inset: 50% 0 calc(var(--wlkr-button-glow-drop) * -1); z-index: -2; background: var(--wlkr-spectrum); background-size: 200% 100%;
-  filter: blur(var(--wlkr-button-glow-blur)) saturate(1.3) brightness(1.1); opacity: .9; animation: wlkr-button-light var(--wlkr-button-glow-cycle) linear infinite;
-}
-@keyframes wlkr-button-spin { to { transform: rotate(360deg); } }
-@keyframes wlkr-button-rim { to { background-position: 0 0, 0 0, -200% 0; } }
-@keyframes wlkr-button-light { to { background-position: -200% 0; } }
+const spin = stylex.keyframes({ to: { transform: "rotate(360deg)" } })
+const rim = stylex.keyframes({ to: { backgroundPosition: "0 0, 0 0, -200% 0" } })
+const light = stylex.keyframes({ to: { backgroundPosition: "-200% 0" } })
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-button[data-variant=default]:hover { --wlkr-button-fill: var(--wlkr-action-primary-hover); }
-  .wlkr-button[data-variant=secondary]:not([aria-pressed=true]):hover { --wlkr-button-fill: color-mix(in srgb, var(--wlkr-fill-secondary), var(--wlkr-content-primary) 7%); }
-  .wlkr-button[data-variant=ghost]:not([aria-pressed=true]):hover { --wlkr-button-fill: var(--wlkr-fill-hover); }
-  .wlkr-button[data-variant=destructive]:hover { --wlkr-button-fill: var(--wlkr-danger-subtle-hover); }
-  .wlkr-button[data-variant=link]:hover { text-decoration-line: underline; }
-  .wlkr-button[data-glow=true]:hover::before, .wlkr-button[data-glow=true]:hover::after { animation-duration: calc(var(--wlkr-button-glow-cycle) * .4); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-button { transition: none; }
-  .wlkr-button:active { transform: none !important; }
-  .wlkr-button-spinner { animation-duration: calc(var(--wlkr-button-spin) * 2.5); }
-  .wlkr-button[data-glow=true]::before, .wlkr-button[data-glow=true]::after { animation: none; }
-}
-`
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    position: "relative",
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    maxWidth: "100%",
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: "transparent",
+    borderRadius: radius.md,
+    backgroundColor: "var(--wlkr-button-fill)",
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    letterSpacing: local.tracking,
+    whiteSpace: "nowrap",
+    textDecoration: "none",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    willChange: "transform",
+    backfaceVisibility: "hidden",
+    transitionProperty: { default: "color, border-color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: null } },
+  },
+  label: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "inherit",
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  hidden: { visibility: "hidden" },
+  start: { justifyContent: "flex-start" },
 
-/** The everyday action: six variants, four sizes each with a square icon twin, loading and an optional spectrum glow. */
-export function Button({ variant = "default", size = "default", glow = false, loading = false, asChild = false, disabled, children, className, onClickCapture, type = "button", ...props }: ButtonProps) {
+  xs: { "--wlkr-icon-size": control.iconXs, height: control.hXs, paddingInline: control.pxXs, gap: control.gapXs, fontSize: control.textXs, borderRadius: radius.sm },
+  sm: { "--wlkr-icon-size": control.iconSm, height: control.hSm, paddingInline: control.pxSm, gap: control.gapSm, fontSize: control.textSm },
+  md: { "--wlkr-icon-size": control.iconMd, height: control.hMd, paddingInline: control.pxMd, gap: control.gapMd, fontSize: control.textMd },
+  lg: { "--wlkr-icon-size": control.iconLg, height: control.hLg, paddingInline: control.pxLg, gap: control.gapLg, fontSize: control.textLg },
+  /** The icon sizes are squares as tall as their text twins. */
+  squareXs: { width: control.hXs, minWidth: control.hXs, paddingInline: 0 },
+  squareSm: { width: control.hSm, minWidth: control.hSm, paddingInline: 0 },
+  squareMd: { width: control.hMd, minWidth: control.hMd, paddingInline: 0 },
+  squareLg: { width: control.hLg, minWidth: control.hLg, paddingInline: 0 },
+  /** A leading icon sits a little closer to the edge than text would. */
+  leadXs: { paddingInlineStart: `calc(${control.pxXs} * .75)` },
+  leadSm: { paddingInlineStart: `calc(${control.pxSm} * .75)` },
+  leadMd: { paddingInlineStart: `calc(${control.pxMd} * .75)` },
+  leadLg: { paddingInlineStart: `calc(${control.pxLg} * .75)` },
+
+  default: {
+    "--wlkr-button-fill": { default: color.actionPrimary, [media.hover]: { default: color.actionPrimary, ":hover": color.actionPrimaryHover } },
+    color: color.actionPrimaryInk,
+  },
+  secondary: {
+    "--wlkr-button-fill": { default: color.fillSecondary, [media.hover]: { default: color.fillSecondary, ":hover": `color-mix(in srgb, ${color.fillSecondary}, ${color.contentPrimary} 7%)` } },
+    color: color.contentPrimary,
+  },
+  ghost: {
+    "--wlkr-button-fill": { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: color.contentPrimary,
+  },
+  pressed: { "--wlkr-button-fill": color.fillActive },
+  destructive: {
+    "--wlkr-button-fill": { default: color.dangerSubtle, [media.hover]: { default: color.dangerSubtle, ":hover": color.dangerSubtleHover } },
+    color: color.danger,
+  },
+  link: {
+    "--wlkr-button-fill": "transparent",
+    color: color.contentPrimary,
+    height: "auto",
+    paddingInline: 0,
+    textUnderlineOffset: space[1],
+    textDecorationThickness: control.border,
+    textDecorationLine: { default: null, [media.hover]: { default: null, ":hover": "underline" } },
+    transform: { default: null, ":active": "none" },
+  },
+  linkXs: { minHeight: control.hXs },
+  linkSm: { minHeight: control.hSm },
+  linkMd: { minHeight: control.hMd },
+  linkLg: { minHeight: control.hLg },
+
+  blocked: { opacity: faded.opacity, cursor: "default", transform: "none", pointerEvents: "none" },
+  loading: { opacity: 1 },
+  spinner: {
+    position: "absolute",
+    inset: 0,
+    margin: "auto",
+    boxSizing: "border-box",
+    width: "var(--wlkr-icon-size)",
+    height: "var(--wlkr-icon-size)",
+    borderWidth: local.spinnerLine,
+    borderStyle: "solid",
+    borderColor: "color-mix(in srgb, currentColor 25%, transparent)",
+    borderTopColor: "currentColor",
+    borderRadius: radius.full,
+    animationName: spin,
+    animationDuration: { default: local.spin, [media.reducedMotion]: local.spinSlow },
+    animationTimingFunction: "linear",
+    animationIterationCount: "infinite",
+  },
+
+  glow: {
+    isolation: "isolate",
+    backgroundColor: "transparent",
+    "::after": {
+      content: "''",
+      position: "absolute",
+      pointerEvents: "none",
+      borderRadius: "inherit",
+      inset: "-1px",
+      zIndex: -1,
+      borderWidth: local.spinnerLine,
+      borderStyle: "solid",
+      borderColor: "transparent",
+      backgroundImage: "linear-gradient(var(--wlkr-button-fill), var(--wlkr-button-fill)), linear-gradient(var(--wlkr-button-fill) 15%, transparent 70%), var(--wlkr-spectrum)",
+      // eslint-disable-next-line @stylexjs/valid-styles -- one value per background layer: valid CSS the rule's list does not cover
+      backgroundOrigin: "padding-box, border-box, border-box",
+      // eslint-disable-next-line @stylexjs/valid-styles -- one value per background layer, as above
+      backgroundClip: "padding-box, border-box, border-box",
+      backgroundSize: "100% 100%, 100% 100%, 200% 100%",
+      animationName: { default: rim, [media.reducedMotion]: "none" },
+      animationDuration: local.glowCycle,
+      animationTimingFunction: "linear",
+      animationIterationCount: "infinite",
+    },
+    "::before": {
+      content: "''",
+      position: "absolute",
+      pointerEvents: "none",
+      borderRadius: "inherit",
+      inset: `50% 0 ${local.glowDrop}`,
+      zIndex: -2,
+      backgroundImage: "var(--wlkr-spectrum)",
+      backgroundSize: "200% 100%",
+      filter: `blur(${local.glowBlur}) saturate(1.3) brightness(1.1)`,
+      opacity: 0.9,
+      animationName: { default: light, [media.reducedMotion]: "none" },
+      animationDuration: local.glowCycle,
+      animationTimingFunction: "linear",
+      animationIterationCount: "infinite",
+    },
+  },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+const leadStyle = { xs: styles.leadXs, sm: styles.leadSm, default: styles.leadMd, lg: styles.leadLg } as const
+const squareStyle = { xs: styles.squareXs, sm: styles.squareSm, default: styles.squareMd, lg: styles.squareLg } as const
+const linkStyle = { xs: styles.linkXs, sm: styles.linkSm, default: styles.linkMd, lg: styles.linkLg } as const
+
+/** True when the label starts with an element (an icon) rather than text. Server-rendered children can arrive as
+ *  lazy nodes that are not yet valid elements, so anything that is not text counts. */
+function leadsWithIcon(label: React.ReactNode) {
+  const first = React.Children.toArray(label)[0]
+  return first != null && typeof first !== "string" && typeof first !== "number"
+}
+
+/** The everyday action: five variants, four sizes each with a square icon twin, loading and an optional spectrum glow. */
+export function Button({ variant = "default", size = "default", align = "center", glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
   const blocked = disabled || loading
-  const content = (label: React.ReactNode) => <><span className="wlkr-button-label">{label}</span>{loading && <span className="wlkr-button-spinner" aria-hidden="true" />}</>
+  const pressed = props["aria-pressed"] === true || props["aria-pressed"] === "true"
+  const square = size.startsWith("icon")
+  const step = (square ? size.replace(/^icon-?/, "") || "default" : size) as keyof typeof sizeStyle
   const Comp = asChild ? Slot.Root : "button"
   // Server-rendered children can arrive as lazy nodes. Traversing resolves them
   // before Children.only validates the element that Slot will receive.
@@ -110,13 +225,31 @@ export function Button({ variant = "default", size = "default", glow = false, lo
   const child = asChild
     ? React.Children.only(resolved?.length === 1 ? resolved[0] : children) as React.ReactElement<{ children?: React.ReactNode }>
     : null
-  return <>
-    <style href="wlkr-button" precedence="default">{styles}</style>
-    <Comp {...props} type={asChild ? undefined : type} disabled={asChild ? undefined : blocked} aria-disabled={blocked || props["aria-disabled"] || undefined} aria-busy={loading || props["aria-busy"] || undefined} tabIndex={asChild && blocked ? -1 : props.tabIndex} data-variant={variant} data-size={size} data-glow={glow || undefined} data-loading={loading || undefined} className={cn("wlkr-button", className)} onClickCapture={event => {
+  const label = child ? child.props.children : children
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[step],
+    square && squareStyle[step],
+    align === "start" && styles.start,
+    !square && variant !== "link" && leadsWithIcon(label) && leadStyle[step],
+    styles[variant],
+    variant === "link" && linkStyle[step],
+    pressed && (variant === "secondary" || variant === "ghost") && styles.pressed,
+    glow && styles.glow,
+    blocked && styles.blocked,
+    loading && styles.loading,
+    xstyle,
+  )
+  const content = <>
+    <span {...stylex.props(styles.label, loading && styles.hidden)}>{label}</span>
+    {loading && <span {...stylex.props(styles.spinner)} aria-hidden="true" />}
+  </>
+  return (
+    <Comp {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} type={asChild ? undefined : type} disabled={asChild ? undefined : blocked} aria-disabled={blocked || props["aria-disabled"] || undefined} aria-busy={loading || props["aria-busy"] || undefined} tabIndex={asChild && blocked ? -1 : props.tabIndex} data-wlkr-icons="" data-variant={variant} data-size={size} onClickCapture={event => {
       if (blocked) { event.preventDefault(); event.stopPropagation(); return }
       onClickCapture?.(event)
     }}>
-      {child ? React.cloneElement(child, {}, content(child.props.children)) : content(children)}
+      {child ? React.cloneElement(child, {}, content) : content}
     </Comp>
-  </>
+  )
 }

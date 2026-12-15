@@ -10,10 +10,12 @@
       "description": "A button with six variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2543,7 +2545,39 @@
           "chart-4": "var(--wlkr-chart-4)",
           "chart-5": "var(--wlkr-chart-5)"
         }
+      },
+      "css": {
+        "[data-wlkr-icons] svg": {
+          "flex": "none",
+          "width": "var(--wlkr-icon-size)",
+          "height": "var(--wlkr-icon-size)"
+        }
       }
+    },
+    {
+      "name": "stylex",
+      "type": "registry:lib",
+      "title": "WLKR StyleX tokens",
+      "description": "The WLKR tokens as typed StyleX constants, and the layout styles an app may pass to a component. Components written with StyleX depend on it; the app needs the StyleX compiler.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/tokens.stylex.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/tokens.stylex.ts"
+        },
+        {
+          "path": "registry/wlkr/layout.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/layout.ts"
+        }
+      ]
     },
     {
       "name": "typography",

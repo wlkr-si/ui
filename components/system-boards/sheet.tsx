@@ -20,7 +20,7 @@ export default function SheetBoard() {
     <div className="sys-board-row"><code>states</code><div>
       <Sheet side="left" flush title="Menu" trigger={<Button variant="secondary">Rows</Button>}>
         <div style={{ display: "grid" }}>
-          {["Home", "Inbox", "Reports"].map(label => <SheetClose key={label} asChild><Button variant="ghost" size="lg" style={{ justifyContent: "flex-start" }}>{label}</Button></SheetClose>)}
+          {["Home", "Inbox", "Reports"].map(label => <SheetClose key={label} asChild><Button variant="ghost" size="lg" align="start">{label}</Button></SheetClose>)}
         </div>
       </Sheet>
       <Sheet side="bottom" hideTitle title="Queue" trigger={<Button variant="secondary">Hidden title</Button>}>Three exports are waiting.</Sheet>

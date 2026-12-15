@@ -48,7 +48,6 @@ const events = [
   { name: "Priya Raman", text: "invited three teammates", time: "1h" },
 ]
 
-const rowStart = { justifyContent: "flex-start" }
 const caption = "text-[length:var(--wlkr-text-xs)] text-[var(--wlkr-content-secondary)]"
 const well = "rounded-[var(--wlkr-radius-md)] bg-[var(--wlkr-fill-subtle)]"
 
@@ -94,8 +93,8 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
             <div className="font-[var(--wlkr-weight-medium)]">Avery Quinn</div>
             <div className={caption}>Workspace owner</div>
           </div>
-          <Button variant="ghost" style={rowStart}>Profile</Button>
-          <Button variant="ghost" style={rowStart}>Sign out</Button>
+          <Button variant="ghost" align="start">Profile</Button>
+          <Button variant="ghost" align="start">Sign out</Button>
         </div>
       </Popover>}
     />}

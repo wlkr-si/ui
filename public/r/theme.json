@@ -330,5 +330,12 @@
       "chart-5": "var(--wlkr-chart-5)"
     }
   },
+  "css": {
+    "[data-wlkr-icons] svg": {
+      "flex": "none",
+      "width": "var(--wlkr-icon-size)",
+      "height": "var(--wlkr-icon-size)"
+    }
+  },
   "type": "registry:theme"
 }

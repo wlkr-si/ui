@@ -1,0 +1,27 @@
+{
+  "parserOpts": {
+    "plugins": [
+      "typescript",
+      "jsx"
+    ]
+  },
+  "plugins": [
+    [
+      "@babel/plugin-syntax-typescript",
+      {
+        "isTSX": true
+      }
+    ],
+    [
+      "@stylexjs/babel-plugin",
+      {
+        "runtimeInjection": false,
+        "treeshakeCompensation": true,
+        "unstable_moduleResolution": {
+          "type": "commonJS",
+          "rootDir": "."
+        }
+      }
+    ]
+  ]
+}
