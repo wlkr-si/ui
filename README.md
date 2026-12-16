@@ -101,7 +101,11 @@ Public pull requests and `main` pushes use the [public release-check workflow](d
 
 ## Install into another React project
 
-Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first. Merge this into **that app’s** `components.json`:
+Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first.
+
+Components are styled with [StyleX](https://stylexjs.com), so the app also needs the StyleX compiler once: a Babel config and the StyleX PostCSS plugin for Next.js, or `@stylexjs/unplugin` for Astro and Vite. The exact files are on the [installation page](https://ui.wlkr.si/installation). Each component installs the `theme` and `stylex` items it reads.
+
+Merge this into **that app’s** `components.json`:
 
 ```json
 {

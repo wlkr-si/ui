@@ -4,8 +4,8 @@ export const meta: ComponentMeta = {
   name: "Button",
   category: "basics",
   order: 1,
-  description: "Runs one action when pressed. Six variants, four sizes with square icon twins, a loading state that keeps its width, and a little light when it matters.",
-  summary: "A button with six variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim.",
+  description: "Runs one action when pressed. Five variants, four sizes with square icon twins, a loading state that keeps its width, and a little light when it matters.",
+  summary: "A button with five variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim.",
   keywords: ["action", "button", "primary", "secondary", "ghost", "destructive", "link", "icon", "loading", "glow", "toggle"],
   since: "0.25.0",
   usage: `import { Button } from "@/components/wlkr/button"
