@@ -38,7 +38,7 @@ export const meta: ComponentMeta = {
     ] },
   ],
   notes: [
-    "Inside an AppShell with `flush` the layout pads itself with the layout gutter; otherwise the surrounding frame or page does the padding. In a frame 640px wide or narrower the padding and gaps tighten to the small gutter.",
+    "Inside an AppShell with `flush` the layout pads itself with the layout gutter; otherwise the surrounding frame or page does the padding. Like shadcn's dashboard, the gutter is 16px in a narrow frame, 24px between blocks and above and below them from 768px, and 24px at the sides from 1024px.",
     "Widths are measured from the layout itself, so it reflows the same in a preview as on a page.",
   ],
   related: ["app-shell", "card", "stat"],

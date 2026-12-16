@@ -61,7 +61,8 @@ const styles = stylex.create({
     flexWrap: "wrap",
     alignItems: "baseline",
     rowGap: 0,
-    columnGap: space[2],
+    /** shadcn's breadcrumb spacing either side of a separator: gap-1.5, and gap-2.5 on wider screens. */
+    columnGap: { default: space["1_5"], [media.railUp]: space["2_5"] },
     minWidth: 0,
     margin: 0,
     padding: 0,
@@ -70,7 +71,7 @@ const styles = stylex.create({
   item: {
     display: "inline-flex",
     alignItems: "baseline",
-    gap: space[2],
+    gap: { default: space["1_5"], [media.railUp]: space["2_5"] },
     minWidth: 0,
     overflowWrap: "anywhere",
   },

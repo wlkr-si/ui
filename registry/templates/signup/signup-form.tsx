@@ -90,14 +90,14 @@ export function SignupForm() {
     setStatus("idle")
   }
 
-  return <div className="flex flex-col gap-(--wlkr-space-8) w-full max-w-(--wlkr-layout-form-w)">
+  return <div className="flex flex-col gap-(--wlkr-space-6) w-full max-w-(--wlkr-layout-form-w)">
     <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-lg) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
       <Wind aria-hidden="true" className="size-(--wlkr-control-icon-lg)" />
       {product.name}
     </a>
 
     {status === "created"
-      ? <div className="flex flex-col gap-(--wlkr-space-5)">
+      ? <div className="flex flex-col gap-(--wlkr-space-6)">
         <div className="flex flex-col gap-(--wlkr-space-2)">
           <h1 ref={done} tabIndex={-1} className="text-(length:--wlkr-text-2xl) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">Check your inbox</h1>
           <p className="text-(length:--wlkr-text-md) text-(--wlkr-content-secondary)">We sent a link to confirm your address. Open it to finish setting up your account.</p>
@@ -111,7 +111,7 @@ export function SignupForm() {
           <p className="text-(length:--wlkr-text-md) text-(--wlkr-content-secondary)">You need a name, an email and a password.</p>
         </div>
 
-        <form noValidate onSubmit={submit} aria-busy={busy || undefined} className="flex flex-col gap-(--wlkr-space-5)">
+        <form noValidate onSubmit={submit} aria-busy={busy || undefined} className="flex flex-col gap-(--wlkr-space-6)">
           <Field label="Name" error={errors.name} className="w-full">
             <Input {...register("name")} autoComplete="name" placeholder="Ada Lovelace" />
           </Field>

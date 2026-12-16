@@ -126,7 +126,7 @@ const styles = stylex.create({
     },
     gridTemplateColumns: "var(--wlkr-stats-columns, var(--wlkr-stats-auto))",
     minWidth: 0,
-    gap: { default: `var(--wlkr-page-layout-gap, ${space[6]})`, [stylex.when.descendant("[data-tint]")]: space[2] },
+    gap: { default: `var(--wlkr-page-layout-gap, ${space[6]})`, [stylex.when.descendant("[data-tint]")]: space[4] },
     margin: 0,
     outlineWidth: { default: null, ":focus-visible": focus.width },
     outlineStyle: { default: null, ":focus-visible": "solid" },

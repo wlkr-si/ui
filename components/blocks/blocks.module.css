@@ -11,12 +11,14 @@
 .more { display: flex; justify-content: center; padding-block: var(--wlkr-space-6); }
 
 /* Toolbar */
+/* Inset as the reference's toolbar: px-2 on a phone (its mobile header row), pl-2 pr-6 from 1024. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wlkr-space-2);
   min-width: 0;
+  padding-inline: var(--wlkr-space-2);
 }
 .separator { display: none; align-self: center; height: var(--wlkr-space-4); }
 .title {
@@ -150,7 +152,7 @@
 
 /* From 1024px the toolbar is one row, as on the reference: view, description, sizes, install. */
 @media (min-width: 1024px) {
-  .toolbar { flex-wrap: nowrap; min-height: var(--wlkr-control-h-md); }
+  .toolbar { flex-wrap: nowrap; min-height: var(--wlkr-control-h-md); padding-inline-end: var(--wlkr-space-6); }
   /* Long descriptions wrap to two lines at most; the full text is in the link's title. */
   .description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .separator { display: block; margin-inline: var(--wlkr-space-1); }

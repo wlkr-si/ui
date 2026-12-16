@@ -51,9 +51,10 @@ export function ShowcaseNav({ id, label, links, end }: { id: string; label: stri
   </div>
 }
 
-/** The content under the tab row: a column with wide gaps between its children. */
-export function ShowcaseBody({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={`${s.container} ${s.body}${className ? ` ${className}` : ""}`}>{children}</div>
+/** The content under the tab row: a column with wide gaps between its children. `flow="charts"` spaces it as the
+ *  reference's charts page (no top padding, 24px under); the default spaces it as its blocks page. */
+export function ShowcaseBody({ children, className, flow }: { children: React.ReactNode; className?: string; flow?: "charts" }) {
+  return <div className={`${s.container} ${s.body}${className ? ` ${className}` : ""}`} data-flow={flow}>{children}</div>
 }
 
 /** Give an element inside a showcase page this class so a link to its id lands below the header. */

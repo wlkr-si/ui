@@ -1,9 +1,11 @@
-.room { padding: 12px 0 90px; }
-.workspace { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 56px; align-items: start; }
-.preview { min-width: 0; position: sticky; top: 24px; }
-.previewTabs { display: flex; gap: 8px; padding-bottom: 16px; }
+/* The docs frame spaces the tool from the page intro and the pager, so the room adds no padding of its own. */
+.room { padding: 0; }
+.workspace { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: var(--wlkr-space-12); align-items: start; }
+/* Sticks below the site header, not under it. */
+.preview { min-width: 0; position: sticky; top: calc(var(--site-header-h) + var(--wlkr-space-6)); }
+.previewTabs { display: flex; gap: var(--wlkr-space-2); padding-bottom: var(--wlkr-space-4); }
 .previewTabs button[aria-pressed=true] { background: var(--muted); }
-.stage { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; height: 420px; padding: 40px; overflow: hidden; }
+.stage { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; height: 420px; padding: var(--wlkr-space-10); overflow: hidden; }
 .light { background: #fafafa; color: #111; }
 .dark { background: #101010; color: #f7f7f7; }
 .checkerboard { color: #111; background-color: #fff; background-image: linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%); background-size: 24px 24px; background-position: 0 0,0 12px,12px -12px,-12px 0; }
@@ -16,17 +18,17 @@
 .wordmarkMark { min-width: 0; }
 .wordmarkMark .mark { width: 100% !important; }
 .wordmark>svg { width: 100%; height: auto; display: block; }
-.transport { display: flex; gap: 8px; flex-wrap: wrap; padding: 20px 0; }
-.scrubber { padding-top: 6px; }
-.controls { display: grid; gap: 28px; min-width: 0; }
-.switches { display: grid; gap: 18px; padding: 4px 0; }
-.toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
-.share { display: grid; gap: 12px; padding-top: 8px; }
+.transport { display: flex; gap: var(--wlkr-space-2); flex-wrap: wrap; padding: var(--wlkr-space-4) 0; }
+.scrubber { padding-top: var(--wlkr-space-2); }
+.controls { display: grid; gap: var(--wlkr-space-6); min-width: 0; }
+.switches { display: grid; gap: var(--wlkr-space-3); }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--wlkr-space-4); min-height: 44px; }
+.share { display: grid; gap: var(--wlkr-space-2); }
 .share span,.notice { font-size: var(--wlkr-text-md); color: var(--muted-foreground); }
-.share input { width: 100%; min-width: 0; background: var(--background); padding: 10px; font-size: var(--wlkr-text-md); }
-.notice { margin-bottom: 20px; }
-@media(max-width:1000px) { .workspace { gap: 28px; grid-template-columns: minmax(0,1fr) 240px; } }
-@media(max-width:760px) { .workspace { grid-template-columns: minmax(0,1fr); gap: 40px; } .preview { position: static; } .stage { height: 300px; padding: 32px; } .controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 20px; } .switches,.share { grid-column: 1/-1; } }
+.share input { width: 100%; min-width: 0; background: var(--background); padding: var(--wlkr-space-2_5); font-size: var(--wlkr-text-md); }
+.notice { margin-bottom: var(--wlkr-space-6); }
+@media(max-width:1000px) { .workspace { gap: var(--wlkr-space-8); grid-template-columns: minmax(0,1fr) 240px; } }
+@media(max-width:760px) { .workspace { grid-template-columns: minmax(0,1fr); gap: var(--wlkr-space-8); } .preview { position: static; } .stage { height: 300px; padding: var(--wlkr-space-8); } .controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--wlkr-space-6) var(--wlkr-space-5); } .switches,.share { grid-column: 1/-1; } }
 @media(max-width:420px) { .controls { grid-template-columns: minmax(0,1fr); } }
 
 .toggle [role="switch"] { position: relative; }

@@ -21,7 +21,6 @@ const local = {
   card: "280px",
   /** The card keeps 16px clear of each screen edge. */
   room: "calc(100vw - 32px)",
-  inset: "18px",
   leading: 1.65,
   titleSize: "16px",
   titleWeight: 550,
@@ -58,7 +57,8 @@ const styles = stylex.create({
     zIndex: local.layer,
     width: local.card,
     maxWidth: local.room,
-    padding: local.inset,
+    /** shadcn's hover card: 16px inside (p-4). */
+    padding: space[4],
     borderWidth: 0,
     borderStyle: "none",
     borderColor: "currentColor",

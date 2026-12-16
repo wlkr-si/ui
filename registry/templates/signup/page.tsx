@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Create an account" }
 export const viewport: Viewport = { interactiveWidget: "resizes-content" }
 
 export default function SignupPage() {
-  return <main className="flex min-h-dvh items-center justify-center p-(--wlkr-layout-gutter) bg-(--wlkr-surface-page)">
+  return <main className="flex min-h-dvh items-center justify-center p-(--wlkr-space-6) bg-(--wlkr-surface-page)">
     <SignupForm />
   </main>
 }

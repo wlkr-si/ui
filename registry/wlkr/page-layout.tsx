@@ -25,13 +25,15 @@ const local = {
   titleLeading: 1.25,
   /** A flush AppShell gives its content no padding and sets this, so the page brings the frame's own gutter. */
   inset: "var(--wlkr-page-layout-inset, 0px)",
+  /** Above and below the page; it follows the frame's block gutter, which widens before the side one does. */
+  insetBlock: "var(--wlkr-page-layout-inset-block, var(--wlkr-page-layout-inset, 0px))",
 }
 
 /* The layout is a size container, so its columns follow the width of the page, not of the window. Inside an AppShell
-   narrower than the rail break, the gutters tighten with the frame's. Container queries cannot read variables, so the
-   widths are written out. */
+   narrower than 768px, the gaps tighten to 16px with the frame's, as shadcn's dashboard does (gap-4 md:gap-6). Container
+   queries cannot read variables, so the widths are written out. */
 const wideColumns = "@container wlkr-page-layout (min-width: 640px)"
-const tightGutters = "@container wlkr-app-shell (max-width: 640px)"
+const tightGutters = "@container wlkr-app-shell (max-width: 767px)"
 
 const styles = stylex.create({
   root: {
@@ -46,7 +48,8 @@ const styles = stylex.create({
     "--wlkr-page-layout-gap": { default: layout.gutter, [tightGutters]: layout.gutterSm },
     width: "100%",
     minWidth: 0,
-    padding: local.inset,
+    paddingBlock: local.insetBlock,
+    paddingInline: local.inset,
     color: color.contentPrimary,
     fontFamily: "inherit",
     textAlign: "start",

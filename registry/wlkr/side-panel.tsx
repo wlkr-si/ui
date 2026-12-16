@@ -1,7 +1,7 @@
 import type * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { color, focus, layout } from "./tokens.stylex"
+import { color, focus, layout, space } from "./tokens.stylex"
 
 export type SidePanelProps = Omit<React.ComponentProps<"aside">, "style"> & {
   /** `side` is a column of fixed width that fills the height and scrolls on its own. `under` sits under the content: it
@@ -20,19 +20,23 @@ const local = {
 /** AppShell's frame is a container. Narrower than the panel break it moves the panel under the content, and narrower
  *  than the rail break it tightens the gutters, so the panel follows the frame rather than the screen. */
 const underContent = "@container wlkr-app-shell (max-width: 1100px)"
-const tightGutters = "@container wlkr-app-shell (max-width: 640px)"
+/* The panel keeps the content's gutters: 16px on narrow frames, 24px between blocks and above and below them from 768px,
+   and 24px at the sides from 1024px, as in shadcn's dashboard. */
+const narrowGaps = "@container wlkr-app-shell (max-width: 767px)"
+const narrowSides = "@container wlkr-app-shell (max-width: 1023px)"
 
 const styles = stylex.create({
   root: {
     boxSizing: "border-box",
     display: "grid",
     alignContent: "start",
-    gap: { default: layout.gutter, [tightGutters]: layout.gutterSm },
+    gap: { default: layout.gutter, [narrowGaps]: layout.gutterSm },
     gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${local.cardMin}), 1fr))`,
     width: { default: layout.panelW, [underContent]: "auto" },
     height: { default: "100%", [underContent]: "auto" },
     minHeight: 0,
-    padding: { default: layout.gutter, [tightGutters]: layout.gutterSm },
+    paddingBlock: { default: layout.gutter, [narrowGaps]: layout.gutterSm },
+    paddingInline: { default: layout.gutter, [narrowSides]: layout.gutterSm },
     overflowX: { default: "hidden", [underContent]: "visible" },
     overflowY: { default: "auto", [underContent]: "visible" },
     overscrollBehavior: "contain",

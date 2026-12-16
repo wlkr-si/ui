@@ -1,17 +1,23 @@
 /* Typeset's own pieces inside the workbench: the stage around the article and the Get Code steps. */
-.stage { box-sizing: border-box; min-height: 100%; padding: var(--wlkr-space-12) var(--wlkr-space-10) var(--wlkr-space-20); }
+/* The article's frame, as shadcn's typeset preview: 24 at the sides, 96 above and 128 below, 32 and 96 under 768. */
+.stage {
+  box-sizing: border-box; min-height: 100%;
+  padding: calc(var(--wlkr-space-20) + var(--wlkr-space-4)) var(--wlkr-space-6) calc(var(--wlkr-space-16) * 2);
+}
 .sample { font-size: var(--wlkr-text-lg); font-weight: var(--wlkr-weight-medium); line-height: 1.5; }
 
-.codeTabs { display: grid; gap: var(--wlkr-space-4); }
-.steps { display: grid; gap: var(--wlkr-space-8); margin: 0; padding: 0; list-style: none; }
-.step { display: grid; gap: var(--wlkr-space-2); min-width: 0; }
+/* shadcn's tab row to first step is 37 across a rule; without the rule, its p-6. */
+.codeTabs { display: grid; gap: var(--wlkr-space-6); }
+/* shadcn's Get Code steps: 24 apart, 10 between a step's title, note and code. */
+.steps { display: grid; gap: var(--wlkr-space-6); margin: 0; padding: 0; list-style: none; }
+.step { display: grid; gap: var(--wlkr-space-2_5); min-width: 0; }
 /* shadcn's steps: 14/20 titles over 14/22.8 text. */
 .stepTitle { display: flex; align-items: baseline; gap: var(--wlkr-space-2); margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: calc(20 / 14); }
 .stepNumber { color: var(--wlkr-content-tertiary); font-family: var(--wlkr-font-mono); font-weight: var(--wlkr-weight-regular); font-variant-numeric: tabular-nums; }
 .stepNote { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.625; }
-.prompt { display: grid; gap: var(--wlkr-space-2); }
+.prompt { display: grid; gap: var(--wlkr-space-2_5); }
 .step :global(pre), .prompt :global(pre) { max-height: 320px; }
 
-@media (max-width: 640px) {
-  .stage { padding: var(--wlkr-space-6) var(--wlkr-space-5) var(--wlkr-space-12); }
+@media (max-width: 767.98px) {
+  .stage { padding: var(--wlkr-space-8) var(--wlkr-space-6) calc(var(--wlkr-space-20) + var(--wlkr-space-4)); }
 }

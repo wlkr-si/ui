@@ -11,8 +11,8 @@ import s from "./site-chrome.module.css"
 
 /** Where Menu sits. Button's own styles win over the module's classes, so its placement goes through xstyle. */
 const layout = stylex.create({
-  /** Pulled out by the button's own padding, so its icon lines up with the page edge as the row of words does. */
-  trigger: { marginInlineStart: `calc(-1 * ${control.pxMd})` },
+  /** Pulled out by the button's leading padding (10px with its icon), so the icon starts at the header's 24px edge, as the reference's. */
+  trigger: { marginInlineStart: `calc(-1 * ${control.pxSm})` },
 })
 
 /** The seven places, in the agreed order. */

@@ -5,8 +5,9 @@
 .partHead h2 { margin: 0; font-size: var(--site-text-h2); font-weight: var(--wlkr-weight-semibold); letter-spacing: -0.02em; line-height: var(--site-leading-h2); }
 .partHead p { max-width: 40rem; margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.6; text-wrap: pretty; }
 
-/* Grid: one column on a phone, two from 768, three from 1024. A wide chart's first example takes the whole row. */
-.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wlkr-space-6); }
+/* Grid: one column on a phone, two from 768, three from 1024. A wide chart's first example takes the whole row.
+   Gaps as the reference's chart grid: gap-10 md:gap-6 xl:gap-10. */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wlkr-space-10); }
 .grid[data-count="1"] > * { grid-column: 1 / -1; }
 
 /* Card: a tint, a quiet bar, the live chart, one sentence. No line and no shadow. */
@@ -100,11 +101,14 @@
   .links a:hover { color: var(--wlkr-content-primary); text-decoration-color: currentColor; }
 }
 @media (min-width: 768px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wlkr-space-6); }
   .grid[data-wide] > :first-child { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .grid { gap: var(--wlkr-space-10); }
 }
 @media (max-width: 640px) {
   .cardBody { min-height: 12rem; padding: var(--wlkr-space-5) var(--wlkr-space-4); }

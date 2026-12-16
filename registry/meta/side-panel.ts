@@ -31,7 +31,7 @@ export const meta: ComponentMeta = {
   notes: [
     "It renders an `<aside>`, the complementary landmark.",
     "It scrolls on its own when its cards are taller than the frame.",
-    "Inside AppShell it follows the frame, not the screen: narrower than 1100px it sits under the content, and narrower than 640px its gutters tighten.",
+    "Inside AppShell it follows the frame, not the screen: narrower than 1100px it sits under the content. Its gutters match the content's: 16px in a narrow frame, 24px between and around cards from 768px and 24px at the sides from 1024px.",
   ],
   related: ["app-shell", "card"],
   dependencies: ["@stylexjs/stylex"],

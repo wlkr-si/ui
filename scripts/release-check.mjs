@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process"
-import { access, readdir, readFile } from "node:fs/promises"
+import { access, readdir, readFile, rm } from "node:fs/promises"
 import { chartTabs } from "../lib/charts.ts"
 
 function requireClean() {
@@ -14,6 +14,10 @@ function run(...args) {
 
 requireClean()
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
+// Build from nothing. On 2026-12-16 a release built in a checkout that had earlier builds and a running dev server
+// shipped a stale site stylesheet, though every checked file matched. A running dev server's own folder is left alone.
+for (const entry of await readdir(".next").catch(() => [])) if (entry !== "dev") await rm(`.next/${entry}`, { recursive: true, force: true })
+await rm("out", { recursive: true, force: true })
 run("build")
 run("lint")
 run("typecheck")

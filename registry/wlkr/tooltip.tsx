@@ -72,7 +72,8 @@ const styles = stylex.create({
     animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
   },
   inSheet: { zIndex: z.modal },
-  label: { paddingBlock: 0, paddingInline: space["1_5"] },
+  // With the panel's padding the text sits space-3 from each side, as shadcn's tooltip (px-3).
+  label: { paddingBlock: 0, paddingInline: space[2] },
 })
 
 const Provided = React.createContext(false)

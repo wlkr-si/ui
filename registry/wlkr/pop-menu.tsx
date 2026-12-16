@@ -113,7 +113,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: "1.5rem",
     paddingBlock: ".45rem",
-    paddingInline: ".6rem",
+    /** shadcn's menu rows: 8px from the row's edge to its words (px-2). */
+    paddingInline: ".5rem",
     borderRadius: 0,
     fontSize: ".875rem",
     lineHeight: 1.25,

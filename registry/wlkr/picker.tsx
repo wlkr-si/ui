@@ -160,7 +160,7 @@ const styles = stylex.create({
   /** A group keeps a pause from whatever sits before it. */
   spaced: { marginTop: space[2] },
   groupLabel: {
-    paddingBlock: space[1],
+    paddingBlock: space["1_5"],
     paddingInline: control.pxMd,
     color: color.contentTertiary,
     fontSize: text.xs,

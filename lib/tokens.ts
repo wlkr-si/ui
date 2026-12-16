@@ -128,8 +128,8 @@ export const layoutSize: Token[] = [
   { name: "layout-panel-w", value: "288px", role: "The side panel." },
   { name: "layout-form-w", value: "360px", role: "A single-column form standing on its own, such as sign-in." },
   { name: "layout-statusbar-h", value: "36px", role: "The status bar." },
-  { name: "layout-gutter", value: "20px", role: "Padding around page content and between its blocks." },
-  { name: "layout-gutter-sm", value: "16px", role: "The gutter once the rail has given way." },
+  { name: "layout-gutter", value: "24px", role: "Padding around page content and between its blocks, on frames 1024px and wider (768px for the space between blocks)." },
+  { name: "layout-gutter-sm", value: "16px", role: "The gutter on narrower frames." },
 ]
 
 /** Screen widths, in pixels, at which a frame sheds a region: at this width and below, that region gives way.

@@ -43,7 +43,7 @@ const styles = stylex.create({
     fontFamily: "inherit",
     textAlign: "center",
   },
-  rootMd: { gap: space[5], paddingBlock: space[12] },
+  rootMd: { gap: space[4], paddingBlock: space[12] },
   rootSm: { gap: space[4], paddingBlock: space[8] },
   bordered: {
     borderWidth: control.border,
@@ -89,7 +89,7 @@ const styles = stylex.create({
 
   text: {
     display: "grid",
-    gap: space[1],
+    gap: space[2],
     maxInlineSize: local.measure,
     minInlineSize: 0,
     overflowWrap: "anywhere",

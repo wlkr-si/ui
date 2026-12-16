@@ -106,11 +106,12 @@ const styles = stylex.create({
     display: "grid",
     flex: "none",
     gap: space[1],
-    paddingTop: space[4],
+    // With the panel's own padding, text sits space-4 from the edge, as in shadcn's dialog (p-4).
+    paddingTop: space[3],
     paddingBottom: space[2],
-    paddingInlineStart: space[4],
+    paddingInlineStart: space[3],
     // Clear of the close button.
-    paddingInlineEnd: `calc(${space[4]} + ${control.hSm} + ${space[2]})`,
+    paddingInlineEnd: `calc(${space[3]} + ${control.hSm} + ${space[2]})`,
   },
   title: {
     margin: 0,
@@ -134,7 +135,7 @@ const styles = stylex.create({
     overscrollBehavior: "contain",
     paddingTop: space[2],
     paddingBottom: space[2],
-    paddingInline: space[4],
+    paddingInline: space[3],
     fontSize: text.md,
     lineHeight: local.lineHeight,
     overflowWrap: "anywhere",
@@ -147,14 +148,14 @@ const styles = stylex.create({
     gap: space[2],
     paddingTop: space[2],
     paddingBottom: space[2],
-    paddingInline: space[4],
+    paddingInline: space[3],
   },
   /** The last section before the close button gets the room at the bottom. */
-  last: { paddingBottom: space[4] },
+  last: { paddingBottom: space[3] },
   close: {
     position: "absolute",
-    top: `calc(${space[1]} + ${space[4]})`,
-    insetInlineEnd: `calc(${space[1]} + ${space[4]})`,
+    top: `calc(${space[1]} + ${space[3]})`,
+    insetInlineEnd: `calc(${space[1]} + ${space[3]})`,
     display: "flex",
   },
 })

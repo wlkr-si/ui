@@ -49,7 +49,7 @@ export async function ChartsPage({ tab }: { tab: Tab }) {
     />
     <ShowcaseNav id="charts" label="Chart types" links={links} />
     <TooltipProvider>
-      <ShowcaseBody className={s.body}>
+      <ShowcaseBody flow="charts">
         {parts.map(({ entry, examples: list }) => <section key={entry.slug} id={entry.slug} className={`${s.part} ${showcaseAnchor}`} aria-labelledby={`${entry.slug}-title`}>
           <header className={s.partHead}>
             <h2 id={`${entry.slug}-title`}>{entry.name}</h2>

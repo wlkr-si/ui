@@ -61,7 +61,8 @@ const styles = stylex.create({
     inlineSize: "100%",
     minBlockSize: control.hLg,
     margin: 0,
-    paddingBlock: space[3],
+    // space-2_5 above and below the title, as shadcn's accordion trigger (py-2.5).
+    paddingBlock: space["2_5"],
     paddingInline: 0,
     borderWidth: 0,
     borderStyle: "none",
@@ -112,7 +113,7 @@ const styles = stylex.create({
   panelOpen: { gridTemplateRows: "1fr" },
   clip: { minBlockSize: 0, overflow: "hidden" },
   content: {
-    paddingBlockEnd: space[4],
+    paddingBlockEnd: space["2_5"],
     color: color.contentSecondary,
     fontSize: text.md,
     lineHeight: 1.5,

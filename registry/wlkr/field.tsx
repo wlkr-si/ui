@@ -22,7 +22,8 @@ const styles = stylex.create({
   root: {
     display: "grid",
     justifyItems: "start",
-    gap: space["1_5"],
+    // space-2 from label to control and from control to message, as shadcn's Field (gap-2).
+    gap: space[2],
     minWidth: 0,
     maxWidth: "100%",
     color: color.contentPrimary,

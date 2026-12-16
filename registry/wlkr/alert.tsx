@@ -39,7 +39,7 @@ const styles = stylex.create({
     minInlineSize: 0,
     paddingBlock: space[3],
     paddingInlineStart: `calc(${space[4]} + ${local.rule})`,
-    paddingInlineEnd: space[3],
+    paddingInlineEnd: space[4],
     overflow: "hidden",
     backgroundColor: color.surfaceRaised,
     borderWidth: 0,
@@ -79,10 +79,10 @@ const styles = stylex.create({
   inkWarning: { color: color.warning },
   inkDanger: { color: color.danger },
 
-  body: { flex: "1", minInlineSize: 0, overflowWrap: "anywhere" },
+  body: { display: "grid", rowGap: space["0_5"], flex: "1", minInlineSize: 0, overflowWrap: "anywhere" },
   title: { color: color.contentPrimary, fontWeight: weight.medium },
   description: { color: color.contentSecondary },
-  action: { display: "flex", flexWrap: "wrap", gap: space[2], marginBlockStart: space["2_5"] },
+  action: { display: "flex", flexWrap: "wrap", gap: space[2], marginBlockStart: space[2] },
 
   dismiss: {
     "--wlkr-icon-size": control.iconXs,
