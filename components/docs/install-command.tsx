@@ -40,6 +40,6 @@ export function InstallCommand({ target, label = "Package manager" }: { target: 
     }}>
       {managers.map(item => <button key={item.value} type="button" role="radio" data-value={item.value} aria-checked={item.value === manager.value} tabIndex={item.value === manager.value ? 0 : -1} onClick={() => choose(item.value)}>{item.label}</button>)}
     </div>
-    <CopyCommand command={`${manager.run} ${target}`} />
+    <CopyCommand size="sm" command={`${manager.run} ${target}`} />
   </div>
 }

@@ -24,7 +24,7 @@ export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children" | "
   home: AppHeaderHome
   /** Where the reader is, usually Crumbs with `truncate`, after the home link. It gives way first when space runs short and hides on a phone. */
   trail?: React.ReactNode
-  /** The centre slot, usually a search field. On a phone it takes its own row. */
+  /** The centre slot, usually a search field, up to 360px wide. On a phone it takes its own row. A field that sets its own width, such as an inline CommandMenu, fills the slot when given `xstyle` with `width: "100%"`. */
   search?: React.ReactNode
   /** AppHeaderTool buttons. Arrow keys move between them. */
   tools?: React.ReactNode
@@ -114,7 +114,7 @@ const styles = stylex.create({
     fontSize: text.sm,
     "::before": { content: "'/'", flex: "none", color: color.contentTertiary },
   },
-  /** A column, so the field an app passes in stretches to the width of the slot. */
+  /** A column, so the field an app passes in stretches to the width of the slot. A field with a width of its own keeps it: the app gives it `width: "100%"` through xstyle. */
   search: {
     gridArea: "search",
     display: "flex",

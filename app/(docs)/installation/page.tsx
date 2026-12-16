@@ -71,20 +71,20 @@ export default async function Installation() {
       <section id="start" aria-labelledby="start-title">
         <h2 id="start-title">Start with shadcn</h2>
         <p>Use a React, TypeScript and Tailwind project. New project? Set it up first.</p>
-        <CopyCommand command="pnpm dlx shadcn@latest init" />
+        <CopyCommand size="sm" command="pnpm dlx shadcn@latest init" />
       </section>
 
       <section id="stylex" aria-labelledby="stylex-title">
         <h2 id="stylex-title">Add the StyleX compiler</h2>
         <p>Components are written with <a className="text-link" href="https://stylexjs.com">StyleX</a>, which turns their styles into plain CSS when your app builds. Nothing styles anything in the browser. Set it up once per app.</p>
         <h3>Next.js</h3>
-        <CopyCommand command={stylexNextInstall} />
+        <CopyCommand size="sm" command={stylexNextInstall} />
         <CodePanel code={stylexNextBabel} highlightedCode={nextBabel} filename="babel.config.json" language="json" />
         <CodePanel code={stylexNextPostcss} highlightedCode={nextPostcss} filename="postcss.config.mjs" language="js" />
         <CodePanel code={stylexNextCss} highlightedCode={nextCss} filename="app/stylex.css" language="css" />
         <p>Turbopack reruns PostCSS only when a CSS file changes, so restart <code>next dev</code> after adding a component, or change <code>app/stylex.css</code> to refresh it.</p>
         <h3>Astro and Vite</h3>
-        <CopyCommand command={stylexAstroInstall} />
+        <CopyCommand size="sm" command={stylexAstroInstall} />
         <CodePanel code={stylexAstroConfig} highlightedCode={astroConfig} filename="astro.config.mjs" language="js" />
         <CodePanel code={stylexAstroHead} highlightedCode={astroHead} filename="src/layouts/Layout.astro" language="astro" />
         <p>Components render as plain HTML with no JavaScript unless you give them a <code>client:</code> directive.</p>

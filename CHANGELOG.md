@@ -10,7 +10,7 @@ Breaking changes for installed components:
 - No component accepts `style`. Place a component with `xstyle`: margins, width, flex and grid placement. `className` still passes through, after the component's own classes, which win any conflict, so it can no longer restyle a component.
 - Components no longer carry `wlkr-*` class names, so CSS written against them no longer applies. Use the props below or `xstyle` instead.
 - Lab components read the WLKR tokens instead of shadcn's names with fallbacks, so they need the theme like every other component.
-- New props replace CSS that reached into components: Button `align` and `wrap`, Tabs `flush`, Status dot `truncate`, Data list `ledger`, Sidebar `bare`, Side panel `placement`, Avatar `tone`, Pixel avatar `ring`, App shell `height`, Donut chart `thickness` and `activeThickness`, and Chip `swatch`, which now takes a colour.
+- New props replace CSS that reached into components: Button `align`, `wrap`, `quiet` and `attach`, Tabs `flush`, Status dot `truncate`, Data list `ledger`, Sidebar `bare`, Side panel `placement`, Avatar `tone`, Pixel avatar `ring`, App shell `height`, Donut chart `thickness` and `activeThickness`, Chip `swatch` (which now takes a colour), Alert `surface`, File tree `selection`, Copy command `size`, Scroll spy `compact`, and Input `textSize` and `tone`.
 - Data attributes that only drove styling are gone. The ones other code reads stay.
 - Browser targets are now Chrome and Edge 125, Firefox 128 and Safari 17.5.
 

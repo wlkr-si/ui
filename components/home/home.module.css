@@ -30,8 +30,6 @@
 .actions { display: flex; justify-content: flex-end; gap: var(--wlkr-space-2); }
 .split { display: inline-flex; }
 .split { gap: var(--wlkr-control-border); }
-.split > :first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
-.split > :last-child :global(.wlkr-button) { border-start-start-radius: 0; border-end-start-radius: 0; }
 
 .navGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wlkr-space-10) var(--wlkr-space-8); }
 

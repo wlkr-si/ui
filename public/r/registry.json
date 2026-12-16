@@ -2779,7 +2779,8 @@
         "templates"
       ],
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/action-list.json",
@@ -2890,7 +2891,8 @@
         "templates"
       ],
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/app-header.json",

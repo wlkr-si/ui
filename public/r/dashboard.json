@@ -5,7 +5,8 @@
   "author": "WLKR Labs",
   "description": "An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone.",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "@stylexjs/stylex"
   ],
   "registryDependencies": [
     "https://ui.wlkr.si/r/action-list.json",

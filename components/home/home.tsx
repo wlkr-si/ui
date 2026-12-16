@@ -144,8 +144,8 @@ function Wall() {
                   </>}
                 />
                 <span className={s.split}>
-                  <Button variant="secondary">Menu</Button>
-                  <Menu label="More actions" trigger={<Button variant="secondary" size="icon" aria-label="More actions"><ChevronDown aria-hidden="true" /></Button>} items={[
+                  <Button variant="secondary" attach="end">Menu</Button>
+                  <Menu label="More actions" trigger={<Button variant="secondary" size="icon" attach="start" aria-label="More actions"><ChevronDown aria-hidden="true" /></Button>} items={[
                     { id: "duplicate", label: "Duplicate" }, { id: "rename", label: "Rename" }, { id: "sep", type: "separator" }, { id: "archive", label: "Archive" },
                   ]} />
                 </span>

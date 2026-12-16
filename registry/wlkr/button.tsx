@@ -25,6 +25,10 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & SizePr
   align?: "center" | "start"
   /** Lets a long label wrap onto more lines, growing the button from its usual height. The icon stays with the first line. */
   wrap?: boolean
+  /** Secondary ink at rest and primary on hover, for a row of links such as a site's main navigation. */
+  quiet?: boolean
+  /** Squares the side that joins another button, for a split button: `end` on the first, `start` on the second. */
+  attach?: "start" | "end"
   /** Where the button sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -93,6 +97,9 @@ const styles = stylex.create({
   hidden: { visibility: "hidden" },
   labelWrap: { alignItems: "flex-start" },
   start: { justifyContent: "flex-start" },
+  quiet: { color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } } },
+  attachEnd: { borderStartEndRadius: 0, borderEndEndRadius: 0 },
+  attachStart: { borderStartStartRadius: 0, borderEndStartRadius: 0 },
 
   xs: { "--wlkr-icon-size": control.iconXs, height: control.hXs, paddingInline: control.pxXs, gap: control.gapXs, fontSize: control.textXs, borderRadius: radius.sm },
   sm: { "--wlkr-icon-size": control.iconSm, height: control.hSm, paddingInline: control.pxSm, gap: control.gapSm, fontSize: control.textSm },
@@ -218,7 +225,7 @@ const wrapStyle = { xs: styles.wrapXs, sm: styles.wrapSm, default: styles.wrapMd
 const linkStyle = { xs: styles.linkXs, sm: styles.linkSm, default: styles.linkMd, lg: styles.linkLg } as const
 
 /** The everyday action: five variants, four sizes each with a square icon twin, loading and an optional spectrum glow. */
-export function Button({ variant = "default", size = "default", align = "center", wrap = false, glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "default", size = "default", align = "center", wrap = false, quiet = false, attach, glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
   const blocked = disabled || loading
   const pressed = props["aria-pressed"] === true || props["aria-pressed"] === "true"
   const square = size.startsWith("icon")
@@ -239,11 +246,14 @@ export function Button({ variant = "default", size = "default", align = "center"
     wrap && !square && [styles.wrap, wrapStyle[step]],
     !square && variant !== "link" && leadStyle[step],
     styles[variant],
+    quiet && styles.quiet,
     variant === "link" && linkStyle[step],
     pressed && (variant === "secondary" || variant === "ghost") && styles.pressed,
     glow && styles.glow,
     blocked && styles.blocked,
     loading && styles.loading,
+    attach === "end" && styles.attachEnd,
+    attach === "start" && styles.attachStart,
     xstyle,
   )
   const content = <>

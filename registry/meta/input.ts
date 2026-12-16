@@ -31,6 +31,8 @@ import { Input } from "@/components/wlkr/input"
       { name: "icon", type: "ReactNode", description: "Decorative leading icon sized to the field." },
       { name: "clearable", type: "boolean", default: "false", description: "Adds a clear button to populated, editable text fields." },
       { name: "clearLabel", type: "string", default: "\"Clear input\"", description: "Accessible name for the clear button." },
+      { name: "textSize", type: '"xs" | "sm" | "default" | "lg"', description: "The text size when it should differ from the field's size. Defaults to size." },
+      { name: "tone", type: '"default" | "warning"', default: '"default"', description: "Warning colours the text, for a value the app refuses while it stays in the field." },
       { name: "aria-invalid", type: "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"", description: "Invalid values use the danger border." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the field and prevents editing and clearing." },
       { name: "value / defaultValue", type: "string | number | readonly string[]", description: "Native controlled or uncontrolled value." },

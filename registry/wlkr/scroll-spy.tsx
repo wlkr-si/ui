@@ -22,6 +22,8 @@ export type ScrollSpyProps = Omit<React.HTMLAttributes<HTMLElement>, "children" 
   /** Scroll container holding the sections. Defaults to the window. */
   root?: React.RefObject<HTMLElement | null>
   onActiveChange?: (id: string | null) => void
+  /** Tighter 30px rows on every pointer, for a long table of contents beside docs. */
+  compact?: boolean
   /** Where the list sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -98,6 +100,7 @@ const styles = stylex.create({
     transitionTimingFunction: `${local.spring}, ${local.settle}`,
   },
   list: { margin: 0, padding: 0, listStyle: "none" },
+  compact: { minHeight: "30px" },
   link: {
     display: "flex",
     alignItems: "center",
@@ -132,7 +135,7 @@ const clamp = (value: number | undefined, min: number, max: number, fallback: nu
 const sameLayout = (a: Layout, b: Layout) => a.height === b.height && a.slots.length === b.slots.length && a.slots.every((slot, index) => slot[0] === b.slots[index][0] && slot[1] === b.slots[index][1])
 
 /** An "on this page" list whose liquid marker follows the section being read, stretching between far-apart items. */
-export function ScrollSpy({ items, label = "On this page", offset, root, onActiveChange, className, xstyle, ...props }: ScrollSpyProps) {
+export function ScrollSpy({ items, label = "On this page", offset, root, onActiveChange, compact = false, className, xstyle, ...props }: ScrollSpyProps) {
   const track = React.useRef<HTMLDivElement>(null)
   const texts = React.useRef<(HTMLSpanElement | null)[]>([])
   const activeRef = React.useRef<string | null>(null)
@@ -271,7 +274,7 @@ export function ScrollSpy({ items, label = "On this page", offset, root, onActiv
         <ul {...stylex.props(styles.list)}>
           {items.map((item, index) => (
             <li key={`${item.id}-${index}`}>
-              <a href={`#${item.id}`} {...stylex.props(styles.link, depthStyle[item.depth ?? 0], item.id === active && styles.current)} data-depth={item.depth ?? 0} aria-current={item.id === active ? "location" : undefined} onClick={event => jump(event, item.id)}>
+              <a href={`#${item.id}`} {...stylex.props(styles.link, compact && styles.compact, depthStyle[item.depth ?? 0], item.id === active && styles.current)} data-depth={item.depth ?? 0} aria-current={item.id === active ? "location" : undefined} onClick={event => jump(event, item.id)}>
                 <span ref={node => { texts.current[index] = node }}>{item.label}</span>
               </a>
             </li>

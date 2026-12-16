@@ -86,7 +86,7 @@ export async function Markdown({ source, idFor = slugify, bare = false }: { sour
         return <Tag key={index} className="doc-list">{block.items.map((item, i) => <li key={i}>{inline(item)}</li>)}</Tag>
       }
       case "code":
-        if (block.language === "sh" && !block.code.includes("\n")) return <CopyCommand key={index} command={block.code} />
+        if (block.language === "sh" && !block.code.includes("\n")) return <CopyCommand key={index} size="sm" command={block.code} />
         return <CodePanel key={index} code={block.code} language={block.language} filename={block.language === "json" ? "components.json" : `example.${block.language}`} highlightedCode={await highlightCode(block.code, block.language === "json" ? "json" : "tsx")} />
     }
   }))

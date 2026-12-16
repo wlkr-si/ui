@@ -29,7 +29,7 @@ import { AppHeader, AppHeaderAccount, AppHeaderTool } from "@/components/wlkr/ap
     { title: "AppHeader", props: [
       { name: "home", type: "{ label, href, icon?, onSelect? }", description: "The home link." },
       { name: "trail", type: "ReactNode", description: "Where the reader is, after the home link, usually `Crumbs` with `truncate`. It gives way first when space is short and hides at 640px and below." },
-      { name: "search", type: "ReactNode", description: "The centre slot." },
+      { name: "search", type: "ReactNode", description: "The centre slot, up to 360px wide. A field that sets its own width, such as an inline `CommandMenu`, fills it when given `xstyle` with `width: \"100%\"`." },
       { name: "tools", type: "ReactNode", description: "AppHeaderTool buttons." },
       { name: "account", type: "ReactNode", description: "The far end, usually an AppHeaderAccount in a Popover." },
       { name: "toolsLabel", type: "string", default: "\"Utilities\"", description: "Names the toolbar." },

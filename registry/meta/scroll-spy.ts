@@ -26,6 +26,7 @@ export const meta: ComponentMeta = {
     props: [
       { name: "items", type: "{ id: string; label: string; depth?: 0 | 1 | 2 }[]", description: "One link per section. ids that are not in the document are skipped." },
       { name: "offset", type: "number", default: "96", description: "Pixels from the top of the viewport, or of root, that count as the reading line, 0–600. Match it to a sticky header." },
+      { name: "compact", type: "boolean", default: "false", description: "Tighter 30px rows on every pointer, for a long table of contents beside docs." },
       { name: "root", type: "React.RefObject<HTMLElement | null>", description: "A scroll container holding the sections. Defaults to the window." },
       { name: "onActiveChange", type: "(id: string | null) => void", description: "Called when the active section changes." },
       { name: "label", type: "string", default: `"On this page"`, description: "Accessible name for the navigation landmark." },

@@ -11,6 +11,10 @@ export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children"
   icon?: React.ReactNode
   clearable?: boolean
   clearLabel?: string
+  /** The text size, when it should differ from the field's size: a small field with default-size text, say. */
+  textSize?: "xs" | "sm" | "default" | "lg"
+  /** "warning" colours the text, for a value the app refuses while it stays in the field. */
+  tone?: "default" | "warning"
   /** Where the field sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -126,6 +130,7 @@ const styles = stylex.create({
 })
 
 const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+const toneWarning = stylex.create({ text: { color: color.warning } })
 const controlStyle = { xs: styles.controlXs, sm: styles.controlSm, default: styles.controlMd, lg: styles.controlLg } as const
 const clearStyle = { xs: styles.clearXs, sm: styles.clearSm, default: styles.clearMd, lg: styles.clearLg } as const
 
@@ -140,7 +145,7 @@ function clearInput(event: React.MouseEvent<HTMLButtonElement>) {
 }
 
 /** A single-line text field on the control scale, with an optional leading icon and clear button. */
-export function Input({ size = "default", icon, clearable = false, clearLabel = "Clear input", className, xstyle, placeholder, disabled, readOnly, ...props }: InputProps) {
+export function Input({ size = "default", textSize, tone = "default", icon, clearable = false, clearLabel = "Clear input", className, xstyle, placeholder, disabled, readOnly, ...props }: InputProps) {
   const showClear = clearable && !readOnly
   const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true" || props["aria-invalid"] === "grammar" || props["aria-invalid"] === "spelling"
   const sx = stylex.props(
@@ -156,7 +161,7 @@ export function Input({ size = "default", icon, clearable = false, clearLabel = 
     {icon && <span {...stylex.props(styles.icon)} data-wlkr-icons="" aria-hidden="true">{icon}</span>}
     <input
       {...props}
-      {...stylex.props(stylex.defaultMarker(), styles.control, controlStyle[size], showClear && styles.noCancel)}
+      {...stylex.props(stylex.defaultMarker(), styles.control, controlStyle[textSize ?? size], tone === "warning" && toneWarning.text, showClear && styles.noCancel)}
       placeholder={showClear ? placeholder || " " : placeholder}
       disabled={disabled}
       readOnly={readOnly}

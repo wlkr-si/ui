@@ -70,6 +70,8 @@ function AccentHex({ value, refused, onTry, onPreview, describedBy }: {
       <Input
         id={id}
         size="sm"
+        textSize="default"
+        tone={refused ? "warning" : "default"}
         className={s.hexInput}
         value={text}
         spellCheck={false}
