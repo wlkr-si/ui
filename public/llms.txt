@@ -67,6 +67,7 @@ The CLI installs original source and pulls stock shadcn dependencies directly fr
 - [Dial](/components/dial): A rotary knob input drawn in SVG with a ring of ticks, a green current tick and a mono readout, driven by pointer drag and the keyboard. [Source JSON](/r/dial.json)
 - [Dropzone](/components/dropzone): A file drop target with type and size limits, a chosen-file list and notes for rejected files. [Source JSON](/r/dropzone.json)
 - [Number Input](/components/number-input): A numeric field with joined stepper buttons, limits, hold to repeat and optional prefix or suffix text. [Source JSON](/r/number-input.json)
+- [Picker](/components/picker): A labelled field showing its current value that opens a grouped radio list, with an optional live preview while the pointer or arrow keys rest on a choice. [Source JSON](/r/picker.json)
 - [Pixel calendar](/components/pixel-calendar): A single-month date picker on a borderless seven-column grid with a solid selected block, a green pixel for today and full ARIA grid keyboard support. [Source JSON](/r/pixel-calendar.json)
 - [Pixel canvas](/components/pixel-canvas): A pixel-art drawing pad: a grid of square cells you paint by click or drag in ink, WLKR green or erase, with keyboard control and a numeric value. [Source JSON](/r/pixel-canvas.json)
 - [Pixel checkbox](/components/pixel-checkbox): A native checkbox whose square box fills with a 4x4 grid of pixels in ordered-dither order, with an indeterminate middle row. [Source JSON](/r/pixel-checkbox.json)
@@ -160,19 +161,23 @@ The CLI installs original source and pulls stock shadcn dependencies directly fr
 - [WLKR theme](/components/theme): The WLKR design tokens: neutral and brand primitives, semantic light and dark roles, and the control, type, space, radius, elevation, motion, layout and chart scales, with shadcn/ui aliases. [Source JSON](/r/theme.json)
 - [WLKR typography](/components/typography): Opt-in exact gallery typography and layout, with semantic legacy token bridges. [Source JSON](/r/typography.json)
 
-## Templates
+## Blocks
 
-Templates install a page and the components it uses. Each template has a live preview, installation command and source files.
+Blocks install a whole page or section and the components it uses. Each block has a live preview at three screen sizes, its files and an install command.
 
-- [Dashboard](/templates/dashboard): An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone. [Source JSON](/r/dashboard.json)
+- [Dashboard](/blocks/dashboard#dashboard): An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone. [Source JSON](/r/dashboard.json)
 
 ## Documentation
 
+- [Introduction](/docs)
+- [Changelog](/docs/changelog)
+- [For agents](/docs/agents)
 - [All components](/components)
-- [All templates](/templates)
+- [All blocks](/blocks)
 - [Installation and application adoption](/installation)
 - [Registry catalog](/registry.json)
 - [Semantic light/dark tokens](/components/theme)
 - [Typography and layout](/components/typography)
+- [Typeset](/typeset): tune long-form text on a live article and copy CSS for the typography item; the page address carries the settings.
 
 Each component has its own page at /components/<name> with a live preview, install command, usage, API and source. FooterControls receives a real app-owned agentHref; this text file is that destination here. It is plain documentation, with no external AI server or agent execution.

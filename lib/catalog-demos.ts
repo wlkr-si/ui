@@ -37,6 +37,7 @@ import { LiquidSwitchDemo } from "@/components/demos/liquid-switch-demo"
 import { DialDemo } from "@/components/demos/dial-demo"
 import { DropzoneDemo } from "@/components/demos/dropzone-demo"
 import { NumberInputDemo } from "@/components/demos/number-input-demo"
+import { PickerDemo } from "@/components/demos/picker-demo"
 import { PixelCalendarDemo } from "@/components/demos/pixel-calendar-demo"
 import { PixelCanvasDemo } from "@/components/demos/pixel-canvas-demo"
 import { PixelCheckboxDemo } from "@/components/demos/pixel-checkbox-demo"
@@ -169,6 +170,7 @@ export const demos: Record<string, ComponentType> = {
   "dial": DialDemo,
   "dropzone": DropzoneDemo,
   "number-input": NumberInputDemo,
+  "picker": PickerDemo,
   "pixel-calendar": PixelCalendarDemo,
   "pixel-canvas": PixelCanvasDemo,
   "pixel-checkbox": PixelCheckboxDemo,

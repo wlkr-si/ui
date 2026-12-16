@@ -684,6 +684,27 @@
       ]
     },
     {
+      "name": "picker",
+      "type": "registry:component",
+      "title": "Picker",
+      "description": "A labelled field showing its current value that opens a grouped radio list, with an optional live preview while the pointer or arrow keys rest on a choice.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/picker.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "pixel-calendar",
       "type": "registry:component",
       "title": "Pixel calendar",
