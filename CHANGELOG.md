@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.32.0 — 2026-12-16
+
+Every component is now written with [StyleX](https://stylexjs.com). Its styles compile to plain atomic CSS when the app builds, so nothing styles anything in the browser, and the compiler and lints keep components on the system: each element is styled only through its own props, values come from typed tokens, and no component can reach into another. Each of the 127 components was checked against the 0.31.0 site, element by element in dark and light, and looks and behaves the same.
+
+Breaking changes for installed components:
+
+- Apps need the StyleX compiler once: a Babel config and the StyleX PostCSS plugin for Next.js, or `@stylexjs/unplugin` for Astro and Vite. The exact files are on /installation. Components install the new `stylex` item (the tokens as typed StyleX constants, and the layout styles type) along with the theme.
+- No component accepts `style`. Place a component with `xstyle`: margins, width, flex and grid placement. `className` still passes through, after the component's own classes, which win any conflict, so it can no longer restyle a component.
+- Components no longer carry `wlkr-*` class names, so CSS written against them no longer applies. Use the props below or `xstyle` instead.
+- Lab components read the WLKR tokens instead of shadcn's names with fallbacks, so they need the theme like every other component.
+- New props replace CSS that reached into components: Button `align` and `wrap`, Tabs `flush`, Status dot `truncate`, Data list `ledger`, Crumbs `mono`, Sidebar `bare`, Side panel `placement`, Avatar `tone`, Pixel avatar `ring`, App shell `height`, Donut chart `thickness` and `activeThickness`, and Chip `swatch`, which now takes a colour.
+- Data attributes that only drove styling are gone. The ones other code reads stay.
+- Browser targets are now Chrome and Edge 125, Firefox 128 and Safari 17.5.
+
+Also:
+
+- Three plain CSS rules remain outside StyleX, all in `registry/wlkr/slots.css`, for icons and media that apps pass in as children. `pnpm lint` lists them.
+- The token lint checks StyleX styles, ESLint runs the StyleX rules on every component, and the rules for writing a component are in docs/design-system.md.
+- Data list and Timeline stay server components.
+- The whole library's CSS is one cacheable stylesheet of 2,318 atomic rules, 32 KB gzipped, instead of component CSS repeated inline in every page.
+- Fixed: Button's press shrink and Pixel button's movement ran under reduced motion, and Button's leading icon padding was on the wrong side in right-to-left layouts.
+
 ## 0.31.0 — 2026-12-15
 
 Interfaces, reduced. The library stops drawing what space can say: no outlines, no shadows and no rules, on the components and on this site. The rules are written down in docs/design-system.md under Reduction.

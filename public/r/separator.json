@@ -4,13 +4,17 @@
   "title": "Separator",
   "author": "WLKR Labs",
   "description": "A horizontal or vertical divider with an optional accessible separator role.",
+  "dependencies": [
+    "@stylexjs/stylex"
+  ],
   "registryDependencies": [
-    "https://ui.wlkr.si/r/theme.json"
+    "https://ui.wlkr.si/r/theme.json",
+    "https://ui.wlkr.si/r/stylex.json"
   ],
   "files": [
     {
       "path": "registry/wlkr/separator.tsx",
-      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type SeparatorProps = Omit<React.ComponentProps<\"div\">, \"children\" | \"role\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  decorative?: boolean\n}\n\nconst styles = `\n.wlkr-separator {\n  box-sizing: border-box; flex: none; inline-size: 100%; block-size: var(--wlkr-control-border);\n  background: var(--wlkr-border-subtle);\n}\n.wlkr-separator[data-orientation=vertical] {\n  align-self: stretch; inline-size: var(--wlkr-control-border); block-size: auto;\n  min-block-size: var(--wlkr-control-h-xs);\n}\n`\n\nexport function Separator({ orientation = \"horizontal\", decorative = true, className, ...props }: SeparatorProps) {\n  return <>\n    <style href=\"wlkr-separator\" precedence=\"default\">{styles}</style>\n    <div\n      {...props}\n      className={cn(\"wlkr-separator\", className)}\n      data-orientation={orientation}\n      role={decorative ? undefined : \"separator\"}\n      aria-orientation={decorative ? undefined : orientation}\n      aria-hidden={decorative || props[\"aria-hidden\"]}\n    />\n  </>\n}\n",
+      "content": "import type * as React from \"react\"\nimport * as stylex from \"@stylexjs/stylex\"\nimport type { LayoutStyles } from \"./layout\"\nimport { color, control } from \"./tokens.stylex\"\n\nexport type SeparatorProps = Omit<React.ComponentProps<\"div\">, \"children\" | \"role\" | \"style\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  decorative?: boolean\n  /** Where the separator sits in its layout: margins, width, flex and grid placement. */\n  xstyle?: LayoutStyles\n}\n\nconst styles = stylex.create({\n  root: {\n    boxSizing: \"border-box\",\n    flex: \"none\",\n    inlineSize: \"100%\",\n    blockSize: control.border,\n    backgroundColor: color.borderSubtle,\n  },\n  vertical: {\n    alignSelf: \"stretch\",\n    inlineSize: control.border,\n    blockSize: \"auto\",\n    minBlockSize: control.hXs,\n  },\n})\n\n/** A hairline between groups, horizontal or vertical, decorative unless it marks a real break. */\nexport function Separator({ orientation = \"horizontal\", decorative = true, className, xstyle, ...props }: SeparatorProps) {\n  const sx = stylex.props(styles.root, orientation === \"vertical\" && styles.vertical, xstyle)\n  return (\n    <div\n      {...props}\n      {...sx}\n      className={className ? `${sx.className ?? \"\"} ${className}` : sx.className}\n      role={decorative ? undefined : \"separator\"}\n      aria-orientation={decorative ? undefined : orientation}\n      aria-hidden={decorative || props[\"aria-hidden\"]}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "components/wlkr/separator.tsx"
     }

@@ -14,7 +14,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 
 ## Components and styles
 
-- [Button](/components/button): A button with six variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim. [Source JSON](/r/button.json)
+- [Button](/components/button): A button with five variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim. [Source JSON](/r/button.json)
 - [Icon button](/components/icon-button): A round icon-only button with glass, plain and outline variants, four sizes that match Button and a brand-coloured toggle state. [Source JSON](/r/icon-button.json)
 - [Segmented](/components/segmented): A single-choice control with an optional leading label and arrow-key navigation. [Source JSON](/r/segmented.json)
 - [Select](/components/select): A native select with four control sizes, an optional prefix label and a chevron. [Source JSON](/r/select.json)
@@ -139,7 +139,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 - [Pixel burst](/components/pixel-burst): A wrapper that throws a stepped burst of square ink and green pixels from the click point, or on demand through a ref. [Source JSON](/r/pixel-burst.json)
 - [Spotlight Card](/components/spotlight-card): A surface card with a pointer-tracked border glow and radial wash, plus title and description helpers. [Source JSON](/r/spotlight-card.json)
 - [Tilt card](/components/tilt-card): A raised card that tilts in 3D under the mouse with an optional glare, and stays flat for touch and reduced motion. [Source JSON](/r/tilt-card.json)
-- [Theme toggle](/components/theme-toggle): A basic shadcn Toggle that switches light and dark themes, follows the system until chosen and remembers the choice. [Source JSON](/r/theme-toggle.json)
+- [Theme toggle](/components/theme-toggle): A toggle button that switches light and dark themes, follows the system until chosen and remembers the choice. [Source JSON](/r/theme-toggle.json)
 - [Footer controls](/components/footer-controls): Compact system, light and dark theme controls with a link to a real app-owned plain-text page for agents. [Source JSON](/r/footer-controls.json)
 - [WLKR theme](/components/theme): The WLKR design tokens: neutral and brand primitives, semantic light and dark roles, and the control, type, space, radius, elevation, motion, layout and chart scales, with shadcn/ui aliases. [Source JSON](/r/theme.json)
 - [WLKR StyleX tokens](/components/stylex): The WLKR tokens as typed StyleX constants, and the layout styles an app may pass to a component. Components written with StyleX depend on it; the app needs the StyleX compiler. [Source JSON](/r/stylex.json)
