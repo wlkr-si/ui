@@ -7,6 +7,7 @@ import { Board } from "./board"
 import { BreakSpecimen, ChartSpecimen, FrameSpecimen } from "./specimens"
 import { boards } from "@/lib/system-boards"
 import { ScrollSpy } from "@/registry/wlkr/scroll-spy"
+import { DocPageHeader, DocPager } from "@/components/docs/page-header"
 
 const description = "The WLKR design system: colour, type, space, radius, elevation, motion, layout, charts and the shared control scale, rendered from the tokens every component uses."
 export const metadata: Metadata = {
@@ -65,6 +66,32 @@ function Roles({ group }: { group: Group }) {
   </div>
 }
 
+/** The page as Markdown for Copy page: every token with its light and dark value. */
+function systemMarkdown(total: number, onSystem: string[]) {
+  const list = (tokens: Token[]) => tokens.map(token => {
+    const light = valueOf(token, "light"), dark = valueOf(token, "dark")
+    return `- \`--wlkr-${token.name}\`: ${light === dark ? light : `${light} (light), ${dark} (dark)`}${token.role ? `. ${token.role}` : ""}`
+  }).join("\n")
+  return [
+    "# Design system",
+    "Every value a component may use, from lib/tokens.ts. Components use the roles, never the palette.",
+    "## Palette",
+    ramps.map(ramp => `- ${ramp.name}: ${ramp.steps.map(([step, hex]) => `${step} ${hex}`).join(", ")}`).join("\n"),
+    "## Colour roles",
+    colour.map(group => `### ${group.title}\n\n${group.description}\n\n${list(group.tokens)}`).join("\n\n"),
+    "## Type", list(type),
+    "## Space", list(space),
+    "## Radius", list(radius),
+    "## Elevation", list(elevation),
+    "## Motion", list(motion),
+    "## Layout", list([...layoutSize, ...layout.filter(token => token.name.startsWith("layout-break-"))]),
+    "## Charts", list([...chartColour.tokens, ...chartSize]),
+    "## Controls", list(control),
+    "## Coverage",
+    `${onSystem.length} of ${total} components are on the system: ${onSystem.join(", ")}.`,
+  ].join("\n\n") + "\n"
+}
+
 export default async function SystemPage() {
   const catalog = await getCatalog()
   const basics = catalog.filter(entry => entry.category === "basics")
@@ -72,11 +99,7 @@ export default async function SystemPage() {
 
   return <div className="doc">
     <article className="doc-article sys">
-      <header className="doc-head">
-        <p className="doc-eyebrow"><span>Foundations</span></p>
-        <h1>System</h1>
-        <p className="doc-lede">Every value a component may use. This page is drawn from the same tokens the components read, so it always shows the system as it really is.</p>
-      </header>
+      <DocPageHeader href="/system" title="Design system" lede="Every value a component may use. This page is drawn from the same tokens the components read, so it always shows the system as it really is." markdown={systemMarkdown(catalog.length, onSystem.map(entry => entry.name))} />
 
       <section id="palette" aria-labelledby="palette-title">
         <h2 id="palette-title">Palette</h2>
@@ -174,6 +197,7 @@ export default async function SystemPage() {
           <span data-on={entry.system ? "true" : undefined}>{entry.system ? "On the system" : "Not yet"}</span>
         </li>)}</ul>
       </section>
+      <DocPager href="/system" />
     </article>
     <aside className="doc-toc">
       <ScrollSpy items={sections} label="On this page" offset={48} />

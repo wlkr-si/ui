@@ -6,6 +6,7 @@ import { registryConfig } from "@/lib/code-samples"
 import { CodePanel } from "@/components/code-panel"
 import { InstallCommand } from "@/components/docs/install-command"
 import { CopyCommand } from "@/registry/wlkr/copy-command"
+import { DocPageHeader, DocPager } from "@/components/docs/page-header"
 
 const description = "Copy wlkr/ui components into a React project with the shadcn CLI. No runtime package, no account."
 export const metadata: Metadata = {
@@ -15,15 +16,50 @@ export const metadata: Metadata = {
   openGraph: { type: "article", url: `${SITE}/installation`, siteName: "wlkr/ui", title: "Installation — wlkr/ui", description, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }] },
 }
 
+const markdown = `# Installation
+
+Copy the source into your project with the shadcn CLI. Keep what you need. Change what you like.
+
+## Start with shadcn
+
+Use a React, TypeScript and Tailwind project. New project? Set it up first.
+
+\`\`\`sh
+pnpm dlx shadcn@latest init
+\`\`\`
+
+## Bring a component home
+
+Every component page has this line. It works in any shadcn project, with nothing to configure.
+
+\`\`\`sh
+pnpm dlx shadcn@latest add ${SITE}/r/copy-command.json
+\`\`\`
+
+Originals land in \`components/wlkr\`. Stock primitives they need come straight from shadcn.
+
+## Shorter names
+
+Add the registry to your project's \`components.json\`, then install by name: \`@wlkr/copy-command\`.
+
+\`\`\`json
+${registryConfig}
+\`\`\`
+
+## Theme
+
+Components on the design system bring the theme with them. Add it on its own to use the WLKR light and dark tokens in the rest of your app: ${SITE}/r/theme.json
+
+## Astro
+
+Use the official \`@astrojs/react\` integration with a compatible Tailwind and shadcn setup, and load interactive components with \`client:load\`.
+`
+
 export default async function Installation() {
   const config = await highlightCode(registryConfig, "json")
   return <div className="doc">
     <article className="doc-article doc-prose">
-      <header className="doc-head">
-        <p className="doc-eyebrow"><span>Get started</span></p>
-        <h1>Make it yours.</h1>
-        <p className="doc-lede">Copy the source into your project with the shadcn CLI. Keep what you need. Change what you like.</p>
-      </header>
+      <DocPageHeader href="/installation" title="Installation" lede="Copy the source into your project with the shadcn CLI. Keep what you need. Change what you like." markdown={markdown} />
 
       <section id="start" aria-labelledby="start-title">
         <h2 id="start-title">Start with shadcn</h2>
@@ -46,7 +82,7 @@ export default async function Installation() {
 
       <section id="theme" aria-labelledby="theme-title">
         <h2 id="theme-title">Theme</h2>
-        <p>Components carry their own fallback colours, so the <Link className="text-link" href="/components/theme" prefetch={false}>theme</Link> is optional. Add it for the WLKR light and dark tokens.</p>
+        <p>Components on the design system bring the <Link className="text-link" href="/components/theme" prefetch={false}>theme</Link> with them. Add it on its own to use the WLKR light and dark tokens in the rest of your app.</p>
       </section>
 
       <section id="astro" aria-labelledby="astro-title">
@@ -55,6 +91,7 @@ export default async function Installation() {
       </section>
 
       <p className="doc-credits">Source on <a className="text-link" href={REPOSITORY}>GitHub</a>. Built with <a className="text-link" href="https://ui.shadcn.com">shadcn/ui</a>, <a className="text-link" href="https://www.radix-ui.com">Radix</a>, <a className="text-link" href="https://lucide.dev">Lucide</a> and <a className="text-link" href="https://vercel.com/font">Geist</a>. WLKR originals are MIT licensed.</p>
+      <DocPager href="/installation" />
     </article>
   </div>
 }

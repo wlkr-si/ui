@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getCatalog, getGroups, latestVersion, SITE } from "@/lib/catalog"
 import { CatalogGrid } from "@/components/docs/catalog-grid"
+import { DocPageHeader, DocPager } from "@/components/docs/page-header"
 
 const description = "Every wlkr/ui component, grouped by what it does. Copy the source into your project with the shadcn CLI."
 export const metadata: Metadata = {
@@ -12,11 +13,12 @@ export const metadata: Metadata = {
 
 export default async function Components() {
   const [catalog, groups, fresh] = await Promise.all([getCatalog(), getGroups(), latestVersion()])
-  return <div className="doc-index">
-    <header className="doc-head">
-      <p className="doc-eyebrow">{catalog.length} components</p>
-      <h1>Components</h1>
-    </header>
+  return <div className="doc"><div className="doc-article">
+    <DocPageHeader href="/components" title="Components" lede={description} eyebrow={<span>{catalog.length} components</span>} markdown={[
+      "# Components", description,
+      ...groups.map(group => `## ${group.name}\n\n${group.items.map(entry => `- [${entry.name}](${SITE}/components/${entry.slug}): ${entry.description}`).join("\n")}`),
+    ].join("\n\n") + "\n"} />
     <CatalogGrid groups={groups} fresh={fresh} />
-  </div>
+    <DocPager href="/components" />
+  </div></div>
 }

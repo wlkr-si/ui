@@ -3,7 +3,6 @@ import * as React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowRight } from "lucide-react"
 import { getCatalog, installTarget, latestVersion, REPOSITORY, SITE } from "@/lib/catalog"
 import { demos } from "@/lib/catalog-demos"
 import { examples } from "@/lib/catalog-examples"
@@ -14,6 +13,8 @@ import { SourcePanel } from "@/components/docs/source-panel"
 import { InstallCommand } from "@/components/docs/install-command"
 import { Preview } from "@/components/docs/preview"
 import { ScrollSpy } from "@/registry/wlkr/scroll-spy"
+import { DocPageHeader, DocPager } from "@/components/docs/page-header"
+import type { CatalogEntry } from "@/lib/component-meta"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -32,6 +33,27 @@ function typeLabel(type: string) {
 /** Catalog prose may mark code with backticks. */
 function rich(text: string) {
   return text.split("`").map((part, index) => index % 2 ? <code key={index}>{part}</code> : part)
+}
+
+/** The page as Markdown for Copy page: install, usage, examples, API and behaviour. */
+function componentMarkdown(entry: CatalogEntry, target: string, examples: { title: string; description: string; code: string }[]) {
+  const fence = (code: string, language: string) => "```" + language + "\n" + code.trimEnd() + "\n```"
+  const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ")
+  return [
+    `# ${entry.name}`,
+    entry.description,
+    "## Installation",
+    fence(`pnpm dlx shadcn@latest add ${target}`, "sh"),
+    "## Usage",
+    fence(entry.usage, "tsx"),
+    ...(examples.length ? ["## Examples", ...examples.map(example => `### ${example.title}\n\n${example.description}\n\n${fence(example.code, "tsx")}`)] : []),
+    ...(entry.api.some(table => table.props.length) ? ["## API", ...entry.api.filter(table => table.props.length).map(table => [
+      ...(table.title ? [`### ${table.title}`] : []),
+      `| ${table.columns?.name ?? "Prop"} | ${table.columns?.type ?? "Type"} | Default | Description |\n| --- | --- | --- | --- |\n` +
+        table.props.map(prop => `| \`${prop.name}\` | \`${cell(prop.type)}\` | ${prop.default ? `\`${cell(prop.default)}\`` : ""} | ${cell(prop.description)} |`).join("\n"),
+    ].join("\n\n"))] : []),
+    ...(entry.notes.length ? ["## Behaviour", entry.notes.map(note => `- ${note}`).join("\n")] : []),
+  ].join("\n\n") + "\n"
 }
 
 export const dynamicParams = false
@@ -62,7 +84,6 @@ export default async function ComponentPage({ params }: Props) {
   const index = catalog.findIndex(item => item.slug === slug)
   if (index < 0) notFound()
   const entry = catalog[index]
-  const previous = catalog[index - 1], next = catalog[index + 1]
   const category = categories.find(item => item.id === entry.category)
   const sourcePath = entry.source === null ? null : entry.source ?? `registry/wlkr/${slug}.tsx`
   const language = sourcePath?.endsWith(".css") ? "css" : "tsx"
@@ -84,17 +105,7 @@ export default async function ComponentPage({ params }: Props) {
 
   return <div className="doc">
     <article className="doc-article">
-      <header className="doc-head">
-        <div className="doc-head-row">
-          <p className="doc-eyebrow"><Link href={`/components#${entry.category}`} prefetch={false}>{category?.name}</Link>{entry.origin && <span>{entry.origin}</span>}{entry.since === fresh && <span className="docs-new">New</span>}</p>
-          <nav className="doc-head-pager" aria-label="Previous and next component">
-            {previous ? <Link href={`/components/${previous.slug}`} prefetch={false} aria-label={`Previous: ${previous.name}`}><ArrowLeft aria-hidden="true" /></Link> : <span />}
-            {next ? <Link href={`/components/${next.slug}`} prefetch={false} aria-label={`Next: ${next.name}`}><ArrowRight aria-hidden="true" /></Link> : <span />}
-          </nav>
-        </div>
-        <h1>{entry.name}</h1>
-        <p className="doc-lede">{entry.description}</p>
-      </header>
+      <DocPageHeader href={`/components/${slug}`} title={entry.name} lede={entry.description} markdown={componentMarkdown(entry, target, exampleList)} eyebrow={<><Link href={`/components#${entry.category}`} prefetch={false}>{category?.name}</Link>{entry.origin && <span>{entry.origin}</span>}{entry.since === fresh && <span className="docs-new">New</span>}</>} />
 
       <div className="doc-hero"><Preview variant={entry.stage} label={entry.name} code={hero.code} highlightedCode={hero.markup}><Demo /></Preview></div>
 
@@ -151,10 +162,7 @@ export default async function ComponentPage({ params }: Props) {
         <ul className="doc-related">{related.map(item => <li key={item.slug}><Link href={`/components/${item.slug}`} prefetch={false}><span>{item.name}</span><span>{item.description}</span></Link></li>)}</ul>
       </section>}
 
-      <nav className="doc-pager" aria-label="More components">
-        {previous ? <Link href={`/components/${previous.slug}`} prefetch={false} rel="prev"><ArrowLeft aria-hidden="true" /><span>{previous.name}</span></Link> : <span />}
-        {next ? <Link href={`/components/${next.slug}`} prefetch={false} rel="next"><span>{next.name}</span><ArrowRight aria-hidden="true" /></Link> : <span />}
-      </nav>
+      <DocPager href={`/components/${slug}`} />
     </article>
     <aside className="doc-toc">
       <ScrollSpy items={sections} label="On this page" offset={48} />
