@@ -118,6 +118,26 @@
       ]
     },
     {
+      "name": "password-input",
+      "type": "registry:component",
+      "title": "Password input",
+      "description": "A password field on the Input look with a show button and an optional list of rules that tick off while someone types.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/password-input.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/password-input.tsx"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:component",
       "title": "Checkbox",
@@ -684,6 +704,27 @@
       ]
     },
     {
+      "name": "picker",
+      "type": "registry:component",
+      "title": "Picker",
+      "description": "A labelled field showing its current value that opens a grouped radio list, with an optional live preview while the pointer or arrow keys rest on a choice.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/picker.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "pixel-calendar",
       "type": "registry:component",
       "title": "Pixel calendar",
@@ -1082,8 +1123,11 @@
       "name": "crumbs",
       "type": "registry:component",
       "title": "Crumbs",
-      "description": "A mono breadcrumb trail with slash separators, a blinking block caret on the current page and a collapsible middle.",
+      "description": "A breadcrumb trail with slash separators, an optional blinking block caret on the current page, a collapsible middle and a one-line mode for headers.",
       "author": "WLKR Labs",
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/crumbs.tsx",
@@ -2213,6 +2257,111 @@
       ]
     },
     {
+      "name": "login",
+      "type": "registry:block",
+      "title": "Login",
+      "description": "A centred sign-in page: email and password fields with validation, a submit button with its loading state, a forgot password link and a link to sign up.",
+      "author": "WLKR Labs",
+      "categories": [
+        "templates"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/alert.json",
+        "https://ui.wlkr.si/r/button.json",
+        "https://ui.wlkr.si/r/field.json",
+        "https://ui.wlkr.si/r/input.json",
+        "https://ui.wlkr.si/r/password-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/login/page.tsx",
+          "type": "registry:page",
+          "target": "app/login/page.tsx"
+        },
+        {
+          "path": "registry/templates/login/login-form.tsx",
+          "type": "registry:component",
+          "target": "app/login/login-form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-shell",
+      "type": "registry:block",
+      "title": "Sidebar shell",
+      "description": "An app frame to build in: a grouped sidebar that hides on wide screens and opens as a sheet on a phone, a header with breadcrumbs, search and the account, and an empty page ready to fill.",
+      "author": "WLKR Labs",
+      "categories": [
+        "templates"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/app-header.json",
+        "https://ui.wlkr.si/r/app-shell.json",
+        "https://ui.wlkr.si/r/button.json",
+        "https://ui.wlkr.si/r/command-menu.json",
+        "https://ui.wlkr.si/r/crumbs.json",
+        "https://ui.wlkr.si/r/empty-state.json",
+        "https://ui.wlkr.si/r/menu.json",
+        "https://ui.wlkr.si/r/page-layout.json",
+        "https://ui.wlkr.si/r/sidebar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/sidebar-shell/page.tsx",
+          "type": "registry:page",
+          "target": "app/sidebar-shell/page.tsx"
+        },
+        {
+          "path": "registry/templates/sidebar-shell/sidebar-shell.tsx",
+          "type": "registry:component",
+          "target": "app/sidebar-shell/sidebar-shell.tsx"
+        },
+        {
+          "path": "registry/templates/sidebar-shell/data.ts",
+          "type": "registry:file",
+          "target": "app/sidebar-shell/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "signup",
+      "type": "registry:block",
+      "title": "Signup",
+      "description": "A centred create-account form: name, email, a password with its rules ticked off as you type, a confirmation, inline errors, a loading state and a link to sign in.",
+      "author": "WLKR Labs",
+      "categories": [
+        "templates"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/alert.json",
+        "https://ui.wlkr.si/r/button.json",
+        "https://ui.wlkr.si/r/field.json",
+        "https://ui.wlkr.si/r/input.json",
+        "https://ui.wlkr.si/r/password-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/signup/page.tsx",
+          "type": "registry:page",
+          "target": "app/signup/page.tsx"
+        },
+        {
+          "path": "registry/templates/signup/signup-form.tsx",
+          "type": "registry:component",
+          "target": "app/signup/signup-form.tsx"
+        }
+      ]
+    },
+    {
       "name": "theme",
       "type": "registry:theme",
       "title": "WLKR theme",
@@ -2394,6 +2543,7 @@
           "wlkr-layout-rail-w": "56px",
           "wlkr-layout-sidebar-w": "192px",
           "wlkr-layout-panel-w": "288px",
+          "wlkr-layout-form-w": "360px",
           "wlkr-layout-statusbar-h": "36px",
           "wlkr-layout-gutter": "20px",
           "wlkr-layout-gutter-sm": "16px",

@@ -1,7 +1,11 @@
-import type { TemplateMeta } from "@/lib/component-meta"
+import type { BlockMeta } from "@/lib/component-meta"
 
-export const meta: TemplateMeta = {
+export const meta: BlockMeta = {
   name: "Dashboard",
+  kind: "dashboard",
+  description: "An app dashboard with navigation, metrics, charts, activity and a side panel",
+  featured: true,
+  height: 900,
   summary: "An app dashboard with navigation, search, open view tabs, metrics, charts, activity and a side panel, from desktop to phone.",
   since: "0.29.0",
   system: true,

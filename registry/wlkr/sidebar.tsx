@@ -56,6 +56,7 @@ const styles = `
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
 }
+.wlkr-sidebar-heading-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wlkr-sidebar-toggle svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .wlkr-sidebar-toggle[aria-expanded=false] svg { transform: rotate(-90deg); }
 
@@ -99,10 +100,10 @@ function Group({ group, current, onSelect }: { group: SidebarGroup } & Pick<Side
     {group.label && <h3 className="wlkr-sidebar-heading" id={`${id}-label`}>
       {collapsible
         ? <button type="button" className="wlkr-sidebar-toggle" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen(!open)}>
-            {group.label}
+            <span className="wlkr-sidebar-heading-text" title={group.label}>{group.label}</span>
             <ChevronDown aria-hidden="true" />
           </button>
-        : <span className="wlkr-sidebar-label">{group.label}</span>}
+        : <span className="wlkr-sidebar-label"><span className="wlkr-sidebar-heading-text" title={group.label}>{group.label}</span></span>}
     </h3>}
     <ul className="wlkr-sidebar-list" id={`${id}-list`} aria-labelledby={group.label ? `${id}-label` : undefined} hidden={collapsible && !open}>
       {group.items.map(item => {

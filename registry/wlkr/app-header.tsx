@@ -20,6 +20,8 @@ export type AppHeaderHome = {
 
 export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children"> & {
   home: AppHeaderHome
+  /** Where the reader is, usually Crumbs with `truncate`, after the home link. It gives way first when space runs short and hides on a phone. */
+  trail?: React.ReactNode
   /** The centre slot, usually a search field. On a phone it takes its own row. */
   search?: React.ReactNode
   /** AppHeaderTool buttons. Arrow keys move between them. */
@@ -57,6 +59,13 @@ const styles = `
   min-height: calc(var(--wlkr-layout-header-h) - var(--wlkr-control-border)); padding: 0 var(--wlkr-space-3);
 }
 .wlkr-app-header-start { grid-area: start; display: flex; align-items: center; gap: var(--wlkr-space-1); min-width: 0; }
+/* With a trail the start may shrink: the trail gives way first, then the home name. */
+.wlkr-app-header-bar[data-trail] { grid-template-columns: minmax(0, 1fr) minmax(0, var(--wlkr-app-header-search-width)) minmax(max-content, 1fr); }
+.wlkr-app-header-bar[data-trail]:not(:has(.wlkr-app-header-search)) { grid-template-columns: minmax(0, 1fr) 0 max-content; }
+.wlkr-app-header-bar[data-trail] .wlkr-app-header-home { flex: 0 1 auto; max-width: 50%; }
+.wlkr-app-header-trail { display: flex; flex: 0 1 auto; align-items: center; gap: var(--wlkr-space-2); min-width: 0; margin-inline-start: var(--wlkr-space-1); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); }
+.wlkr-app-header-trail::before { content: "/"; flex: none; color: var(--wlkr-content-tertiary); }
+.wlkr-app-header-trail > * { min-width: 0; }
 .wlkr-app-header-search { grid-area: search; display: flex; justify-content: center; min-width: 0; }
 .wlkr-app-header .wlkr-app-header-search > * { width: 100%; max-width: 100%; }
 .wlkr-app-header-end { grid-area: end; display: flex; align-items: center; justify-content: flex-end; gap: var(--wlkr-space-2); min-width: 0; }
@@ -103,6 +112,8 @@ const styles = `
 @container wlkr-app-header (max-width: 640px) {
   .wlkr-app-header-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "start end" "search search"; grid-template-rows: calc(var(--wlkr-layout-header-h) - var(--wlkr-control-border)); padding-inline: var(--wlkr-layout-gutter-sm); }
   .wlkr-app-header-search { padding-bottom: var(--wlkr-space-3); }
+  .wlkr-app-header-bar[data-trail], .wlkr-app-header-bar[data-trail]:not(:has(.wlkr-app-header-search)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .wlkr-app-header-trail { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wlkr-app-header-account { transition: none; }
@@ -160,18 +171,19 @@ function Toolbar({ label, children }: { label: string; children: React.ReactNode
 }
 
 /** The application's top bar: home link, a centre slot for search, a toolbar of icon buttons and the account. Inside an AppShell it also carries the button that opens the navigation drawer. */
-export function AppHeader({ home, search, tools, account, toolsLabel = "Utilities", className, ...props }: AppHeaderProps) {
+export function AppHeader({ home, trail, search, tools, account, toolsLabel = "Utilities", className, ...props }: AppHeaderProps) {
   return <>
     <style href="wlkr-app-header" precedence="default">{styles}</style>
     <header {...props} className={cn("wlkr-app-header", className)}>
       <TooltipProvider>
-        <div className="wlkr-app-header-bar">
+        <div className="wlkr-app-header-bar" data-trail={trail ? true : undefined}>
           <div className="wlkr-app-header-start">
             <AppShellMenuButton />
             <a className="wlkr-app-header-home" href={home.href} onClick={home.onSelect}>
               {home.icon && <span className="wlkr-app-header-mark" aria-hidden="true">{home.icon}</span>}
               <span className="wlkr-app-header-name" title={home.label}>{home.label}</span>
             </a>
+            {trail && <div className="wlkr-app-header-trail">{trail}</div>}
           </div>
           {search && <div className="wlkr-app-header-search">{search}</div>}
           <div className="wlkr-app-header-end">

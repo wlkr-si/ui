@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { getCatalog, getTemplates } from "@/lib/catalog"
+import { getBlockKinds, getCatalog } from "@/lib/catalog"
 import { categories } from "@/lib/component-meta"
 import { SocialPreview, socialFont } from "@/lib/social-preview"
 
@@ -10,17 +10,17 @@ export const dynamicParams = false
 export async function generateStaticParams() {
   return [
     ...(await getCatalog()).map(entry => ({ file: `${entry.slug}.png` })),
-    { file: "template.png" },
-    ...getTemplates().map(entry => ({ file: `template-${entry.slug}.png` })),
+    { file: "blocks.png" },
+    ...getBlockKinds().map(kind => ({ file: `blocks-${kind.id}.png` })),
   ]
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params
-  const template = getTemplates().find(entry => `template-${entry.slug}.png` === file)
+  const kind = getBlockKinds().find(item => `blocks-${item.id}.png` === file)
   const options = { width: 1200, height: 630, fonts: [socialFont] }
-  if (template || file === "template.png") {
-    return new ImageResponse(<SocialPreview kind="template" name={template?.name ?? "Templates"} eyebrow={template ? "Templates" : undefined} />, options)
+  if (kind || file === "blocks.png") {
+    return new ImageResponse(<SocialPreview kind="template" name={kind?.name ?? "Blocks"} eyebrow={kind ? "Blocks" : undefined} />, options)
   }
   const entry = (await getCatalog()).find(item => `${item.slug}.png` === file)
   const category = categories.find(item => item.id === entry?.category)

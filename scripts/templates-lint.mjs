@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import ts from "typescript"
 import { colour, flat } from "../lib/tokens.ts"
+import { blockKinds } from "../lib/component-meta.ts"
 
 const tokens = new Set([...flat, ...colour.flatMap(group => group.tokens)].map(token => `--wlkr-${token.name}`))
 const structural = /^(?:block|inline|inline-block|hidden|contents|grid|inline-grid|flex|inline-flex|flex-(?:row|col|wrap|nowrap|auto|none|1)|(?:grow|shrink)(?:-0)?|items-(?:start|center|end|baseline|stretch)|justify-(?:start|center|end|between|around|evenly)|grid-(?:cols|rows)-(?:[1-9]\d*|none|subgrid)|(?:col|row)-span-(?:[1-9]\d*|full)|(?:w|h|min-w|min-h|max-w|max-h)-(?:0|full|screen|dvh|fit|min|max|auto|none)|(?:relative|absolute|sticky|fixed|static)|overflow(?:-[xy])?-(?:auto|hidden|visible|clip|scroll)|truncate|whitespace-(?:normal|nowrap|pre-wrap)|sr-only|tabular-nums)$/
@@ -62,6 +63,21 @@ for (const file of await readdir("registry/templates", { recursive: true, withFi
     ts.forEachChild(node, visit)
   }
   visit(source)
+}
+
+// Each block's meta: the fields the /blocks page needs. Folders stay under registry/templates.
+const kinds = blockKinds.map(kind => kind.id)
+for (const folder of await readdir("registry/templates", { withFileTypes: true })) {
+  if (!folder.isDirectory()) continue
+  const path = join("registry/templates", folder.name, "meta.ts")
+  let meta
+  try { ({ meta } = await import(`../${path}`)) } catch (error) { problems.push(`${path}:1  Every block needs a meta.ts exporting \`meta\` (${error.message.split("\n")[0]}).`); continue }
+  if (!kinds.includes(meta?.kind)) problems.push(`${path}:1  "kind" must be one of ${kinds.join(", ")}. Add a new kind to blockKinds in lib/component-meta.ts.`)
+  if (typeof meta?.description !== "string" || !meta.description.trim()) problems.push(`${path}:1  "description" is the one line the block viewer shows.`)
+  else if (meta.description.trim().endsWith(".")) problems.push(`${path}:1  "description" takes no trailing full stop.`)
+  if (meta?.height !== undefined && !(Number.isInteger(meta.height) && meta.height >= 320 && meta.height <= 2000)) problems.push(`${path}:1  "height" is the preview height in px, a whole number from 320 to 2000.`)
+  if (meta?.featured !== undefined && meta.featured !== true) problems.push(`${path}:1  "featured" is true or left out.`)
+  if (!meta?.files?.some(file => file.path === "page.tsx" && file.type === "registry:page")) problems.push(`${path}:1  List page.tsx as the registry:page file.`)
 }
 
 if (problems.length) {

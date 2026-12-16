@@ -3,17 +3,17 @@
 import { Crumbs, type CrumbItem, type CrumbLinkProps } from "@/registry/wlkr/crumbs"
 
 const deep: CrumbItem[] = [
-  { label: "wlkr", href: "/" },
-  { label: "studio", href: "/studio" },
-  { label: "projects", href: "/studio/projects" },
-  { label: "pixels", href: "/studio/projects/pixels" },
-  { label: "src", href: "/studio/projects/pixels/src" },
+  { label: "wlkr", href: "#" },
+  { label: "studio", href: "#" },
+  { label: "projects", href: "#" },
+  { label: "pixels", href: "#" },
+  { label: "src", href: "#" },
   { label: "dither.ts" },
 ]
 
 const short: CrumbItem[] = [
-  { label: "docs", href: "/docs" },
-  { label: "components", href: "/docs/components" },
+  { label: "docs", href: "#" },
+  { label: "components", href: "#" },
   { label: "crumbs" },
 ]
 

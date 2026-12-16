@@ -308,15 +308,15 @@ function Wall() {
 }
 
 /** The home page: the headline, then the library at work with nothing drawn around it. */
-export function Home({ count }: { count: number }) {
+export function Home() {
   return <main id="home" className={s.page}>
     <section className={s.hero}>
-      <Link className={s.announce} href="/components" prefetch={false}>{count} components, installed as source <ArrowRight aria-hidden="true" /></Link>
+      <Link className={s.announce} href="/docs/changelog#v0-32-0" prefetch={false}>New: Blocks, Charts, Typeset and Create <ArrowRight aria-hidden="true" /></Link>
       <h1>Interfaces, reduced.</h1>
-      <p>React components you install as source. Keep the tokens and change whatever you like.</p>
+      <p>React components and whole blocks you install as source. Keep the tokens and change whatever you like.</p>
       <div className={s.heroActions}>
         <Button asChild size="lg"><Link href="/installation" prefetch={false}>Get started</Link></Button>
-        <Button asChild size="lg" variant="ghost"><Link href="/components" prefetch={false}>Browse components</Link></Button>
+        <Button asChild size="lg" variant="ghost"><Link href="/components" prefetch={false}>View components</Link></Button>
       </div>
     </section>
     <Wall />

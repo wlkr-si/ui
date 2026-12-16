@@ -18,6 +18,7 @@ import { Input } from "@/components/wlkr/input"
     { id: "default", title: "Label", description: "Use a visible label to name a control even when its value is blank." },
     { id: "hint", title: "Hint", description: "Describe a required format before someone enters the value." },
     { id: "error", title: "Error", description: "Tell someone how to correct their entry. The control is marked invalid automatically." },
+    { id: "action", title: "Action", description: "Set a link beside the label, such as a way to reset a forgotten password. It stays outside the label, so the label still focuses its control." },
     { id: "multiline", title: "Multiline control", description: "Use the same label wrapper with a textarea or another form control." },
   ],
   api: [
@@ -26,6 +27,7 @@ import { Input } from "@/components/wlkr/input"
         { name: "label", type: "ReactNode", description: "Visible control name. Required." },
         { name: "hint", type: "ReactNode", description: "Optional guidance linked to the control." },
         { name: "error", type: "ReactNode", description: "Optional validation message linked to the control, which is also marked invalid." },
+        { name: "action", type: "ReactNode", description: "Optional link or small action beside the label, usually a link-variant Button at size sm." },
         { name: "children", type: "ReactElement", description: "Single control that accepts and forwards its id and ARIA attributes." },
         { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native attributes for the field wrapper." },
       ],

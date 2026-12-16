@@ -6,6 +6,7 @@ import { SegmentedDemo } from "@/components/demos/segmented-demo"
 import { SelectDemo } from "@/components/demos/select-demo"
 import { InputDemo } from "@/components/demos/input-demo"
 import { ComboboxDemo } from "@/components/demos/combobox-demo"
+import { PasswordInputDemo } from "@/components/demos/password-input-demo"
 import { CheckboxDemo } from "@/components/demos/checkbox-demo"
 import { ChipDemo } from "@/components/demos/chip-demo"
 import { MenuDemo } from "@/components/demos/menu-demo"
@@ -37,6 +38,7 @@ import { LiquidSwitchDemo } from "@/components/demos/liquid-switch-demo"
 import { DialDemo } from "@/components/demos/dial-demo"
 import { DropzoneDemo } from "@/components/demos/dropzone-demo"
 import { NumberInputDemo } from "@/components/demos/number-input-demo"
+import { PickerDemo } from "@/components/demos/picker-demo"
 import { PixelCalendarDemo } from "@/components/demos/pixel-calendar-demo"
 import { PixelCanvasDemo } from "@/components/demos/pixel-canvas-demo"
 import { PixelCheckboxDemo } from "@/components/demos/pixel-checkbox-demo"
@@ -138,6 +140,7 @@ export const demos: Record<string, ComponentType> = {
   "select": SelectDemo,
   "input": InputDemo,
   "combobox": ComboboxDemo,
+  "password-input": PasswordInputDemo,
   "checkbox": CheckboxDemo,
   "chip": ChipDemo,
   "menu": MenuDemo,
@@ -169,6 +172,7 @@ export const demos: Record<string, ComponentType> = {
   "dial": DialDemo,
   "dropzone": DropzoneDemo,
   "number-input": NumberInputDemo,
+  "picker": PickerDemo,
   "pixel-calendar": PixelCalendarDemo,
   "pixel-canvas": PixelCanvasDemo,
   "pixel-checkbox": PixelCheckboxDemo,

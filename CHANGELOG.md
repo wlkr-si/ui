@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.32.0 — 2026-12-15
+
+The site takes the shape of ui.shadcn.com, in the WLKR look: Home, Docs, Components, Blocks, Charts, Typeset and Create along the header, with search, the GitHub star, the theme toggle and a New button that opens Create. Every old address still works; moved pages redirect.
+
+- Docs. One sidebar with three groups: the pages about the library (a new Introduction, Installation, Design system, a new Changelog page and a new For agents page), the tools (Pixels, Contrast and Animation, at the same addresses) and the full component list with its filter. Every docs page has a Copy Page button for its Markdown and previous and next links.
+- Blocks replace Templates. `/blocks` shows each block live at desktop, tablet and phone sizes, with its files, a full-screen view and the install line, and `/templates` addresses redirect. Install names do not change. Three new blocks join the dashboard: Login, Signup and a Sidebar shell.
+- Charts have their own page. The eleven chart parts move from Components to `/charts`, one tab per chart type plus one for Chart card and Chart legend, each with examples, View Code, props and accessibility notes. Their component addresses redirect to the tabs and their install names stay the same. Ring meter and Heat grid gain examples.
+- Typeset. Tune long-form text on a live article (measure, heading, body and mono fonts, size, leading and flow), shuffle it, and copy the CSS that applies it to a project with the `typography` item. The settings live in the address, so a look can be shared.
+- Create. Swap the palette and keep the rules: accent, gray, chart colours, radius and the heading and body fonts, on a live canvas of the components that are on the system. An accent that fails contrast is refused with a suggestion. Get Code gives a theme block of `--wlkr-*` overrides to paste after the `theme` item. A component that does not follow the palette yet says so on its page.
+- Fonts. Typeset and Create share one list of open-licence families hosted on the site: Geist, Inter and IBM Plex Sans; Source Serif 4 and Newsreader; Geist Mono, JetBrains Mono and IBM Plex Mono beside the system mono. A family downloads only when it is chosen.
+- Search covers the whole site: pages, components, charts and blocks.
+
+New and changed components:
+
+- New: Picker, a setting that shows its value and opens a list of choices. Resting on a choice previews it before you pick it. The Typeset and Create rails are made of it.
+- New: Password input, with a show button and optional rules that tick off as you type.
+- Field has an `action` slot for a link beside the label, such as "Forgot password?".
+- App shell takes `collapsible`: on wide screens the menu button hides the sidebar, which is inert while hidden, and `sidebarOpen` controls it. App header has a `trail` slot for breadcrumbs.
+- Crumbs is on the design system. It uses the page font, and `truncate` keeps it to one line with long labels ending in an ellipsis.
+- Sidebar group labels end in an ellipsis instead of wrapping over the rows.
+- Tokens: `layout-form-w` (360px) sets the width of a sign-in or sign-up form.
+- Typography: new `wlkr-prose` class and `--wlkr-typeset-*` variables; defaults unchanged.
+- Heat grid draws its cells from the first paint. The sweep plays only for a grid that scrolls into view, so cells never wait on an animation to appear.
+
 ## 0.31.0 — 2026-12-15
 
 Interfaces, reduced. The library stops drawing what space can say: no outlines, no shadows and no rules, on the components and on this site. The rules are written down in docs/design-system.md under Reduction.

@@ -121,7 +121,8 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
   const [hover, setHover] = React.useState<number | null>(null)
   const [active, setActive] = React.useState<number | null>(null)
   const [focused, setFocused] = React.useState(false)
-  const [entered, setEntered] = React.useState(false)
+  /** Cells are visible from the server render on. The sweep is only armed for a grid that starts out of view in a visible tab, so nothing a visitor can already see is hidden, and no-JS, hidden tabs and grids in view draw at once. */
+  const [motion, setMotion] = React.useState<"idle" | "waiting" | "entering">("idle")
   const root = React.useRef<HTMLDivElement>(null)
   const current = Math.min(active ?? lastIndex, lastIndex)
   const shownHover = hover !== null && hover <= lastIndex ? hover : null
@@ -129,9 +130,14 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
   React.useEffect(() => {
     const element = root.current
     if (!element) return
+    if (typeof IntersectionObserver === "undefined" || document.visibilityState !== "visible") return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const box = element.getBoundingClientRect()
+    if (box.height > 0 && box.bottom > 0 && box.top < window.innerHeight) return
+    setMotion("waiting")
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return
-      setEntered(true)
+      setMotion("entering")
       observer.disconnect()
     })
     observer.observe(element)
@@ -172,7 +178,7 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
       {...props}
       ref={root}
       className={cn("wlkr-heat-grid", className)}
-      data-state={entered ? "entering" : "waiting"}
+      data-state={motion === "idle" ? undefined : motion}
       style={{ "--wlkr-heat-grid-cell": `${size}px`, "--wlkr-heat-grid-gap": `${spacing}px`, maxWidth: weekCount * pitch - spacing + 6, ...style } as React.CSSProperties}
     >
       <style>{styles}</style>
