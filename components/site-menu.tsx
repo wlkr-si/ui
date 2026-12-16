@@ -12,7 +12,7 @@ import s from "./site-chrome.module.css"
 /** Where Menu sits. Button's own styles win over the module's classes, so its placement goes through xstyle. */
 const layout = stylex.create({
   /** Pulled out by the button's own padding, so its icon lines up with the page edge as the row of words does. */
-  trigger: { marginInlineStart: `calc(-1 * ${control.pxSm})` },
+  trigger: { marginInlineStart: `calc(-1 * ${control.pxMd})` },
 })
 
 /** The seven places, in the agreed order. */
@@ -40,7 +40,7 @@ export function activeEntry(pathname: string) {
 export function MainNav() {
   const active = activeEntry(usePathname())
   return <nav className={s.nav} aria-label="Main">
-    {mainNav.map(entry => <Button key={entry.href} asChild variant="ghost" size="sm" quiet={active !== entry.href}>
+    {mainNav.map(entry => <Button key={entry.href} asChild variant="ghost" quiet={active !== entry.href}>
       <Link href={entry.href} prefetch={false} aria-current={active === entry.href ? "page" : undefined}>{entry.name}</Link>
     </Button>)}
   </nav>
@@ -67,8 +67,8 @@ export function SiteMenu({ groups }: { groups: DocsGroup[] }) {
   // The slot shows Menu below 1100px and hides it above. Button sets its own display, so the slot does the hiding.
   return <>
     <span className={s.menuSlot}>
-      <Button variant="ghost" size="sm" xstyle={layout.trigger} popoverTarget="site-menu" aria-expanded={open} aria-controls="site-menu">
-        <svg className={s.menuIcon} viewBox="0 0 16 16" aria-hidden="true" data-open={open || undefined}><path d="M2.5 5.5h11" /><path d="M2.5 10.5h11" /></svg>Menu
+      <Button variant="ghost" xstyle={layout.trigger} popoverTarget="site-menu" aria-expanded={open} aria-controls="site-menu">
+        <svg className={s.menuIcon} viewBox="0 0 16 16" aria-hidden="true" data-open={open || undefined}><path d="M2.5 5.5h11" /><path d="M2.5 10.5h11" /></svg><span className={s.menuLabel}>Menu</span>
       </Button>
     </span>
     <div ref={panel} id="site-menu" popover="auto" className={s.menu} aria-label="Site menu">

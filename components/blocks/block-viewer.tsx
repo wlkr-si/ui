@@ -39,7 +39,7 @@ export function BlockViewer({ block }: { block: BlockView }) {
     <TooltipProvider>
       <div className={s.toolbar}>
         <Segmented
-          size="sm"
+          size="xs"
           aria-label={`${block.name}: view`}
           options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]}
           value={view}
@@ -148,7 +148,7 @@ function InstallButton({ slug, target }: { slug: string; target: string }) {
   const Icon = state === "copied" ? Check : state === "failed" ? X : Terminal
   return <>
     <Tooltip label={command}>
-      <Button size="sm" variant="secondary" className={s.install} onClick={copy} aria-label={`Copy the install command: ${command}`}>
+      <Button variant="secondary" className={s.install} onClick={copy} aria-label={`Copy the install command: ${command}`}>
         <Icon aria-hidden="true" /><code>{manager.short} {slug}</code>
       </Button>
     </Tooltip>

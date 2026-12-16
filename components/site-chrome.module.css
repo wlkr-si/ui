@@ -1,6 +1,6 @@
 /* Site chrome, reduced: a row of words, a few tools and a line of small print. The header height lives in --site-header-h (globals.css). */
 .header { position: sticky; top: 0; z-index: var(--wlkr-z-sticky); box-sizing: border-box; height: var(--site-header-h); display: flex; align-items: center; gap: var(--wlkr-space-2); padding: 0 var(--wlkr-space-6); background: var(--wlkr-surface-page); }
-.nav { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(-1 * var(--wlkr-control-px-sm)); }
+.nav { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(-1 * var(--wlkr-control-px-md)); }
 .tools { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: var(--wlkr-space-2); min-width: 0; margin-inline-start: auto; }
 .search { flex: 0 1 256px; min-width: 0; }
 .search > * { width: 100%; }
@@ -8,6 +8,8 @@
 
 /* Menu: the folded header for tablets and phones. The slot around the button hides it on wide screens and adds no box. */
 .menuSlot { display: none; }
+/* The label reads at 18px, as the reference's Menu does; the button keeps its own height. */
+.menuLabel { font-size: var(--wlkr-text-xl); line-height: 1; }
 .menuIcon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; overflow: visible; }
 .menuIcon path { transform-box: fill-box; transform-origin: center; transition: transform var(--wlkr-duration-instant) var(--wlkr-ease-out); }
 .menuIcon[data-open] path:first-child { transform: translateY(2.5px) rotate(45deg); }
@@ -23,7 +25,7 @@
 .menuGroup a[aria-current=page]::after { content: ""; width: var(--wlkr-space-1_5); height: var(--wlkr-space-1_5); margin-inline-start: var(--wlkr-space-3); border-radius: var(--wlkr-radius-full); background: var(--wlkr-brand); }
 .menuGroup a:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); border-radius: var(--wlkr-radius-md); }
 
-.footer { display: grid; justify-items: center; gap: var(--wlkr-space-3); padding: var(--wlkr-space-16) var(--wlkr-space-6) var(--wlkr-space-10); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); line-height: 1.5; text-align: center; }
+.footer { display: grid; justify-items: center; gap: var(--wlkr-space-3); padding: var(--wlkr-space-16) var(--wlkr-space-6) var(--wlkr-space-10); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.5; text-align: center; }
 .footer p { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--wlkr-space-1) var(--wlkr-space-5); margin: 0; }
 .footer p:first-child { display: block; }
 .footer a { transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out); }
@@ -41,4 +43,5 @@
   .search { display: none; }
   .tools { gap: var(--wlkr-space-1); }
   .menuBody { padding-inline: var(--wlkr-layout-gutter-sm); }
+  .footer { font-size: var(--wlkr-text-xs); }
 }

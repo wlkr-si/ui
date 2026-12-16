@@ -36,7 +36,6 @@ export function GetCode({ values }: { values: TypesetValues }) {
   </ol>
   return <Tabs
     aria-label="Ways to take the settings"
-    size="sm"
     className={s.codeTabs}
     items={[
       { value: "steps", label: "Steps", panel: steps },

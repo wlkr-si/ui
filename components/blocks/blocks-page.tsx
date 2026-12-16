@@ -35,7 +35,7 @@ export async function BlocksPage({ kind, blocks }: { kind?: BlockKind; blocks: B
       id="blocks"
       label="Kinds of block"
       links={links}
-      end={<Button asChild size="sm" variant="secondary"><Link href={browseAll} prefetch={false}>Browse all blocks</Link></Button>}
+      end={<Button asChild variant="secondary"><Link href={browseAll} prefetch={false}>Browse all blocks</Link></Button>}
     />
     <ShowcaseBody>
       {views.map(view => <BlockViewer key={view.slug} block={view} />)}

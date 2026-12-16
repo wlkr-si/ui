@@ -52,14 +52,14 @@
   flex: none;
   margin-right: auto;
   color: var(--wlkr-success);
-  font-size: var(--wlkr-text-2xs);
+  font-size: var(--wlkr-text-xs);
   font-weight: var(--wlkr-weight-medium);
   letter-spacing: .05em;
   text-transform: uppercase;
 }
 .tools { display: flex; flex: none; align-items: center; gap: var(--wlkr-space-1); }
 .install { flex: none; max-width: 100%; }
-.install code { min-width: 0; overflow: hidden; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.install code { min-width: 0; overflow: hidden; font-family: var(--wlkr-font-mono); font-size: inherit; text-overflow: ellipsis; white-space: nowrap; }
 .status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Preview */
@@ -113,13 +113,13 @@
   margin: 0;
   padding-inline: var(--wlkr-space-2);
   color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-sm);
+  font-size: var(--wlkr-text-md);
 }
 .tree { min-height: 0; overflow: auto; font-size: var(--wlkr-text-md); }
 /* File tree is not on the system yet: give its rows the WLKR selected and hover washes here. */
 .source { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; padding: var(--wlkr-space-2); }
 .caption { justify-content: space-between; padding-inline-end: 0; }
-.caption > span { min-width: 0; overflow: hidden; color: var(--wlkr-content-primary); font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.caption > span { min-width: 0; overflow: hidden; color: var(--wlkr-content-primary); font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-md); text-overflow: ellipsis; white-space: nowrap; }
 .markup {
   max-height: 70svh;
   overflow: auto;
@@ -129,7 +129,7 @@
   scrollbar-width: thin;
 }
 .markup:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(var(--wlkr-focus-width) * -1); }
-.markup pre { margin: 0; padding: 0; background: transparent !important; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-xs); line-height: 1.75; tab-size: 2; }
+.markup pre { margin: 0; padding: 0; background: transparent !important; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-md); line-height: 1.7; tab-size: 2; }
 .markup code { display: block; min-width: max-content; font: inherit; white-space: normal; counter-reset: line; }
 .markup code > :global(.line) { display: block; position: relative; min-height: 1lh; padding-inline-start: 3.5em; white-space: pre; counter-increment: line; }
 .markup code > :global(.line)::before { content: counter(line) / ""; position: absolute; inset-inline-start: 0; width: 2.25em; color: var(--wlkr-content-tertiary); text-align: right; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; }

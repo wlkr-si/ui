@@ -178,7 +178,7 @@ function Wall() {
             <CardCaption>The last five months of studio time.</CardCaption>
             <CardContent className={s.stack}>
               <BarChart label="Sessions recorded each month" data={sessions} height={180} />
-              <DataList size="sm" ledger>
+              <DataList ledger>
                 <DataListItem label="Next session">14 Jan, Studio B</DataListItem>
                 <DataListItem label="Engineer">Mina Chen</DataListItem>
               </DataList>
@@ -191,7 +191,7 @@ function Wall() {
               <p className={s.figure}>$2,184.60</p>
             </div>
             <CardContent>
-              <DataList size="sm" ledger>
+              <DataList ledger>
                 <DataListItem label="Streaming" tabular>$1,902.15</DataListItem>
                 <DataListItem label="Licensing" tabular>$410.00</DataListItem>
                 <DataListItem label="Distribution fee" tabular>-$127.55</DataListItem>

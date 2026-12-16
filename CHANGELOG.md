@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.34.0 — 2026-12-16
+
+Text is now the size it is on ui.shadcn.com. Every page of the site and every component was measured against its counterpart there, at desktop and phone widths, and set to the same size. Weights, letter spacing, colours and fonts are unchanged.
+
+Changes that reach installed components:
+
+- The type scale. `text-2xs` is 12px, the same as `text-xs`: nothing is set smaller than 12px, and the token stays only so older code still resolves. `text-xl` is 18px (was 20) and `text-3xl` is 30px (was 32). `text-sm` (13px) is now for compact pieces only: small controls and dense link lists. The control scale did not change.
+- Titles are 16px and descriptions 14px in Card, Sheet, Spotlight card, Sidebar and App header. Dialog titles are 18px. Empty state titles are 18px (16px small) with 14px descriptions.
+- Descriptions, helper text, list rows and values that were 13px or 12px are 14px: Accordion, Alert, Field hints and errors, Password input rules, Stat notes, Crumbs, Pager, Steps, File tree, Feed, Dropzone, Secret field, Table captions, Ranked bars, the Donut chart and Stacked bar legends, Scrub input labels and Pixel calendar.
+- Text that was 11px or smaller is 12px: Badge, Hint, Tag input, chart axis ticks and tooltips, Heat grid, Gauge, Ring meter, Timeline times, Dock, Compare, Terminal headers and the tooltip in Footer controls.
+- Copy command sets its command at 14px in both sizes. Toaster follows Sonner: 13px text and a 12px action.
+- Segmented has a new `size="xs"`: 24px high with 12px text.
+- The typography item reads at shadcn's defaults: `wlkr-reading` is 15px with a 1.75 line height and grows by 1.125 below 768px; prose headings are 1.75em, 1.25em and 1.125em; tables are full size; `wlkr-intro-copy` is 18px (16px on small screens).
+- The login and signup blocks set the product name at 16px and their links at 14px.
+
+On the site:
+
+- The header and footer are 14px. Docs pages read at 15px with a 1.75 line height, with 30px titles, 18.75px section headings, 14px code blocks and 15px tables, and step up on phones the way shadcn's do.
+- The home, Blocks and Charts titles are 48px on wide screens and 30px on phones, with an 18px intro. The home title was 64px.
+- Typeset starts at 15px, and Get Code prints the same.
+- Pixels, Contrast and Animation use the same sizes as the docs pages for the same roles.
+
 ## 0.33.0 — 2026-12-16
 
 Every component is now written with [StyleX](https://stylexjs.com). Its styles compile to plain atomic CSS when the app builds, so nothing styles anything in the browser, and the compiler and lints keep components on the system: each element is styled only through its own props, values come from typed tokens, and no component can reach into another. Each of the 129 components was checked against the live site, element by element in dark and light, and looks and behaves the same: the 127 from 0.31.0, then Picker and Password input and the components 0.32.0 changed.

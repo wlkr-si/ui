@@ -54,7 +54,7 @@
 .panel { grid-area: panel; display: none; flex-direction: column; min-height: 0; max-height: 100%; }
 .panelHead { flex: none; display: grid; gap: var(--wlkr-space-1); padding-bottom: var(--wlkr-space-4); }
 .panelTitle { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-sm); }
-.panelDescription { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); line-height: 1.5; }
+.panelDescription { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.625; }
 .panelBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 
 @media (min-width: 1101px) {
