@@ -6,7 +6,7 @@ import { StatusDot } from "@/registry/wlkr/status-dot"
 export default function StatusBarBoard() {
   return <>
     <div className="sys-board-row"><code>full</code><div>
-      <StatusBar status={<StatusDot status="live" size="sm">All systems normal</StatusDot>} meta="v1.0">
+      <StatusBar status={<StatusDot status="live" size="sm" truncate>All systems normal</StatusDot>} meta="v1.0">
         <StatusBarLink href="#">Docs</StatusBarLink>
         <StatusBarLink><Keyboard aria-hidden="true" />Shortcuts</StatusBarLink>
         <StatusBarLink aria-expanded>Open</StatusBarLink>

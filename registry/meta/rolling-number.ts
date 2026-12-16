@@ -23,8 +23,8 @@ export const meta: ComponentMeta = {
       { name: "format", type: "Intl.NumberFormatOptions", description: "Passed to Intl.NumberFormat. Invalid options fall back to plain formatting." },
       { name: "locale", type: "string", default: `"en-US"`, description: "Fixed by default so server and browser format the same way." },
       { name: "duration", type: "number", default: "700", description: "Milliseconds per roll, 150–3000." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Other span props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the number sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Other span props pass through, except `style`. `className` is added after the component's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -35,4 +35,6 @@ export const meta: ComponentMeta = {
     "Reduced motion switches digits instantly.",
   ],
   related: ["dot-matrix", "decode-text"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

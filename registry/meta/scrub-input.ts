@@ -29,7 +29,8 @@ const [width, setWidth] = useState(72)
       { name: "unit", type: "string", description: "Suffix such as \"px\" or \"%\". Shown after the number, not editable." },
       { name: "sensitivity", type: "number", default: "6", description: "Pixels of drag per step, 1–40." },
       { name: "disabled", type: "boolean", default: "false", description: "Turns off typing, keys and dragging." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Other native div props pass to the root, except `style`." },
     ],
   }],
   notes: [
@@ -41,4 +42,6 @@ const [width, setWidth] = useState(72)
     "Under reduced motion the ruler jumps to its new position instead of gliding.",
   ],
   related: ["code-input", "rolling-number"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

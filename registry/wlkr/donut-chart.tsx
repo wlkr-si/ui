@@ -1,165 +1,189 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { chart, color, duration, ease, focus, font, media, radius, space, text, weight } from "./tokens.stylex"
 
 export type DonutChartDatum = { label: string; value: number }
-export type DonutChartProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
+export type DonutChartProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   label: string
   data: DonutChartDatum[]
   centerLabel?: string
   diameter?: number
+  /** Ring thickness at rest, in pixels. */
+  thickness?: number
+  /** Thickness of the hovered or focused segment, in pixels. Keep it at or under 20. */
+  activeThickness?: number
   formatValue?: (value: number) => string
   hideLegend?: boolean
+  /** Where the chart sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-donut-chart {
-  --wlkr-donut-chart-size: 10rem;
-  --wlkr-donut-chart-stroke: 0.875rem;
-  --wlkr-donut-chart-stroke-active: 1.125rem;
-  --wlkr-donut-chart-band: 1.25rem;
-  --wlkr-donut-chart-inset: 3.25rem;
-  --wlkr-donut-chart-legend-min: 11rem;
-  --wlkr-donut-chart-dim: 0.4;
-  --wlkr-donut-chart-len: 0px;
-  --wlkr-donut-chart-circ: 0px;
-  --wlkr-donut-chart-color: var(--wlkr-chart-1);
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--wlkr-space-4) var(--wlkr-space-6);
-  inline-size: 100%;
-  min-inline-size: 0;
-  color: var(--wlkr-content-primary);
-  font-family: inherit;
+/** Effects only DonutChart has. Everything else comes from the tokens. */
+const local = {
+  /** The sweep that reveals the ring is wider than any segment, so a thickened one is never cut. */
+  band: "1.25rem",
+  /** Room the centre readout keeps from the ring. */
+  inset: "3.25rem",
+  legendMin: "11rem",
+  /** Segments other than the current one fade to this. */
+  dim: 0.4,
+  leading: 1.3,
+  valueLeading: 1.1,
 }
-.wlkr-donut-chart [data-series="1"] { --wlkr-donut-chart-color: var(--wlkr-chart-1); }
-.wlkr-donut-chart [data-series="2"] { --wlkr-donut-chart-color: var(--wlkr-chart-2); }
-.wlkr-donut-chart [data-series="3"] { --wlkr-donut-chart-color: var(--wlkr-chart-3); }
-.wlkr-donut-chart [data-series="4"] { --wlkr-donut-chart-color: var(--wlkr-chart-4); }
-.wlkr-donut-chart [data-series="5"] { --wlkr-donut-chart-color: var(--wlkr-chart-5); }
-.wlkr-donut-chart [data-series="6"] { --wlkr-donut-chart-color: var(--wlkr-chart-6); }
-.wlkr-donut-chart [data-series="7"] { --wlkr-donut-chart-color: var(--wlkr-chart-7); }
-.wlkr-donut-chart [data-series="8"] { --wlkr-donut-chart-color: var(--wlkr-chart-8); }
-.wlkr-donut-chart-figure {
-  position: relative;
-  flex: none;
-  inline-size: var(--wlkr-donut-chart-size);
-  block-size: var(--wlkr-donut-chart-size);
-  border-radius: var(--wlkr-radius-full);
-}
-.wlkr-donut-chart-figure:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-donut-chart-svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
-.wlkr-donut-chart-mask { mask-type: alpha; }
-/* One sweep reveals every segment in order, so the ring is drawn once and never re-animates on hover. */
-.wlkr-donut-chart-sweep {
-  fill: none;
-  stroke: var(--wlkr-content-primary);
-  stroke-width: var(--wlkr-donut-chart-band);
-  animation: wlkr-donut-chart-sweep var(--wlkr-duration-slower) var(--wlkr-ease-out) backwards;
-}
-@keyframes wlkr-donut-chart-sweep {
-  from { stroke-dasharray: 0px var(--wlkr-donut-chart-circ); }
-  to { stroke-dasharray: var(--wlkr-donut-chart-circ) var(--wlkr-donut-chart-circ); }
-}
-.wlkr-donut-chart-track { fill: none; stroke: var(--wlkr-fill-secondary); stroke-width: var(--wlkr-donut-chart-stroke); }
-.wlkr-donut-chart-segment {
-  fill: none;
-  stroke: var(--wlkr-donut-chart-color);
-  stroke-width: var(--wlkr-donut-chart-stroke);
-  stroke-dasharray: max(0px, calc(var(--wlkr-donut-chart-len) - var(--wlkr-chart-ring-width))) var(--wlkr-donut-chart-circ);
-  pointer-events: stroke;
-  transition: stroke-width var(--wlkr-duration-fast) var(--wlkr-ease-out), opacity var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-donut-chart-segment[data-solo] { stroke-dasharray: none; }
-.wlkr-donut-chart-segment[data-active] { stroke-width: var(--wlkr-donut-chart-stroke-active); }
-.wlkr-donut-chart-segment[data-dim] { opacity: var(--wlkr-donut-chart-dim); }
-.wlkr-donut-chart-center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--wlkr-space-0_5);
-  margin-inline: auto;
-  max-inline-size: calc(100% - var(--wlkr-donut-chart-inset));
-  text-align: center;
-  pointer-events: none;
-}
-.wlkr-donut-chart-value {
-  max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--wlkr-font-mono);
-  font-size: var(--wlkr-text-xl);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--wlkr-weight-semibold);
-  line-height: 1.1;
-}
-.wlkr-donut-chart-caption {
-  max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-xs);
-  line-height: 1.3;
-}
-.wlkr-donut-chart-legend {
-  flex: 1 1 var(--wlkr-donut-chart-legend-min);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  column-gap: var(--wlkr-space-2);
-  row-gap: var(--wlkr-space-0_5);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--wlkr-text-sm);
-  line-height: 1.3;
-}
-.wlkr-donut-chart-legend li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  padding: var(--wlkr-space-1) var(--wlkr-space-2);
-  border-radius: var(--wlkr-radius-sm);
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-donut-chart-legend li[data-active] { background-color: var(--wlkr-fill-subtle); }
-.wlkr-donut-chart-swatch {
-  inline-size: var(--wlkr-space-2);
-  block-size: var(--wlkr-space-2);
-  background: var(--wlkr-donut-chart-color);
-  border-radius: var(--wlkr-radius-xs);
-}
-.wlkr-donut-chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wlkr-donut-chart-amount,
-.wlkr-donut-chart-percent { font-family: var(--wlkr-font-mono); font-variant-numeric: tabular-nums; text-align: end; }
-.wlkr-donut-chart-amount { color: var(--wlkr-content-secondary); }
-.wlkr-donut-chart-percent { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-xs); }
-.wlkr-donut-chart-sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-donut-chart-sweep { animation: none; }
-  .wlkr-donut-chart-segment,
-  .wlkr-donut-chart-legend li { transition: none; }
-}
-`
+
+const sweep = stylex.keyframes({
+  from: { strokeDasharray: "0px var(--wlkr-donut-chart-circ)" },
+  to: { strokeDasharray: "var(--wlkr-donut-chart-circ) var(--wlkr-donut-chart-circ)" },
+})
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    rowGap: space[4],
+    columnGap: space[6],
+    inlineSize: "100%",
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+  figure: {
+    position: "relative",
+    flex: "none",
+    borderRadius: radius.full,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  size: (diameter: string) => ({ inlineSize: diameter, blockSize: diameter }),
+  svg: { display: "block", inlineSize: "100%", blockSize: "100%", overflow: "visible" },
+  /** The keyframes read the circumference, so it travels as a custom property. */
+  circumference: (length: string) => ({ "--wlkr-donut-chart-circ": length }),
+  mask: { maskType: "alpha" },
+  /** One sweep reveals every segment in order, so the ring is drawn once and never re-animates on hover. */
+  sweep: {
+    fill: "none",
+    stroke: color.contentPrimary,
+    strokeWidth: local.band,
+    animationName: { default: sweep, [media.reducedMotion]: "none" },
+    animationDuration: duration.slower,
+    animationTimingFunction: ease.out,
+    animationFillMode: "backwards",
+  },
+  track: { fill: "none", stroke: color.fillSecondary },
+  segment: {
+    fill: "none",
+    pointerEvents: "stroke",
+    transitionProperty: { default: "stroke-width, opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  /** Each segment stops a ring width short of the next, leaving a gap between them. */
+  dash: (length: string) => ({ strokeDasharray: `max(0px, calc(${length} - ${chart.ringWidth})) var(--wlkr-donut-chart-circ)` }),
+  solo: { strokeDasharray: "none" },
+  thickness: (width: string) => ({ strokeWidth: width }),
+  dim: { opacity: local.dim },
+  stroke1: { stroke: color.chart1 },
+  stroke2: { stroke: color.chart2 },
+  stroke3: { stroke: color.chart3 },
+  stroke4: { stroke: color.chart4 },
+  stroke5: { stroke: color.chart5 },
+  stroke6: { stroke: color.chart6 },
+  stroke7: { stroke: color.chart7 },
+  stroke8: { stroke: color.chart8 },
+  center: {
+    position: "absolute",
+    inset: 0,
+    display: "grid",
+    placeContent: "center",
+    justifyItems: "center",
+    gap: space["0_5"],
+    marginInline: "auto",
+    maxInlineSize: `calc(100% - ${local.inset})`,
+    textAlign: "center",
+    pointerEvents: "none",
+  },
+  value: {
+    maxInlineSize: "100%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    fontFamily: font.mono,
+    fontSize: text.xl,
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: weight.semibold,
+    lineHeight: local.valueLeading,
+  },
+  caption: {
+    maxInlineSize: "100%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    lineHeight: local.leading,
+  },
+  legend: {
+    flex: `1 1 ${local.legendMin}`,
+    display: "grid",
+    gridTemplateColumns: "auto minmax(0, 1fr) auto auto",
+    columnGap: space[2],
+    rowGap: space["0_5"],
+    minInlineSize: 0,
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+    fontSize: text.sm,
+    lineHeight: local.leading,
+  },
+  item: {
+    display: "grid",
+    gridColumn: "1 / -1",
+    gridTemplateColumns: "subgrid",
+    alignItems: "center",
+    paddingBlock: space[1],
+    paddingInline: space[2],
+    borderRadius: radius.sm,
+    transitionProperty: { default: "background-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  itemActive: { backgroundColor: color.fillSubtle },
+  swatch: {
+    inlineSize: space[2],
+    blockSize: space[2],
+    borderRadius: radius.xs,
+  },
+  swatch1: { backgroundColor: color.chart1 },
+  swatch2: { backgroundColor: color.chart2 },
+  swatch3: { backgroundColor: color.chart3 },
+  swatch4: { backgroundColor: color.chart4 },
+  swatch5: { backgroundColor: color.chart5 },
+  swatch6: { backgroundColor: color.chart6 },
+  swatch7: { backgroundColor: color.chart7 },
+  swatch8: { backgroundColor: color.chart8 },
+  name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  amount: { fontFamily: font.mono, fontVariantNumeric: "tabular-nums", textAlign: "end", color: color.contentSecondary },
+  percent: { fontFamily: font.mono, fontVariantNumeric: "tabular-nums", textAlign: "end", color: color.contentTertiary, fontSize: text.xs },
+  sr: {
+    position: "absolute",
+    inlineSize: "1px",
+    blockSize: "1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+  },
+})
+
+const strokeTone = [styles.stroke1, styles.stroke2, styles.stroke3, styles.stroke4, styles.stroke5, styles.stroke6, styles.stroke7, styles.stroke8] as const
+const swatchTone = [styles.swatch1, styles.swatch2, styles.swatch3, styles.swatch4, styles.swatch5, styles.swatch6, styles.swatch7, styles.swatch8] as const
 
 const valueFormat = new Intl.NumberFormat("en-US")
 const defaultValue = (value: number) => valueFormat.format(value)
@@ -174,7 +198,7 @@ function percent(value: number, total: number) {
 /** Room kept between the ring's centre line and the edge of the drawing, so a thickened segment is never clipped. */
 const RING_INSET = 10
 
-export function DonutChart({ label, data, centerLabel = "Total", diameter = 160, formatValue = defaultValue, hideLegend, className, style, ...props }: DonutChartProps) {
+export function DonutChart({ label, data, centerLabel = "Total", diameter = 160, thickness = 14, activeThickness = 18, formatValue = defaultValue, hideLegend, className, xstyle, ...props }: DonutChartProps) {
   const maskId = "wlkr-donut-chart-" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const [active, setActive] = React.useState<number | null>(null)
 
@@ -203,11 +227,12 @@ export function DonutChart({ label, data, centerLabel = "Total", diameter = 160,
     setActive(next)
   }
 
-  return <>
-    <style href="wlkr-donut-chart" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-donut-chart", className)} style={{ "--wlkr-donut-chart-size": diameter + "px", ...style } as React.CSSProperties}>
+  const sx = stylex.props(styles.root, xstyle)
+
+  return (
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <div
-        className="wlkr-donut-chart-figure"
+        {...stylex.props(styles.figure, styles.size(diameter + "px"))}
         role="img"
         aria-label={label + ", " + centerLabel.toLowerCase() + " " + formatValue(total)}
         tabIndex={0}
@@ -216,54 +241,54 @@ export function DonutChart({ label, data, centerLabel = "Total", diameter = 160,
         onBlur={() => setActive(null)}
       >
         <svg
-          className="wlkr-donut-chart-svg"
+          {...stylex.props(styles.svg, styles.circumference(circumference + "px"))}
           viewBox={"0 0 " + diameter + " " + diameter}
           aria-hidden="true"
           focusable="false"
-          style={{ "--wlkr-donut-chart-circ": circumference + "px" } as React.CSSProperties}
           onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}
         >
-          <mask id={maskId} className="wlkr-donut-chart-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={diameter} height={diameter}>
-            <circle className="wlkr-donut-chart-sweep" cx={center} cy={center} r={radius} transform={"rotate(-90 " + center + " " + center + ")"} />
+          <mask id={maskId} {...stylex.props(styles.mask)} maskUnits="userSpaceOnUse" x={0} y={0} width={diameter} height={diameter}>
+            <circle {...stylex.props(styles.sweep)} cx={center} cy={center} r={radius} transform={"rotate(-90 " + center + " " + center + ")"} />
           </mask>
-          {total === 0 && <circle className="wlkr-donut-chart-track" cx={center} cy={center} r={radius} />}
+          {total === 0 && <circle {...stylex.props(styles.track, styles.thickness(thickness + "px"))} cx={center} cy={center} r={radius} />}
           <g mask={"url(#" + maskId + ")"}>
             {data.map((datum, i) => values[i] > 0 && (
               <circle
                 key={i}
-                className="wlkr-donut-chart-segment"
-                data-series={i % 8 + 1}
-                data-solo={filled === 1 || undefined}
-                data-active={current === i || undefined}
-                data-dim={current !== null && current !== i || undefined}
+                {...stylex.props(
+                  styles.segment,
+                  strokeTone[i % 8],
+                  filled === 1 ? styles.solo : styles.dash(values[i] / total * circumference + "px"),
+                  styles.thickness((current === i ? activeThickness : thickness) + "px"),
+                  current !== null && current !== i && styles.dim,
+                )}
                 cx={center}
                 cy={center}
                 r={radius}
                 transform={"rotate(" + (starts[i] / total * 360 - 90) + " " + center + " " + center + ")"}
-                style={{ "--wlkr-donut-chart-len": values[i] / total * circumference + "px" } as React.CSSProperties}
                 onPointerEnter={() => setActive(i)}
               />
             ))}
           </g>
         </svg>
-        <div className="wlkr-donut-chart-center" aria-hidden="true">
-          <span className="wlkr-donut-chart-value">{formatValue(shown.value)}</span>
-          <span className="wlkr-donut-chart-caption">{shown.label}</span>
+        <div {...stylex.props(styles.center)} aria-hidden="true">
+          <span {...stylex.props(styles.value)}>{formatValue(shown.value)}</span>
+          <span {...stylex.props(styles.caption)}>{shown.label}</span>
         </div>
       </div>
       {!hideLegend && data.length > 0 && (
-        <ul className="wlkr-donut-chart-legend" onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}>
+        <ul {...stylex.props(styles.legend)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}>
           {data.map((datum, i) => (
-            <li key={i} data-series={i % 8 + 1} data-active={current === i || undefined} onPointerEnter={() => setActive(i)}>
-              <span className="wlkr-donut-chart-swatch" aria-hidden="true" />
-              <span className="wlkr-donut-chart-name">{datum.label}</span>
-              <span className="wlkr-donut-chart-amount">{formatValue(values[i])}</span>
-              <span className="wlkr-donut-chart-percent">{percent(values[i], total)}</span>
+            <li key={i} {...stylex.props(styles.item, current === i && styles.itemActive)} onPointerEnter={() => setActive(i)}>
+              <span {...stylex.props(styles.swatch, swatchTone[i % 8])} aria-hidden="true" />
+              <span {...stylex.props(styles.name)}>{datum.label}</span>
+              <span {...stylex.props(styles.amount)}>{formatValue(values[i])}</span>
+              <span {...stylex.props(styles.percent)}>{percent(values[i], total)}</span>
             </li>
           ))}
         </ul>
       )}
-      <span className="wlkr-donut-chart-sr" aria-live="polite">{announcement}</span>
+      <span {...stylex.props(styles.sr)} aria-live="polite">{announcement}</span>
     </div>
-  </>
+  )
 }

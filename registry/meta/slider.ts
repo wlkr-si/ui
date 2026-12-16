@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["slider", "range", "input", "volume", "amount", "threshold"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Slider } from "@/components/wlkr/slider"
 
 <Slider label="Seats" defaultValue={12} min={1} max={50} showValue />`,
@@ -30,10 +31,11 @@ export const meta: ComponentMeta = {
     { name: "step", type: "number", default: "1", description: "The distance between allowed values." },
     { name: "size", type: '"xs" | "sm" | "default" | "lg"', default: '"default"', description: "Matches the corresponding control height." },
     { name: "disabled", type: "boolean", description: "Dims the slider and stops it from changing." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the slider sits: margins, width, flex and grid placement. Nothing that changes its look." },
   ] }],
   notes: [
     "It is a native range input, so arrow keys, Home, End, Page Up and Page Down work, and it submits with forms by name.",
-    "Native props, the ref and aria attributes pass to the input. className lands on the wrapper.",
+    "Native props, the ref and aria attributes pass to the input, except `style`. `className` lands on the wrapper, after the slider's own classes, which win any conflict.",
     "The thumb stops growing on hover and press under reduced motion.",
   ],
   related: ["progress","input","field","switch","segmented"],

@@ -23,7 +23,8 @@ export const meta: ComponentMeta = {
       { name: "count", type: "number | null", description: "Star count from your own data. null or a non-finite value shows “GitHub” with no number. Clamped to whole numbers 0–999,999,999." },
       { name: "duration", type: "number", default: "1200", description: "Milliseconds for the count and star fill, 250–5000." },
       { name: "label", type: "string", description: "Accessible name for the link. Defaults to “View owner/name on GitHub, N stars”." },
-      { name: "className", type: "string", description: "Merged onto the link." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the link sits: margins, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the link after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -33,6 +34,7 @@ export const meta: ComponentMeta = {
     "The accessible name always holds the final count; rolling digits are hidden from screen readers.",
     "Reduced motion shows the final count and filled star with no roll or burst.",
   ],
-  dependencies: ["lucide-react"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["rolling-number", "text-link"],
 }

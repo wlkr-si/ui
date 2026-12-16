@@ -32,8 +32,12 @@ export const meta: ComponentMeta = {
     { name: "onValueChange", type: "(value: string) => void", description: "Receives the next selected value." },
     { name: "onClose", type: "(value: string) => void", description: "Remove the requested item from the list. Only closable items in the views variant expose a close action." },
     { name: "end", type: "ReactNode", description: "Controls pinned after the strip, such as a New tab button. They stay put while the tabs scroll." },
+    { name: "flush", type: "boolean", default: "false", description: "Set when the tabs head a flush AppShell. The strip sticks to the top at header height on the page surface, and the panels run edge to edge." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the tabs sit: margins, width, flex and grid placement. Nothing that changes their look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props pass through to the root, except `style`, `children`, `defaultValue` and `onChange`. `className` is added after the component's own classes, which win any conflict." },
   ] }, { title: "TabsEndLabel", props: [
     { name: "children", type: "ReactNode", description: "The words of an end control. In a strip narrower than 520px they are hidden from view and the icon stands alone." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the label sits." },
   ] }],
   notes: [
     "Left and Right arrows cycle through enabled tabs, while Home and End move to the first and last enabled tabs. Moving focus also selects the tab.",
@@ -43,7 +47,7 @@ export const meta: ComponentMeta = {
     "The selected tab scrolls into view when it overflows. Panels stay mounted so switching tabs preserves their state.",
   ],
   related: ["segmented", "liquid-tabs"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["empty state", "empty", "placeholder", "no results", "zero state", "blank slate"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Inbox } from "lucide-react"
 import { Button } from "@/components/wlkr/button"
 import { EmptyState } from "@/components/wlkr/empty-state"
@@ -34,6 +35,8 @@ import { EmptyState } from "@/components/wlkr/empty-state"
     { name: "bordered", type: "boolean", description: "Draws a dashed outline with rounded corners." },
     { name: "titleAs", type: '"h2" | "h3" | "h4" | "h5" | "h6" | "p"', default: '"h3"', description: "The element for the title, so it fits the page's heading order." },
     { name: "children", type: "ReactNode", description: "Extra content beneath the actions, such as a link to the docs." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the empty state sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style`. `className` is added after the empty state's own classes, which win any conflict." },
   ] }],
   notes: [
     "The icon tile and the dotted grid behind it are decoration and hidden from assistive technology; the title carries the meaning.",

@@ -1,28 +1,140 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, disabled as faded, media, space, text, weight } from "./tokens.stylex"
 
-const styles = `
-.wlkr-scrub-input{display:inline-grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:44px 8px;column-gap:12px;width:10rem;max-width:100%;color:var(--foreground,currentColor);font-size:13px;line-height:1;vertical-align:middle}
-.wlkr-scrub-input[data-disabled]{opacity:.5}
-.wlkr-scrub-input-label{display:flex;align-items:center;min-width:44px;height:44px;color:var(--muted-foreground,#696969);white-space:nowrap;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-.wlkr-scrub-input[data-scrubbing] .wlkr-scrub-input-label{color:var(--foreground,currentColor)}
-.wlkr-scrub-input[data-disabled] .wlkr-scrub-input-label{cursor:not-allowed}
-.wlkr-scrub-input-field{position:relative;display:flex;align-items:center;gap:2px;min-width:0}
-.wlkr-scrub-input-sizer{display:inline-grid;min-width:1ch;max-width:100%}
-.wlkr-scrub-input-mirror,.wlkr-scrub-input-control{grid-area:1/1;font:inherit;font-size:16px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:pre}
-.wlkr-scrub-input-mirror{visibility:hidden;overflow:hidden}
-.wlkr-scrub-input-control{width:100%;min-width:0;height:44px;margin:0;padding:0;border:0;border-radius:0;outline:0;background:none;color:inherit;caret-color:var(--foreground,currentColor)}
-@supports(caret-shape:block){.wlkr-scrub-input-control{caret-shape:block}}
-.wlkr-scrub-input-unit{flex:none;color:var(--muted-foreground,#696969)}
-.wlkr-scrub-input-field:focus-within::after{content:"";position:absolute;left:0;bottom:4px;width:16px;height:2px;background:var(--foreground,currentColor)}
-.wlkr-scrub-input-ruler{grid-column:1/-1;position:relative;overflow:hidden;color:var(--border,#dedede)}
-.wlkr-scrub-input[data-scrubbing] .wlkr-scrub-input-ruler{color:var(--muted-foreground,#696969)}
-.wlkr-scrub-input-ticks{position:absolute;top:0;left:50%;width:1200px;height:8px;margin-left:-600px;background:linear-gradient(to right,currentColor 1px,transparent 1px) var(--wlkr-scrub-input-x,0) 100%/6px 3px repeat-x,linear-gradient(to right,var(--muted-foreground,#696969) 1px,transparent 1px) var(--wlkr-scrub-input-x,0) 100%/30px 6px repeat-x}
-.wlkr-scrub-input-ruler::after{content:"";position:absolute;left:calc(50% - 1px);bottom:0;width:2px;height:8px;background:var(--brand,#33f282)}
-@media(prefers-reduced-motion:no-preference){.wlkr-scrub-input-ticks{transition:background-position 160ms cubic-bezier(.2,.7,.2,1)}}
-`
+/** Values only ScrubInput has. Everything else comes from the tokens. */
+const local = {
+  /** Rows and the drag handle are a full touch target tall. */
+  target: "44px",
+  width: "10rem",
+  /** The ruler is wider than any field, so its ends never show; the half-width offset centres it. */
+  rulerWidth: "1200px",
+  rulerOffset: "-600px",
+  /** Minor ticks every 6px, a major tick every 30px. */
+  tickSize: "6px 3px, 30px 6px",
+  glide: "160ms",
+  glideEase: "cubic-bezier(.2, .7, .2, 1)",
+}
+
+const styles = stylex.create({
+  root: {
+    display: "inline-grid",
+    gridTemplateColumns: "auto minmax(0, 1fr)",
+    gridTemplateRows: `${local.target} ${space[2]}`,
+    columnGap: space[3],
+    width: local.width,
+    maxWidth: "100%",
+    color: color.contentPrimary,
+    fontSize: text.sm,
+    lineHeight: 1,
+    verticalAlign: "middle",
+  },
+  disabled: { opacity: faded.opacity },
+
+  label: {
+    display: "flex",
+    alignItems: "center",
+    minWidth: local.target,
+    height: local.target,
+    color: color.contentSecondary,
+    whiteSpace: "nowrap",
+    cursor: "ew-resize",
+    userSelect: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- iOS only; stops the long-press callout on the drag handle
+    WebkitTouchCallout: "none",
+    touchAction: "pan-y",
+  },
+  labelScrubbing: { color: color.contentPrimary },
+  labelDisabled: { cursor: "not-allowed" },
+
+  field: {
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+    gap: space["0_5"],
+    minWidth: 0,
+    // A short underline marks the field while it has focus.
+    "::after": {
+      content: { default: null, ":focus-within": "''" },
+      position: "absolute",
+      left: 0,
+      bottom: space[1],
+      width: space[4],
+      height: "2px",
+      backgroundColor: color.contentPrimary,
+    },
+  },
+  sizer: { display: "inline-grid", minWidth: "1ch", maxWidth: "100%" },
+  /** The hidden mirror and the input share one grid cell, so the input is as wide as its text. */
+  text: {
+    gridArea: "1 / 1",
+    font: "inherit",
+    fontSize: text.lg,
+    fontWeight: weight.medium,
+    letterSpacing: 0,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+    whiteSpace: "pre",
+  },
+  mirror: { visibility: "hidden", overflow: "hidden" },
+  control: {
+    width: "100%",
+    minWidth: 0,
+    height: local.target,
+    margin: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: 0,
+    outline: "0",
+    backgroundColor: "transparent",
+    color: "inherit",
+    caretColor: color.contentPrimary,
+    // eslint-disable-next-line @stylexjs/valid-styles -- newer than the rule's property list; browsers without it ignore it
+    caretShape: "block",
+  },
+  unit: { flex: "none", color: color.contentSecondary },
+
+  ruler: {
+    gridColumn: "1 / -1",
+    position: "relative",
+    overflow: "hidden",
+    color: color.borderDefault,
+    // The centre mark the value sits on.
+    "::after": {
+      content: "''",
+      position: "absolute",
+      left: "calc(50% - 1px)",
+      bottom: 0,
+      width: "2px",
+      height: space[2],
+      backgroundColor: color.brand,
+    },
+  },
+  rulerScrubbing: { color: color.contentSecondary },
+  ticks: {
+    position: "absolute",
+    top: 0,
+    left: "50%",
+    width: local.rulerWidth,
+    height: space[2],
+    marginLeft: local.rulerOffset,
+    backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to right, ${color.contentSecondary} 1px, transparent 1px)`,
+    // eslint-disable-next-line @stylexjs/valid-styles -- one size per background layer, read from local
+    backgroundSize: local.tickSize,
+    backgroundRepeat: "repeat-x",
+    transitionProperty: { default: "background-position", [media.reducedMotion]: "none" },
+    transitionDuration: local.glide,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    transitionTimingFunction: local.glideEase,
+  },
+  /** The ruler glides with the value: one minor tick per step. */
+  ticksAt: (x: string) => ({ backgroundPosition: `${x} 100%, ${x} 100%` }),
+})
 
 const THRESHOLD = 3
 const TICK = 6
@@ -35,7 +147,7 @@ const decimalsOf = (value: number) => {
   return exponent ? Number(exponent[1]) : (text.split(".")[1] ?? "").length
 }
 
-export type ScrubInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange"> & {
+export type ScrubInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "style"> & {
   /** Visible label. It is also the drag handle. */
   label: string
   value?: number
@@ -51,10 +163,12 @@ export type ScrubInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "child
   /** Pixels of drag per step, 1–40. */
   sensitivity?: number
   disabled?: boolean
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** A number field you can drag. Scrub the label, type, or use the arrow keys; a tick ruler glides with the value. */
-export function ScrubInput({ label, value, defaultValue = 0, onValueChange, min, max, step = 1, precision, unit, sensitivity = 6, disabled = false, className, style, ...props }: ScrubInputProps) {
+export function ScrubInput({ label, value, defaultValue = 0, onValueChange, min, max, step = 1, precision, unit, sensitivity = 6, disabled = false, className, xstyle, ...props }: ScrubInputProps) {
   const safeStep = finite(step) && step > 0 ? step : 1
   const digits = clamp(Math.round(finite(precision) ? precision : decimalsOf(safeStep)), 0, 6)
   const factor = 10 ** digits
@@ -122,12 +236,12 @@ export function ScrubInput({ label, value, defaultValue = 0, onValueChange, min,
   }
 
   const shown = draft ?? text
+  const sx = stylex.props(styles.root, disabled && styles.disabled, xstyle)
   return (
-    <div {...props} className={cn("wlkr-scrub-input", className)} style={{ ...style, "--wlkr-scrub-input-x": `${(quanta / stepQ) * TICK}px` } as React.CSSProperties} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined}>
-      <style>{styles}</style>
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <span
         id={labelId}
-        className="wlkr-scrub-input-label"
+        {...stylex.props(styles.label, scrubbing && styles.labelScrubbing, disabled && styles.labelDisabled)}
         onPointerDown={event => {
           if (disabled || event.button !== 0 || !event.isPrimary) return
           if (event.pointerType === "mouse") event.preventDefault()
@@ -156,16 +270,16 @@ export function ScrubInput({ label, value, defaultValue = 0, onValueChange, min,
       >
         {label}
       </span>
-      <span className="wlkr-scrub-input-field">
-        <span className="wlkr-scrub-input-sizer">
-          <span className="wlkr-scrub-input-mirror" aria-hidden="true">{shown || "0"}</span>
+      <span {...stylex.props(styles.field)}>
+        <span {...stylex.props(styles.sizer)}>
+          <span {...stylex.props(styles.text, styles.mirror)} aria-hidden="true">{shown || "0"}</span>
           <input
             ref={input}
             type="text"
             inputMode="decimal"
             size={1}
             role="spinbutton"
-            className="wlkr-scrub-input-control"
+            {...stylex.props(styles.text, styles.control)}
             autoComplete="off"
             spellCheck={false}
             disabled={disabled}
@@ -180,9 +294,9 @@ export function ScrubInput({ label, value, defaultValue = 0, onValueChange, min,
             onKeyDown={onKeyDown}
           />
         </span>
-        {unit ? <span className="wlkr-scrub-input-unit" aria-hidden="true">{unit}</span> : null}
+        {unit ? <span {...stylex.props(styles.unit)} aria-hidden="true">{unit}</span> : null}
       </span>
-      <span className="wlkr-scrub-input-ruler" aria-hidden="true"><span className="wlkr-scrub-input-ticks" /></span>
+      <span {...stylex.props(styles.ruler, scrubbing && styles.rulerScrubbing)} aria-hidden="true"><span {...stylex.props(styles.ticks, styles.ticksAt(`${(quanta / stepQ) * TICK}px`))} /></span>
     </div>
   )
 }

@@ -8,19 +8,24 @@ export const meta: ComponentMeta = {
   keywords: ["clipboard", "install", "terminal", "copy"],
   since: "0.1.0",
   order: 10,
-  usage: `import { CopyCommand } from "@/components/wlkr/copy-command"
+  usage: `import * as stylex from "@stylexjs/stylex"
+import { CopyCommand } from "@/components/wlkr/copy-command"
+
+const styles = stylex.create({ narrow: { maxWidth: 448 } })
 
 <CopyCommand command="pnpm dlx shadcn@latest add @wlkr/copy-command" />
 
 // Long commands scroll inside their own line.
 <CopyCommand
-  className="max-w-md"
+  xstyle={styles.narrow}
   command="pnpm dlx shadcn@latest add @wlkr/copy-command @wlkr/async-action @wlkr/filter-list"
 />`,
   api: [{
     props: [
       { name: "command", type: "string", description: "The text shown and written to the clipboard." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "size", type: '"md" | "sm"', default: '"md"', description: "The small text size, for commands inside running prose." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the line sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -30,7 +35,7 @@ export const meta: ComponentMeta = {
     "The clipboard needs a secure context (HTTPS or localhost). One copy runs at a time; the button is disabled while it does.",
     "Reduced motion swaps the icon instantly instead of turning and scaling it.",
   ],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["button"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["async-action", "shortcut"],
 }

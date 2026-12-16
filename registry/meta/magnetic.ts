@@ -27,7 +27,8 @@ export const meta: ComponentMeta = {
       { name: "max", type: "number", default: "24", description: "Largest outer displacement in pixels, 0–120." },
       { name: "disabled", type: "boolean", default: "false", description: "Leaves the children still." },
       { name: "as", type: `"span" | "div"`, default: `"span"`, description: "The wrapper element. A span is inline-block and shrinks to its child." },
-      { name: "className", type: "string", description: "Merged onto the wrapper, which never moves and is the hit region." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the wrapper sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the wrapper, which never moves and is the hit region, after its own classes, which win any conflict. Other native props pass to the wrapper too, except `style`." },
     ],
   }],
   notes: [
@@ -38,4 +39,6 @@ export const meta: ComponentMeta = {
     "Transforms are written straight to the layers each frame; React does not re-render while it moves, and the loop stops once the spring settles.",
   ],
   related: ["dot-field", "text-link"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

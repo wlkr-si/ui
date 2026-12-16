@@ -7,7 +7,8 @@ import { SidePanel } from "@/registry/wlkr/side-panel"
 import { Sidebar } from "@/registry/wlkr/sidebar"
 import { StatusBar } from "@/registry/wlkr/status-bar"
 
-const border = "var(--wlkr-control-border) solid var(--wlkr-border-default)"
+// A hairline edge, so each frame reads against the board.
+const edge = "border-[length:var(--wlkr-control-border)] border-[color:var(--wlkr-border-default)]"
 // Each frame keeps its true width, so its own breakpoints apply, and is zoomed out to fit the board.
 const widths = [["full", 1180, .45], ["≤1100", 1000, .53], ["≤900", 760, .7], ["≤640", 375, 1]] as const
 
@@ -18,7 +19,8 @@ export default function AppShellBoard() {
       <code>{label}</code>
       <div style={{ overflowX: "auto" }}><div style={{ zoom, width, flex: "none" }}><AppShell
         mainAs="div"
-        style={{ height: 480, border }}
+        height={480}
+        className={edge}
         header={<AppHeader home={{ label: "Northline", href: "#", icon: <LayoutGrid /> }} />}
         rail={<NavRail current="home" items={[{ id: "home", label: "Home", icon: <House /> }, { id: "people", label: "People", icon: <Users /> }]} />}
         sidebar={<Sidebar title="Workspace" current="overview" groups={[{ id: "pages", items: [{ id: "overview", label: "Overview" }, { id: "inbox", label: "Inbox", count: 4 }] }]} />}

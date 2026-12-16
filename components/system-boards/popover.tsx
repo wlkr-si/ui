@@ -16,7 +16,7 @@ export default function PopoverBoard() {
     <div className="sys-board-row"><code>states</code><div>
       <Popover flush aria-label="Account" trigger={<Button variant="secondary">Rows</Button>}>
         <div style={{ display: "grid" }}>
-          {["Profile", "Settings", "Sign out"].map(label => <Button key={label} variant="ghost" style={{ justifyContent: "flex-start" }}>{label}</Button>)}
+          {["Profile", "Settings", "Sign out"].map(label => <Button key={label} variant="ghost" align="start">{label}</Button>)}
         </div>
       </Popover>
       <Popover aria-label="Unavailable" trigger={<Button variant="secondary" disabled>Disabled</Button>}>Unavailable</Popover>

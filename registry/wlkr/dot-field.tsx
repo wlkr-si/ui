@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type DotFieldProps = Omit<React.ComponentProps<"div">, "children" | "ref"> & {
+export type DotFieldProps = Omit<React.ComponentProps<"div">, "children" | "ref" | "style"> & {
   children?: React.ReactNode
   /** Pixels between dot centres, 8–64. Widens on very large areas to keep the field under ~6,000 dots. */
   gap?: number
@@ -16,15 +17,23 @@ export type DotFieldProps = Omit<React.ComponentProps<"div">, "children" | "ref"
   shape?: "square" | "round"
   /** A slow, barely-there wave drifts through the resting field. */
   ambient?: boolean
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Rgb = [number, number, number]
 
-const styles = `
-.wlkr-dot-field{position:relative;display:grid;overflow:hidden;touch-action:pan-y}
-.wlkr-dot-field-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.wlkr-dot-field-content{position:relative;min-width:0}
-`
+const styles = stylex.create({
+  root: { position: "relative", display: "grid", overflow: "hidden", touchAction: "pan-y" },
+  canvas: { position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", pointerEvents: "none" },
+  content: { position: "relative", minWidth: 0 },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
 const MAX_DOTS = 6000
 const REST_ALPHA = 0.4
 const LEVELS = 7
@@ -51,7 +60,7 @@ function toRgb(probe: CanvasRenderingContext2D, value: string): Rgb {
 }
 
 /** A quiet grid of dots behind its children that swells, brightens and parts around the pointer. */
-export function DotField({ children, gap, dotSize, radius, strength, shape = "square", ambient = true, className, ...props }: DotFieldProps) {
+export function DotField({ children, gap, dotSize, radius, strength, shape = "square", ambient = true, className, xstyle, ...props }: DotFieldProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const spacing = clamp(gap, 8, 64, 18)
@@ -216,9 +225,8 @@ export function DotField({ children, gap, dotSize, radius, strength, shape = "sq
     }
   }, [spacing, size, reach, push, round, ambient])
 
-  return <div ref={rootRef} {...props} className={cn("wlkr-dot-field", className)}>
-    <style>{styles}</style>
-    <canvas ref={canvasRef} className="wlkr-dot-field-canvas" aria-hidden="true" />
-    <div className="wlkr-dot-field-content">{children}</div>
+  return <div ref={rootRef} {...props} {...withClass(stylex.props(styles.root, xstyle), className)}>
+    <canvas ref={canvasRef} {...stylex.props(styles.canvas)} aria-hidden="true" />
+    <div {...stylex.props(styles.content)}>{children}</div>
   </div>
 }

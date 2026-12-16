@@ -25,8 +25,8 @@ export const meta: ComponentMeta = {
       { name: "trail", type: "number", default: "10", description: "Cells of ink behind each head, faded through four fixed opacity steps." },
       { name: "seed", type: "number", default: "1", description: "Seed for the pattern. The same seed gives the same rain." },
       { name: "paused", type: "boolean", default: "false", description: "Holds the current frame." },
-      { name: "className", type: "string", description: "Merged onto the wrapper. Give it a height." },
-      { name: "style", type: "React.CSSProperties", description: "Inline styles on the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the rain sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the wrapper after its own classes, which win any conflict. Give it a height here." },
       { name: "children", type: "React.ReactNode", description: "Content drawn above the rain." },
     ],
   }],
@@ -38,4 +38,6 @@ export const meta: ComponentMeta = {
     "The canvas is scaled for high-density screens up to 2x and resizes with its wrapper.",
   ],
   related: ["dither-field", "dot-field", "pixel-wave"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

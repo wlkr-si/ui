@@ -70,6 +70,8 @@ function AccentHex({ value, refused, onTry, onPreview, describedBy }: {
       <Input
         id={id}
         size="sm"
+        textSize="default"
+        tone={refused ? "warning" : "default"}
         className={s.hexInput}
         value={text}
         spellCheck={false}
@@ -275,6 +277,7 @@ export function Create({ views: blocks }: { views: CreateView[] }) {
       />
       {refusal && <div className={s.refusal}>
         <Alert
+          surface="overlay"
           id={refusalId}
           tone="warning"
           title={`#${refusal.hex} is refused`}

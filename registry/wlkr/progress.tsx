@@ -1,8 +1,10 @@
 import type * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, media, radius, space, weight } from "./tokens.stylex"
 
 export type ProgressSize = "xs" | "sm" | "default" | "lg"
-export type ProgressProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
+export type ProgressProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   label: string
   value?: number | null
   max?: number
@@ -10,106 +12,121 @@ export type ProgressProps = Omit<React.ComponentProps<"div">, "children" | "dang
   size?: ProgressSize
   hideLabel?: boolean
   announce?: boolean
+  /** Where the progress bar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-progress {
-  --wlkr-progress-height: var(--wlkr-control-h-md);
-  --wlkr-progress-gap: var(--wlkr-control-gap-md);
-  --wlkr-progress-text: var(--wlkr-control-text-md);
-  box-sizing: border-box;
-  display: grid;
-  align-content: center;
-  gap: var(--wlkr-progress-gap);
-  min-block-size: var(--wlkr-progress-height);
-  inline-size: 100%;
-  min-inline-size: 0;
-  font-family: inherit;
+/** Values only Progress has. Everything else comes from the tokens. */
+const local = {
+  leading: 1.2,
+  /** The indeterminate bar's share of the track, and how far it travels: to the far end and back. */
+  sweepWidth: "35%",
+  travel: "186%",
+  travelRtl: "-186%",
+  sweepCycle: `calc(${duration.slower} * 3)`,
+  /** The stripes that stand in for the sweep under reduced motion. */
+  stripes: `repeating-linear-gradient(135deg, ${color.actionPrimary} 0 ${space[1]}, transparent ${space[1]} ${space[2]})`,
 }
-.wlkr-progress[data-size=xs] {
-  --wlkr-progress-height: var(--wlkr-control-h-xs);
-  --wlkr-progress-gap: var(--wlkr-control-gap-xs);
-  --wlkr-progress-text: var(--wlkr-control-text-xs);
-}
-.wlkr-progress[data-size=sm] {
-  --wlkr-progress-height: var(--wlkr-control-h-sm);
-  --wlkr-progress-gap: var(--wlkr-control-gap-sm);
-  --wlkr-progress-text: var(--wlkr-control-text-sm);
-}
-.wlkr-progress[data-size=lg] {
-  --wlkr-progress-height: var(--wlkr-control-h-lg);
-  --wlkr-progress-gap: var(--wlkr-control-gap-lg);
-  --wlkr-progress-text: var(--wlkr-control-text-lg);
-}
-.wlkr-progress-readout {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--wlkr-space-0_5) var(--wlkr-space-2);
-  font-size: var(--wlkr-progress-text);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.wlkr-progress-label { color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
-.wlkr-progress-value { color: var(--wlkr-content-secondary); font-variant-numeric: tabular-nums; }
-.wlkr-progress-track {
-  position: relative;
-  overflow: hidden;
-  block-size: var(--wlkr-space-1);
-  background: var(--wlkr-fill-secondary);
-  border-radius: var(--wlkr-radius-full);
-}
-/* The fill spans the track and is clipped to the value, so a change animates without relaying out the bar. */
-.wlkr-progress-fill {
-  --wlkr-progress-rest: 100%;
-  display: block;
-  block-size: 100%;
-  background: var(--wlkr-action-primary);
-  border-radius: inherit;
-  clip-path: inset(0 var(--wlkr-progress-rest) 0 0 round var(--wlkr-radius-full));
-  transition: clip-path var(--wlkr-duration-base) var(--wlkr-ease-out);
-}
-.wlkr-progress-fill:dir(rtl) { clip-path: inset(0 0 0 var(--wlkr-progress-rest) round var(--wlkr-radius-full)); }
-.wlkr-progress[data-indeterminate] .wlkr-progress-fill {
-  --wlkr-progress-travel: 186%;
-  position: absolute;
-  inset-inline-start: 0;
-  inline-size: 35%;
-  clip-path: none;
-  animation: wlkr-progress-sweep calc(var(--wlkr-duration-slower) * 3) var(--wlkr-ease-in-out) infinite alternate;
-}
-.wlkr-progress[data-indeterminate] .wlkr-progress-fill:dir(rtl) { --wlkr-progress-travel: -186%; }
-@keyframes wlkr-progress-sweep {
-  from { transform: translateX(0); }
-  to { transform: translateX(var(--wlkr-progress-travel)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-progress-fill { transition: none; }
-  .wlkr-progress[data-indeterminate] .wlkr-progress-fill {
-    animation: none;
-    inset-inline-start: 0;
-    inline-size: 100%;
-    background: repeating-linear-gradient(135deg, var(--wlkr-action-primary) 0 var(--wlkr-space-1), transparent var(--wlkr-space-1) var(--wlkr-space-2));
-  }
-}
-`
 
-export function Progress({ label, value, max = 100, valueText, size = "default", hideLabel, announce, className, ...props }: ProgressProps) {
+const sweep = stylex.keyframes({
+  from: { transform: "translateX(0)" },
+  to: { transform: "translateX(var(--wlkr-progress-travel))" },
+})
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "grid",
+    alignContent: "center",
+    inlineSize: "100%",
+    minInlineSize: 0,
+    fontFamily: "inherit",
+  },
+  rootXs: { gap: control.gapXs, minBlockSize: control.hXs },
+  rootSm: { gap: control.gapSm, minBlockSize: control.hSm },
+  rootMd: { gap: control.gapMd, minBlockSize: control.hMd },
+  rootLg: { gap: control.gapLg, minBlockSize: control.hLg },
+
+  readout: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    rowGap: space["0_5"],
+    columnGap: space[2],
+    lineHeight: local.leading,
+    overflowWrap: "anywhere",
+  },
+  readoutXs: { fontSize: control.textXs },
+  readoutSm: { fontSize: control.textSm },
+  readoutMd: { fontSize: control.textMd },
+  readoutLg: { fontSize: control.textLg },
+  label: { color: color.contentPrimary, fontWeight: weight.medium },
+  value: { color: color.contentSecondary, fontVariantNumeric: "tabular-nums" },
+
+  track: {
+    position: "relative",
+    overflow: "hidden",
+    blockSize: space[1],
+    backgroundColor: color.fillSecondary,
+    borderRadius: radius.full,
+  },
+  fill: {
+    display: "block",
+    blockSize: "100%",
+    backgroundColor: color.actionPrimary,
+    borderRadius: "inherit",
+    transitionProperty: { default: "clip-path", [media.reducedMotion]: "none" },
+    transitionDuration: duration.base,
+    transitionTimingFunction: ease.out,
+  },
+  /** The fill spans the track and is clipped to the value, so a change animates without relaying out the bar. */
+  determinate: {
+    clipPath: {
+      default: `inset(0 var(--wlkr-progress-rest) 0 0 round ${radius.full})`,
+      ":dir(rtl)": `inset(0 0 0 var(--wlkr-progress-rest) round ${radius.full})`,
+    },
+  },
+  rest: (rest: string) => ({ "--wlkr-progress-rest": rest }),
+  indeterminate: {
+    "--wlkr-progress-travel": { default: local.travel, ":dir(rtl)": local.travelRtl },
+    position: "absolute",
+    insetInlineStart: 0,
+    inlineSize: { default: local.sweepWidth, [media.reducedMotion]: "100%" },
+    backgroundColor: { default: color.actionPrimary, [media.reducedMotion]: "transparent" },
+    backgroundImage: { default: null, [media.reducedMotion]: local.stripes },
+    animationName: { default: sweep, [media.reducedMotion]: "none" },
+    animationDuration: local.sweepCycle,
+    animationTimingFunction: ease.inOut,
+    animationIterationCount: "infinite",
+    animationDirection: "alternate",
+  },
+})
+
+const sizes = {
+  xs: { root: styles.rootXs, readout: styles.readoutXs },
+  sm: { root: styles.rootSm, readout: styles.readoutSm },
+  default: { root: styles.rootMd, readout: styles.readoutMd },
+  lg: { root: styles.rootLg, readout: styles.readoutLg },
+} as const
+
+/** A plain progress bar with a label and a readable value, determinate or sweeping while the total is unknown. */
+export function Progress({ label, value, max = 100, valueText, size = "default", hideLabel, announce, className, xstyle, ...props }: ProgressProps) {
   const limit = Number.isFinite(max) && max > 0 ? max : 100
   const current = typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(value, 0), limit) : undefined
   const indeterminate = current === undefined
   const readout = valueText ?? (indeterminate ? "In progress" : `${current} of ${limit} complete`)
+  const step = sizes[size] ?? sizes.default
+  const sx = stylex.props(styles.root, step.root, xstyle)
 
-  return <>
-    <style href="wlkr-progress" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-progress", className)} data-size={size} data-indeterminate={indeterminate || undefined}>
-      <div className="wlkr-progress-readout">
-        {!hideLabel && <span className="wlkr-progress-label" aria-hidden="true">{label}</span>}
-        <span className="wlkr-progress-value" aria-live={announce ? "polite" : undefined} aria-hidden={announce ? undefined : true}>{readout}</span>
+  return (
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      <div {...stylex.props(styles.readout, step.readout)}>
+        {!hideLabel && <span {...stylex.props(styles.label)} aria-hidden="true">{label}</span>}
+        <span {...stylex.props(styles.value)} aria-live={announce ? "polite" : undefined} aria-hidden={announce ? undefined : true}>{readout}</span>
       </div>
       <div
-        className="wlkr-progress-track"
+        {...stylex.props(styles.track)}
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -117,8 +134,8 @@ export function Progress({ label, value, max = 100, valueText, size = "default",
         aria-valuenow={current}
         aria-valuetext={readout}
       >
-        <span className="wlkr-progress-fill" style={indeterminate ? undefined : { "--wlkr-progress-rest": `${100 - current / limit * 100}%` } as React.CSSProperties} />
+        <span {...stylex.props(styles.fill, indeterminate ? styles.indeterminate : [styles.determinate, styles.rest(`${100 - current / limit * 100}%`)])} />
       </div>
     </div>
-  </>
+  )
 }

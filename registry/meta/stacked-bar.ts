@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["stacked", "bar", "breakdown", "share", "storage", "part to whole", "chart"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { StackedBar } from "@/components/wlkr/stacked-bar"
 
 <StackedBar
@@ -32,6 +33,8 @@ export const meta: ComponentMeta = {
     { name: "total", type: "number", default: "sum of segments", description: "The whole. A larger total leaves the rest of the track empty." },
     { name: "format", type: "(value: number) => string", description: "Formats the values in the legend." },
     { name: "hideLegend", type: "boolean", description: "Shows the bar alone." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the bar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props and ref pass through, except `style`. `className` is added after the bar's own classes, which win any conflict." },
   ] }],
   notes: ["The bar reads out every part and its share as one image label; the legend is a plain list.", "Past eight parts the colours repeat, so group the smallest into Other.", "The bar wipes in once, and not at all under reduced motion."],
   related: ["ranked-bars", "progress", "chart-legend"],

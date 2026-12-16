@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, duration, ease, media, press, radius, space, text, weight } from "./tokens.stylex"
 
-export type ShortcutProps = Omit<React.ComponentProps<"kbd">, "children"> & {
+export type ShortcutProps = Omit<React.ComponentProps<"kbd">, "children" | "style"> & {
   /** A combo such as `"mod+k"`, `"shift+?"` or `"escape"`. `mod` is ⌘ on Apple platforms, Ctrl elsewhere. */
   keys: string
   /** When given, the combo is listened for on `window` and this runs each time it lands. */
@@ -14,46 +16,83 @@ export type ShortcutProps = Omit<React.ComponentProps<"kbd">, "children"> & {
   allowInInputs?: boolean
   disabled?: boolean
   size?: "sm" | "md"
+  /** Where the shortcut sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-shortcut {
-  --wlkr-shortcut-key: var(--wlkr-space-5);
-  --wlkr-shortcut-text: var(--wlkr-text-xs);
-  display: inline-grid; flex: none; margin: 0; vertical-align: middle;
-  font-family: inherit; font-size: var(--wlkr-shortcut-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  font-variant-numeric: tabular-nums;
+/** Values only Shortcut has. Everything else comes from the tokens. */
+const local = {
+  /** How far a pressed cap mixes toward the text colour. */
+  pressedFill: "11%",
 }
-.wlkr-shortcut[data-size=sm] { --wlkr-shortcut-key: var(--wlkr-space-4); --wlkr-shortcut-text: var(--wlkr-text-2xs); }
-.wlkr-shortcut[hidden] { display: none; }
-/* Both platforms' caps share one cell, so the shortcut is the same width whichever shows. A page that sets
-   data-wlkr-platform on the root before paint gets the right caps from the first frame; otherwise the script picks. */
-.wlkr-shortcut-caps { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-self: end; gap: var(--wlkr-space-0_5); }
-.wlkr-shortcut-caps[data-alternate] { visibility: hidden; }
-:root[data-wlkr-platform=apple] .wlkr-shortcut-caps[data-platform=apple],
-:root[data-wlkr-platform=other] .wlkr-shortcut-caps[data-platform=other] { visibility: visible; }
-:root[data-wlkr-platform=apple] .wlkr-shortcut-caps[data-platform=other],
-:root[data-wlkr-platform=other] .wlkr-shortcut-caps[data-platform=apple] { visibility: hidden; }
-.wlkr-shortcut-key {
-  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
-  height: var(--wlkr-shortcut-key); min-width: var(--wlkr-shortcut-key); padding: 0 var(--wlkr-space-1);
-  border: 0; border-radius: var(--wlkr-radius-xs);
-  background: transparent; color: var(--wlkr-content-tertiary);
-  font: inherit; white-space: nowrap;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), border-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-shortcut-key[data-pressed=true] {
-  border-color: var(--wlkr-border-strong); color: var(--wlkr-content-primary);
-  background: color-mix(in srgb, var(--wlkr-surface-raised), var(--wlkr-content-primary) 11%);
-  transform: scale(var(--wlkr-press-scale));
-}
-.wlkr-shortcut[data-triggered=true] .wlkr-shortcut-key { border-color: var(--wlkr-brand); background: var(--wlkr-brand); color: var(--wlkr-brand-ink); }
-.wlkr-shortcut-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-shortcut-key { transition: none; }
-  .wlkr-shortcut-key[data-pressed=true] { transform: none; }
-}
-`
+
+// A page that sets data-wlkr-platform on the root element before paint gets the right caps from the first frame;
+// otherwise the script picks after hydration.
+const appleRoot = ":is(:root[data-wlkr-platform=apple] *)"
+const otherRoot = ":is(:root[data-wlkr-platform=other] *)"
+
+const styles = stylex.create({
+  root: {
+    display: "inline-grid",
+    flex: "none",
+    margin: 0,
+    verticalAlign: "middle",
+    fontFamily: "inherit",
+    fontSize: text.xs,
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+  },
+  rootSm: { fontSize: text["2xs"] },
+  hidden: { display: "none" },
+  /** Both platforms' caps share one cell, so the shortcut is the same width whichever shows. */
+  caps: {
+    gridArea: "1 / 1",
+    display: "inline-flex",
+    alignItems: "center",
+    justifySelf: "end",
+    gap: space["0_5"],
+  },
+  /** The caps this device shows. Hidden when the root says the page runs on the other platform. */
+  appleCaps: { visibility: { default: null, [otherRoot]: "hidden" } },
+  otherCaps: { visibility: { default: null, [appleRoot]: "hidden" } },
+  /** The other platform's caps, kept only for their width. Shown when the root says the page runs there. */
+  appleGhost: { visibility: { default: "hidden", [appleRoot]: "visible" } },
+  otherGhost: { visibility: { default: "hidden", [otherRoot]: "visible" } },
+  key: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    blockSize: space[5],
+    minInlineSize: space[5],
+    paddingBlock: 0,
+    paddingInline: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.xs,
+    backgroundColor: "transparent",
+    color: color.contentTertiary,
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    lineHeight: "inherit",
+    whiteSpace: "nowrap",
+    transitionProperty: { default: "color, background-color, border-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  keySm: { blockSize: space[4], minInlineSize: space[4] },
+  pressed: {
+    borderColor: color.borderStrong,
+    color: color.contentPrimary,
+    backgroundColor: `color-mix(in srgb, ${color.surfaceRaised}, ${color.contentPrimary} ${local.pressedFill})`,
+    transform: { default: `scale(${press.scale})`, [media.reducedMotion]: "none" },
+  },
+  triggered: { borderColor: color.brand, backgroundColor: color.brand, color: color.brandInk },
+  sr: { position: "absolute", width: "1px", height: "1px", margin: "-1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" },
+})
 
 const modifierKeys: Record<string, string> = { meta: "Meta", ctrl: "Control", alt: "Alt", shift: "Shift" }
 const aliases: Record<string, string> = { cmd: "meta", command: "meta", control: "ctrl", option: "alt", opt: "alt", esc: "escape", return: "enter", up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright", del: "delete" }
@@ -100,7 +139,7 @@ function detectApple() {
 }
 
 /** Live keycaps: platform-correct symbols that press with the real keys and flash when the combo lands. */
-export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = false, disabled = false, size = "md", className, ...props }: ShortcutProps) {
+export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = false, disabled = false, size = "md", className, xstyle, ...props }: ShortcutProps) {
   const apple = React.useSyncExternalStore(subscribe, detectApple, () => false)
   const tokens = React.useMemo(() => parse(keys, apple), [keys, apple])
   const otherTokens = React.useMemo(() => parse(keys, !apple), [keys, apple])
@@ -169,21 +208,23 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
     }
   }, [tokens, disabled, allowInInputs, hasTrigger, cancelDefault])
 
-  return <>
-    <style href="wlkr-shortcut" precedence="default">{styles}</style>
-    <kbd {...props} className={cn("wlkr-shortcut", className)} data-size={size === "sm" ? "sm" : "md"} data-triggered={!disabled && triggered}>
-      <span className="wlkr-shortcut-caps" data-platform={showGhost ? (apple ? "apple" : "other") : undefined}>{tokens.map((token, index) => {
-        const [glyph, name] = label(token, apple)
-        return <React.Fragment key={token}>
-          {index > 0 && " "}
-          <kbd className="wlkr-shortcut-key" data-pressed={!disabled && (pressed & (1 << index)) !== 0}>
-            {name ? <><span aria-hidden="true">{glyph}</span><span className="wlkr-shortcut-sr">{name}</span></> : glyph}
-          </kbd>
-        </React.Fragment>
-      })}</span>
-      {showGhost && <span className="wlkr-shortcut-caps" data-platform={apple ? "other" : "apple"} data-alternate="" aria-hidden="true">
-        {ghost.map((glyph, index) => <React.Fragment key={index}>{index > 0 && " "}<kbd className="wlkr-shortcut-key">{glyph}</kbd></React.Fragment>)}
-      </span>}
-    </kbd>
-  </>
+  const sm = size === "sm"
+  const flash = !disabled && triggered
+  const keyStyle = (on: boolean) => stylex.props(styles.key, sm && styles.keySm, on && styles.pressed, flash && styles.triggered)
+  const sx = stylex.props(styles.root, sm && styles.rootSm, props.hidden && styles.hidden, xstyle)
+  return <kbd {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-size={sm ? "sm" : "md"} data-triggered={flash}>
+    <span {...stylex.props(styles.caps, showGhost && (apple ? styles.appleCaps : styles.otherCaps))} data-platform={showGhost ? (apple ? "apple" : "other") : undefined}>{tokens.map((token, index) => {
+      const [glyph, name] = label(token, apple)
+      const on = !disabled && (pressed & (1 << index)) !== 0
+      return <React.Fragment key={token}>
+        {index > 0 && " "}
+        <kbd {...keyStyle(on)} data-pressed={on}>
+          {name ? <><span aria-hidden="true">{glyph}</span><span {...stylex.props(styles.sr)}>{name}</span></> : glyph}
+        </kbd>
+      </React.Fragment>
+    })}</span>
+    {showGhost && <span {...stylex.props(styles.caps, apple ? styles.otherGhost : styles.appleGhost)} data-platform={apple ? "other" : "apple"} data-alternate="" aria-hidden="true">
+      {ghost.map((glyph, index) => <React.Fragment key={index}>{index > 0 && " "}<kbd {...keyStyle(false)}>{glyph}</kbd></React.Fragment>)}
+    </span>}
+  </kbd>
 }

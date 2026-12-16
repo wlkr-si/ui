@@ -34,7 +34,8 @@ const [date, setDate] = React.useState<Date | null>(null)
       { name: "weekStartsOn", type: "0 | 1", default: "1", description: "0 starts weeks on Sunday, 1 on Monday." },
       { name: "locale", type: "string", default: `"en-GB"`, description: "Locale for the month title, weekday initials and day labels." },
       { name: "today", type: "Date", description: "Which day carries the green pixel. Without it, today is read on the client after mount." },
-      { name: "className", type: "string", description: "Merged onto the root div. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the calendar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root div after the component's own classes, which win any conflict. Other div props pass through, except style." },
     ],
   }],
   notes: [
@@ -44,4 +45,6 @@ const [date, setDate] = React.useState<Date | null>(null)
     "The only motion is a stepped colour change on hover and selection, removed under reduced motion.",
   ],
   related: ["pixel-slider", "liquid-switch", "countdown"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

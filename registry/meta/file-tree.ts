@@ -27,12 +27,14 @@ const items = [
       { name: "items", type: "FileTreeNode[]", description: "{ name, children?, id? }. A node with children, even empty, is a folder. Ids default to the path of names joined by slashes." },
       { name: "label", type: "string", description: "Accessible name of the tree." },
       { name: "selected", type: "string", description: "Controlled selected id. Pair with onSelect." },
+      { name: "selection", type: '"ink" | "wash"', default: '"ink"', description: "How the selected row shows: inverted ink, or a quiet wash with rounded rows for a tree beside a code view." },
       { name: "onSelect", type: "(id: string, node: FileTreeNode) => void", description: "Called when a row is clicked, or chosen with Enter or Space." },
       { name: "defaultSelected", type: "string", description: "Uncontrolled starting selection." },
       { name: "expanded", type: "string[]", description: "Controlled open folder ids. Pair with onExpandedChange." },
       { name: "onExpandedChange", type: "(ids: string[]) => void", description: "Called with the new list of open folder ids." },
       { name: "defaultExpanded", type: `string[] | "all"`, default: "top-level folders", description: "Uncontrolled open folders." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the tree sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the root, except `style`. `className` is added after the tree's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -43,4 +45,6 @@ const items = [
     "Ids are path-based, so the same name can appear in different folders.",
   ],
   related: ["filter-list", "liquid-tabs"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

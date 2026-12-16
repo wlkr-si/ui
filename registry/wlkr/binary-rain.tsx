@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color } from "./tokens.stylex"
 
 export type BinaryRainProps = {
   /** Size of one glyph cell in CSS pixels. */
@@ -16,18 +18,26 @@ export type BinaryRainProps = {
   seed?: number
   /** Holds the current frame. */
   paused?: boolean
+  /** Added after the component's own classes, which win any conflict. Give the wrapper a height here. */
   className?: string
-  style?: React.CSSProperties
+  /** Where the rain sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
   children?: React.ReactNode
 }
 
 type Column = { active: boolean; head: number; glyphs: Uint8Array }
 
-const styles = `
-.wlkr-binary-rain{position:relative;overflow:hidden;color:var(--foreground,currentColor);background:var(--background,#fff)}
-.wlkr-binary-rain-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.wlkr-binary-rain-content{position:relative;min-width:0;height:100%}
-`
+const styles = stylex.create({
+  root: { position: "relative", overflow: "hidden", color: color.contentPrimary, backgroundColor: color.surfacePage },
+  canvas: { position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" },
+  content: { position: "relative", minWidth: 0, height: "100%" },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
 /** Ordered opacity steps for the trail, nearest the head first. */
 const LEVELS = [0.78, 0.5, 0.3, 0.14]
 const FLIP_CHANCE = 0.02
@@ -46,7 +56,7 @@ function mulberry32(seed: number) {
 }
 
 /** Falling columns of 0s and 1s, stepped one cell per tick, with a green head and an ordered fade. */
-export function BinaryRain({ cellSize = 14, speed = 14, density = 0.6, trail = 10, seed = 1, paused = false, className, style, children }: BinaryRainProps) {
+export function BinaryRain({ cellSize = 14, speed = 14, density = 0.6, trail = 10, seed = 1, paused = false, className, xstyle, children }: BinaryRainProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
 
@@ -180,10 +190,9 @@ export function BinaryRain({ cellSize = 14, speed = 14, density = 0.6, trail = 1
   }, [cellSize, speed, density, trail, seed, paused])
 
   return (
-    <div ref={rootRef} className={cn("wlkr-binary-rain", className)} style={style}>
-      <style>{styles}</style>
-      <canvas ref={canvasRef} className="wlkr-binary-rain-canvas" aria-hidden="true" />
-      <div className="wlkr-binary-rain-content">{children}</div>
+    <div ref={rootRef} {...withClass(stylex.props(styles.root, xstyle), className)}>
+      <canvas ref={canvasRef} {...stylex.props(styles.canvas)} aria-hidden="true" />
+      <div {...stylex.props(styles.content)}>{children}</div>
     </div>
   )
 }

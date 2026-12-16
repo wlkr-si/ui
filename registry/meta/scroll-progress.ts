@@ -26,7 +26,8 @@ const article = React.useRef<HTMLDivElement>(null)
       { name: "rows", type: "number", default: "1", description: "Cells down, 1–4." },
       { name: "cell", type: "number", default: "4", description: "Cell height in pixels, 2–12. The strip is rows × cell tall." },
       { name: "label", type: "string", default: `"Reading progress"`, description: "Accessible name for the progress bar." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where an inline strip sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the root, except `style` and the progressbar's role and values. `className` is added after the strip's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -37,4 +38,6 @@ const article = React.useRef<HTMLDivElement>(null)
     "The last column turns green when you reach the end.",
   ],
   related: ["pixel-progress", "pager"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

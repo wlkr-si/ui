@@ -1,13 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, focus, media, text, weight } from "./tokens.stylex"
 
-export type PixelButtonProps = React.ComponentPropsWithoutRef<"button"> & {
+export type PixelButtonProps = Omit<React.ComponentPropsWithoutRef<"button">, "style"> & {
   variant?: "solid" | "outline" | "brand"
   size?: "sm" | "md" | "lg"
   /** Shows a three-pixel marching indicator, sets aria-busy and ignores clicks. */
   loading?: boolean
+  /** Where the button sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 const COLS = 16
@@ -24,46 +28,196 @@ const PIXELS = Array.from({ length: COLS * ROWS }, (_, i) => {
   return { key: i, d: Math.round(t * STEP), r: Math.round((SPAN - t) * STEP) }
 })
 
-const styles = `
-.wlkr-pixel-button{--wlkr-pixel-button-bg:var(--foreground,#0a0a0a);--wlkr-pixel-button-fg:var(--background,#fff);--wlkr-pixel-button-px:var(--brand,#33f282);--wlkr-pixel-button-on:var(--brand-foreground,#0a0a0a);--wlkr-pixel-button-line:transparent;--wlkr-pixel-button-h:40px;--wlkr-pixel-button-pad:16px;--wlkr-pixel-button-fs:14px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:var(--wlkr-pixel-button-h);max-width:100%;padding:0 var(--wlkr-pixel-button-pad);border:1px solid var(--wlkr-pixel-button-line);border-radius:0;background:var(--wlkr-pixel-button-bg);color:var(--wlkr-pixel-button-fg);font:inherit;font-size:var(--wlkr-pixel-button-fs);font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent;transition:color 0s linear ${Math.round(SPAN * STEP * 0.45)}ms}
-.wlkr-pixel-button[data-variant=outline]{--wlkr-pixel-button-bg:transparent;--wlkr-pixel-button-fg:var(--foreground,currentColor);--wlkr-pixel-button-px:var(--foreground,currentColor);--wlkr-pixel-button-on:var(--background,#fff);--wlkr-pixel-button-line:var(--border,currentColor)}
-.wlkr-pixel-button[data-variant=brand]{--wlkr-pixel-button-bg:var(--brand,#33f282);--wlkr-pixel-button-fg:var(--brand-foreground,#0a0a0a);--wlkr-pixel-button-px:var(--foreground,#0a0a0a);--wlkr-pixel-button-on:var(--background,#fff)}
-.wlkr-pixel-button[data-size=sm]{--wlkr-pixel-button-h:32px;--wlkr-pixel-button-pad:12px;--wlkr-pixel-button-fs:13px;gap:6px}
-.wlkr-pixel-button[data-size=lg]{--wlkr-pixel-button-h:48px;--wlkr-pixel-button-pad:22px;--wlkr-pixel-button-fs:15px;gap:10px}
-.wlkr-pixel-button-grid{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:repeat(${COLS},1fr);grid-template-rows:repeat(${ROWS},1fr);pointer-events:none}
-.wlkr-pixel-button-px{background:var(--wlkr-pixel-button-px);opacity:0;transition:opacity 0s linear;transition-delay:var(--wlkr-pixel-button-r)}
-.wlkr-pixel-button:where(:hover,:focus-visible):not(:disabled,[data-loading]){color:var(--wlkr-pixel-button-on);transition-delay:${Math.round(SPAN * STEP * 0.5)}ms}
-.wlkr-pixel-button:where(:hover,:focus-visible):not(:disabled,[data-loading]) .wlkr-pixel-button-px{opacity:1;transition-delay:var(--wlkr-pixel-button-d)}
-.wlkr-pixel-button:active:not(:disabled,[data-loading]){color:var(--wlkr-pixel-button-on);transform:translateY(1px);transition-delay:0s}
-.wlkr-pixel-button:active:not(:disabled,[data-loading]) .wlkr-pixel-button-px{opacity:1;transition-delay:0s}
-.wlkr-pixel-button:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-pixel-button:disabled{cursor:not-allowed;opacity:.45}
-.wlkr-pixel-button[data-loading]{cursor:progress}
-.wlkr-pixel-button-label{display:inline-flex;align-items:center;gap:inherit;min-width:0}
-.wlkr-pixel-button[data-loading] .wlkr-pixel-button-label{visibility:hidden}
-.wlkr-pixel-button-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px}
-.wlkr-pixel-button-load i{display:block;width:4px;height:4px;background:currentColor;opacity:.25}
-.wlkr-pixel-button[data-size=lg] .wlkr-pixel-button-load i{width:5px;height:5px}
-.wlkr-pixel-button-load i:nth-child(2){animation-delay:200ms}
-.wlkr-pixel-button-load i:nth-child(3){animation-delay:400ms}
-.wlkr-pixel-button-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-pixel-button-march{0%,33.2%{opacity:1}33.3%,100%{opacity:.25}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-pixel-button-load i{animation:wlkr-pixel-button-march 600ms steps(1,end) infinite}
+/** Effects only PixelButton has. Everything else comes from the tokens. */
+const local = {
+  hSm: "32px",
+  hMd: "40px",
+  hLg: "48px",
+  padSm: "12px",
+  padMd: "16px",
+  padLg: "22px",
+  gapSm: "6px",
+  gapMd: "8px",
+  gapLg: "10px",
+  textLg: "15px",
+  /** The label changes colour about halfway through the sweep: SPAN × STEP × .45 on the way out, × .5 on the way in. */
+  turnOut: "120ms",
+  turnIn: "133ms",
+  nudge: "translateY(1px)",
+  faded: 0.45,
+  dot: "4px",
+  dotLg: "5px",
+  dotGap: "3px",
+  dotDim: 0.25,
+  march: "600ms",
+  marchSecond: "200ms",
+  marchThird: "400ms",
+  hidden: "1px",
 }
-@media(prefers-reduced-motion:reduce){
-.wlkr-pixel-button,.wlkr-pixel-button:where(:hover,:focus-visible){transition-delay:0s}
-.wlkr-pixel-button-px,.wlkr-pixel-button:where(:hover,:focus-visible) .wlkr-pixel-button-px{transition-delay:0s}
-.wlkr-pixel-button:active{transform:none}
-.wlkr-pixel-button-load i{opacity:1}
+
+/** Each loading pixel is lit for a third of the cycle. */
+const march = stylex.keyframes({ "0%, 33.2%": { opacity: 1 }, "33.3%, 100%": { opacity: local.dotDim } })
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    isolation: "isolate",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxSizing: "border-box",
+    maxWidth: "100%",
+    paddingBlock: 0,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: "transparent",
+    borderRadius: 0,
+    font: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    color: "var(--wlkr-pixel-button-fg)",
+    cursor: { default: "pointer", ":disabled": "not-allowed" },
+    opacity: { default: null, ":disabled": local.faded },
+    overflow: "hidden",
+    userSelect: "none",
+    WebkitTapHighlightColor: "transparent",
+    transitionProperty: "color",
+    transitionDuration: "0s",
+    transitionTimingFunction: "linear",
+    transitionDelay: { default: local.turnOut, [media.reducedMotion]: "0s" },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.brand },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  sm: { height: local.hSm, paddingInline: local.padSm, fontSize: text.sm, gap: local.gapSm },
+  md: { height: local.hMd, paddingInline: local.padMd, fontSize: text.md, gap: local.gapMd },
+  lg: { height: local.hLg, paddingInline: local.padLg, fontSize: local.textLg, gap: local.gapLg },
+
+  /** Each variant sets its label colour at rest (fg) and under the pixels (on), and the pixels' own colour (px). */
+  solid: {
+    backgroundColor: color.contentPrimary,
+    "--wlkr-pixel-button-fg": color.surfacePage,
+    "--wlkr-pixel-button-on": color.brandInk,
+    "--wlkr-pixel-button-px": color.brand,
+  },
+  outline: {
+    backgroundColor: "transparent",
+    borderColor: color.borderDefault,
+    "--wlkr-pixel-button-fg": color.contentPrimary,
+    "--wlkr-pixel-button-on": color.surfacePage,
+    "--wlkr-pixel-button-px": color.contentPrimary,
+  },
+  brand: {
+    backgroundColor: color.brand,
+    "--wlkr-pixel-button-fg": color.brandInk,
+    "--wlkr-pixel-button-on": color.surfacePage,
+    "--wlkr-pixel-button-px": color.contentPrimary,
+  },
+
+  /** Hover and keyboard focus sweep the pixels in; pressing fills them at once and nudges the button down. Not while disabled or loading. */
+  live: {
+    color: {
+      default: "var(--wlkr-pixel-button-fg)",
+      ":hover": "var(--wlkr-pixel-button-on)",
+      ":focus-visible": "var(--wlkr-pixel-button-on)",
+      ":active": "var(--wlkr-pixel-button-on)",
+    },
+    transitionDelay: { default: local.turnOut, ":hover": local.turnIn, ":focus-visible": local.turnIn, ":active": "0s", [media.reducedMotion]: "0s" },
+    // valid-styles reads a transform only from a string or template literal.
+    transform: { default: null, ":active": { default: `${local.nudge}`, [media.reducedMotion]: "none" } },
+  },
+  loading: { cursor: "progress" },
+
+  grid: {
+    position: "absolute",
+    inset: 0,
+    zIndex: -1,
+    display: "grid",
+    gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+    gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+    pointerEvents: "none",
+  },
+  /** Each pixel waits its own time before it snaps on (in) or off (out); reduced motion snaps them all at once. */
+  pixel: {
+    backgroundColor: "var(--wlkr-pixel-button-px)",
+    opacity: 0,
+    transitionProperty: "opacity",
+    transitionDuration: "0s",
+    transitionTimingFunction: "linear",
+    transitionDelay: { default: "var(--wlkr-pixel-button-out)", [media.reducedMotion]: "0s" },
+  },
+  pixelLive: {
+    opacity: {
+      default: 0,
+      [stylex.when.ancestor(":hover")]: 1,
+      [stylex.when.ancestor(":focus-visible")]: 1,
+      [stylex.when.ancestor(":active")]: 1,
+    },
+    transitionDelay: {
+      default: "var(--wlkr-pixel-button-out)",
+      [stylex.when.ancestor(":hover")]: "var(--wlkr-pixel-button-in)",
+      [stylex.when.ancestor(":focus-visible")]: "var(--wlkr-pixel-button-in)",
+      [stylex.when.ancestor(":active")]: "0s",
+      [media.reducedMotion]: "0s",
+    },
+  },
+  pixelAt: (sweepIn: string, sweepOut: string) => ({ "--wlkr-pixel-button-in": sweepIn, "--wlkr-pixel-button-out": sweepOut }),
+
+  label: { display: "inline-flex", alignItems: "center", gap: "inherit", minWidth: 0 },
+  hidden: { visibility: "hidden" },
+  load: {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: local.dotGap,
+  },
+  dot: {
+    display: "block",
+    width: local.dot,
+    height: local.dot,
+    backgroundColor: "currentColor",
+    opacity: { default: local.dotDim, [media.reducedMotion]: 1 },
+    animationName: { default: march, [media.reducedMotion]: "none" },
+    animationDuration: local.march,
+    animationTimingFunction: "steps(1, end)",
+    animationIterationCount: "infinite",
+  },
+  dotLg: { width: local.dotLg, height: local.dotLg },
+  dotSecond: { animationDelay: local.marchSecond },
+  dotThird: { animationDelay: local.marchThird },
+  sr: {
+    position: "absolute",
+    width: local.hidden,
+    height: local.hidden,
+    margin: `calc(${local.hidden} * -1)`,
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+  },
+})
+
+const sizeStyle = { sm: styles.sm, md: styles.md, lg: styles.lg } as const
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
-`
 
 /** A flat button whose fill sweeps in as an ordered-dither grid of square pixels. */
 export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>(function PixelButton(
-  { variant = "solid", size = "md", loading = false, type = "button", className, children, onClick, ...props },
+  { variant = "solid", size = "md", loading = false, type = "button", className, xstyle, children, onClick, ...props },
   ref,
 ) {
+  const look = variant === "outline" || variant === "brand" ? variant : "solid"
+  const step = size === "sm" || size === "lg" ? size : "md"
+  const live = !props.disabled && !loading
   const handleClick = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       if (loading) {
@@ -79,30 +233,22 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
       {...props}
       ref={ref}
       type={type}
-      className={cn("wlkr-pixel-button", className)}
-      data-variant={variant === "outline" || variant === "brand" ? variant : "solid"}
-      data-size={size === "sm" || size === "lg" ? size : "md"}
-      data-loading={loading ? "" : undefined}
+      {...withClass(stylex.props(stylex.defaultMarker(), styles.root, sizeStyle[step], styles[look], live && styles.live, loading && styles.loading, xstyle), className)}
       aria-busy={loading || undefined}
       onClick={handleClick}
     >
-      <style>{styles}</style>
-      <span className="wlkr-pixel-button-grid" aria-hidden="true">
+      <span {...stylex.props(styles.grid)} aria-hidden="true">
         {PIXELS.map(p => (
-          <span
-            key={p.key}
-            className="wlkr-pixel-button-px"
-            style={{ "--wlkr-pixel-button-d": `${p.d}ms`, "--wlkr-pixel-button-r": `${p.r}ms` } as React.CSSProperties}
-          />
+          <span key={p.key} {...stylex.props(styles.pixel, live && styles.pixelLive, styles.pixelAt(`${p.d}ms`, `${p.r}ms`))} />
         ))}
       </span>
-      <span className="wlkr-pixel-button-label">{children}</span>
+      <span {...stylex.props(styles.label, loading && styles.hidden)}>{children}</span>
       {loading && (
-        <span className="wlkr-pixel-button-load">
-          <i aria-hidden="true" />
-          <i aria-hidden="true" />
-          <i aria-hidden="true" />
-          <span className="wlkr-pixel-button-sr">Loading</span>
+        <span {...stylex.props(styles.load)}>
+          <i aria-hidden="true" {...stylex.props(styles.dot, step === "lg" && styles.dotLg)} />
+          <i aria-hidden="true" {...stylex.props(styles.dot, step === "lg" && styles.dotLg, styles.dotSecond)} />
+          <i aria-hidden="true" {...stylex.props(styles.dot, step === "lg" && styles.dotLg, styles.dotThird)} />
+          <span {...stylex.props(styles.sr)}>Loading</span>
         </span>
       )}
     </button>

@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "line", "time series", "svg", "data", "trend"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/chart-legend.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/chart-legend.json"],
   usage: `import { LineChart } from "@/components/wlkr/line-chart"
 
 <LineChart label="Active users" series={[{
@@ -31,6 +32,8 @@ export const meta: ComponentMeta = {
     { name: "label", type: "string", description: "Accessible name of the plot and data table." },
     { name: "series", type: "readonly LineChartSeries[]", description: "Series with an id, label, optional colour and points. Times are Unix milliseconds. A null value breaks the line." },
     { name: "unit", type: "string", description: "Suffix for the axis labels, readout and data values." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the chart sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the root, except `style` and `children`. `className` is added after the chart's own classes, which win any conflict." },
   ] }],
   notes: ["Dates use UTC. Left and Right move through observations, Home and End jump to the ends, and Escape clears the readout."],
   related: ["chart-card", "chart-legend", "ranked-bars", "sparkline"],

@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, focus, media, space, text } from "./tokens.stylex"
 
 export type PixelBarsDatum = { label: string; value: number }
 
-export type PixelBarsProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label" | "aria-roledescription"> & {
+export type PixelBarsProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label" | "aria-roledescription" | "style"> & {
   data: PixelBarsDatum[]
   /** Vertical resolution in cells, 4–40. */
   rows?: number
@@ -18,26 +20,95 @@ export type PixelBarsProps = Omit<React.HTMLAttributes<HTMLDivElement>, "childre
   label: string
   /** The bar drawn in brand green at rest. */
   highlight?: "max" | "last" | "none"
+  /** Where the chart sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Scene = { pitch: number; height: number; rise: number; highlighted: number | null; active: number | null }
 
-const styles = `
-.wlkr-pixel-bars{display:block;width:100%;min-width:0;color:var(--foreground,currentColor)}
-.wlkr-pixel-bars:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:4px}
-.wlkr-pixel-bars-plot{display:block;width:100%;height:auto;overflow:hidden;touch-action:pan-y;cursor:crosshair}
-.wlkr-pixel-bars-off{fill:var(--muted,#f3f3f3)}
-.dark .wlkr-pixel-bars-off{fill:var(--border,#343434);fill-opacity:.6}
-.wlkr-pixel-bars-ink,.wlkr-pixel-bars-hot{fill:currentColor}
-.wlkr-pixel-bars-brand{fill:var(--brand,#33f282)}
-.wlkr-pixel-bars-ink,.wlkr-pixel-bars-brand{transition:opacity 140ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-pixel-bars-plot[data-active] .wlkr-pixel-bars-ink,.wlkr-pixel-bars-plot[data-active] .wlkr-pixel-bars-brand{opacity:.45}
-.wlkr-pixel-bars-readout{display:flex;gap:6px;height:20px;margin-top:10px;font-size:12px;line-height:20px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:var(--muted-foreground,#696969)}
-.wlkr-pixel-bars-readout>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.wlkr-pixel-bars-value{color:var(--foreground,currentColor)}
-.wlkr-pixel-bars-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-@media (prefers-reduced-motion:reduce){.wlkr-pixel-bars-ink,.wlkr-pixel-bars-brand{transition:none}}
-`
+/** Effects only PixelBars has. Everything else comes from the tokens. */
+const local = {
+  ringGap: "4px",
+  /** The narrowest the chart gets when it has few bars. */
+  minWidth: "240px",
+  dim: 0.45,
+  /** Empty cells in dark mode: the border colour, faded. */
+  offDark: 0.6,
+  fade: "140ms",
+  soft: "cubic-bezier(.2,.7,.2,1)",
+  hidden: "1px",
+}
+
+const styles = stylex.create({
+  root: {
+    display: "block",
+    width: "100%",
+    minWidth: 0,
+    color: color.contentPrimary,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  rootWidth: (maxWidth: string) => ({ maxWidth }),
+  plot: {
+    display: "block",
+    width: "100%",
+    height: "auto",
+    overflow: "hidden",
+    touchAction: "pan-y",
+    cursor: "crosshair",
+  },
+  plotSize: (maxWidth: string, aspectRatio: string) => ({ maxWidth, aspectRatio }),
+  /** Empty cells use a different colour in dark mode, read from the `.dark` class on the page root. */
+  off: {
+    fill: { default: color.fillSecondary, [stylex.when.ancestor(":is(.dark *)")]: color.borderDefault },
+    fillOpacity: { default: null, [stylex.when.ancestor(":is(.dark *)")]: local.offDark },
+  },
+  ink: { fill: "currentColor" },
+  brand: { fill: color.brand },
+  fades: {
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.fade,
+    // valid-styles reads a timing function only from a string or template literal.
+    transitionTimingFunction: `${local.soft}`,
+  },
+  /** While a bar is picked, the others step back. */
+  dim: { opacity: local.dim },
+  readout: {
+    display: "flex",
+    gap: space["1_5"],
+    height: space[5],
+    marginTop: space["2_5"],
+    fontSize: text.xs,
+    lineHeight: space[5],
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+    color: color.contentSecondary,
+  },
+  name: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
+  value: { color: color.contentPrimary },
+  hidden: {
+    position: "absolute",
+    width: local.hidden,
+    height: local.hidden,
+    padding: 0,
+    margin: `calc(${local.hidden} * -1)`,
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 const CELL = 24
 const STAGGER = 25
@@ -58,7 +129,7 @@ const subscribeMotion = (notify: () => void) => {
 }
 
 /** A bar chart drawn in square cells. Bars build up cell by cell on view; point at one, or arrow to it, to read it. */
-export function PixelBars({ data, rows = 12, max, gap = 3, formatValue, label, highlight = "max", className, style, onKeyDown, onBlur, ...props }: PixelBarsProps) {
+export function PixelBars({ data, rows = 12, max, gap = 3, formatValue, label, highlight = "max", className, xstyle, onKeyDown, onBlur, ...props }: PixelBarsProps) {
   const items = Array.isArray(data) ? data : []
   const labels = items.map(item => String(item?.label ?? ""))
   const values = items.map(item => {
@@ -174,6 +245,7 @@ export function PixelBars({ data, rows = 12, max, gap = 3, formatValue, label, h
   }
 
   const reading = active ?? highlighted
+  const dimmed = active !== null && styles.dim
   return (
     <div
       {...props}
@@ -182,34 +254,30 @@ export function PixelBars({ data, rows = 12, max, gap = 3, formatValue, label, h
       role="group"
       aria-roledescription="chart"
       aria-label={label}
-      className={cn("wlkr-pixel-bars", className)}
-      style={{ maxWidth: `max(${width}px, 240px)`, ...style }}
+      {...withClass(stylex.props(stylex.defaultMarker(), styles.root, styles.rootWidth(`max(${width}px, ${local.minWidth})`), xstyle), className)}
       onKeyDown={handleKeyDown}
       onBlur={event => { onBlur?.(event); setSelection(null) }}
     >
-      <style>{styles}</style>
       <svg
-        className="wlkr-pixel-bars-plot"
+        {...stylex.props(styles.plot, styles.plotSize(`${width}px`, `${width} / ${height}`))}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
         shapeRendering="crispEdges"
         aria-hidden="true"
         focusable="false"
-        data-active={active === null ? undefined : ""}
         onPointerDown={pick}
         onPointerMove={pick}
         onPointerLeave={event => { if (event.pointerType !== "touch") setSelection(null) }}
       >
-        <path className="wlkr-pixel-bars-off" d={off} />
-        <path ref={ink} className="wlkr-pixel-bars-ink" />
-        <path ref={brand} className="wlkr-pixel-bars-brand" />
-        <path ref={hot} className="wlkr-pixel-bars-hot" />
+        <path {...stylex.props(styles.off)} d={off} />
+        <path ref={ink} {...stylex.props(styles.ink, styles.fades, dimmed)} />
+        <path ref={brand} {...stylex.props(styles.brand, styles.fades, dimmed)} />
+        <path ref={hot} {...stylex.props(styles.ink)} />
       </svg>
-      <div className="wlkr-pixel-bars-readout" aria-hidden="true">
-        {reading !== null && <><span>{labels[reading]}</span><span>—</span><span className="wlkr-pixel-bars-value">{format(values[reading])}</span></>}
+      <div {...stylex.props(styles.readout)} aria-hidden="true">
+        {reading !== null && <><span {...stylex.props(styles.name)}>{labels[reading]}</span><span>—</span><span {...stylex.props(styles.value)}>{format(values[reading])}</span></>}
       </div>
-      <span className="wlkr-pixel-bars-sr" aria-live="polite">{selection?.keyboard && active !== null ? `${labels[active]}, ${format(values[active])}` : ""}</span>
-      <table className="wlkr-pixel-bars-sr">
+      <span {...stylex.props(styles.hidden)} aria-live="polite">{selection?.keyboard && active !== null ? `${labels[active]}, ${format(values[active])}` : ""}</span>
+      <table {...stylex.props(styles.hidden)}>
         <caption>{label}</caption>
         <thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead>
         <tbody>{values.map((value, index) => <tr key={index}><th scope="row">{labels[index]}</th><td>{format(value)}</td></tr>)}</tbody>

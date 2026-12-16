@@ -12,7 +12,7 @@ export const meta: ComponentMeta = {
   usage: `import { PageColumns, PageHeader, PageLayout } from "@/components/wlkr/page-layout"
 
 <PageLayout>
-  <PageHeader title="Overview" actions={<Button variant="outline">Export</Button>} />
+  <PageHeader title="Overview" actions={<Button variant="secondary">Export</Button>} />
   <PageColumns>
     <Card>…</Card>
     <Card>…</Card>
@@ -23,22 +23,26 @@ export const meta: ComponentMeta = {
   ],
   api: [
     { title: "PageLayout", props: [
-      { name: "children", type: "ReactNode", description: "The page's blocks, stacked with the layout gutter. A Stats grid inside shows two or four tiles across by the page's width." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native props pass through; `className` is merged." },
+      { name: "children", type: "ReactNode", description: "The page's blocks, stacked with the layout gutter." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the page sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style`. `className` is added after the layout's own classes, which win any conflict." },
     ] },
     { title: "PageHeader", props: [
       { name: "title", type: "ReactNode", description: "Required. Renders the page's h1." },
       { name: "actions", type: "ReactNode", description: "Controls that act on the whole page, at the end of the row." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the heading row sits. Nothing that changes its look." },
     ] },
     { title: "PageColumns", props: [
       { name: "children", type: "ReactNode", description: "Two blocks. The first takes two thirds from 640px of page width, and they stack below that." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the columns sit. Nothing that changes their look." },
     ] },
   ],
   notes: [
-    "Inside an AppShell with `flush` the layout pads itself with the layout gutter; otherwise the surrounding frame or page does the padding.",
+    "Inside an AppShell with `flush` the layout pads itself with the layout gutter; otherwise the surrounding frame or page does the padding. In a frame 640px wide or narrower the padding and gaps tighten to the small gutter.",
     "Widths are measured from the layout itself, so it reflows the same in a preview as on a page.",
   ],
   related: ["app-shell", "card", "stat"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

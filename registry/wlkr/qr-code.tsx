@@ -1,7 +1,9 @@
 import type * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media, space } from "./tokens.stylex"
 
-export type QrCodeProps = Omit<React.ComponentProps<"svg">, "children" | "viewBox" | "role"> & {
+export type QrCodeProps = Omit<React.ComponentProps<"svg">, "children" | "viewBox" | "role" | "style"> & {
   /** The text or link to encode. Up to 213 bytes of UTF-8. */
   value: string
   /** Width and height in pixels. */
@@ -10,17 +12,25 @@ export type QrCodeProps = Omit<React.ComponentProps<"svg">, "children" | "viewBo
   quiet?: number
   /** Read in place of the pattern. Defaults to "QR code for" and the value. */
   label?: string
+  /** Where the code sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-qr-code {
-  --wlkr-qr-code-size: calc(var(--wlkr-space-20) * 2);
-  display: block; flex: none; inline-size: var(--wlkr-qr-code-size); max-inline-size: 100%; block-size: auto;
-  color: var(--wlkr-content-primary); shape-rendering: crispEdges;
-}
-.wlkr-qr-code-ink { fill: currentColor; }
-@media (forced-colors: active) { .wlkr-qr-code-ink { fill: CanvasText; } }
-`
+const styles = stylex.create({
+  /** 160px by default, never wider than its container, and square because the viewBox is. */
+  root: {
+    display: "block",
+    flex: "none",
+    inlineSize: `calc(${space[20]} * 2)`,
+    maxInlineSize: "100%",
+    blockSize: "auto",
+    color: color.contentPrimary,
+    shapeRendering: "crispEdges",
+  },
+  size: (size: string) => ({ inlineSize: size }),
+  /** Drawn in the text colour, and in the system text colour when forced colours are on. */
+  ink: { fill: { default: "currentColor", [media.forcedColors]: "CanvasText" } },
+})
 
 /* ---- Encoding: byte mode, error correction level M, versions 1 to 10. ---- */
 
@@ -235,7 +245,7 @@ export function qrModules(value: string): boolean[][] | null {
 }
 
 /** A QR code drawn in the page's ink. Runs of dark modules are joined, so the code is one crisp shape at any size. */
-export function QrCode({ value, size, quiet = 0, label, className, style, ...props }: QrCodeProps) {
+export function QrCode({ value, size, quiet = 0, label, className, xstyle, ...props }: QrCodeProps) {
   const grid = qrModules(value)
   const count = grid ? grid.length : 21
   let path = ""
@@ -248,17 +258,17 @@ export function QrCode({ value, size, quiet = 0, label, className, style, ...pro
       x = end
     }
   })
-  return <>
-    <style href="wlkr-qr-code" precedence="default">{styles}</style>
+  const sx = stylex.props(styles.root, size ? styles.size(`${size}px`) : null, xstyle)
+  return (
     <svg
       {...props}
       role="img"
       aria-label={label ?? (grid ? `QR code for ${value}` : "QR code unavailable: the value is too long")}
       viewBox={`0 0 ${count + quiet * 2} ${count + quiet * 2}`}
-      className={cn("wlkr-qr-code", className)}
-      style={size ? { ...style, ["--wlkr-qr-code-size" as string]: `${size}px` } : style}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
     >
-      <path className="wlkr-qr-code-ink" d={path} />
+      <path {...stylex.props(styles.ink)} d={path} />
     </svg>
-  </>
+  )
 }

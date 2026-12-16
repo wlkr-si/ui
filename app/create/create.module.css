@@ -19,7 +19,6 @@
   position: absolute; top: var(--wlkr-space-3); left: var(--wlkr-space-3); right: var(--wlkr-space-3); z-index: var(--wlkr-z-raised);
   max-width: 440px; margin-inline: auto;
 }
-.refusal :global(.wlkr-alert) { background: var(--wlkr-surface-overlay); }
 .swatchInline { display: inline-block; width: var(--wlkr-space-2_5); height: var(--wlkr-space-2_5); border-radius: var(--wlkr-radius-full); }
 
 /* The accent's hex field reads like a picker field: a small label over the value, the colour well where the icon goes. */
@@ -28,8 +27,7 @@
 .hexRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--wlkr-space-0_5); }
 .hexHash { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-medium); }
 .hexInput { width: 100%; height: auto; font-weight: var(--wlkr-weight-medium); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.hexInput input { font-size: var(--wlkr-text-md); }
-.hex:has([aria-invalid=true]) .hexHash, .hex:has([aria-invalid=true]) .hexInput { color: var(--wlkr-warning); }
+.hex:has([aria-invalid=true]) .hexHash { color: var(--wlkr-warning); }
 .hexWell {
   -webkit-appearance: none; appearance: none; box-sizing: border-box;
   width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); margin: 0 0 0 var(--wlkr-space-2); padding: 0;

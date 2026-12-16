@@ -10,7 +10,7 @@ export default function AppShellCollapsible() {
   return <AppShell
     collapsible
     mainAs="div"
-    style={{ height: 420 }}
+    height={420}
     header={<AppHeader home={{ label: "Northline", href: "#", icon: <LayoutGrid /> }} />}
     sidebar={<Sidebar title="Workspace" current="overview" groups={[{ id: "pages", items: [
       { id: "overview", label: "Overview", icon: <House />, href: "#" },

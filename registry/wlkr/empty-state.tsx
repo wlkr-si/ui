@@ -1,8 +1,10 @@
 import type * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, radius, shadow, space, text, weight } from "./tokens.stylex"
 
 export type EmptyStateSize = "sm" | "default"
-export type EmptyStateProps = Omit<React.ComponentProps<"div">, "title"> & {
+export type EmptyStateProps = Omit<React.ComponentProps<"div">, "title" | "style"> & {
   title: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode
@@ -10,120 +12,132 @@ export type EmptyStateProps = Omit<React.ComponentProps<"div">, "title"> & {
   size?: EmptyStateSize
   bordered?: boolean
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p"
+  /** Where the empty state sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-empty-state {
-  --wlkr-empty-state-measure: 44ch;
-  --wlkr-empty-state-dot: 1px;
-  --wlkr-empty-state-fade: 30%;
-  --wlkr-empty-state-tile: var(--wlkr-space-12);
-  --wlkr-empty-state-icon: var(--wlkr-space-5);
-  --wlkr-empty-state-ring: var(--wlkr-space-8);
-  --wlkr-empty-state-cell: var(--wlkr-space-3);
-  --wlkr-empty-state-pad: var(--wlkr-space-12);
-  --wlkr-empty-state-gap: var(--wlkr-space-5);
-  --wlkr-empty-state-title: var(--wlkr-text-md);
-  --wlkr-empty-state-text: var(--wlkr-text-sm);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--wlkr-empty-state-gap);
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: var(--wlkr-empty-state-pad) var(--wlkr-space-6);
-  color: var(--wlkr-content-primary);
-  font-family: inherit;
-  text-align: center;
+/** Values only Empty State has. Everything else comes from the tokens. */
+const local = {
+  /** The longest line of text before it wraps. */
+  measure: "44ch",
+  /** Each dot of the grid behind the tile. */
+  dot: "1px",
+  /** How far from the centre the grid starts to fade. */
+  fade: "30%",
+  titleLeading: 1.3,
+  titleTracking: "-.01em",
+  textLeading: 1.5,
 }
-.wlkr-empty-state[data-size=sm] {
-  --wlkr-empty-state-tile: var(--wlkr-space-10);
-  --wlkr-empty-state-icon: var(--wlkr-space-4);
-  --wlkr-empty-state-ring: var(--wlkr-space-6);
-  --wlkr-empty-state-pad: var(--wlkr-space-8);
-  --wlkr-empty-state-gap: var(--wlkr-space-4);
-  --wlkr-empty-state-title: var(--wlkr-text-sm);
-  --wlkr-empty-state-text: var(--wlkr-text-xs);
-}
-.wlkr-empty-state[data-bordered] {
-  border: var(--wlkr-control-border) dashed var(--wlkr-border-default);
-  border-radius: var(--wlkr-radius-xl);
-}
-.wlkr-empty-state-mark {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-/* A dotted grid behind the tile, faded out towards its edge so it reads as a ring. */
-.wlkr-empty-state-mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: calc(var(--wlkr-empty-state-ring) * -1);
-  background-image: radial-gradient(circle, var(--wlkr-border-strong) var(--wlkr-empty-state-dot), transparent var(--wlkr-empty-state-dot));
-  background-size: var(--wlkr-empty-state-cell) var(--wlkr-empty-state-cell);
-  background-position: center;
-  mask-image: radial-gradient(closest-side, var(--wlkr-content-primary) var(--wlkr-empty-state-fade), transparent);
-  pointer-events: none;
-}
-.wlkr-empty-state-tile {
-  display: grid;
-  place-items: center;
-  inline-size: var(--wlkr-empty-state-tile);
-  block-size: var(--wlkr-empty-state-tile);
-  background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  border-radius: var(--wlkr-radius-lg);
-  box-shadow: var(--wlkr-shadow-raised);
-  color: var(--wlkr-content-secondary);
-}
-.wlkr-empty-state-tile svg { inline-size: var(--wlkr-empty-state-icon); block-size: var(--wlkr-empty-state-icon); }
-.wlkr-empty-state-text {
-  display: grid;
-  gap: var(--wlkr-space-1);
-  max-inline-size: var(--wlkr-empty-state-measure);
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-.wlkr-empty-state-title {
-  margin: 0;
-  color: var(--wlkr-content-primary);
-  font-size: var(--wlkr-empty-state-title);
-  font-weight: var(--wlkr-weight-medium);
-  line-height: 1.3;
-  letter-spacing: -.01em;
-  text-wrap: balance;
-}
-.wlkr-empty-state-description {
-  margin: 0;
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-empty-state-text);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.wlkr-empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--wlkr-space-2); }
-.wlkr-empty-state-extra { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-empty-state-text); line-height: 1.5; }
-`
 
-export function EmptyState({ title, description, icon, actions, size = "default", bordered, titleAs: Title = "h3", className, children, ...props }: EmptyStateProps) {
-  return <>
-    <style href="wlkr-empty-state" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-empty-state", className)} data-size={size} data-bordered={bordered || undefined}>
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    inlineSize: "100%",
+    minInlineSize: 0,
+    paddingInline: space[6],
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    textAlign: "center",
+  },
+  rootMd: { gap: space[5], paddingBlock: space[12] },
+  rootSm: { gap: space[4], paddingBlock: space[8] },
+  bordered: {
+    borderWidth: control.border,
+    borderStyle: "dashed",
+    borderColor: color.borderDefault,
+    borderRadius: radius.xl,
+  },
+
+  mark: {
+    position: "relative",
+    isolation: "isolate",
+    display: "grid",
+    placeItems: "center",
+    flex: "none",
+    // A dotted grid behind the tile, faded out towards its edge so it reads as a ring.
+    "::before": {
+      content: "''",
+      position: "absolute",
+      zIndex: -1,
+      backgroundImage: `radial-gradient(circle, ${color.borderStrong} ${local.dot}, transparent ${local.dot})`,
+      backgroundSize: `${space[3]} ${space[3]}`,
+      backgroundPosition: "center",
+      maskImage: `radial-gradient(closest-side, ${color.contentPrimary} ${local.fade}, transparent)`,
+      pointerEvents: "none",
+    },
+  },
+  markMd: { "::before": { inset: `calc(${space[8]} * -1)` } },
+  markSm: { "::before": { inset: `calc(${space[6]} * -1)` } },
+
+  tile: {
+    display: "grid",
+    placeItems: "center",
+    backgroundColor: color.surfaceRaised,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+    borderRadius: radius.lg,
+    boxShadow: shadow.raised,
+    color: color.contentSecondary,
+  },
+  tileMd: { "--wlkr-icon-size": space[5], inlineSize: space[12], blockSize: space[12] },
+  tileSm: { "--wlkr-icon-size": space[4], inlineSize: space[10], blockSize: space[10] },
+
+  text: {
+    display: "grid",
+    gap: space[1],
+    maxInlineSize: local.measure,
+    minInlineSize: 0,
+    overflowWrap: "anywhere",
+  },
+  title: {
+    margin: 0,
+    color: color.contentPrimary,
+    fontWeight: weight.medium,
+    lineHeight: local.titleLeading,
+    letterSpacing: local.titleTracking,
+    textWrap: "balance",
+  },
+  titleMd: { fontSize: text.md },
+  titleSm: { fontSize: text.sm },
+  description: {
+    margin: 0,
+    color: color.contentSecondary,
+    lineHeight: local.textLeading,
+    textWrap: "pretty",
+  },
+  copyMd: { fontSize: text.sm },
+  copySm: { fontSize: text.xs },
+  actions: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: space[2] },
+  extra: { color: color.contentTertiary, lineHeight: local.textLeading },
+})
+
+const sizes = {
+  default: { root: styles.rootMd, mark: styles.markMd, tile: styles.tileMd, title: styles.titleMd, copy: styles.copyMd },
+  sm: { root: styles.rootSm, mark: styles.markSm, tile: styles.tileSm, title: styles.titleSm, copy: styles.copySm },
+} as const
+
+/** A centred empty state: an icon tile on a dotted grid, a title, a description and the actions that fill it. */
+export function EmptyState({ title, description, icon, actions, size = "default", bordered, titleAs: Title = "h3", className, xstyle, children, ...props }: EmptyStateProps) {
+  const step = sizes[size] ?? sizes.default
+  const sx = stylex.props(styles.root, step.root, bordered && styles.bordered, xstyle)
+  return (
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       {icon != null && (
-        <div className="wlkr-empty-state-mark" aria-hidden="true">
-          <span className="wlkr-empty-state-tile">{icon}</span>
+        <div {...stylex.props(styles.mark, step.mark)} aria-hidden="true">
+          <span {...stylex.props(styles.tile, step.tile)} data-wlkr-icons="">{icon}</span>
         </div>
       )}
-      <div className="wlkr-empty-state-text">
-        <Title className="wlkr-empty-state-title">{title}</Title>
-        {description != null && <p className="wlkr-empty-state-description">{description}</p>}
+      <div {...stylex.props(styles.text)}>
+        <Title {...stylex.props(styles.title, step.title)}>{title}</Title>
+        {description != null && <p {...stylex.props(styles.description, step.copy)}>{description}</p>}
       </div>
-      {actions != null && <div className="wlkr-empty-state-actions">{actions}</div>}
-      {children != null && <div className="wlkr-empty-state-extra">{children}</div>}
+      {actions != null && <div {...stylex.props(styles.actions)}>{actions}</div>}
+      {children != null && <div {...stylex.props(styles.extra, step.copy)}>{children}</div>}
     </div>
-  </>
+  )
 }

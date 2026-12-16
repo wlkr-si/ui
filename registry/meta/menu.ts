@@ -29,11 +29,12 @@ export const meta: ComponentMeta = {
   api: [{
     props: [
       { name: "items", type: "readonly MenuItem[]", description: "Actions with a unique id, label and optional icon, disabled flag or onSelect callback, or separators with an id and type: \"separator\"." },
-      { name: "trigger", type: "ReactElement", default: "Outline Actions button", description: "A single button that accepts props and forwards its ref." },
+      { name: "trigger", type: "ReactElement", default: "Outline Actions button", description: "A single button that accepts props, forwards its ref and draws its own focus ring, such as Button or IconButton." },
       { name: "size", type: "\"xs\" | \"sm\" | \"default\" | \"lg\"", default: "\"default\"", description: "Height of the default trigger and menu rows on the shared 24, 28, 32 and 36px control scale." },
       { name: "align", type: "\"start\" | \"end\"", default: "\"end\"", description: "Aligns the popup to the inline start or end of the trigger." },
       { name: "label", type: "string", description: "Accessible name for the menu. Defaults to the name of the trigger." },
-      { name: "Native props and ref", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through. className styles the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the menu sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "Native props and ref", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through to the wrapper, except `style`. `className` is added after the wrapper's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -43,7 +44,7 @@ export const meta: ComponentMeta = {
     "The popup follows the same overlay pattern as Combobox and respects reduced motion.",
   ],
   related: ["button", "icon-button", "combobox"],
-  dependencies: ["radix-ui", "lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/button.json"],
+  dependencies: ["radix-ui", "lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/button.json"],
   system: true,
 }

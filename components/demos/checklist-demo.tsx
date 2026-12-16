@@ -1,8 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/wlkr/card"
 import { Checklist } from "@/registry/wlkr/checklist"
+
+const styles = stylex.create({ demo: { maxWidth: 320 } })
 
 const tasks = [
   { id: "profile", label: "Create your profile", done: true },
@@ -15,7 +18,7 @@ const tasks = [
 export function ChecklistDemo() {
   const [items, setItems] = useState(tasks)
 
-  return <Card className="w-full" style={{ maxInlineSize: 320 }}>
+  return <Card className="w-full" xstyle={styles.demo}>
     <CardHeader><CardTitle>Get started</CardTitle></CardHeader>
     <CardContent>
       <Checklist progressLabel="Setup tasks" items={items.map(item => ({

@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media, weight } from "./tokens.stylex"
 
 const DEFAULT_CHARACTERS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:-/"
 
-export type SplitFlapProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & {
+export type SplitFlapProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "style"> & {
   /** Text to show. Uppercased; characters outside the set render as a space. */
   value: string
   /** Fixed number of cells. Pads with spaces or truncates. Defaults to the value's length. */
@@ -21,25 +23,103 @@ export type SplitFlapProps = Omit<React.ComponentPropsWithoutRef<"span">, "child
   accent?: boolean
   /** Announce the new value to assistive technology. */
   announce?: boolean
+  /** Where the row sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Board = { chars: string[]; flips: number[]; accent: number }
 
-const styles = `
-.wlkr-split-flap{position:relative;display:inline-flex;gap:var(--wlkr-split-flap-gap);max-width:100%;--wlkr-split-flap-cell:clamp(1.25rem,6.5vw,2rem);--wlkr-split-flap-gap:2px;font-family:var(--font-mono,ui-monospace,monospace);vertical-align:middle}
-.wlkr-split-flap[data-size=sm]{--wlkr-split-flap-cell:clamp(.9rem,4.5vw,1.375rem);--wlkr-split-flap-gap:1px}
-.wlkr-split-flap[data-size=lg]{--wlkr-split-flap-cell:clamp(1.5rem,8vw,2.75rem);--wlkr-split-flap-gap:3px}
-.wlkr-split-flap-cell{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:var(--wlkr-split-flap-cell);height:calc(var(--wlkr-split-flap-cell) * 1.3);border-radius:0;background:var(--foreground,currentColor);color:var(--background,#fff);font-size:calc(var(--wlkr-split-flap-cell) * .72);font-weight:500;line-height:1;overflow:hidden}
-.wlkr-split-flap-cell::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:var(--background,#fff)}
-.wlkr-split-flap-cell[data-accent]{background:var(--brand,#33f282);color:#000}
-.wlkr-split-flap-glyph{display:block;transform-origin:50% 50%}
-.wlkr-split-flap-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-split-flap-a{0%{transform:scaleY(1)}50%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
-@keyframes wlkr-split-flap-b{0%{transform:scaleY(1)}50%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
-.wlkr-split-flap-glyph[data-flip=a]{animation:wlkr-split-flap-a var(--wlkr-split-flap-speed) steps(2,end)}
-.wlkr-split-flap-glyph[data-flip=b]{animation:wlkr-split-flap-b var(--wlkr-split-flap-speed) steps(2,end)}
-@media(prefers-reduced-motion:reduce){.wlkr-split-flap-glyph[data-flip]{animation:none}}
-`
+/** Values only SplitFlap has. Everything else comes from the tokens. */
+const local = {
+  /** Cells shrink with the viewport so ten fit at 320px. */
+  cellSm: "clamp(.9rem, 4.5vw, 1.375rem)",
+  cellMd: "clamp(1.25rem, 6.5vw, 2rem)",
+  cellLg: "clamp(1.5rem, 8vw, 2.75rem)",
+  gapSm: "1px",
+  gapMd: "2px",
+  gapLg: "3px",
+  cell: "var(--wlkr-split-flap-cell)",
+  font: "var(--font-mono, ui-monospace, monospace)",
+  /** The hinge line across the middle of each flap. */
+  hinge: "1px",
+  hingeOffset: "-.5px",
+  /** Dark ink on the green accent, in both themes. */
+  accentInk: "#000",
+  /** A flap folds to a fifth of its height halfway through a step. */
+  fold: "scaleY(.2)",
+}
+
+/** Two identical folds under different names, so swapping between them restarts the animation on every step. */
+const flipA = stylex.keyframes({ "0%": { transform: "scaleY(1)" }, "50%": { transform: local.fold }, "100%": { transform: "scaleY(1)" } })
+const flipB = stylex.keyframes({ from: { transform: "scaleY(1)" }, "50%": { transform: local.fold }, to: { transform: "scaleY(1)" } })
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    maxWidth: "100%",
+    fontFamily: `${local.font}`,
+    verticalAlign: "middle",
+  },
+  sm: { "--wlkr-split-flap-cell": local.cellSm, gap: local.gapSm },
+  md: { "--wlkr-split-flap-cell": local.cellMd, gap: local.gapMd },
+  lg: { "--wlkr-split-flap-cell": local.cellLg, gap: local.gapLg },
+  cell: {
+    position: "relative",
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    boxSizing: "border-box",
+    width: local.cell,
+    height: `calc(${local.cell} * 1.3)`,
+    borderRadius: 0,
+    backgroundColor: color.contentPrimary,
+    color: color.surfacePage,
+    fontSize: `calc(${local.cell} * .72)`,
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    overflow: "hidden",
+    "::after": {
+      content: '""',
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: "50%",
+      height: local.hinge,
+      marginTop: local.hingeOffset,
+      backgroundColor: color.surfacePage,
+    },
+  },
+  accent: { backgroundColor: color.brand, color: local.accentInk },
+  glyph: { display: "block", transformOrigin: "50% 50%" },
+  flip: (speed: string) => ({
+    animationDuration: speed,
+    animationTimingFunction: "steps(2, end)",
+  }),
+  flipA: { animationName: { default: flipA, [media.reducedMotion]: "none" } },
+  flipB: { animationName: { default: flipB, [media.reducedMotion]: "none" } },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+const sizeStyle = { sm: styles.sm, md: styles.md, lg: styles.lg } as const
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 function normalize(value: string, cells: number, characters: string): string[] {
   const upper = value.toUpperCase()
@@ -62,7 +142,7 @@ export function SplitFlap({
   accent = false,
   announce = false,
   className,
-  style,
+  xstyle,
   ...props
 }: SplitFlapProps) {
   const set = characters.length > 0 ? characters : DEFAULT_CHARACTERS
@@ -126,26 +206,21 @@ export function SplitFlap({
   }, [targetKey, set, speed, stagger, accent])
 
   const target = targetKey.split("")
+  const step = `${Math.max(16, speed)}ms`
   return (
-    <span
-      {...props}
-      className={cn("wlkr-split-flap", className)}
-      data-size={size === "sm" || size === "lg" ? size : "md"}
-      style={{ ...style, ["--wlkr-split-flap-speed" as string]: `${Math.max(16, speed)}ms` }}
-    >
-      <style>{styles}</style>
+    <span {...props} {...withClass(stylex.props(styles.root, sizeStyle[size === "sm" || size === "lg" ? size : "md"], xstyle), className)}>
       {target.map((goal, i) => {
         const ch = board.chars[i] ?? goal
         const flips = board.flips[i] ?? 0
         return (
-          <span key={i} className="wlkr-split-flap-cell" aria-hidden="true" data-accent={board.accent === i ? "" : undefined}>
-            <span className="wlkr-split-flap-glyph" data-flip={flips === 0 ? undefined : flips % 2 ? "a" : "b"}>
+          <span key={i} {...stylex.props(styles.cell, board.accent === i && styles.accent)} aria-hidden="true">
+            <span {...stylex.props(styles.glyph, flips > 0 && styles.flip(step), flips > 0 && (flips % 2 ? styles.flipA : styles.flipB))}>
               {ch === " " ? " " : ch}
             </span>
           </span>
         )
       })}
-      <span className="wlkr-split-flap-sr" aria-live={announce ? "polite" : undefined}>{value}</span>
+      <span {...stylex.props(styles.sr)} aria-live={announce ? "polite" : undefined}>{value}</span>
     </span>
   )
 }

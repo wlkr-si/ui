@@ -35,7 +35,8 @@ const [status, setStatus] = useState<"idle" | "error" | "success">("idle")
       { name: "disabled", type: "boolean", default: "false", description: "Disables the input." },
       { name: "autoFocus", type: "boolean", description: "Focuses the input on mount." },
       { name: "name", type: "string", description: "Form field name for the real input." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added after the root's own classes, which win any conflict. Native div props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -46,4 +47,6 @@ const [status, setStatus] = useState<"idle" | "error" | "success">("idle")
     "Under reduced motion the caret stays solid and there is no drop, shake or wave; colours still change.",
   ],
   related: ["scrub-input", "hold-action"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

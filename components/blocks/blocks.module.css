@@ -117,8 +117,6 @@
 }
 .tree { min-height: 0; overflow: auto; font-size: var(--wlkr-text-md); }
 /* File tree is not on the system yet: give its rows the WLKR selected and hover washes here. */
-.tree :global(.wlkr-file-tree-row) { border-radius: var(--wlkr-radius-md); }
-.tree :global(.wlkr-file-tree-item[aria-selected=true] > .wlkr-file-tree-row) { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
 .source { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; padding: var(--wlkr-space-2); }
 .caption { justify-content: space-between; padding-inline-end: 0; }
 .caption > span { min-width: 0; overflow: hidden; color: var(--wlkr-content-primary); font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-xs); text-overflow: ellipsis; white-space: nowrap; }
@@ -140,7 +138,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   .description:hover { text-decoration: underline; }
-  .tree :global(.wlkr-file-tree-item[aria-selected=false] > .wlkr-file-tree-row:hover) { background: var(--wlkr-fill-hover); }
 }
 @media (prefers-reduced-motion: reduce) {
   .frame iframe { transition: none; }

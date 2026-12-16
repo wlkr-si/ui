@@ -33,7 +33,8 @@ const [point, setPoint] = React.useState<{ index: number; value: number } | null
       { name: "label", type: "string", description: "Name read before the min, max and latest summary." },
       { name: "onScrub", type: "(point: SparklinePoint | null) => void", description: "Reports the nearest point while scrubbing, and null when scrubbing ends." },
       { name: "animate", type: "boolean", default: "true", description: "Draws the line in on mount." },
-      { name: "className", type: "string", description: "Merged onto the root span. Native span props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the sparkline sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through to the root, except `style`. `className` is added after the sparkline's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -43,7 +44,8 @@ const [point, setPoint] = React.useState<{ index: number; value: number } | null
     "The line uses the first chart colour. The ring around the latest point matches a raised surface.",
     "Empty data draws nothing and a single point draws a flat line, with no NaN in the path.",
   ],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
   related: ["pixel-bars", "heat-grid", "rolling-number"],
 }

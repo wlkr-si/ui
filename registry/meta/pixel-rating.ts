@@ -28,7 +28,8 @@ const [value, setValue] = React.useState(3)
       { name: "disabled", type: "boolean", default: "false", description: "Dims the control and removes it from the tab order." },
       { name: "size", type: `"sm" | "md" | "lg"`, default: `"md"`, description: "Blocks of 12px, 16px or 22px." },
       { name: "aria-label", type: "string", description: "Names the group for assistive technology. Each block reads as \"3 of 5\"." },
-      { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the rating sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Native div props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -39,4 +40,6 @@ const [value, setValue] = React.useState(3)
     "Wraps onto more rows when there is not enough width, so large max values stay inside 320px.",
   ],
   related: ["pixel-slider", "pixel-progress", "liquid-switch"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 type Variant = "orbit" | "snake" | "scan" | "dither" | "pulse" | "bar"
 
-export type PixelSpinnerProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & {
+export type PixelSpinnerProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "style"> & {
   variant?: Variant
   /** Any CSS length. Defaults to 1em so it sits inline with text. */
   size?: string
@@ -15,6 +17,8 @@ export type PixelSpinnerProps = Omit<React.ComponentPropsWithoutRef<"span">, "ch
   accent?: boolean
   /** Visually hidden text read by assistive technology. */
   label?: string
+  /** Where the spinner sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** Row-major phase for each of the nine cells; -1 stays dim. `steps` is the cycle length in phases. */
@@ -28,65 +32,170 @@ const GRIDS: Record<Exclude<Variant, "bar">, { steps: number; phases: number[] }
 
 const VARIANTS: Variant[] = ["orbit", "snake", "scan", "dither", "pulse", "bar"]
 
-const styles = `
-.wlkr-pixel-spinner{--wlkr-pixel-spinner-ink:var(--foreground,currentColor);--wlkr-pixel-spinner-lead:var(--wlkr-pixel-spinner-ink);--wlkr-pixel-spinner-off:.14;position:relative;display:inline-block;flex:none;width:var(--wlkr-pixel-spinner-size);height:var(--wlkr-pixel-spinner-size);vertical-align:-.125em;color:inherit;line-height:0}
-.wlkr-pixel-spinner[data-accent=true]{--wlkr-pixel-spinner-lead:var(--brand,#33f282)}
-.wlkr-pixel-spinner-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--wlkr-pixel-spinner-size) * .12);width:100%;height:100%}
-.wlkr-pixel-spinner[data-variant=bar]{height:calc(var(--wlkr-pixel-spinner-size) * .2);vertical-align:.2em}
-.wlkr-pixel-spinner-track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--wlkr-pixel-spinner-size) * .05);width:100%;height:100%}
-.wlkr-pixel-spinner-cell,.wlkr-pixel-spinner-head{display:block;border-radius:0;background:var(--wlkr-pixel-spinner-ink);opacity:var(--wlkr-pixel-spinner-off)}
-.wlkr-pixel-spinner-head{position:absolute;top:0;left:0;width:calc((100% - var(--wlkr-pixel-spinner-size) * .2) / 5);height:100%;opacity:1;background:var(--wlkr-pixel-spinner-lead);transform:translateX(calc(2 * (100% + var(--wlkr-pixel-spinner-size) * .05)))}
-.wlkr-pixel-spinner-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-pixel-spinner-orbit{0%{opacity:1;background:var(--wlkr-pixel-spinner-lead)}12.5%{opacity:.6;background:var(--wlkr-pixel-spinner-ink)}25%{opacity:.32;background:var(--wlkr-pixel-spinner-ink)}37.5%,100%{opacity:var(--wlkr-pixel-spinner-off);background:var(--wlkr-pixel-spinner-ink)}}
-@keyframes wlkr-pixel-spinner-snake{0%{opacity:1;background:var(--wlkr-pixel-spinner-lead)}12.5%{opacity:1;background:var(--wlkr-pixel-spinner-ink)}37.5%,100%{opacity:var(--wlkr-pixel-spinner-off);background:var(--wlkr-pixel-spinner-ink)}}
-@keyframes wlkr-pixel-spinner-scan{0%{opacity:1;background:var(--wlkr-pixel-spinner-lead)}33.333%{opacity:.45;background:var(--wlkr-pixel-spinner-ink)}66.667%,100%{opacity:var(--wlkr-pixel-spinner-off);background:var(--wlkr-pixel-spinner-ink)}}
-@keyframes wlkr-pixel-spinner-dither{0%{opacity:1;background:var(--wlkr-pixel-spinner-lead)}11.111%{opacity:1;background:var(--wlkr-pixel-spinner-ink)}50%,100%{opacity:var(--wlkr-pixel-spinner-off);background:var(--wlkr-pixel-spinner-ink)}}
-@keyframes wlkr-pixel-spinner-pulse{0%{opacity:1;background:var(--wlkr-pixel-spinner-lead)}25%{opacity:.45;background:var(--wlkr-pixel-spinner-ink)}50%,100%{opacity:var(--wlkr-pixel-spinner-off);background:var(--wlkr-pixel-spinner-ink)}}
-@keyframes wlkr-pixel-spinner-bar{from{transform:translateX(0)}to{transform:translateX(calc(4 * (100% + var(--wlkr-pixel-spinner-size) * .05)))}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-pixel-spinner-cell[data-phase]{animation:var(--wlkr-pixel-spinner-name) var(--wlkr-pixel-spinner-t) steps(1,end) infinite both}
-.wlkr-pixel-spinner-head{animation:wlkr-pixel-spinner-bar calc(var(--wlkr-pixel-spinner-t) / 2) steps(4,jump-none) infinite alternate}
+/** Values only PixelSpinner has. It is not a system component: its colours still read the shadcn theme names
+ *  with fallbacks, and valid-styles reads a colour only from a string or template literal. */
+const local = {
+  ink: "var(--foreground, currentColor)",
+  brand: "var(--brand, #33f282)",
+  /** The lead pixel: ink, or brand green with `accent`. Set on the root so the keyframes can read it. */
+  lead: "var(--wlkr-pixel-spinner-lead)",
+  size: "var(--wlkr-pixel-spinner-size)",
+  cycle: "var(--wlkr-pixel-spinner-t)",
+  /** An unlit pixel. */
+  off: 0.14,
+  /** Sits the square on the text's baseline; the bar sits a little higher, near the x-height. */
+  baseline: "-.125em",
+  barBaseline: ".2em",
 }
-@media(prefers-reduced-motion:reduce){
-.wlkr-pixel-spinner-cell[data-on]{opacity:1}
-.wlkr-pixel-spinner-cell[data-lead]{background:var(--wlkr-pixel-spinner-lead)}
-}
-`
+
+/** Each cell lights at the start of its phase and dims in steps, so the pattern moves pixel by pixel. */
+const orbit = stylex.keyframes({
+  "0%": { opacity: 1, backgroundColor: local.lead },
+  "12.5%": { opacity: 0.6, backgroundColor: local.ink },
+  "25%": { opacity: 0.32, backgroundColor: local.ink },
+  "37.5%": { opacity: local.off, backgroundColor: local.ink },
+  "100%": { opacity: local.off, backgroundColor: local.ink },
+})
+const snake = stylex.keyframes({
+  "0%": { opacity: 1, backgroundColor: local.lead },
+  "12.5%": { opacity: 1, backgroundColor: local.ink },
+  "37.5%": { opacity: local.off, backgroundColor: local.ink },
+  "100%": { opacity: local.off, backgroundColor: local.ink },
+})
+const scan = stylex.keyframes({
+  "0%": { opacity: 1, backgroundColor: local.lead },
+  "33.333%": { opacity: 0.45, backgroundColor: local.ink },
+  "66.667%": { opacity: local.off, backgroundColor: local.ink },
+  "100%": { opacity: local.off, backgroundColor: local.ink },
+})
+const dither = stylex.keyframes({
+  "0%": { opacity: 1, backgroundColor: local.lead },
+  "11.111%": { opacity: 1, backgroundColor: local.ink },
+  "50%": { opacity: local.off, backgroundColor: local.ink },
+  "100%": { opacity: local.off, backgroundColor: local.ink },
+})
+const pulse = stylex.keyframes({
+  "0%": { opacity: 1, backgroundColor: local.lead },
+  "25%": { opacity: 0.45, backgroundColor: local.ink },
+  "50%": { opacity: local.off, backgroundColor: local.ink },
+  "100%": { opacity: local.off, backgroundColor: local.ink },
+})
+/** The bar's head hops along the five cells and back. */
+const bounce = stylex.keyframes({
+  from: { transform: "translateX(0)" },
+  to: { transform: "translateX(calc(4 * (100% + var(--wlkr-pixel-spinner-size) * .05)))" },
+})
+
+const styles = stylex.create({
+  root: {
+    "--wlkr-pixel-spinner-lead": `${local.ink}`,
+    position: "relative",
+    display: "inline-block",
+    flex: "none",
+    width: local.size,
+    height: local.size,
+    verticalAlign: local.baseline,
+    color: "inherit",
+    lineHeight: 0,
+  },
+  accent: { "--wlkr-pixel-spinner-lead": `${local.brand}` },
+  knobs: (size: string, cycle: string) => ({ "--wlkr-pixel-spinner-size": size, "--wlkr-pixel-spinner-t": cycle }),
+  bar: { height: `calc(${local.size} * .2)`, verticalAlign: local.barBaseline },
+  contents: { display: "contents" },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",
+    gridTemplateRows: "repeat(3, 1fr)",
+    gap: `calc(${local.size} * .12)`,
+    width: "100%",
+    height: "100%",
+  },
+  track: {
+    position: "relative",
+    display: "grid",
+    gridTemplateColumns: "repeat(5, 1fr)",
+    gap: `calc(${local.size} * .05)`,
+    width: "100%",
+    height: "100%",
+  },
+  cell: { display: "block", borderRadius: 0, backgroundColor: `${local.ink}`, opacity: local.off },
+  /** A cell with a phase steps through its variant's keyframes, offset by its delay. Reduced motion stops it. */
+  phase: {
+    animationDuration: local.cycle,
+    animationTimingFunction: "steps(1, end)",
+    animationIterationCount: "infinite",
+    animationFillMode: "both",
+  },
+  orbit: { animationName: { default: orbit, [media.reducedMotion]: "none" } },
+  snake: { animationName: { default: snake, [media.reducedMotion]: "none" } },
+  scan: { animationName: { default: scan, [media.reducedMotion]: "none" } },
+  dither: { animationName: { default: dither, [media.reducedMotion]: "none" } },
+  pulse: { animationName: { default: pulse, [media.reducedMotion]: "none" } },
+  delay: (delay: string) => ({ animationDelay: delay }),
+  /** With reduced motion the first half of the cycle stays lit and the lead keeps its colour: a still, half-filled pattern. */
+  still: { opacity: { default: local.off, [media.reducedMotion]: 1 } },
+  stillLead: { backgroundColor: { default: `${local.ink}`, [media.reducedMotion]: `${local.lead}` } },
+  head: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: `calc((100% - ${local.size} * .2) / 5)`,
+    height: "100%",
+    opacity: 1,
+    backgroundColor: `${local.lead}`,
+    transform: `translateX(calc(2 * (100% + ${local.size} * .05)))`,
+    animationName: { default: bounce, [media.reducedMotion]: "none" },
+    animationDuration: `calc(${local.cycle} / 2)`,
+    animationTimingFunction: "steps(4, jump-none)",
+    animationIterationCount: "infinite",
+    animationDirection: "alternate",
+  },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0,0,0,0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
 
 /** Tiny inline loading indicators drawn on square pixels with stepped CSS motion. */
-export function PixelSpinner({ variant = "orbit", size = "1em", speed = 900, accent = false, label = "Loading", className, style, ...props }: PixelSpinnerProps) {
+export function PixelSpinner({ variant = "orbit", size = "1em", speed = 900, accent = false, label = "Loading", className, xstyle, ...props }: PixelSpinnerProps) {
   const safeVariant: Variant = VARIANTS.includes(variant) ? variant : "orbit"
   const cycle = Number.isFinite(speed) && speed > 0 ? speed : 900
-  const rootStyle = {
-    ...style,
-    "--wlkr-pixel-spinner-size": size,
-    "--wlkr-pixel-spinner-t": `${cycle}ms`,
-    "--wlkr-pixel-spinner-name": `wlkr-pixel-spinner-${safeVariant}`,
-  } as React.CSSProperties
 
   let body: React.ReactNode
   if (safeVariant === "bar") {
     body = (
-      <span className="wlkr-pixel-spinner-track">
-        {[0, 1, 2, 3, 4].map(i => <span key={i} className="wlkr-pixel-spinner-cell" />)}
-        <span className="wlkr-pixel-spinner-head" />
+      <span {...stylex.props(styles.track)}>
+        {[0, 1, 2, 3, 4].map(i => <span key={i} {...stylex.props(styles.cell)} />)}
+        <span {...stylex.props(styles.cell, styles.head)} />
       </span>
     )
   } else {
     const { steps, phases } = GRIDS[safeVariant]
     body = (
-      <span className="wlkr-pixel-spinner-grid">
+      <span {...stylex.props(styles.grid)}>
         {phases.map((phase, i) => {
-          if (phase < 0) return <span key={i} className="wlkr-pixel-spinner-cell" />
+          if (phase < 0) return <span key={i} {...stylex.props(styles.cell)} />
           const delay = -(((steps - phase) % steps) / steps) * cycle
           return (
             <span
               key={i}
-              className="wlkr-pixel-spinner-cell"
-              data-phase={phase}
-              data-on={phase < steps / 2 ? "" : undefined}
-              data-lead={phase === 0 ? "" : undefined}
-              style={{ animationDelay: `${Math.round(delay)}ms` }}
+              {...stylex.props(
+                styles.cell,
+                phase < steps / 2 && styles.still,
+                phase === 0 && styles.stillLead,
+                styles.phase,
+                styles[safeVariant],
+                styles.delay(`${Math.round(delay)}ms`),
+              )}
             />
           )
         })}
@@ -94,18 +203,11 @@ export function PixelSpinner({ variant = "orbit", size = "1em", speed = 900, acc
     )
   }
 
+  const sx = stylex.props(styles.root, accent && styles.accent, styles.knobs(size, `${cycle}ms`), safeVariant === "bar" && styles.bar, xstyle)
   return (
-    <span
-      {...props}
-      role="status"
-      className={cn("wlkr-pixel-spinner", className)}
-      data-variant={safeVariant}
-      data-accent={accent ? "true" : undefined}
-      style={rootStyle}
-    >
-      <style>{styles}</style>
-      <span aria-hidden="true" style={{ display: "contents" }}>{body}</span>
-      <span className="wlkr-pixel-spinner-sr">{label}</span>
+    <span {...props} role="status" data-variant={safeVariant} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      <span aria-hidden="true" {...stylex.props(styles.contents)}>{body}</span>
+      <span {...stylex.props(styles.sr)}>{label}</span>
     </span>
   )
 }

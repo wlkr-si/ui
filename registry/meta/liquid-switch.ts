@@ -30,7 +30,8 @@ const [on, setOn] = React.useState(true)
       { name: "disabled", type: "boolean", default: "false", description: "Dims the switch and ignores input." },
       { name: "name", type: "string", description: "Renders a hidden checkbox so the state submits with a native form." },
       { name: "value", type: "string", default: `"on"`, description: "Submitted value while on." },
-      { name: "className", type: "string", description: "Merged onto the button. Other button props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the switch sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the button after the component's own classes, which win any conflict. Other button props are passed through, except style." },
     ],
   }],
   notes: [
@@ -41,4 +42,6 @@ const [on, setOn] = React.useState(true)
     "The hidden checkbox only renders with name; it is disabled along with the switch, so a disabled switch does not submit.",
   ],
   related: ["liquid-tabs", "pixel-slider"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

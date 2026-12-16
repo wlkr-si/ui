@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["number", "stepper", "quantity", "spinbutton", "counter", "numeric", "input"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { NumberInput } from "@/components/wlkr/number-input"
 
 <NumberInput aria-label="Seats" defaultValue={12} min={1} max={250} />`,
@@ -32,7 +32,8 @@ export const meta: ComponentMeta = {
     { name: "decrementLabel", type: "string", default: '"Decrease"', description: "Accessible name of the minus button." },
     { name: "incrementLabel", type: "string", default: '"Increase"', description: "Accessible name of the plus button." },
     { name: "aria-invalid", type: "boolean", description: "Marks the value as invalid and turns the outline to the danger colour." },
-    { name: "className", type: "string", description: "Applied to the outlined control. Every other native input prop, including ref, reaches the input." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the control sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "className", type: "string", description: "Added to the outlined control after its own classes, which win any conflict. Every other native input prop except `style`, including ref, reaches the input." },
   ] }],
   notes: [
     "Arrow Up and Arrow Down step the value. Hold Shift, or use Page Up and Page Down, to move ten steps. Home and End jump to the limits when they are set.",

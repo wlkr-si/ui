@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Check, Eye, EyeOff } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
 
 export type PasswordRule = {
   /** What the password needs, said as a short phrase: "8 characters or more". */
@@ -11,7 +13,7 @@ export type PasswordRule = {
   test: (value: string) => boolean
 }
 
-export type PasswordInputProps = Omit<React.ComponentProps<"input">, "size" | "type" | "children" | "dangerouslySetInnerHTML"> & {
+export type PasswordInputProps = Omit<React.ComponentProps<"input">, "size" | "type" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   size?: "xs" | "sm" | "default" | "lg"
   /** Rules shown under the field, each ticked off as the value meets it. Leave out for a sign-in field. */
   rules?: readonly PasswordRule[]
@@ -19,106 +21,211 @@ export type PasswordInputProps = Omit<React.ComponentProps<"input">, "size" | "t
   rulesLabel?: string
   /** Accessible name of the show button. Its pressed state says whether the password shows. */
   revealLabel?: string
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-password-input {
-  --wlkr-password-input-height: var(--wlkr-control-h-md);
-  --wlkr-password-input-text-size: var(--wlkr-control-text-md);
-  --wlkr-password-input-icon-size: var(--wlkr-control-icon-md);
-  --wlkr-password-input-gap: var(--wlkr-control-gap-md);
-  display: grid; gap: var(--wlkr-space-2); min-width: 0; max-width: 100%;
-  color: var(--wlkr-content-primary); font-family: inherit;
+/** Values only Password input uses. Everything else comes from the tokens. */
+const local = {
+  ruleLeading: 1.5,
 }
-.wlkr-password-input[data-size=xs] {
-  --wlkr-password-input-height: var(--wlkr-control-h-xs); --wlkr-password-input-text-size: var(--wlkr-control-text-xs);
-  --wlkr-password-input-icon-size: var(--wlkr-control-icon-xs); --wlkr-password-input-gap: var(--wlkr-control-gap-xs);
-}
-.wlkr-password-input[data-size=sm] {
-  --wlkr-password-input-height: var(--wlkr-control-h-sm); --wlkr-password-input-text-size: var(--wlkr-control-text-sm);
-  --wlkr-password-input-icon-size: var(--wlkr-control-icon-sm); --wlkr-password-input-gap: var(--wlkr-control-gap-sm);
-}
-.wlkr-password-input[data-size=lg] {
-  --wlkr-password-input-height: var(--wlkr-control-h-lg); --wlkr-password-input-text-size: var(--wlkr-control-text-lg);
-  --wlkr-password-input-icon-size: var(--wlkr-control-icon-lg); --wlkr-password-input-gap: var(--wlkr-control-gap-lg);
-}
-/* The field draws like Input: no box, a wash under the pointer and on focus. */
-.wlkr-password-input-row {
-  box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-password-input-gap);
-  min-width: 0; height: var(--wlkr-password-input-height); border-radius: var(--wlkr-radius-md);
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), box-shadow var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-password-input-control {
-  flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; outline: none;
-  color: inherit; caret-color: var(--wlkr-focus-ring); font-family: inherit;
-  font-size: var(--wlkr-password-input-text-size); font-weight: var(--wlkr-weight-medium); line-height: 1;
-}
-.wlkr-password-input-control::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
-.wlkr-password-input-control::-ms-reveal { display: none; }
-.wlkr-password-input-row:has(> .wlkr-password-input-control:focus) {
-  background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover);
-}
-.wlkr-password-input-row:has(> .wlkr-password-input-control[aria-invalid=true]) {
-  background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle);
-}
-.wlkr-password-input-row:has(> .wlkr-password-input-control:disabled) { opacity: var(--wlkr-disabled-opacity); }
-.wlkr-password-input-reveal {
-  position: relative; display: inline-grid; place-items: center; flex: none;
-  width: calc(var(--wlkr-password-input-icon-size) + var(--wlkr-password-input-gap) * 2);
-  height: calc(var(--wlkr-password-input-icon-size) + var(--wlkr-password-input-gap) * 2);
-  padding: 0; border: 0; border-radius: var(--wlkr-radius-sm); background: transparent;
-  color: var(--wlkr-content-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-password-input-reveal svg { width: var(--wlkr-password-input-icon-size); height: var(--wlkr-password-input-icon-size); }
-.wlkr-password-input-reveal:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-password-input-reveal:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-password-input-reveal:disabled { cursor: default; }
-.wlkr-password-input-rules { display: grid; gap: var(--wlkr-space-1); margin: 0; padding: 0; list-style: none; }
-.wlkr-password-input-rule {
-  display: flex; align-items: flex-start; gap: var(--wlkr-space-2); min-width: 0;
-  color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-xs); line-height: 1.5; overflow-wrap: anywhere;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-password-input-rule[data-met] { color: var(--wlkr-content-primary); }
-.wlkr-password-input[data-invalid] .wlkr-password-input-rule:not([data-met]) { color: var(--wlkr-danger); }
-/* The mark: a dot that becomes a tick. Both sit in one cell so the text never moves. */
-.wlkr-password-input-mark {
-  display: grid; place-items: center; flex: none;
-  width: var(--wlkr-control-icon-xs); height: 1lh;
-}
-.wlkr-password-input-mark > * { grid-area: 1 / 1; transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out); }
-.wlkr-password-input-dot { width: var(--wlkr-space-1); height: var(--wlkr-space-1); border-radius: var(--wlkr-radius-full); background: currentColor; }
-.wlkr-password-input-mark svg { width: var(--wlkr-control-icon-xs); height: var(--wlkr-control-icon-xs); color: var(--wlkr-success); }
-.wlkr-password-input-rule:not([data-met]) .wlkr-password-input-mark svg { opacity: 0; transform: scale(var(--wlkr-press-scale)); }
-.wlkr-password-input-rule[data-met] .wlkr-password-input-dot { opacity: 0; }
-.wlkr-password-input-sr {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-password-input-row:hover:has(> .wlkr-password-input-control:enabled:not([aria-invalid=true]):not(:focus)) {
-    background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle);
-  }
-  .wlkr-password-input-reveal:enabled:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-/* A finger needs more room than the icon: the hit area grows past the button's edges. */
-@media (pointer: coarse) {
-  .wlkr-password-input .wlkr-password-input-control { font-size: var(--wlkr-text-lg); }
-  .wlkr-password-input-reveal::before { content: ""; position: absolute; inset: calc(var(--wlkr-space-2) * -1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-password-input-row, .wlkr-password-input-reveal, .wlkr-password-input-rule, .wlkr-password-input-mark > * { transition: none; }
-  .wlkr-password-input-reveal:active, .wlkr-password-input-rule .wlkr-password-input-mark svg { transform: none; }
-}
-@media (forced-colors: active) {
-  .wlkr-password-input-row:has(> .wlkr-password-input-control:focus) { outline: var(--wlkr-control-border) solid Highlight; }
-}
-`
+
+const styles = stylex.create({
+  root: {
+    display: "grid",
+    gap: space[2],
+    minWidth: 0,
+    maxWidth: "100%",
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+
+  /** The field draws like Input: no box, a wash under the pointer and on focus. Only the control's own focus
+   *  counts (it carries the default marker), so focusing the show button does not wash the field. */
+  row: {
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    minWidth: 0,
+    borderRadius: radius.md,
+    backgroundColor: { default: null, [stylex.when.descendant(":focus")]: color.fillHover },
+    boxShadow: { default: null, [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    outlineWidth: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: control.border } },
+    outlineStyle: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: "solid" } },
+    outlineColor: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: "Highlight" } },
+    transitionProperty: { default: "background-color, box-shadow", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  rowXs: { gap: control.gapXs, height: control.hXs },
+  rowSm: { gap: control.gapSm, height: control.hSm },
+  rowMd: { gap: control.gapMd, height: control.hMd },
+  rowLg: { gap: control.gapLg, height: control.hLg },
+  /** An enabled, valid field tints under the pointer, unless someone is typing in it. */
+  hoverable: {
+    backgroundColor: {
+      default: null,
+      [stylex.when.descendant(":focus")]: color.fillHover,
+      [media.hover]: { default: null, ":hover": { default: color.fillSubtle, [stylex.when.descendant(":focus")]: color.fillHover } },
+    },
+    boxShadow: {
+      default: null,
+      [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}`,
+      [media.hover]: { default: null, ":hover": { default: `0 0 0 ${space["1_5"]} ${color.fillSubtle}`, [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` } },
+    },
+  },
+  invalid: {
+    backgroundColor: color.dangerSubtle,
+    boxShadow: `0 0 0 ${space["1_5"]} ${color.dangerSubtle}`,
+  },
+  disabled: { opacity: faded.opacity },
+
+  control: {
+    flex: "1",
+    minWidth: 0,
+    width: "100%",
+    height: "100%",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    backgroundColor: "transparent",
+    outline: "none",
+    color: "inherit",
+    caretColor: color.focusRing,
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    "::placeholder": { color: color.contentTertiary, opacity: 1 },
+    // The field brings its own show button, so Edge's goes.
+    // eslint-disable-next-line @stylexjs/valid-styles -- Edge's own reveal button: a pseudo-element the rule's list does not cover
+    "::-ms-reveal": { display: "none" },
+  },
+  /** Phones zoom into a field set under the large text size and never zoom back out. */
+  controlXs: { fontSize: { default: control.textXs, [media.coarse]: text.lg } },
+  controlSm: { fontSize: { default: control.textSm, [media.coarse]: text.lg } },
+  controlMd: { fontSize: { default: control.textMd, [media.coarse]: text.lg } },
+  controlLg: { fontSize: { default: control.textLg, [media.coarse]: text.lg } },
+
+  reveal: {
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    position: "relative",
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.sm,
+    backgroundColor: "transparent",
+    color: color.contentSecondary,
+    cursor: "pointer",
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    // A finger needs more room than the icon: the hit area grows past the button's edges.
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      inset: { default: null, [media.coarse]: `calc(${space[2]} * -1)` },
+    },
+  },
+  revealLive: {
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
+  },
+  revealDisabled: { cursor: "default" },
+  revealXs: { width: `calc(${control.iconXs} + ${control.gapXs} * 2)`, height: `calc(${control.iconXs} + ${control.gapXs} * 2)` },
+  revealSm: { width: `calc(${control.iconSm} + ${control.gapSm} * 2)`, height: `calc(${control.iconSm} + ${control.gapSm} * 2)` },
+  revealMd: { width: `calc(${control.iconMd} + ${control.gapMd} * 2)`, height: `calc(${control.iconMd} + ${control.gapMd} * 2)` },
+  revealLg: { width: `calc(${control.iconLg} + ${control.gapLg} * 2)`, height: `calc(${control.iconLg} + ${control.gapLg} * 2)` },
+  iconXs: { width: control.iconXs, height: control.iconXs },
+  iconSm: { width: control.iconSm, height: control.iconSm },
+  iconMd: { width: control.iconMd, height: control.iconMd },
+  iconLg: { width: control.iconLg, height: control.iconLg },
+
+  rules: {
+    display: "grid",
+    gap: space[1],
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  rule: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: space[2],
+    minWidth: 0,
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    lineHeight: local.ruleLeading,
+    overflowWrap: "anywhere",
+    transitionProperty: { default: "color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  ruleMet: { color: color.contentPrimary },
+  ruleMissed: { color: color.danger },
+  /** The mark: a dot that becomes a tick. Both sit in one cell so the text never moves. */
+  mark: {
+    display: "grid",
+    placeItems: "center",
+    flex: "none",
+    width: control.iconXs,
+    height: "1lh",
+  },
+  markPart: {
+    gridArea: "1 / 1",
+    transitionProperty: { default: "opacity, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  dot: {
+    width: space[1],
+    height: space[1],
+    borderRadius: radius.full,
+    backgroundColor: "currentColor",
+  },
+  tick: {
+    width: control.iconXs,
+    height: control.iconXs,
+    color: color.success,
+  },
+  hide: { opacity: 0 },
+  /** Waits hidden and a touch small. Reduced motion has no transitions, so the size never shows moving. */
+  tickWaiting: { opacity: 0, transform: `scale(${press.scale})` },
+  /** Read by screen readers, takes no room. */
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+const rowStyle = { xs: styles.rowXs, sm: styles.rowSm, default: styles.rowMd, lg: styles.rowLg } as const
+const controlStyle = { xs: styles.controlXs, sm: styles.controlSm, default: styles.controlMd, lg: styles.controlLg } as const
+const revealStyle = { xs: styles.revealXs, sm: styles.revealSm, default: styles.revealMd, lg: styles.revealLg } as const
+const iconStyle = { xs: styles.iconXs, sm: styles.iconSm, default: styles.iconMd, lg: styles.iconLg } as const
 
 /** A password field with a show button, and optional rules that tick off as the value meets them. */
 export function PasswordInput({
   size = "default", rules, rulesLabel = "The password needs", revealLabel = "Show password",
-  className, value, defaultValue, onChange, disabled, readOnly, "aria-describedby": describedBy, ...props
+  className, xstyle, value, defaultValue, onChange, disabled, readOnly, "aria-describedby": describedBy, ...props
 }: PasswordInputProps) {
   const id = React.useId()
   const [shown, setShown] = React.useState(false)
@@ -126,38 +233,46 @@ export function PasswordInput({
   const current = value === undefined ? typed : String(value)
   const rulesId = rules?.length ? `${id}-rules` : undefined
   const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true"
+  const sx = stylex.props(styles.root, xstyle)
 
-  return <>
-    <style href="wlkr-password-input" precedence="default">{styles}</style>
-    <div data-size={size} data-invalid={invalid || undefined} className={cn("wlkr-password-input", className)}>
-      <span className="wlkr-password-input-row">
-        <input
-          {...props}
-          type={shown ? "text" : "password"}
-          value={value}
-          defaultValue={defaultValue}
-          disabled={disabled}
-          readOnly={readOnly}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-describedby={[describedBy, rulesId].filter(Boolean).join(" ") || undefined}
-          className="wlkr-password-input-control"
-          onChange={event => { setTyped(event.currentTarget.value); onChange?.(event) }}
-        />
-        <button type="button" className="wlkr-password-input-reveal" aria-label={revealLabel} aria-pressed={shown} disabled={disabled} onClick={() => setShown(open => !open)}>
-          {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-        </button>
-      </span>
-      {rulesId && <ul id={rulesId} className="wlkr-password-input-rules" aria-label={rulesLabel}>
-        {rules!.map(rule => {
-          const met = rule.test(current)
-          return <li key={rule.label} className="wlkr-password-input-rule" data-met={met || undefined}>
-            <span className="wlkr-password-input-mark" aria-hidden="true"><span className="wlkr-password-input-dot" /><Check /></span>
-            <span>{rule.label}<span className="wlkr-password-input-sr">{met ? ", done" : ", not yet"}</span></span>
-          </li>
-        })}
-      </ul>}
-    </div>
-  </>
+  return <div data-size={size} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <span {...stylex.props(styles.row, rowStyle[size], !disabled && !invalid && styles.hoverable, invalid && styles.invalid, disabled && styles.disabled)}>
+      <input
+        {...props}
+        type={shown ? "text" : "password"}
+        value={value}
+        defaultValue={defaultValue}
+        disabled={disabled}
+        readOnly={readOnly}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        aria-describedby={[describedBy, rulesId].filter(Boolean).join(" ") || undefined}
+        {...stylex.props(stylex.defaultMarker(), styles.control, controlStyle[size])}
+        onChange={event => { setTyped(event.currentTarget.value); onChange?.(event) }}
+      />
+      <button
+        type="button"
+        {...stylex.props(styles.reveal, revealStyle[size], disabled ? styles.revealDisabled : styles.revealLive)}
+        aria-label={revealLabel}
+        aria-pressed={shown}
+        disabled={disabled}
+        onClick={() => setShown(open => !open)}
+      >
+        {shown ? <EyeOff aria-hidden="true" {...stylex.props(iconStyle[size])} /> : <Eye aria-hidden="true" {...stylex.props(iconStyle[size])} />}
+      </button>
+    </span>
+    {rulesId && <ul id={rulesId} {...stylex.props(styles.rules)} aria-label={rulesLabel}>
+      {rules!.map(rule => {
+        const met = rule.test(current)
+        return <li key={rule.label} {...stylex.props(styles.rule, met && styles.ruleMet, invalid && !met && styles.ruleMissed)}>
+          <span {...stylex.props(styles.mark)} aria-hidden="true">
+            <span {...stylex.props(styles.markPart, styles.dot, met && styles.hide)} />
+            <Check {...stylex.props(styles.markPart, styles.tick, !met && styles.tickWaiting)} />
+          </span>
+          <span>{rule.label}<span {...stylex.props(styles.sr)}>{met ? ", done" : ", not yet"}</span></span>
+        </li>
+      })}
+    </ul>}
+  </div>
 }

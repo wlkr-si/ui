@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Check } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type PickerOption = {
   value: string
@@ -15,7 +17,7 @@ export type PickerOption = {
 export type PickerGroup = { label: string; options: readonly PickerOption[] }
 export type PickerSide = "top" | "right" | "bottom" | "left"
 
-export type PickerProps = Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children"> & {
+export type PickerProps = Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "style"> & {
   /** The visible name of the setting, shown above its value. */
   label: string
   /** Flat options, or named groups of them. A group may sit beside loose options. */
@@ -32,84 +34,168 @@ export type PickerProps = Omit<React.ComponentProps<"button">, "value" | "defaul
   side?: PickerSide
   align?: "start" | "center" | "end"
   sideOffset?: number
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-picker {
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  box-sizing: border-box; position: relative;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--wlkr-space-2);
-  inline-size: 100%; min-block-size: var(--wlkr-control-h-lg);
-  margin: 0; padding: var(--wlkr-space-1_5) var(--wlkr-space-2);
-  border: 0; border-radius: var(--wlkr-radius-md);
-  background: transparent; color: var(--wlkr-content-primary);
-  font-family: inherit; text-align: start; cursor: pointer;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
+/** Sizes and effects only Picker has. Radix measures the room on screen and the origin at run time. */
+const local = {
+  width: "208px",
+  scale: ".97",
+  labelLeading: 1.4,
+  valueLeading: 1.45,
+  optionLeading: 1.25,
+  room: "var(--radix-dropdown-menu-content-available-height)",
+  origin: "var(--radix-dropdown-menu-content-transform-origin)",
+  nudge: "var(--wlkr-picker-x), var(--wlkr-picker-y)",
 }
-.wlkr-picker:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-picker[data-state=open] { background: var(--wlkr-fill-hover); }
-.wlkr-picker:active:not(:disabled) { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-picker:disabled { opacity: var(--wlkr-disabled-opacity); cursor: default; }
-.wlkr-picker-text { display: grid; min-inline-size: 0; }
-.wlkr-picker-label { color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-regular); line-height: 1.4; }
-.wlkr-picker-value { overflow: hidden; color: var(--wlkr-content-primary); font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.45; white-space: nowrap; text-overflow: ellipsis; }
-.wlkr-picker-adornment { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--wlkr-control-icon-md); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1; }
-.wlkr-picker-adornment svg { inline-size: var(--wlkr-control-icon-md); block-size: var(--wlkr-control-icon-md); }
 
-.wlkr-picker-list {
-  --wlkr-picker-width: 208px;
-  --wlkr-picker-x: 0px;
-  --wlkr-picker-y: 0px;
-  --wlkr-picker-scale: .97;
-  box-sizing: border-box; z-index: var(--wlkr-z-overlay);
-  inline-size: min(var(--wlkr-picker-width), 100vw - var(--wlkr-space-6));
-  max-block-size: var(--wlkr-picker-room);
-  overflow: auto; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent;
-  padding: var(--wlkr-space-1);
-  border: 0; border-radius: var(--wlkr-radius-lg);
-  background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
-  font-family: inherit;
-  transform-origin: var(--wlkr-picker-origin);
-}
-.wlkr-picker-list:focus-visible { outline: none; }
-.wlkr-picker-list[data-side=bottom] { --wlkr-picker-y: calc(-1 * var(--wlkr-space-0_5)); }
-.wlkr-picker-list[data-side=top] { --wlkr-picker-y: var(--wlkr-space-0_5); }
-.wlkr-picker-list[data-side=right] { --wlkr-picker-x: calc(-1 * var(--wlkr-space-0_5)); }
-.wlkr-picker-list[data-side=left] { --wlkr-picker-x: var(--wlkr-space-0_5); }
-.wlkr-picker-list[data-state=open] { animation: wlkr-picker-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-picker-list[data-state=closed] { animation: wlkr-picker-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-picker-in { from { opacity: 0; transform: translate(var(--wlkr-picker-x), var(--wlkr-picker-y)) scale(var(--wlkr-picker-scale)); } }
-@keyframes wlkr-picker-out { to { opacity: 0; transform: translate(var(--wlkr-picker-x), var(--wlkr-picker-y)) scale(var(--wlkr-picker-scale)); } }
+/** The list grows out of the field and closes quicker than it opens. Reduced motion keeps the fade and drops the movement. */
+const enter = stylex.keyframes({ from: { opacity: 0, transform: `translate(${local.nudge}) scale(${local.scale})` } })
+const leave = stylex.keyframes({ to: { opacity: 0, transform: `translate(${local.nudge}) scale(${local.scale})` } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } })
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } })
 
-.wlkr-picker-group + .wlkr-picker-group, .wlkr-picker-option + .wlkr-picker-group, .wlkr-picker-group + .wlkr-picker-option { margin-block-start: var(--wlkr-space-2); }
-.wlkr-picker-group-label { padding: var(--wlkr-space-1) var(--wlkr-control-px-md); color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-regular); line-height: 1.4; }
-.wlkr-picker-option {
-  -webkit-user-select: none; user-select: none;
-  box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-control-gap-md);
-  min-block-size: var(--wlkr-control-h-md); padding: var(--wlkr-space-0_5) var(--wlkr-control-px-md);
-  border-radius: var(--wlkr-radius-md);
-  color: var(--wlkr-content-secondary); font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  overflow-wrap: anywhere; cursor: pointer; outline: none;
-}
-.wlkr-picker-option[data-state=checked] { color: var(--wlkr-content-primary); }
-.wlkr-picker-option[data-highlighted] { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-.wlkr-picker-option[data-disabled] { opacity: var(--wlkr-disabled-opacity); cursor: default; }
-.wlkr-picker-option-label { flex: 1; min-inline-size: 0; }
-.wlkr-picker-option-hint { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-regular); }
-.wlkr-picker-check { display: inline-flex; flex: none; inline-size: var(--wlkr-control-icon-md); }
-.wlkr-picker-check svg { inline-size: var(--wlkr-control-icon-md); block-size: var(--wlkr-control-icon-md); }
+const styles = stylex.create({
+  /** The field is its words: no outline and no box, a wash under the pointer and a stronger one while open. */
+  field: {
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    boxSizing: "border-box",
+    position: "relative",
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) auto",
+    alignItems: "center",
+    columnGap: space[2],
+    width: "100%",
+    minHeight: control.hLg,
+    margin: 0,
+    paddingBlock: space["1_5"],
+    paddingInline: space[2],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    backgroundColor: "transparent",
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    textAlign: "start",
+    cursor: "pointer",
+    // Reduced motion keeps the wash and drops the press.
+    transitionProperty: { default: "background-color, transform", [media.reducedMotion]: "background-color" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  fieldLive: {
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillSubtle } },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  fieldOpen: { backgroundColor: color.fillHover },
+  fieldDisabled: { opacity: faded.opacity, cursor: "default" },
+  text: { display: "grid", minWidth: 0 },
+  label: {
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    fontWeight: weight.regular,
+    lineHeight: local.labelLeading,
+  },
+  value: {
+    overflow: "hidden",
+    color: color.contentPrimary,
+    fontSize: text.md,
+    fontWeight: weight.medium,
+    lineHeight: local.valueLeading,
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
+  },
+  adornment: {
+    "--wlkr-icon-size": control.iconMd,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: control.iconMd,
+    color: color.contentSecondary,
+    fontSize: text.md,
+    lineHeight: 1,
+  },
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-picker:not(:disabled):hover { background: var(--wlkr-fill-subtle); }
-  .wlkr-picker[data-state=open]:hover { background: var(--wlkr-fill-hover); }
-}
-/* Reduced motion keeps the fade and drops the movement. */
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-picker { transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out); }
-  .wlkr-picker:active:not(:disabled) { transform: none; }
-  .wlkr-picker-list[data-side] { --wlkr-picker-x: 0px; --wlkr-picker-y: 0px; --wlkr-picker-scale: 1; }
-}
-`
+  list: {
+    WebkitTapHighlightColor: "transparent",
+    boxSizing: "border-box",
+    zIndex: z.overlay,
+    width: `min(${local.width}, 100vw - ${space[6]})`,
+    maxHeight: local.room,
+    overflow: "auto",
+    overscrollBehavior: "contain",
+    padding: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceOverlay,
+    color: color.contentPrimary,
+    boxShadow: shadow.overlay,
+    fontFamily: "inherit",
+    outlineWidth: { default: null, ":focus-visible": "medium" },
+    outlineStyle: { default: null, ":focus-visible": "none" },
+    outlineColor: { default: null, ":focus-visible": "currentColor" },
+    transformOrigin: local.origin,
+    // Radix sets data-side after it flips the list for room, and data-state as it opens and closes, so both are read from the attributes.
+    "--wlkr-picker-x": { default: "0px", ":is([data-side=right])": `calc(-1 * ${space["0_5"]})`, ":is([data-side=left])": space["0_5"] },
+    "--wlkr-picker-y": { default: "0px", ":is([data-side=bottom])": `calc(-1 * ${space["0_5"]})`, ":is([data-side=top])": space["0_5"] },
+    animationName: {
+      default: null,
+      ":is([data-state=open])": enter,
+      ":is([data-state=closed])": leave,
+      [media.reducedMotion]: { default: null, ":is([data-state=open])": fadeIn, ":is([data-state=closed])": fadeOut },
+    },
+    animationDuration: { default: null, ":is([data-state=open])": duration.base, ":is([data-state=closed])": duration.fast },
+    animationTimingFunction: { default: null, ":is([data-state=open])": ease.out, ":is([data-state=closed])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  /** A group keeps a pause from whatever sits before it. */
+  spaced: { marginTop: space[2] },
+  groupLabel: {
+    paddingBlock: space[1],
+    paddingInline: control.pxMd,
+    color: color.contentTertiary,
+    fontSize: text.xs,
+    fontWeight: weight.regular,
+    lineHeight: local.labelLeading,
+  },
+  option: {
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+    userSelect: "none",
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    gap: control.gapMd,
+    minHeight: control.hMd,
+    paddingBlock: space["0_5"],
+    paddingInline: control.pxMd,
+    borderRadius: radius.md,
+    // The active row wakes the same way in every floating list: a wash, and its words go to full ink.
+    backgroundColor: { default: null, ":is([data-highlighted])": color.fillHover },
+    color: { default: color.contentSecondary, ":is([data-highlighted])": color.contentPrimary },
+    fontSize: control.textMd,
+    fontWeight: weight.medium,
+    lineHeight: local.optionLeading,
+    overflowWrap: "anywhere",
+    cursor: "pointer",
+    outline: "none",
+  },
+  optionChecked: { color: color.contentPrimary },
+  optionDisabled: { opacity: faded.opacity, cursor: "default" },
+  optionLabel: { flex: "1", minWidth: 0 },
+  hint: { color: color.contentTertiary, fontSize: text.xs, fontWeight: weight.regular },
+  check: { display: "inline-flex", flex: "none", width: control.iconMd },
+  checkIcon: { width: control.iconMd, height: control.iconMd },
+})
 
 const isGroup = (item: PickerOption | PickerGroup): item is PickerGroup => "options" in item
 
@@ -126,9 +212,10 @@ function useOriginTheme() {
 /** A labelled field that shows its current value and opens a list of choices. Resting on a choice can preview it before it is picked. */
 export function Picker({
   label, options, value, onValueChange, onPreview, display, adornment, side = "bottom", align = "start", sideOffset = 6,
-  className, disabled, ref, ...props
+  className, xstyle, disabled, ref, ...props
 }: PickerProps) {
   const { theme, ref: originRef } = useOriginTheme()
+  const [open, setOpen] = React.useState(false)
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const previewing = React.useRef(false)
   const list = React.useRef<HTMLDivElement>(null)
@@ -149,72 +236,77 @@ export function Picker({
     timer.current = setTimeout(() => { previewing.current = true; onPreview(next) }, 60)
   }
 
-  const row = (option: PickerOption) => <DropdownMenu.RadioItem
+  const row = (option: PickerOption, spaced = false) => <DropdownMenu.RadioItem
     key={option.value}
     value={option.value}
     disabled={option.disabled}
-    className="wlkr-picker-option"
+    {...stylex.props(styles.option, option.value === value && styles.optionChecked, option.disabled && styles.optionDisabled, spaced && styles.spaced)}
     onFocus={() => preview(option.value)}
   >
-    <span className="wlkr-picker-option-label">{option.label}</span>
-    {option.hint && <span className="wlkr-picker-option-hint">{option.hint}</span>}
-    <span className="wlkr-picker-check" aria-hidden="true"><DropdownMenu.ItemIndicator><Check /></DropdownMenu.ItemIndicator></span>
+    <span {...stylex.props(styles.optionLabel)}>{option.label}</span>
+    {option.hint && <span {...stylex.props(styles.hint)}>{option.hint}</span>}
+    <span {...stylex.props(styles.check)} aria-hidden="true"><DropdownMenu.ItemIndicator><Check {...stylex.props(styles.checkIcon)} /></DropdownMenu.ItemIndicator></span>
   </DropdownMenu.RadioItem>
 
-  return <>
-    <style href="wlkr-picker" precedence="default">{styles}</style>
-    <DropdownMenu.Root modal={false} onOpenChange={open => {
-      if (!open) return preview(null)
-      // Open on the current choice, so the arrow keys start from it.
-      requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(".wlkr-picker-option[data-state=checked]")?.focus({ preventScroll: false }))
-    }}>
-      <DropdownMenu.Trigger asChild disabled={disabled}>
-        <button
-          type="button"
-          {...props}
-          ref={node => {
-            originRef(node)
-            if (typeof ref === "function") return ref(node)
-            if (ref) ref.current = node
-          }}
-          className={cn("wlkr-picker", className)}
-          disabled={disabled}
-        >
-          <span className="wlkr-picker-text">
-            <span className="wlkr-picker-label">{label}</span>
-            <span className="wlkr-picker-value">{display ?? current?.label ?? value}</span>
-          </span>
-          {adornment && <span className="wlkr-picker-adornment" aria-hidden="true">{adornment}</span>}
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          ref={list}
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          collisionPadding={12}
-          aria-label={label}
-          className={cn("wlkr-picker-list", theme)}
-          onPointerLeave={() => preview(null)}
-          // The room left on screen is measured at run time, so it arrives here and not from a token.
-          style={{ "--wlkr-picker-room": "var(--radix-dropdown-menu-content-available-height)", "--wlkr-picker-origin": "var(--radix-dropdown-menu-content-transform-origin)" } as React.CSSProperties}
-        >
-          <DropdownMenu.RadioGroup value={value} onValueChange={next => {
-            clearTimeout(timer.current)
-            if (previewing.current) onPreview?.(null)
-            previewing.current = false
-            onValueChange(next)
-          }}>
-            {options.map(item => isGroup(item)
-              ? <DropdownMenu.Group key={item.label} className="wlkr-picker-group">
-                  <DropdownMenu.Label className="wlkr-picker-group-label">{item.label}</DropdownMenu.Label>
-                  {item.options.map(row)}
+  const sx = stylex.props(styles.field, disabled ? styles.fieldDisabled : styles.fieldLive, open && styles.fieldOpen, xstyle)
+  const panel = stylex.props(styles.list)
+
+  return <DropdownMenu.Root modal={false} open={open} onOpenChange={next => {
+    setOpen(next)
+    if (!next) return preview(null)
+    // Open on the current choice, so the arrow keys start from it.
+    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>("[role=menuitemradio][data-state=checked]")?.focus({ preventScroll: false }))
+  }}>
+    <DropdownMenu.Trigger asChild disabled={disabled}>
+      <button
+        type="button"
+        {...props}
+        ref={node => {
+          originRef(node)
+          if (typeof ref === "function") return ref(node)
+          if (ref) ref.current = node
+        }}
+        {...sx}
+        className={className ? `${sx.className ?? ""} ${className}` : sx.className}
+        disabled={disabled}
+      >
+        <span {...stylex.props(styles.text)}>
+          <span {...stylex.props(styles.label)}>{label}</span>
+          <span {...stylex.props(styles.value)}>{display ?? current?.label ?? value}</span>
+        </span>
+        {adornment && <span {...stylex.props(styles.adornment)} data-wlkr-icons="" aria-hidden="true">{adornment}</span>}
+      </button>
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Portal>
+      <DropdownMenu.Content
+        ref={list}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={12}
+        aria-label={label}
+        {...panel}
+        className={[panel.className, theme].filter(Boolean).join(" ")}
+        onPointerLeave={() => preview(null)}
+      >
+        <DropdownMenu.RadioGroup value={value} onValueChange={next => {
+          clearTimeout(timer.current)
+          if (previewing.current) onPreview?.(null)
+          previewing.current = false
+          onValueChange(next)
+        }}>
+          {options.map((item, index) => {
+            // A group keeps a pause from the option or group before it, and so does an option that follows a group.
+            const spaced = index > 0 && (isGroup(item) || isGroup(options[index - 1]))
+            return isGroup(item)
+              ? <DropdownMenu.Group key={item.label} {...stylex.props(spaced && styles.spaced)}>
+                  <DropdownMenu.Label {...stylex.props(styles.groupLabel)}>{item.label}</DropdownMenu.Label>
+                  {item.options.map(option => row(option))}
                 </DropdownMenu.Group>
-              : row(item))}
-          </DropdownMenu.RadioGroup>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  </>
+              : row(item, spaced)
+          })}
+        </DropdownMenu.RadioGroup>
+      </DropdownMenu.Content>
+    </DropdownMenu.Portal>
+  </DropdownMenu.Root>
 }

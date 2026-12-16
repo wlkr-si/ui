@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["progress", "completion", "loading", "determinate", "indeterminate"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Progress } from "@/components/wlkr/progress"
 
 <Progress label="Setup tasks" value={2} max={5} />`,
@@ -25,6 +26,8 @@ export const meta: ComponentMeta = {
     { name: "size", type: '"xs" | "sm" | "default" | "lg"', default: '"default"', description: "Matches the corresponding control height." },
     { name: "hideLabel", type: "boolean", description: "Keeps the accessible name and lets the surrounding heading provide visual context." },
     { name: "announce", type: "boolean", description: "Politely announces changes to the visible readout." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the progress bar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style`. `className` is added after the progress bar's own classes, which win any conflict." },
   ] }],
   notes: ["The indeterminate bar becomes a static striped track under reduced motion."],
   related: ["checklist", "pixel-progress"],

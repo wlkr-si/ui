@@ -29,7 +29,8 @@ const [page, setPage] = React.useState(1)
       { name: "siblings", type: "number", default: "1", description: "Pages either side of the current one in the number strip, 0–3." },
       { name: "showPages", type: "boolean", default: "true", description: "False shows only the arrows and the counter." },
       { name: "label", type: "string", default: `"Pagination"`, description: "Accessible name for the navigation landmark." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the pager sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other nav props pass through, except style." },
     ],
   }],
   notes: [
@@ -40,4 +41,6 @@ const [page, setPage] = React.useState(1)
     "Reduced motion switches the digits instantly.",
   ],
   related: ["rolling-number", "liquid-tabs", "scroll-progress"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

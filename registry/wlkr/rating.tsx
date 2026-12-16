@@ -2,11 +2,13 @@
 
 import { useState } from "react"
 import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Star } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, font, media, press, radius, space } from "./tokens.stylex"
 
 export type RatingSize = "xs" | "sm" | "default" | "lg"
-export type RatingProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "defaultValue" | "onChange"> & {
+export type RatingProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "defaultValue" | "onChange" | "style"> & {
   label: string
   value?: number
   defaultValue?: number
@@ -19,127 +21,143 @@ export type RatingProps = Omit<React.ComponentProps<"div">, "children" | "danger
   clearable?: boolean
   showValue?: boolean
   name?: string
+  /** Where the rating sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-rating {
-  --wlkr-rating-stroke: 1.5;
-  --wlkr-rating-pop-from: 0.7;
-  --wlkr-rating-star: var(--wlkr-space-5);
-  --wlkr-rating-height: var(--wlkr-control-h-md);
-  --wlkr-rating-gap: var(--wlkr-control-gap-md);
-  --wlkr-rating-text: var(--wlkr-control-text-md);
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wlkr-rating-gap);
-  min-block-size: var(--wlkr-rating-height);
-  font-family: inherit;
-  vertical-align: middle;
+/** Values only Rating has. Everything else comes from the tokens. */
+const local = {
+  stroke: 1.5,
+  /** A new score pops in from a little smaller. */
+  popFrom: 0.7,
+  /** Star sizes, one per control size. */
+  starXs: `calc(${space[3]} + ${space["0_5"]})`,
+  starSm: space[4],
+  starMd: space[5],
+  starLg: space[6],
 }
-.wlkr-rating[data-size=xs] {
-  --wlkr-rating-star: calc(var(--wlkr-space-3) + var(--wlkr-space-0_5));
-  --wlkr-rating-height: var(--wlkr-control-h-xs);
-  --wlkr-rating-gap: var(--wlkr-control-gap-xs);
-  --wlkr-rating-text: var(--wlkr-control-text-xs);
-}
-.wlkr-rating[data-size=sm] {
-  --wlkr-rating-star: var(--wlkr-space-4);
-  --wlkr-rating-height: var(--wlkr-control-h-sm);
-  --wlkr-rating-gap: var(--wlkr-control-gap-sm);
-  --wlkr-rating-text: var(--wlkr-control-text-sm);
-}
-.wlkr-rating[data-size=lg] {
-  --wlkr-rating-star: var(--wlkr-space-6);
-  --wlkr-rating-height: var(--wlkr-control-h-lg);
-  --wlkr-rating-gap: var(--wlkr-control-gap-lg);
-  --wlkr-rating-text: var(--wlkr-control-text-lg);
-}
-.wlkr-rating[data-disabled] { opacity: var(--wlkr-disabled-opacity); }
-.wlkr-rating-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wlkr-space-0_5);
-}
-.wlkr-rating-star {
-  position: relative;
-  display: block;
-  flex: none;
-  inline-size: var(--wlkr-rating-star);
-  block-size: var(--wlkr-rating-star);
-  border-radius: var(--wlkr-radius-xs);
-}
-.wlkr-rating-star:has(.wlkr-rating-hit:focus-visible) {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-rating-glyph {
-  position: relative;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-rating-glyph[data-pop] { animation: wlkr-rating-pop var(--wlkr-duration-slow) var(--wlkr-ease-spring); }
-.wlkr-rating-star:has(.wlkr-rating-hit:active) .wlkr-rating-glyph { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-rating-glyph svg {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  stroke-width: var(--wlkr-rating-stroke);
-}
-.wlkr-rating-base {
-  color: var(--wlkr-border-strong);
-  fill: var(--wlkr-fill-subtle);
-}
-/* The filled star sits over the empty one and is clipped to its share of the value, so halves and averages need no extra artwork. */
-.wlkr-rating-fill {
-  --wlkr-rating-rest: 100%;
-  color: var(--wlkr-warning);
-  fill: currentColor;
-  clip-path: inset(0 var(--wlkr-rating-rest) 0 0);
-  transition: clip-path var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-rating-fill:dir(rtl) { clip-path: inset(0 0 0 var(--wlkr-rating-rest)); }
-.wlkr-rating-hit {
-  position: absolute;
-  inset-block: calc((var(--wlkr-rating-star) - var(--wlkr-rating-height)) / 2);
-  inset-inline-start: 0;
-  inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.wlkr-rating-hit[data-half] { inline-size: 50%; }
-.wlkr-rating-hit[data-half=end] { inset-inline-start: 50%; }
-.wlkr-rating-hit:disabled { cursor: default; }
-.wlkr-rating-value {
-  color: var(--wlkr-content-secondary);
-  font-family: var(--wlkr-font-mono);
-  font-size: var(--wlkr-rating-text);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-@keyframes wlkr-rating-pop {
-  from { transform: scale(var(--wlkr-rating-pop-from)); }
-  to { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-rating-glyph { transition: none; }
-  .wlkr-rating-glyph[data-pop] { animation: none; }
-  .wlkr-rating-star:has(.wlkr-rating-hit:active) .wlkr-rating-glyph { transform: none; }
-  .wlkr-rating-fill { transition: none; }
-}
-`
 
+const pop = stylex.keyframes({
+  from: { transform: `scale(${local.popFrom})` },
+  to: { transform: "scale(1)" },
+})
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    fontFamily: "inherit",
+    verticalAlign: "middle",
+  },
+  rootXs: { gap: control.gapXs, minBlockSize: control.hXs },
+  rootSm: { gap: control.gapSm, minBlockSize: control.hSm },
+  rootMd: { gap: control.gapMd, minBlockSize: control.hMd },
+  rootLg: { gap: control.gapLg, minBlockSize: control.hLg },
+  disabled: { opacity: faded.opacity },
+  stars: { display: "inline-flex", alignItems: "center", gap: space["0_5"] },
+  star: {
+    position: "relative",
+    display: "block",
+    flex: "none",
+    borderRadius: radius.xs,
+    outlineWidth: { default: null, [stylex.when.descendant(":focus-visible")]: focus.width },
+    outlineStyle: { default: null, [stylex.when.descendant(":focus-visible")]: "solid" },
+    outlineColor: { default: null, [stylex.when.descendant(":focus-visible")]: color.focusRing },
+    outlineOffset: { default: null, [stylex.when.descendant(":focus-visible")]: focus.offset },
+  },
+  starXs: { inlineSize: local.starXs, blockSize: local.starXs },
+  starSm: { inlineSize: local.starSm, blockSize: local.starSm },
+  starMd: { inlineSize: local.starMd, blockSize: local.starMd },
+  starLg: { inlineSize: local.starLg, blockSize: local.starLg },
+  /** Pressing a star's hit area shrinks the glyph before it. */
+  glyph: {
+    position: "relative",
+    display: "block",
+    inlineSize: "100%",
+    blockSize: "100%",
+    transform: { default: null, [stylex.when.siblingAfter(":active")]: `scale(${press.scale})`, [media.reducedMotion]: "none" },
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  pop: {
+    animationName: { default: pop, [media.reducedMotion]: "none" },
+    animationDuration: duration.slow,
+    animationTimingFunction: ease.spring,
+  },
+  icon: {
+    position: "absolute",
+    inset: 0,
+    inlineSize: "100%",
+    blockSize: "100%",
+    strokeWidth: local.stroke,
+  },
+  base: { color: color.borderStrong, fill: color.fillSubtle },
+  /** The filled star sits over the empty one and is clipped to its share of the value, so halves and averages need no extra artwork. */
+  fill: {
+    color: color.warning,
+    fill: "currentColor",
+    clipPath: { default: "inset(0 var(--wlkr-rating-rest) 0 0)", ":dir(rtl)": "inset(0 0 0 var(--wlkr-rating-rest))" },
+    transitionProperty: { default: "clip-path", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  rest: (rest: string) => ({ "--wlkr-rating-rest": rest }),
+  hit: {
+    position: "absolute",
+    insetInlineStart: 0,
+    inlineSize: "100%",
+    margin: 0,
+    padding: 0,
+    appearance: "none",
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: "inherit",
+    /** The star draws the focus ring, so the button itself never does. */
+    outlineStyle: "none",
+    outlineWidth: "medium",
+    outlineColor: "currentColor",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+  },
+  /** The hit area is as tall as the control, centred on the star. */
+  hitXs: { insetBlock: `calc((${local.starXs} - ${control.hXs}) / 2)` },
+  hitSm: { insetBlock: `calc((${local.starSm} - ${control.hSm}) / 2)` },
+  hitMd: { insetBlock: `calc((${local.starMd} - ${control.hMd}) / 2)` },
+  hitLg: { insetBlock: `calc((${local.starLg} - ${control.hLg}) / 2)` },
+  halfStart: { inlineSize: "50%" },
+  halfEnd: { inlineSize: "50%", insetInlineStart: "50%" },
+  hitDisabled: { cursor: "default" },
+  value: {
+    color: color.contentSecondary,
+    fontFamily: font.mono,
+    fontVariantNumeric: "tabular-nums",
+    lineHeight: 1,
+  },
+  valueXs: { fontSize: control.textXs },
+  valueSm: { fontSize: control.textSm },
+  valueMd: { fontSize: control.textMd },
+  valueLg: { fontSize: control.textLg },
+})
+
+const sized = {
+  xs: { root: styles.rootXs, star: styles.starXs, hit: styles.hitXs, value: styles.valueXs },
+  sm: { root: styles.rootSm, star: styles.starSm, hit: styles.hitSm, value: styles.valueSm },
+  default: { root: styles.rootMd, star: styles.starMd, hit: styles.hitMd, value: styles.valueMd },
+  lg: { root: styles.rootLg, star: styles.starLg, hit: styles.hitLg, value: styles.valueLg },
+} as const
+
+
+/** A star rating: radio semantics, whole or half steps, a hover preview and a fractional read-only display. */
 export function Rating({
   label,
   value,
@@ -154,6 +172,7 @@ export function Rating({
   showValue,
   name,
   className,
+  xstyle,
   onKeyDown,
   onPointerLeave,
   ...props
@@ -169,6 +188,8 @@ export function Rating({
   const values = Array.from({ length: limit / step }, (_, index) => (index + 1) * step)
   const checkedIndex = values.indexOf(current)
   const readout = readOnly || step === 0.5 ? shown.toFixed(1) : String(shown)
+  const scale = sized[size] ?? sized.default
+  const sx = stylex.props(styles.root, scale.root, disabled && styles.disabled, xstyle)
 
   function commit(next: number) {
     if (value === undefined) setInner(next)
@@ -196,11 +217,11 @@ export function Rating({
     event.currentTarget.querySelector<HTMLElement>(`[data-value="${next}"]`)?.focus()
   }
 
-  return <>
-    <style href="wlkr-rating" precedence="default">{styles}</style>
+  return (
     <div
       {...props}
-      className={cn("wlkr-rating", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-size={size}
       data-disabled={disabled || undefined}
       role={readOnly ? "img" : "radiogroup"}
@@ -212,25 +233,24 @@ export function Rating({
         setHover(null)
       }}
     >
-      <span className="wlkr-rating-stars">
+      <span {...stylex.props(styles.stars)}>
         {Array.from({ length: limit }, (_, index) => {
           const star = index + 1
           const fill = Math.min(Math.max(shown - index, 0), 1)
           const popping = pop?.star === star
           const options = step === 0.5 ? [star - 0.5, star] : [star]
           return (
-            <span key={star} className="wlkr-rating-star">
-              <span key={popping ? pop?.count : 0} className="wlkr-rating-glyph" data-pop={popping || undefined} aria-hidden="true">
-                <Star className="wlkr-rating-base" />
-                <Star className="wlkr-rating-fill" style={{ "--wlkr-rating-rest": `${100 - fill * 100}%` } as React.CSSProperties} />
+            <span key={star} {...stylex.props(styles.star, scale.star)}>
+              <span key={popping ? pop?.count : 0} {...stylex.props(styles.glyph, popping && styles.pop)} aria-hidden="true">
+                <Star {...stylex.props(styles.icon, styles.base)} />
+                <Star {...stylex.props(styles.icon, styles.fill, styles.rest(`${100 - fill * 100}%`))} />
               </span>
               {!readOnly && options.map((option) => (
                 <button
                   key={option}
                   type="button"
                   role="radio"
-                  className="wlkr-rating-hit"
-                  data-half={step === 0.5 ? (option === star ? "end" : "start") : undefined}
+                  {...stylex.props(stylex.defaultMarker(), styles.hit, scale.hit, step === 0.5 && (option === star ? styles.halfEnd : styles.halfStart), disabled && styles.hitDisabled)}
                   data-value={option}
                   aria-checked={option === current}
                   aria-label={`${option} ${option === 1 ? "star" : "stars"}`}
@@ -246,8 +266,8 @@ export function Rating({
           )
         })}
       </span>
-      {showValue && <span className="wlkr-rating-value" aria-hidden="true">{readout}</span>}
+      {showValue && <span {...stylex.props(styles.value, scale.value)} aria-hidden="true">{readout}</span>}
       {name && !readOnly && <input type="hidden" name={name} value={current} disabled={disabled} />}
     </div>
-  </>
+  )
 }

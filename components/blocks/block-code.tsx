@@ -45,6 +45,7 @@ export function BlockCode({ name, files }: { name: string; files: BlockFile[] })
       <p>Files</p>
       <FileTree
         className={s.tree}
+        selection="wash"
         label={`${name} files`}
         items={tree}
         defaultExpanded="all"

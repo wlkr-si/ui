@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, layout, media, press, radius, space, text, weight } from "./tokens.stylex"
 
-export type StatusBarProps = Omit<React.ComponentProps<"footer">, "children"> & {
-  /** The near side, usually a StatusDot with a few words. */
+export type StatusBarProps = Omit<React.ComponentProps<"footer">, "children" | "style"> & {
+  /** The near side, usually a StatusDot with a few words. Give the StatusDot `truncate` so a long status ends in an ellipsis. */
   status?: React.ReactNode
   /** StatusBarLink items on the far side. */
   children?: React.ReactNode
@@ -12,74 +14,154 @@ export type StatusBarProps = Omit<React.ComponentProps<"footer">, "children"> & 
   meta?: React.ReactNode
   /** Names the link navigation. */
   label?: string
+  /** Where the bar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-export type StatusBarLinkProps = React.ComponentProps<"a">
+export type StatusBarLinkProps = Omit<React.ComponentProps<"a">, "style"> & {
+  /** Where the link sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
+}
 
-const styles = `
-.wlkr-status-bar {
-  --wlkr-status-bar-end-max: 70%;
-  --wlkr-status-bar-fade: var(--wlkr-space-4);
-  box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; column-gap: var(--wlkr-space-4);
-  width: 100%; min-width: 0; min-height: var(--wlkr-layout-statusbar-h);
-  padding: 0 var(--wlkr-space-3) env(safe-area-inset-bottom);
-    background: var(--wlkr-surface-page); color: var(--wlkr-content-secondary);
-  font-family: inherit; font-size: var(--wlkr-text-xs); line-height: 1.4; text-align: start;
+/** Values only Status Bar has. Everything else comes from the tokens. */
+const local = {
+  /** The side padding. A frame such as AppShell can set --wlkr-status-bar-gutter to line the bar up with its own gutter. */
+  gutter: `var(--wlkr-status-bar-gutter, ${space[3]})`,
+  leading: 1.4,
+  /** The end keeps at most this share of the bar, so the status keeps room to truncate and the links get a strip. */
+  endMax: "70%",
+  /** The meta gives up at most half the end, so a long version never leaves the links a sliver. */
+  metaMax: "50%",
+  /** How far the fade reaches in from an edge with links clipped beyond it. */
+  fade: space[4],
 }
-.wlkr-status-bar-status { display: flex; flex: 0 1 auto; align-items: center; gap: var(--wlkr-space-2); min-width: 0; min-height: var(--wlkr-control-h-xs); }
-.wlkr-status-bar-status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wlkr-status-bar-status-text .wlkr-status-dot-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The end keeps at most its share of the bar, so the status keeps room to truncate and the links get a strip. */
-.wlkr-status-bar-end { display: flex; flex: 0 0 auto; align-items: center; column-gap: var(--wlkr-space-3); min-width: 0; max-width: var(--wlkr-status-bar-end-max); }
-/* The links' own padding hangs outside, so their text lines up with the bar's edges. The strip scrolls sideways and fades whichever edge has links clipped beyond it. */
-.wlkr-status-bar-links {
-  --wlkr-status-bar-fade-left: 0px; --wlkr-status-bar-fade-right: 0px;
-  box-sizing: border-box; display: flex; flex: 0 1 auto; align-items: center; gap: var(--wlkr-space-1); min-width: 0;
-  margin-inline: calc(-1 * var(--wlkr-control-px-xs)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black var(--wlkr-status-bar-fade-left), black calc(100% - var(--wlkr-status-bar-fade-right)), transparent);
-}
-.wlkr-status-bar-links::-webkit-scrollbar { display: none; }
-.wlkr-status-bar-links[data-clip-left] { --wlkr-status-bar-fade-left: var(--wlkr-status-bar-fade); }
-.wlkr-status-bar-links[data-clip-right] { --wlkr-status-bar-fade-right: var(--wlkr-status-bar-fade); }
-/* The meta gives up at most half the end, so a long version never leaves the links a sliver. */
-.wlkr-status-bar-meta { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow: hidden; color: var(--wlkr-content-secondary); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.wlkr-status-bar-link {
-  box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: var(--wlkr-control-gap-xs);
-  height: var(--wlkr-control-h-xs); padding: 0 var(--wlkr-control-px-xs);
-  border: 0; border-radius: var(--wlkr-radius-sm); background: transparent; color: var(--wlkr-content-secondary);
-  font-family: inherit; font-size: var(--wlkr-control-text-xs); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-/* A link is never wider than the strip; a long label ends in an ellipsis and shows in full on hover. */
-.wlkr-status-bar-link { max-inline-size: 100%; }
-.wlkr-status-bar-link-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.wlkr-status-bar-link svg { flex: none; width: var(--wlkr-control-icon-xs); height: var(--wlkr-control-icon-xs); }
-.wlkr-status-bar-link[aria-expanded=true] { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
-.wlkr-status-bar-link:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
-.wlkr-status-bar-link:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-status-bar-link:not([aria-expanded=true]):active { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-status-bar-link:not([aria-expanded=true]):hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-status-bar-link { transition: none; }
-  .wlkr-status-bar-link:active { transform: none; }
-}
-`
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "flex",
+    flexWrap: "nowrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: space[4],
+    width: "100%",
+    minWidth: 0,
+    minHeight: layout.statusbarH,
+    paddingTop: 0,
+    paddingInline: local.gutter,
+    paddingBottom: "env(safe-area-inset-bottom)",
+    backgroundColor: color.surfacePage,
+    color: color.contentSecondary,
+    fontFamily: "inherit",
+    fontSize: text.xs,
+    lineHeight: local.leading,
+    textAlign: "start",
+  },
+  status: {
+    display: "flex",
+    flex: "0 1 auto",
+    alignItems: "center",
+    gap: space[2],
+    minWidth: 0,
+    minHeight: control.hXs,
+  },
+  statusText: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  end: {
+    display: "flex",
+    flex: "0 0 auto",
+    alignItems: "center",
+    columnGap: space[3],
+    minWidth: 0,
+    maxWidth: local.endMax,
+  },
+  /** The padding of the links hangs outside, so their text lines up with the edges of the bar. The strip scrolls sideways and
+   *  fades whichever edge has links clipped beyond it. */
+  links: {
+    "--wlkr-status-bar-fade-left": "0px",
+    "--wlkr-status-bar-fade-right": "0px",
+    boxSizing: "border-box",
+    display: "flex",
+    flex: "0 1 auto",
+    alignItems: "center",
+    gap: space[1],
+    minWidth: 0,
+    marginInline: `calc(-1 * ${control.pxXs})`,
+    overflowX: "auto",
+    overscrollBehaviorX: "contain",
+    scrollbarWidth: "none",
+    // Opaque between the two fades; each fade is 0px until its edge has links clipped beyond it.
+    maskImage: "linear-gradient(to right, transparent, black var(--wlkr-status-bar-fade-left), black calc(100% - var(--wlkr-status-bar-fade-right)), transparent)",
+    "::-webkit-scrollbar": { display: "none" },
+  },
+  clipLeft: { "--wlkr-status-bar-fade-left": local.fade },
+  clipRight: { "--wlkr-status-bar-fade-right": local.fade },
+  meta: {
+    flex: "0 1 auto",
+    minWidth: 0,
+    maxWidth: local.metaMax,
+    overflow: "hidden",
+    color: color.contentSecondary,
+    fontVariantNumeric: "tabular-nums",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
+  /** A link is never wider than the strip. Pressing tints it; an open link (a Popover trigger) stays tinted. */
+  link: {
+    "--wlkr-icon-size": control.iconXs,
+    boxSizing: "border-box",
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    gap: control.gapXs,
+    height: control.hXs,
+    maxInlineSize: "100%",
+    paddingBlock: 0,
+    paddingInline: control.pxXs,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.sm,
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, ":active": color.contentPrimary, [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    fontFamily: "inherit",
+    fontSize: control.textXs,
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    textDecoration: "none",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  /** Open: the press tint holds, and hover and press no longer change it. */
+  expanded: { backgroundColor: color.fillActive, color: color.contentPrimary },
+  linkText: { minInlineSize: 0, overflow: "hidden", textOverflow: "ellipsis" },
+})
 
 /** A footer link. Without `href` it is a button, so it can open a Popover or Sheet. */
-export function StatusBarLink({ className, href, children, title, ...props }: StatusBarLinkProps) {
-  const classes = cn("wlkr-status-bar-link", className)
+export function StatusBarLink({ className, xstyle, href, children, title, ...props }: StatusBarLinkProps) {
+  const expanded = props["aria-expanded"] === true || props["aria-expanded"] === "true"
+  const sx = stylex.props(styles.link, expanded && styles.expanded, xstyle)
+  const classes = className ? `${sx.className ?? ""} ${className}` : sx.className
   const label = typeof children === "string" ? children : undefined
-  const content = React.Children.map(children, child => typeof child === "string" ? <span className="wlkr-status-bar-link-text">{child}</span> : child)
-  if (href !== undefined) return <a {...props} href={href} title={title ?? label} className={classes}>{content}</a>
-  return <button {...props as unknown as React.ComponentProps<"button">} type="button" title={title ?? label} className={classes}>{content}</button>
+  const content = React.Children.map(children, child => typeof child === "string" ? <span {...stylex.props(styles.linkText)}>{child}</span> : child)
+  if (href !== undefined) return <a {...props} {...sx} href={href} title={title ?? label} className={classes} data-wlkr-icons="">{content}</a>
+  return <button {...props as unknown as React.ComponentProps<"button">} {...sx} type="button" title={title ?? label} className={classes} data-wlkr-icons="">{content}</button>
 }
 
 /** The links strip. It marks the edges that have links clipped beyond them, so the fade shows only where more can be scrolled to. */
 function StatusBarLinks({ label, children }: { label: string; children: React.ReactNode }) {
   const ref = React.useRef<HTMLElement>(null)
+  const [clip, setClip] = React.useState({ left: false, right: false })
 
   React.useLayoutEffect(() => {
     const strip = ref.current
@@ -88,8 +170,8 @@ function StatusBarLinks({ label, children }: { label: string; children: React.Re
       const hidden = strip.scrollWidth - strip.clientWidth
       // In right-to-left text scrollLeft starts at zero on the right and goes negative, so the left edge is the one that is hidden.
       const left = getComputedStyle(strip).direction === "rtl" ? strip.scrollLeft + hidden : strip.scrollLeft
-      strip.toggleAttribute("data-clip-left", left > 1)
-      strip.toggleAttribute("data-clip-right", hidden - left > 1)
+      const next = { left: left > 1, right: hidden - left > 1 }
+      setClip(clip => clip.left === next.left && clip.right === next.right ? clip : next)
     }
     const observer = new ResizeObserver(update)
     observer.observe(strip)
@@ -102,19 +184,23 @@ function StatusBarLinks({ label, children }: { label: string; children: React.Re
     }
   }, [children])
 
-  return <nav ref={ref} aria-label={label} className="wlkr-status-bar-links">{children}</nav>
+  return <nav
+    ref={ref}
+    aria-label={label}
+    {...stylex.props(styles.links, clip.left && styles.clipLeft, clip.right && styles.clipRight)}
+    data-clip-left={clip.left ? "" : undefined}
+    data-clip-right={clip.right ? "" : undefined}
+  >{children}</nav>
 }
 
 /** The footer strip: a status on one side, links and a version on the other. It stays on one line at every width: the status truncates, and the links scroll sideways. */
-export function StatusBar({ status, children, meta, label = "Footer", className, ...props }: StatusBarProps) {
-  return <>
-    <style href="wlkr-status-bar" precedence="default">{styles}</style>
-    <footer {...props} className={cn("wlkr-status-bar", className)}>
-      <div className="wlkr-status-bar-status"><span className="wlkr-status-bar-status-text">{status}</span></div>
-      {(children || meta) && <div className="wlkr-status-bar-end">
-        {children && <StatusBarLinks label={label}>{children}</StatusBarLinks>}
-        {meta && <span className="wlkr-status-bar-meta" title={typeof meta === "string" ? meta : undefined}>{meta}</span>}
-      </div>}
-    </footer>
-  </>
+export function StatusBar({ status, children, meta, label = "Footer", className, xstyle, ...props }: StatusBarProps) {
+  const sx = stylex.props(styles.root, xstyle)
+  return <footer {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <div {...stylex.props(styles.status)}><span {...stylex.props(styles.statusText)}>{status}</span></div>
+    {(children || meta) && <div {...stylex.props(styles.end)}>
+      {children && <StatusBarLinks label={label}>{children}</StatusBarLinks>}
+      {meta && <span {...stylex.props(styles.meta)} title={typeof meta === "string" ? meta : undefined}>{meta}</span>}
+    </div>}
+  </footer>
 }

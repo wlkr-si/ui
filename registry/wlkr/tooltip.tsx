@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import { color, control, duration, ease, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type TooltipSide = "top" | "right" | "bottom" | "left"
 export type TooltipProps = Omit<React.ComponentProps<typeof TooltipPrimitive.Trigger>, "children" | "asChild"> & {
@@ -19,37 +20,60 @@ export type TooltipProps = Omit<React.ComponentProps<typeof TooltipPrimitive.Tri
   onOpenChange?: (open: boolean) => void
 }
 
-const styles = `
-.wlkr-tooltip {
-  --wlkr-tooltip-max-width: 240px;
-  --wlkr-tooltip-x: 0px;
-  --wlkr-tooltip-y: 0px;
-  --wlkr-tooltip-scale: .97;
-  box-sizing: border-box; z-index: var(--wlkr-z-overlay); display: flex; align-items: center;
-  min-height: var(--wlkr-control-h-sm); max-width: min(var(--wlkr-tooltip-max-width), 100vw - var(--wlkr-space-4));
-  padding: var(--wlkr-space-1);
-  border: 0; border-radius: var(--wlkr-radius-lg);
-  background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
-  font-family: inherit; font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); line-height: 1.4; overflow-wrap: anywhere;
+/** Effects only Tooltip has. Radix measures the origin at run time, next to the trigger. */
+const local = {
+  maxWidth: "240px",
+  scale: ".97",
+  lineHeight: 1.4,
+  origin: "var(--radix-tooltip-content-transform-origin)",
+  nudge: "var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)",
 }
-.wlkr-tooltip[data-sheet] { z-index: var(--wlkr-z-modal); }
-.wlkr-tooltip-label { padding: 0 var(--wlkr-space-1_5); }
 
-.wlkr-tooltip[data-side=bottom] { --wlkr-tooltip-y: calc(-1 * var(--wlkr-space-0_5)); }
-.wlkr-tooltip[data-side=top] { --wlkr-tooltip-y: var(--wlkr-space-0_5); }
-.wlkr-tooltip[data-side=right] { --wlkr-tooltip-x: calc(-1 * var(--wlkr-space-0_5)); }
-.wlkr-tooltip[data-side=left] { --wlkr-tooltip-x: var(--wlkr-space-0_5); }
-/* Only the first tooltip eases in, quickly and out of its trigger; moving along a toolbar shows the next one at once. Closing is quicker still. */
-.wlkr-tooltip { transform-origin: var(--wlkr-tooltip-origin); }
-.wlkr-tooltip[data-state=delayed-open] { animation: wlkr-tooltip-in var(--wlkr-duration-fast) var(--wlkr-ease-out); }
-.wlkr-tooltip[data-state=closed] { animation: wlkr-tooltip-out var(--wlkr-duration-instant) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-tooltip-in { from { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)) scale(var(--wlkr-tooltip-scale)); } }
-@keyframes wlkr-tooltip-out { to { opacity: 0; transform: translate(var(--wlkr-tooltip-x), var(--wlkr-tooltip-y)) scale(var(--wlkr-tooltip-scale)); } }
-/* Reduced motion keeps the fade and drops the movement. */
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-tooltip[data-side] { --wlkr-tooltip-x: 0px; --wlkr-tooltip-y: 0px; --wlkr-tooltip-scale: 1; }
-}
-`
+/** It eases in a little way out of its trigger. Reduced motion keeps the fade and drops the movement. */
+const enter = stylex.keyframes({ from: { opacity: 0, transform: `translate(${local.nudge}) scale(${local.scale})` } })
+const leave = stylex.keyframes({ to: { opacity: 0, transform: `translate(${local.nudge}) scale(${local.scale})` } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } })
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } })
+
+const styles = stylex.create({
+  content: {
+    boxSizing: "border-box",
+    zIndex: z.overlay,
+    display: "flex",
+    alignItems: "center",
+    minHeight: control.hSm,
+    maxWidth: `min(${local.maxWidth}, 100vw - ${space[4]})`,
+    padding: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceOverlay,
+    color: color.contentPrimary,
+    boxShadow: shadow.overlay,
+    fontFamily: "inherit",
+    fontSize: text.xs,
+    fontWeight: weight.medium,
+    lineHeight: local.lineHeight,
+    overflowWrap: "anywhere",
+    transformOrigin: local.origin,
+    // Radix sets data-side after it flips the panel for room, so the side is read from the attribute, not the prop.
+    "--wlkr-tooltip-x": { default: "0px", ":is([data-side=right])": `calc(-1 * ${space["0_5"]})`, ":is([data-side=left])": space["0_5"] },
+    "--wlkr-tooltip-y": { default: "0px", ":is([data-side=bottom])": `calc(-1 * ${space["0_5"]})`, ":is([data-side=top])": space["0_5"] },
+    // Only the first tooltip eases in; moving along a toolbar shows the next one at once (instant-open). Closing is quicker still.
+    animationName: {
+      default: null,
+      ":is([data-state=delayed-open])": enter,
+      ":is([data-state=closed])": leave,
+      [media.reducedMotion]: { default: null, ":is([data-state=delayed-open])": fadeIn, ":is([data-state=closed])": fadeOut },
+    },
+    animationDuration: { default: null, ":is([data-state=delayed-open])": duration.fast, ":is([data-state=closed])": duration.instant },
+    animationTimingFunction: { default: null, ":is([data-state=delayed-open])": ease.out, ":is([data-state=closed])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  inSheet: { zIndex: z.modal },
+  label: { paddingBlock: 0, paddingInline: space["1_5"] },
+})
 
 const Provided = React.createContext(false)
 
@@ -80,6 +104,7 @@ export function Tooltip({ label, children, side = "top", align = "center", delay
   const { theme, inSheet, ref: originRef } = useOrigin()
   // A popover or menu opened by the same trigger takes the space, so the label steps aside.
   const expanded = props["aria-expanded"] === true || props["aria-expanded"] === "true"
+  const content = stylex.props(styles.content, inSheet && styles.inSheet)
   const triggerRef = React.useCallback((node: HTMLButtonElement | null) => {
     originRef(node)
     if (typeof ref === "function") ref(node)
@@ -100,14 +125,11 @@ export function Tooltip({ label, children, side = "top", align = "center", delay
       {children}
     </TooltipPrimitive.Trigger>
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content className={cn("wlkr-tooltip", theme)} style={{ "--wlkr-tooltip-origin": "var(--radix-tooltip-content-transform-origin)" } as React.CSSProperties} data-sheet={inSheet || undefined} side={side} align={align} sideOffset={6} collisionPadding={8}>
-        <span className="wlkr-tooltip-label">{label}</span>
+      <TooltipPrimitive.Content {...content} className={theme ? `${content.className ?? ""} ${theme}` : content.className} side={side} align={align} sideOffset={6} collisionPadding={8}>
+        <span {...stylex.props(styles.label)}>{label}</span>
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   </TooltipPrimitive.Root>
 
-  return <>
-    <style href="wlkr-tooltip" precedence="default">{styles}</style>
-    {provided ? tooltip : <TooltipProvider delay={delay}>{tooltip}</TooltipProvider>}
-  </>
+  return provided ? tooltip : <TooltipProvider delay={delay}>{tooltip}</TooltipProvider>
 }

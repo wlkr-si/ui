@@ -29,19 +29,25 @@ import { AppHeader, AppHeaderAccount, AppHeaderTool } from "@/components/wlkr/ap
     { title: "AppHeader", props: [
       { name: "home", type: "{ label, href, icon?, onSelect? }", description: "The home link." },
       { name: "trail", type: "ReactNode", description: "Where the reader is, after the home link, usually `Crumbs` with `truncate`. It gives way first when space is short and hides at 640px and below." },
-      { name: "search", type: "ReactNode", description: "The centre slot." },
+      { name: "search", type: "ReactNode", description: "The centre slot, up to 360px wide. A field that sets its own width, such as an inline `CommandMenu`, fills it when given `xstyle` with `width: \"100%\"`." },
       { name: "tools", type: "ReactNode", description: "AppHeaderTool buttons." },
       { name: "account", type: "ReactNode", description: "The far end, usually an AppHeaderAccount in a Popover." },
       { name: "toolsLabel", type: "string", default: "\"Utilities\"", description: "Names the toolbar." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the header sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"header\">", description: "Native header props and ref pass through, except `style`. `className` is added after the header's own classes, which win any conflict." },
     ] },
     { title: "AppHeaderTool", props: [
       { name: "label", type: "string", description: "Names the button and fills its tooltip." },
       { name: "children", type: "ReactNode", description: "The icon." },
       { name: "unread", type: "boolean | string", default: "false", description: "Shows a dot. A string replaces “unread” in the name." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the button sits: margins, flex and grid placement." },
+      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Native button props pass through to the IconButton, except `style` and `aria-label`, which comes from `label`." },
     ] },
     { title: "AppHeaderAccount", props: [
       { name: "name", type: "string", description: "Shown beside the avatar, and the button name." },
       { name: "src", type: "string", description: "Avatar image." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the button sits: margins, width, flex and grid placement." },
+      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Native button props and ref pass through, except `style`. `className` is added after the button's own classes, which win any conflict. `type` defaults to `button`." },
     ] },
   ],
   notes: [
@@ -50,7 +56,7 @@ import { AppHeader, AppHeaderAccount, AppHeaderTool } from "@/components/wlkr/ap
     "Inside an AppShell it shows the drawer button once the sidebar or rail has folded away.",
   ],
   related: ["app-shell", "crumbs", "command-menu", "popover", "icon-button", "avatar"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/app-shell.json", "https://ui.wlkr.si/r/avatar.json", "https://ui.wlkr.si/r/badge.json", "https://ui.wlkr.si/r/icon-button.json", "https://ui.wlkr.si/r/tooltip.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/app-shell.json", "https://ui.wlkr.si/r/avatar.json", "https://ui.wlkr.si/r/badge.json", "https://ui.wlkr.si/r/icon-button.json", "https://ui.wlkr.si/r/tooltip.json"],
   system: true,
 }

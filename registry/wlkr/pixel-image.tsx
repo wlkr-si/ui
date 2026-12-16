@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
-export type PixelImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height" | "className" | "tabIndex"> & {
+export type PixelImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height" | "className" | "tabIndex" | "style"> & {
   src: string
   alt: string
   /** Intrinsic size in CSS pixels. Sets the aspect ratio up front, so nothing moves when the image arrives. */
@@ -19,22 +21,59 @@ export type PixelImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "s
   /** Makes the frame focusable, so focus can replay the reveal. Not set by default. */
   tabIndex?: number
   className?: string
+  /** Where the frame sits in its layout: margins, width, flex and grid placement. Width defaults to `width`, capped at 100%. */
+  xstyle?: LayoutStyles
 }
 type Phase = "waiting" | "pixel" | "done" | "error"
 
 const defaultSteps = [64, 40, 24, 14, 8, 4]
 const reduceQuery = "(prefers-reduced-motion: reduce)"
-const styles = `
-.wlkr-pixel-image{position:relative;display:block;overflow:hidden;max-width:100%;border-radius:0}
-:where(.wlkr-pixel-image){width:var(--wlkr-pixel-image-width)}
-.wlkr-pixel-image:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:5px}
-.wlkr-pixel-image-img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;color:var(--muted-foreground,#696969)}
-.wlkr-pixel-image-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;pointer-events:none}
-.wlkr-pixel-image[data-state=waiting]{background:var(--muted,#f3f3f3)}
-.wlkr-pixel-image[data-state=waiting] .wlkr-pixel-image-img,.wlkr-pixel-image[data-state=pixel] .wlkr-pixel-image-img{opacity:0}
-.wlkr-pixel-image[data-state=pixel] .wlkr-pixel-image-canvas{opacity:1}
-@media(prefers-reduced-motion:reduce){.wlkr-pixel-image .wlkr-pixel-image-img{opacity:1}.wlkr-pixel-image .wlkr-pixel-image-canvas{display:none}}
-`
+/** Values only Pixel image has. Its colours follow the app's shadcn names, with plain fallbacks so it works without a theme. */
+const local = {
+  ring: "2px",
+  ringGap: "5px",
+}
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "block",
+    overflow: "hidden",
+    maxWidth: "100%",
+    borderRadius: 0,
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--ring, currentColor)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  /** The frame keeps the image's shape and starts at its intrinsic width; `xstyle` can set another width. */
+  frame: (aspectRatio: string, width: string) => ({ aspectRatio, width }),
+  waiting: { backgroundColor: "var(--muted, #f3f3f3)" },
+  img: {
+    position: "absolute",
+    inset: 0,
+    display: "block",
+    width: "100%",
+    height: "100%",
+    maxWidth: "none",
+    margin: 0,
+    color: "var(--muted-foreground, #696969)",
+  },
+  cover: { objectFit: "cover" },
+  contain: { objectFit: "contain" },
+  /** The real image waits under the blocks until the last step. */
+  hidden: { opacity: 0 },
+  canvas: {
+    position: "absolute",
+    inset: 0,
+    display: { default: "block", [media.reducedMotion]: "none" },
+    width: "100%",
+    height: "100%",
+    opacity: 0,
+    pointerEvents: "none",
+  },
+  shown: { opacity: 1 },
+})
 const clamp = (value: number, min: number, max: number, fallback: number) => Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
 const subscribeMotion = (onChange: () => void) => {
   const media = window.matchMedia(reduceQuery)
@@ -43,7 +82,7 @@ const subscribeMotion = (onChange: () => void) => {
 }
 
 /** An image that arrives in pixels: huge colour blocks resolve through finer grids until the real image snaps in. */
-export function PixelImage({ src, alt, width, height, steps = defaultSteps, stepDuration = 90, trigger = "view", fit = "cover", tabIndex, className, style, ...imgProps }: PixelImageProps) {
+export function PixelImage({ src, alt, width, height, steps = defaultSteps, stepDuration = 90, trigger = "view", fit = "cover", tabIndex, className, xstyle, ...imgProps }: PixelImageProps) {
   const root = React.useRef<HTMLSpanElement>(null)
   const image = React.useRef<HTMLImageElement>(null)
   const canvas = React.useRef<HTMLCanvasElement>(null)
@@ -134,10 +173,11 @@ export function PixelImage({ src, alt, width, height, steps = defaultSteps, step
     }
   }, [src, motion, stepKey, hold, trigger, fit])
 
-  return <span ref={root} className={cn("wlkr-pixel-image", className)} data-state={motion ? phase : "static"} tabIndex={tabIndex} style={{ aspectRatio: `${w} / ${h}`, "--wlkr-pixel-image-width": `${w}px`, ...style } as React.CSSProperties}>
-    <style>{styles}</style>
+  const state = motion ? phase : "static"
+  const sx = stylex.props(styles.root, styles.frame(`${w} / ${h}`, `${w}px`), state === "waiting" && styles.waiting, xstyle)
+  return <span ref={root} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-state={state} tabIndex={tabIndex}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img ref={image} {...imgProps} src={src} alt={alt} width={w} height={h} className="wlkr-pixel-image-img" style={{ objectFit: fit }} />
-    <canvas ref={canvas} className="wlkr-pixel-image-canvas" aria-hidden="true" />
+    <img ref={image} {...imgProps} src={src} alt={alt} width={w} height={h} {...stylex.props(styles.img, fit === "contain" ? styles.contain : styles.cover, (state === "waiting" || state === "pixel") && styles.hidden)} />
+    <canvas ref={canvas} {...stylex.props(styles.canvas, state === "pixel" && styles.shown)} aria-hidden="true" />
   </span>
 }

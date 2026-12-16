@@ -32,7 +32,8 @@ export const meta: ComponentMeta = {
       { name: "onChange", type: "ChangeEventHandler<HTMLSelectElement>", description: "Receives the native change event." },
       { name: "aria-invalid", type: "React.AriaAttributes[\"aria-invalid\"]", description: "Marks the value invalid and applies the danger border." },
       { name: "disabled", type: "boolean", description: "Dims the control and disables native selection." },
-      { name: "...props", type: "Native select props and ref", description: "Props such as `name`, `id`, `required` and `ref` pass to the native select. `className` styles the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the select sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "Native select props and ref", description: "Props such as `name`, `id`, `required` and `ref` pass to the native select; `style` is not accepted. `className` is added to the wrapper after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -41,7 +42,7 @@ export const meta: ComponentMeta = {
     "Connect any validation message to the select with `aria-describedby`.",
   ],
   related: ["input", "segmented", "combobox"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

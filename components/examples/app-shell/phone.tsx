@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { House, Inbox, LayoutGrid, Users } from "lucide-react"
 import { AppHeader } from "@/registry/wlkr/app-header"
 import { AppShell } from "@/registry/wlkr/app-shell"
@@ -8,10 +9,16 @@ import { SidePanel } from "@/registry/wlkr/side-panel"
 import { Sidebar } from "@/registry/wlkr/sidebar"
 import { StatusBar } from "@/registry/wlkr/status-bar"
 
+// A phone-sized frame, centred, with a hairline edge so it reads against the page.
+const layout = stylex.create({ phone: { maxWidth: 375, marginInline: "auto" } })
+const edge = "border-[length:var(--wlkr-control-border)] border-[color:var(--wlkr-border-default)]"
+
 export default function AppShellPhone() {
   return <AppShell
     mainAs="div"
-    style={{ height: 520, maxWidth: 375, marginInline: "auto", border: "var(--wlkr-control-border) solid var(--wlkr-border-default)" }}
+    height={520}
+    xstyle={layout.phone}
+    className={edge}
     header={<AppHeader
       home={{ label: "Northline", href: "#", icon: <LayoutGrid /> }}
       search={<Input type="search" aria-label="Search workspace" placeholder="Search workspace" />}

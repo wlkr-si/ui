@@ -1,15 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
 import { ChartMarker, chartColor, useChartHighlight, type ChartLegendSeries } from "@/registry/wlkr/chart-legend"
+import type { LayoutStyles } from "./layout"
+import { chart, color, duration, ease, focus, font, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type LineChartPoint = { time: number; value: number | null }
 export type LineChartSeries = ChartLegendSeries & { points: readonly LineChartPoint[] }
-export type LineChartProps = Omit<React.ComponentProps<"div">, "children"> & {
+export type LineChartProps = Omit<React.ComponentProps<"div">, "children" | "style"> & {
   label: string
   series: readonly LineChartSeries[]
   unit?: string
+  /** Where the chart sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 const day = 86_400_000
@@ -24,92 +28,171 @@ const dayTick = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", 
 const timeTick = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
 const secondTick = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" })
 
-const styles = `
-.wlkr-line-chart {
-  --wlkr-line-chart-dim: .22;
-  container-type: inline-size; min-inline-size: 0; color: var(--wlkr-content-primary); font-family: inherit;
+/** Values only LineChart has. Everything else comes from the tokens. */
+const local = {
+  /** Series other than the highlighted one fade to this. */
+  dim: 0.22,
+  /** The plot grows with its container's width, between the two heights below. */
+  plotGrow: "34cqi",
+  leading: 1.4,
 }
-/* One series needs no colour to tell it apart, so it is drawn in ink. */
-.wlkr-line-chart[data-single] { --wlkr-chart-1: var(--wlkr-content-primary); }
-.wlkr-line-chart-plot {
-  position: relative; border-radius: var(--wlkr-radius-sm); touch-action: pan-y;
-}
-.wlkr-line-chart-plot:focus-visible, .wlkr-line-chart-data > summary:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-line-chart-svg {
-  display: block; inline-size: 100%; block-size: clamp(calc(var(--wlkr-space-20) * 2.5), 34cqi, calc(var(--wlkr-space-20) * 3.25));
-  overflow: visible; font-family: inherit; font-size: var(--wlkr-text-2xs);
-}
-.wlkr-line-chart-grid, .wlkr-line-chart-axis, .wlkr-line-chart-guide {
-  shape-rendering: crispEdges; stroke-width: var(--wlkr-chart-rule-width);
-}
-.wlkr-line-chart-grid { stroke: var(--wlkr-chart-grid); }
-.wlkr-line-chart-axis, .wlkr-line-chart-guide { stroke: var(--wlkr-chart-axis); }
-.wlkr-line-chart-guide { stroke-dasharray: var(--wlkr-space-1) var(--wlkr-space-1); }
-.wlkr-line-chart-tick { fill: var(--wlkr-chart-axis-text); font-family: var(--wlkr-font-mono); font-variant-numeric: tabular-nums; }
-.wlkr-line-chart-label {
-  fill: var(--wlkr-content-primary);
-  paint-order: stroke; stroke: var(--wlkr-surface-raised); stroke-width: var(--wlkr-chart-ring-width);
-  stroke-linecap: round; stroke-linejoin: round;
-}
-.wlkr-line-chart-line {
-  fill: none; stroke: var(--wlkr-line-chart-color); stroke-width: var(--wlkr-chart-line-width);
-  stroke-linejoin: round; stroke-linecap: round;
-}
-.wlkr-line-chart-series { transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out); }
-.wlkr-line-chart-series[data-dimmed] { opacity: var(--wlkr-line-chart-dim); }
-.wlkr-line-chart-marker {
-  paint-order: stroke; stroke: var(--wlkr-surface-raised); stroke-width: calc(var(--wlkr-chart-ring-width) * 2); stroke-linejoin: round;
-}
-.wlkr-line-chart-readout {
-  box-sizing: border-box; position: absolute; inset-block-start: var(--wlkr-space-2); z-index: var(--wlkr-z-overlay);
-  inset-inline-start: calc(var(--wlkr-line-chart-readout-x) + var(--wlkr-space-2));
-  max-inline-size: calc(50% - var(--wlkr-space-2)); padding: var(--wlkr-space-2) var(--wlkr-space-2_5);
-  border: 0; border-radius: var(--wlkr-radius-lg);
-  background: var(--wlkr-surface-overlay); box-shadow: var(--wlkr-shadow-overlay);
-  color: var(--wlkr-content-primary); font-size: var(--wlkr-text-2xs); line-height: 1.4;
-  overflow-wrap: anywhere; pointer-events: none;
-}
-.wlkr-line-chart-readout[data-align=end] {
-  inset-inline-start: auto; inset-inline-end: calc(100% - var(--wlkr-line-chart-readout-x) + var(--wlkr-space-2));
-}
-.wlkr-line-chart-readout-date { font-weight: var(--wlkr-weight-semibold); }
-.wlkr-line-chart-readout dl {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wlkr-space-0_5) var(--wlkr-space-2);
-  margin: var(--wlkr-space-1) 0 0;
-}
-.wlkr-line-chart-readout dd, .wlkr-line-chart-table td {
-  margin: 0; text-align: end; font-family: var(--wlkr-font-mono); font-variant-numeric: tabular-nums;
-}
-.wlkr-line-chart-data { margin-block-start: var(--wlkr-space-2); font-size: var(--wlkr-text-2xs); }
-.wlkr-line-chart-data > summary {
-  width: fit-content; padding-block: var(--wlkr-space-1); color: var(--wlkr-content-secondary);
-  border-radius: var(--wlkr-radius-sm); cursor: pointer;
-}
-.wlkr-line-chart-table-wrap { overflow-x: auto; margin-block-start: var(--wlkr-space-1); }
-.wlkr-line-chart-table { inline-size: 100%; border-collapse: collapse; }
-.wlkr-line-chart-table :is(th, td) {
-  padding: var(--wlkr-space-1) var(--wlkr-space-2); border-block-end: var(--wlkr-chart-rule-width) solid var(--wlkr-chart-grid);
-}
-.wlkr-line-chart-table th { text-align: start; font-weight: var(--wlkr-weight-medium); }
-.wlkr-line-chart-empty {
-  display: grid; min-block-size: calc(var(--wlkr-space-20) * 2.5); place-items: center; margin: 0;
-  color: var(--wlkr-chart-axis-text); font-size: var(--wlkr-text-xs);
-}
-.wlkr-line-chart-sr {
-  position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-@container (width < 260px) {
-  .wlkr-line-chart-readout, .wlkr-line-chart-readout[data-align=end] {
-    inset-inline: auto 0; max-inline-size: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-line-chart-series { transition: none; }
-}
-`
+
+const styles = stylex.create({
+  root: {
+    containerType: "inline-size",
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+  /** One series needs no colour to tell it apart, so it is drawn in ink. */
+  single: { "--wlkr-chart-1": color.contentPrimary },
+  plot: {
+    position: "relative",
+    borderRadius: radius.sm,
+    touchAction: "pan-y",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  svg: {
+    display: "block",
+    inlineSize: "100%",
+    blockSize: `clamp(calc(${space[20]} * 2.5), ${local.plotGrow}, calc(${space[20]} * 3.25))`,
+    overflow: "visible",
+    fontFamily: "inherit",
+    fontSize: text["2xs"],
+  },
+  rule: { shapeRendering: "crispEdges", strokeWidth: chart.ruleWidth },
+  grid: { stroke: color.chartGrid },
+  axis: { stroke: color.chartAxis },
+  guide: { stroke: color.chartAxis, strokeDasharray: `${space[1]} ${space[1]}` },
+  tick: { fill: color.chartAxisText, fontFamily: font.mono, fontVariantNumeric: "tabular-nums" },
+  label: {
+    fill: color.contentPrimary,
+    paintOrder: "stroke",
+    stroke: color.surfaceRaised,
+    strokeWidth: chart.ringWidth,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
+  line: {
+    fill: "none",
+    strokeWidth: chart.lineWidth,
+    strokeLinejoin: "round",
+    strokeLinecap: "round",
+  },
+  line1: { stroke: color.chart1 },
+  line2: { stroke: color.chart2 },
+  line3: { stroke: color.chart3 },
+  line4: { stroke: color.chart4 },
+  line5: { stroke: color.chart5 },
+  line6: { stroke: color.chart6 },
+  line7: { stroke: color.chart7 },
+  line8: { stroke: color.chart8 },
+  series: {
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  dimmed: { opacity: local.dim },
+  marker: {
+    paintOrder: "stroke",
+    stroke: color.surfaceRaised,
+    strokeWidth: `calc(${chart.ringWidth} * 2)`,
+    strokeLinejoin: "round",
+  },
+  /** The readout sits beside the guide, on whichever side has room; a narrow chart pins it to the end. */
+  readout: {
+    boxSizing: "border-box",
+    position: "absolute",
+    insetBlockStart: space[2],
+    insetInlineStart: { default: `calc(var(--wlkr-line-chart-readout-x) + ${space[2]})`, "@container (width < 260px)": "auto" },
+    insetInlineEnd: { default: null, "@container (width < 260px)": 0 },
+    zIndex: z.overlay,
+    maxInlineSize: { default: `calc(50% - ${space[2]})`, "@container (width < 260px)": "100%" },
+    paddingBlock: space[2],
+    paddingInline: space["2_5"],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceOverlay,
+    boxShadow: shadow.overlay,
+    color: color.contentPrimary,
+    fontSize: text["2xs"],
+    lineHeight: local.leading,
+    overflowWrap: "anywhere",
+    pointerEvents: "none",
+  },
+  readoutEnd: {
+    insetInlineStart: "auto",
+    insetInlineEnd: { default: `calc(100% - var(--wlkr-line-chart-readout-x) + ${space[2]})`, "@container (width < 260px)": 0 },
+  },
+  readoutAt: (x: string) => ({ "--wlkr-line-chart-readout-x": x }),
+  readoutDate: { fontWeight: weight.semibold },
+  readoutList: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) auto",
+    rowGap: space["0_5"],
+    columnGap: space[2],
+    marginBlockStart: space[1],
+    marginBlockEnd: 0,
+    marginInline: 0,
+  },
+  value: {
+    margin: 0,
+    textAlign: "end",
+    fontFamily: font.mono,
+    fontVariantNumeric: "tabular-nums",
+  },
+  data: { marginBlockStart: space[2], fontSize: text["2xs"] },
+  summary: {
+    width: "fit-content",
+    paddingBlock: space[1],
+    color: color.contentSecondary,
+    borderRadius: radius.sm,
+    cursor: "pointer",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  tableWrap: { overflowX: "auto", marginBlockStart: space[1] },
+  table: { inlineSize: "100%", borderCollapse: "collapse" },
+  cell: {
+    paddingBlock: space[1],
+    paddingInline: space[2],
+    borderBlockEndWidth: chart.ruleWidth,
+    borderBlockEndStyle: "solid",
+    borderBlockEndColor: color.chartGrid,
+  },
+  head: { textAlign: "start", fontWeight: weight.medium },
+  empty: {
+    display: "grid",
+    minBlockSize: `calc(${space[20]} * 2.5)`,
+    placeItems: "center",
+    margin: 0,
+    color: color.chartAxisText,
+    fontSize: text.xs,
+  },
+  sr: {
+    position: "absolute",
+    inlineSize: "1px",
+    blockSize: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+const lineStroke = [styles.line1, styles.line2, styles.line3, styles.line4, styles.line5, styles.line6, styles.line7, styles.line8] as const
+const markerClass = stylex.props(styles.marker).className
 
 type PlotSize = { width: number; height: number; text: number; gap: number; point: number }
 
@@ -222,7 +305,7 @@ function nearestTime(times: readonly number[], time: number) {
   return left > 0 && time - times[left - 1] <= times[left] - time ? times[left - 1] : times[left]
 }
 
-export function LineChart({ label, series, unit = "", className, ...props }: LineChartProps) {
+export function LineChart({ label, series, unit = "", className, xstyle, ...props }: LineChartProps) {
   const svgRef = React.useRef<SVGSVGElement>(null)
   const helpId = React.useId()
   const [size, setSize] = React.useState<PlotSize | null>(null)
@@ -258,11 +341,13 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
   const timeSpan = (data.times.at(-1) ?? 0) - (data.times[0] ?? 0)
   const date = (time: number) => (timeSpan > 0 && timeSpan < day ? dateTimeText : dateText).format(time)
   const format = (value?: number | null) => value == null ? "—" : `${valueText.format(value)}${unit}`
-  const table = hasData && <table className="wlkr-line-chart-table" aria-label={label}>
-    <thead><tr><th scope="col">Date</th>{data.lines.map(line => <th key={line.id} scope="col">{line.label}</th>)}</tr></thead>
+  const head = stylex.props(styles.cell, styles.head)
+  const cell = stylex.props(styles.cell, styles.value)
+  const table = hasData && <table {...stylex.props(styles.table)} aria-label={label}>
+    <thead><tr><th {...head} scope="col">Date</th>{data.lines.map(line => <th {...head} key={line.id} scope="col">{line.label}</th>)}</tr></thead>
     <tbody>{data.times.map(time => <tr key={time}>
-      <th scope="row">{date(time)}</th>
-      {data.lines.map(line => <td key={line.id}>{format(line.values.get(time))}</td>)}
+      <th {...head} scope="row">{date(time)}</th>
+      {data.lines.map(line => <td {...cell} key={line.id}>{format(line.values.get(time))}</td>)}
     </tr>)}</tbody>
   </table>
 
@@ -295,13 +380,13 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
     }
   }
 
-  return <>
-    <style href="wlkr-line-chart" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-line-chart", className)} data-single={series.length === 1 || undefined}>
-      {!hasData ? <p className="wlkr-line-chart-empty">No data</p> : <>
-        <span id={helpId} className="wlkr-line-chart-sr">Use Left and Right to read each date. Home and End jump to the first and last dates. Escape clears the readout.</span>
+  const sx = stylex.props(styles.root, series.length === 1 && styles.single, xstyle)
+  return (
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      {!hasData ? <p {...stylex.props(styles.empty)}>No data</p> : <>
+        <span id={helpId} {...stylex.props(styles.sr)}>Use Left and Right to read each date. Home and End jump to the first and last dates. Escape clears the readout.</span>
         <div
-          className="wlkr-line-chart-plot"
+          {...stylex.props(styles.plot)}
           role="group"
           aria-label={label}
           aria-describedby={helpId}
@@ -313,36 +398,35 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
           onPointerLeave={event => { if (event.pointerType !== "touch") setPointer(null) }}
           onPointerUp={event => { if (event.pointerType === "touch") readPointer(event) }}
         >
-          <svg ref={svgRef} className="wlkr-line-chart-svg" aria-hidden="true" viewBox={size ? `0 0 ${size.width} ${size.height}` : undefined}>
+          <svg ref={svgRef} {...stylex.props(styles.svg)} aria-hidden="true" viewBox={size ? `0 0 ${size.width} ${size.height}` : undefined}>
             {layout && <>
               {layout.yTicks.map(value => {
                 const y = layout.y(value)
                 return <g key={value}>
-                  <line className={value === 0 ? "wlkr-line-chart-axis" : "wlkr-line-chart-grid"} x1={layout.left} x2={layout.right} y1={y} y2={y} />
-                  <text className="wlkr-line-chart-tick" x={layout.left - layout.size.gap / 2} y={y} textAnchor="end" dominantBaseline="central">{layout.displayY(value)}</text>
+                  <line {...stylex.props(styles.rule, value === 0 ? styles.axis : styles.grid)} x1={layout.left} x2={layout.right} y1={y} y2={y} />
+                  <text {...stylex.props(styles.tick)} x={layout.left - layout.size.gap / 2} y={y} textAnchor="end" dominantBaseline="central">{layout.displayY(value)}</text>
                 </g>
               })}
-              <line className="wlkr-line-chart-axis" x1={layout.left} x2={layout.left} y1={layout.top} y2={layout.bottom} />
-              <line className="wlkr-line-chart-axis" x1={layout.left} x2={layout.right} y1={layout.bottom} y2={layout.bottom} />
+              <line {...stylex.props(styles.rule, styles.axis)} x1={layout.left} x2={layout.left} y1={layout.top} y2={layout.bottom} />
+              <line {...stylex.props(styles.rule, styles.axis)} x1={layout.left} x2={layout.right} y1={layout.bottom} y2={layout.bottom} />
               {layout.xTicks.map(({ time, label: tick }) => {
                 const x = layout.x(time)
                 const anchor = data.times.length === 1 ? "middle" : time === data.times[0] ? "start" : time === data.times.at(-1) ? "end" : "middle"
                 return <g key={time}>
-                  <line className="wlkr-line-chart-axis" x1={x} x2={x} y1={layout.bottom} y2={layout.bottom + layout.size.gap / 2} />
-                  <text className="wlkr-line-chart-tick" x={x} y={layout.bottom + layout.size.gap + layout.size.text / 2} textAnchor={anchor} dominantBaseline="central">{tick}</text>
+                  <line {...stylex.props(styles.rule, styles.axis)} x1={x} x2={x} y1={layout.bottom} y2={layout.bottom + layout.size.gap / 2} />
+                  <text {...stylex.props(styles.tick)} x={x} y={layout.bottom + layout.size.gap + layout.size.text / 2} textAnchor={anchor} dominantBaseline="central">{tick}</text>
                 </g>
               })}
-              {selected !== null && <line className="wlkr-line-chart-guide" x1={layout.x(selected)} x2={layout.x(selected)} y1={layout.top} y2={layout.bottom} />}
-              {data.lines.map(line => <g key={line.id} className="wlkr-line-chart-series" data-dimmed={highlighted !== null && highlighted !== line.id || undefined}
-                style={{ "--wlkr-line-chart-color": `var(--wlkr-chart-${line.color})` } as React.CSSProperties}>
-                <path className="wlkr-line-chart-line" d={linePath(line.points, layout.x, layout.y)} />
+              {selected !== null && <line {...stylex.props(styles.rule, styles.guide)} x1={layout.x(selected)} x2={layout.x(selected)} y1={layout.top} y2={layout.bottom} />}
+              {data.lines.map(line => <g key={line.id} {...stylex.props(styles.series, highlighted !== null && highlighted !== line.id && styles.dimmed)}>
+                <path {...stylex.props(styles.line, lineStroke[line.color - 1])} d={linePath(line.points, layout.x, layout.y)} />
                 {line.points.map(([time, value], index) => {
                   const isolated = line.points[index - 1]?.[1] == null && line.points[index + 1]?.[1] == null
                   const labeled = line.color >= 7 && line.lastPoint?.[0] === time
                   if (value === null || (data.times.length > 12 && time !== selected && !isolated && !labeled)) return null
                   const diameter = layout.size.point
                   const transform = `translate(${layout.x(time) - diameter / 2} ${layout.y(value) - diameter / 2}) scale(${diameter / 16})`
-                  return <g key={time} transform={transform}><ChartMarker color={line.color} className="wlkr-line-chart-marker" /></g>
+                  return <g key={time} transform={transform}><ChartMarker color={line.color} className={markerClass} /></g>
                 })}
               </g>)}
               {data.lines.filter(line => line.color >= 7).map(line => {
@@ -355,29 +439,27 @@ export function LineChart({ label, series, unit = "", className, ...props }: Lin
                 const offset = layout.size.point / 2
                 const available = isRight ? x - layout.left : layout.right - x
                 const length = Math.max(1, Math.floor((available - offset) / (layout.size.text * .65)))
-                const text = line.label.length <= length ? line.label : line.label.slice(0, length - 1) + "…"
-                return <text key={line.id} className="wlkr-line-chart-label wlkr-line-chart-series"
-                  data-dimmed={highlighted !== null && highlighted !== line.id || undefined}
+                const name = line.label.length <= length ? line.label : line.label.slice(0, length - 1) + "…"
+                return <text key={line.id} {...stylex.props(styles.label, styles.series, highlighted !== null && highlighted !== line.id && styles.dimmed)}
                   x={x + (isRight ? -offset : offset)} y={y + (isBelow ? offset + layout.size.text : -offset)}
-                  textAnchor={isRight ? "end" : "start"}>{text}</text>
+                  textAnchor={isRight ? "end" : "start"}>{name}</text>
               })}
             </>}
           </svg>
-          {layout && selected !== null && <div className="wlkr-line-chart-readout" aria-hidden="true"
-            data-align={layout.x(selected) > layout.size.width / 2 ? "end" : "start"}
-            style={{ "--wlkr-line-chart-readout-x": `${layout.x(selected)}px` } as React.CSSProperties}>
-            <div className="wlkr-line-chart-readout-date">{date(selected)}</div>
-            <dl>{data.lines.map(line => <React.Fragment key={line.id}><dt>{line.label}</dt><dd>{format(line.values.get(selected))}</dd></React.Fragment>)}</dl>
+          {layout && selected !== null && <div aria-hidden="true"
+            {...stylex.props(styles.readout, layout.x(selected) > layout.size.width / 2 && styles.readoutEnd, styles.readoutAt(`${layout.x(selected)}px`))}>
+            <div {...stylex.props(styles.readoutDate)}>{date(selected)}</div>
+            <dl {...stylex.props(styles.readoutList)}>{data.lines.map(line => <React.Fragment key={line.id}><dt>{line.label}</dt><dd {...stylex.props(styles.value)}>{format(line.values.get(selected))}</dd></React.Fragment>)}</dl>
           </div>}
         </div>
-        <span className="wlkr-line-chart-sr" role="status">{keyboard !== null && data.times.includes(keyboard)
+        <span {...stylex.props(styles.sr)} role="status">{keyboard !== null && data.times.includes(keyboard)
           ? `${date(keyboard)}. ${data.lines.map(line => `${line.label}: ${line.values.get(keyboard) == null ? "No value" : format(line.values.get(keyboard))}`).join(". ")}`
           : ""}</span>
-        {data.lines.length > 1 ? <details className="wlkr-line-chart-data">
-          <summary>Chart data</summary>
-          <div className="wlkr-line-chart-table-wrap">{table}</div>
-        </details> : <div className="wlkr-line-chart-sr">{table}</div>}
+        {data.lines.length > 1 ? <details {...stylex.props(styles.data)}>
+          <summary {...stylex.props(styles.summary)}>Chart data</summary>
+          <div {...stylex.props(styles.tableWrap)}>{table}</div>
+        </details> : <div {...stylex.props(styles.sr)}>{table}</div>}
       </>}
     </div>
-  </>
+  )
 }

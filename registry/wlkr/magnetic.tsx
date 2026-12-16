@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
-export type MagneticProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
+export type MagneticProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "style"> & {
   children: React.ReactNode
   /** How far the element follows the pointer, 0–1: the share of the pointer's offset from its centre. */
   strength?: number
@@ -15,19 +17,28 @@ export type MagneticProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> 
   max?: number
   disabled?: boolean
   as?: "span" | "div"
+  /** Where the wrapper sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Pointer = { x: number; y: number } | null
 type Watcher = (pointer: Pointer) => void
 
-const styles = `
-.wlkr-magnetic{position:relative}
-span.wlkr-magnetic{display:inline-block}
-.wlkr-magnetic-move,.wlkr-magnetic-inner{display:block}
-span.wlkr-magnetic-inner{display:flex}
-.wlkr-magnetic[data-active=true]>.wlkr-magnetic-move,.wlkr-magnetic[data-active=true] .wlkr-magnetic-inner{will-change:transform}
-@media(prefers-reduced-motion:reduce){.wlkr-magnetic-move,.wlkr-magnetic-inner{transform:none!important;will-change:auto!important}}
-`
+const styles = stylex.create({
+  root: { position: "relative" },
+  /** A span wrapper shrinks to its child. */
+  rootSpan: { display: "inline-block" },
+  /** The two moving layers. The loop writes their transforms straight to the elements and marks the wrapper
+   *  data-active while they move, without a React render, so the will-change hint follows that attribute. */
+  layer: {
+    display: "block",
+    willChange: { default: null, [stylex.when.ancestor("[data-active=true]")]: "transform", [media.reducedMotion]: "auto !important" },
+    // Reduced motion holds both layers still, over the transforms the loop writes inline.
+    transform: { default: null, [media.reducedMotion]: "none !important" },
+  },
+  innerSpan: { display: "flex" },
+})
+
 const STEP = 1 / 120
 const MAX_DT = 0.05
 const PULL = { stiffness: 520, damping: 38 }
@@ -63,7 +74,7 @@ function watchPointer(watch: Watcher) {
 }
 
 /** Leans its children toward a nearby pointer, then springs home. Decorative only: no semantics, no focus changes. */
-export function Magnetic({ children, strength, radius, inner, max, disabled = false, as: Tag = "span", className, ...props }: MagneticProps) {
+export function Magnetic({ children, strength, radius, inner, max, disabled = false, as: Tag = "span", className, xstyle, ...props }: MagneticProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const moveRef = React.useRef<HTMLElement | null>(null)
   const innerRef = React.useRef<HTMLElement | null>(null)
@@ -177,10 +188,11 @@ export function Magnetic({ children, strength, radius, inner, max, disabled = fa
   const setRoot = React.useCallback((node: HTMLElement | null) => { rootRef.current = node }, [])
   const setMove = React.useCallback((node: HTMLElement | null) => { moveRef.current = node }, [])
   const setInner = React.useCallback((node: HTMLElement | null) => { innerRef.current = node }, [])
-  return <Tag ref={setRoot} {...props} className={cn("wlkr-magnetic", className)}>
-    <style>{styles}</style>
-    <Tag ref={setMove} className="wlkr-magnetic-move">
-      <Tag ref={setInner} className="wlkr-magnetic-inner">{children}</Tag>
+  const span = Tag === "span"
+  const sx = stylex.props(styles.root, span && styles.rootSpan, stylex.defaultMarker(), xstyle)
+  return <Tag ref={setRoot} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <Tag ref={setMove} {...stylex.props(styles.layer)}>
+      <Tag ref={setInner} {...stylex.props(styles.layer, span && styles.innerSpan)}>{children}</Tag>
     </Tag>
   </Tag>
 }

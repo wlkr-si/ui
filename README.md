@@ -22,13 +22,13 @@ import { PixelObject } from "@/components/wlkr/pixel-object"
 <PixelObject label="A rotating pixel sphere" />
 ```
 
-Use your project's configured import alias. Components are copied into your source; there is no WLKR runtime service or account. The collection contains 129 original components (11 of them charts), four blocks, optional typography and a light/dark theme. Original component code is MIT; brand assets and fonts have separate terms.
+Use your project's configured import alias. Components are copied into your source; there is no WLKR runtime service or account. The collection contains 129 original components styled with StyleX (11 of them charts), four blocks, optional typography and a light/dark theme. Original component code is MIT; brand assets and fonts have separate terms.
 
 The gallery and focused tools use primary-domain canonical and social metadata with static, page-specific 1200×630 previews. Next.js renders these previews during the static build from the approved local mark and Geist font; no image service is called.
 
 The gallery is available at **ui.wlkr.si**. The focused [contrast checker](https://ui.wlkr.si/contrast) previews opaque colour pairs, checks WCAG text thresholds, and shares pairs by URL. Optional AA text mixes never change the selected colour until applied. The current source is [wlkr-si/ui](https://github.com/wlkr-si/ui). Dated release and consumer-installation evidence is kept in [verification](docs/verification.md); a source or documentation commit does not itself deploy the gallery.
 
-The private package is version 0.32.0. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
+The private package is version 0.33.0. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
 
 ## Pixels CLI
 
@@ -101,7 +101,11 @@ Public pull requests and `main` pushes use the [public release-check workflow](d
 
 ## Install into another React project
 
-Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first. Merge this into **that app’s** `components.json`:
+Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first.
+
+Components are styled with [StyleX](https://stylexjs.com), so the app also needs the StyleX compiler once: a Babel config and the StyleX PostCSS plugin for Next.js, or `@stylexjs/unplugin` for Astro and Vite. The exact files are on the [installation page](https://ui.wlkr.si/installation). Each component installs the `theme` and `stylex` items it reads.
+
+Merge this into **that app’s** `components.json`:
 
 ```json
 {
@@ -169,7 +173,7 @@ Every component has its own page with a live preview, an install line, usage, th
 | System | [Theme toggle](https://ui.wlkr.si/components/theme-toggle), [Footer controls](https://ui.wlkr.si/components/footer-controls), [Typography](https://ui.wlkr.si/components/typography), [Theme](https://ui.wlkr.si/components/theme), [Primitives](https://ui.wlkr.si/components/primitives) |
 | Charts | [Bar Chart](https://ui.wlkr.si/charts/bar), [Line Chart](https://ui.wlkr.si/charts/line), [Donut Chart](https://ui.wlkr.si/charts/donut), [Stacked bar](https://ui.wlkr.si/charts/stacked-bar), [Sparkline](https://ui.wlkr.si/charts/sparkline), [Gauge](https://ui.wlkr.si/charts/gauge), [Ring meter](https://ui.wlkr.si/charts/ring-meter), [Heat grid](https://ui.wlkr.si/charts/heat-grid), [Ranked Bars](https://ui.wlkr.si/charts/ranked-bars), [Chart Card](https://ui.wlkr.si/charts/parts#chart-card), [Chart Legend](https://ui.wlkr.si/charts/parts#chart-legend) |
 
-The public collection has 129 original components, four blocks, typography styles and the theme (135 registry items). Each component is described once, in `registry/meta/<name>.ts`; that file drives its gallery page, the sidebar and its registry entry. `pnpm registry:build` regenerates `registry.json` and the site index from those files.
+The public collection has 129 original components, four blocks, typography styles, the theme and the StyleX tokens (136 registry items). Each component is described once, in `registry/meta/<name>.ts`; that file drives its gallery page, the sidebar and its registry entry. `pnpm registry:build` regenerates `registry.json` and the site index from those files.
 
 Clipboard requires a secure context (HTTPS or localhost). On failure the selectable command remains available. Async actions require rejected promises for failures: throw when a fetch response is not OK. The preview’s “Simulate a failed save” switch exercises retry. Filter item IDs must be unique; results preserve input ordering.
 

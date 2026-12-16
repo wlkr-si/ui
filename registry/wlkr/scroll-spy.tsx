@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type ScrollSpyItem = {
   /** The id of a section element in the document. */
@@ -11,7 +13,7 @@ export type ScrollSpyItem = {
   depth?: 0 | 1 | 2
 }
 
-export type ScrollSpyProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
+export type ScrollSpyProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "style"> & {
   items: ScrollSpyItem[]
   /** Accessible name for the navigation landmark. */
   label?: string
@@ -20,39 +22,120 @@ export type ScrollSpyProps = Omit<React.HTMLAttributes<HTMLElement>, "children">
   /** Scroll container holding the sections. Defaults to the window. */
   root?: React.RefObject<HTMLElement | null>
   onActiveChange?: (id: string | null) => void
+  /** Tighter 30px rows on every pointer, for a long table of contents beside docs. */
+  compact?: boolean
+  /** Where the list sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Layout = { height: number; slots: [number, number][] }
 
-const styles = `
-.wlkr-scroll-spy{display:block;font-size:13px;line-height:18px;letter-spacing:-.005em}
-.wlkr-scroll-spy-track{position:relative}
-.wlkr-scroll-spy-track>svg{position:absolute;width:0;height:0}
-.wlkr-scroll-spy-marker{position:absolute;top:0;bottom:0;left:-6px;width:14px;pointer-events:none;visibility:hidden}
-.wlkr-scroll-spy[data-ready=true] .wlkr-scroll-spy-marker{visibility:visible}
-.wlkr-scroll-spy-marker>span{position:absolute;left:6px;width:2px;background:var(--foreground,currentColor)}
-.wlkr-scroll-spy-head,.wlkr-scroll-spy-tail{top:0;height:1px;transform-origin:0 0}
-.wlkr-scroll-spy[data-live=true] .wlkr-scroll-spy-head{transition:transform 240ms cubic-bezier(.3,1.3,.5,1)}
-.wlkr-scroll-spy[data-live=true] .wlkr-scroll-spy-tail{transition:transform 480ms cubic-bezier(.5,0,.2,1)}
-.wlkr-scroll-spy[data-live=true][data-direction=down] .wlkr-scroll-spy-neck{transition:bottom 240ms cubic-bezier(.3,1.3,.5,1),top 480ms cubic-bezier(.5,0,.2,1)}
-.wlkr-scroll-spy[data-live=true][data-direction=up] .wlkr-scroll-spy-neck{transition:top 240ms cubic-bezier(.3,1.3,.5,1),bottom 480ms cubic-bezier(.5,0,.2,1)}
-.wlkr-scroll-spy-list{margin:0;padding:0;list-style:none}
-.wlkr-scroll-spy-link{display:flex;align-items:center;min-height:32px;padding:0 4px 0 16px;color:var(--muted-foreground,#696969);text-decoration:none;transition:color 120ms ease;-webkit-tap-highlight-color:transparent}
-.wlkr-scroll-spy-link[data-depth="1"]{padding-left:28px}
-.wlkr-scroll-spy-link[data-depth="2"]{padding-left:40px}
-.wlkr-scroll-spy-link[aria-current]{color:var(--foreground,currentColor)}
-@media (hover:hover){.wlkr-scroll-spy-link:hover{color:var(--foreground,currentColor)}}
-.wlkr-scroll-spy-link:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}
-@media (pointer:coarse){.wlkr-scroll-spy-link{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.wlkr-scroll-spy .wlkr-scroll-spy-marker>span,.wlkr-scroll-spy .wlkr-scroll-spy-link{transition:none!important}}
-`
+/** Values only ScrollSpy has. ScrollSpy keeps its own fallbacks, so it renders without the WLKR theme. Its colours are
+ *  written in place in the styles, because StyleX's lint wants literals there: ink is var(--foreground, currentColor),
+ *  muted links var(--muted-foreground, #696969) and the focus ring var(--ring, currentColor). */
+const local = {
+  size: "13px",
+  leading: "18px",
+  tracking: "-.005em",
+  markerLeft: "-6px",
+  markerWidth: "14px",
+  barLeft: "6px",
+  barWidth: "2px",
+  barEnd: "1px",
+  /** The head springs to the new item; the tail follows more slowly, so the marker stretches between them. */
+  fast: "240ms",
+  slow: "480ms",
+  spring: "cubic-bezier(.3,1.3,.5,1)",
+  settle: "cubic-bezier(.5,0,.2,1)",
+  link: "32px",
+  linkTouch: "44px",
+  padEnd: "4px",
+  pad0: "16px",
+  pad1: "28px",
+  pad2: "40px",
+  tint: "120ms",
+  ring: "2px",
+  ringGap: "3px",
+}
+
+const styles = stylex.create({
+  root: { display: "block", fontSize: local.size, lineHeight: local.leading, letterSpacing: local.tracking },
+  track: { position: "relative" },
+  defs: { position: "absolute", width: 0, height: 0 },
+  marker: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: local.markerLeft,
+    width: local.markerWidth,
+    pointerEvents: "none",
+    visibility: "hidden",
+  },
+  ready: { visibility: "visible" },
+  goo: (filter: string) => ({ filter }),
+  bar: { position: "absolute", left: local.barLeft, width: local.barWidth, backgroundColor: "var(--foreground, currentColor)" },
+  end: { top: 0, height: local.barEnd, transformOrigin: "0 0" },
+  place: (transform: string) => ({ transform }),
+  span: (top: string, bottom: string) => ({ top, bottom }),
+  headLive: {
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: local.fast,
+    // valid-styles reads a timing function only from a string or template literal.
+    transitionTimingFunction: `${local.spring}`,
+  },
+  tailLive: {
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: local.slow,
+    transitionTimingFunction: `${local.settle}`,
+  },
+  /** Moving down, the bottom leads; moving up, the top does. */
+  neckDown: {
+    transitionProperty: { default: "bottom, top", [media.reducedMotion]: "none" },
+    transitionDuration: `${local.fast}, ${local.slow}`,
+    transitionTimingFunction: `${local.spring}, ${local.settle}`,
+  },
+  neckUp: {
+    transitionProperty: { default: "top, bottom", [media.reducedMotion]: "none" },
+    transitionDuration: `${local.fast}, ${local.slow}`,
+    transitionTimingFunction: `${local.spring}, ${local.settle}`,
+  },
+  list: { margin: 0, padding: 0, listStyle: "none" },
+  compact: { minHeight: "30px" },
+  link: {
+    display: "flex",
+    alignItems: "center",
+    minHeight: { default: local.link, [media.coarse]: local.linkTouch },
+    paddingTop: 0,
+    paddingRight: local.padEnd,
+    paddingBottom: 0,
+    paddingLeft: local.pad0,
+    color: {
+      default: "var(--muted-foreground, #696969)",
+      "@media (hover: hover)": { default: "var(--muted-foreground, #696969)", ":hover": "var(--foreground, currentColor)" },
+    },
+    textDecoration: "none",
+    transitionProperty: { default: "color", [media.reducedMotion]: "none" },
+    transitionDuration: local.tint,
+    transitionTimingFunction: "ease",
+    WebkitTapHighlightColor: "transparent",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--ring, currentColor)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  depth1: { paddingLeft: local.pad1 },
+  depth2: { paddingLeft: local.pad2 },
+  current: { color: "var(--foreground, currentColor)" },
+})
+
+const depthStyle = [null, styles.depth1, styles.depth2] as const
 
 const clamp = (value: number | undefined, min: number, max: number, fallback: number) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
 const sameLayout = (a: Layout, b: Layout) => a.height === b.height && a.slots.length === b.slots.length && a.slots.every((slot, index) => slot[0] === b.slots[index][0] && slot[1] === b.slots[index][1])
 
 /** An "on this page" list whose liquid marker follows the section being read, stretching between far-apart items. */
-export function ScrollSpy({ items, label = "On this page", offset, root, onActiveChange, className, ...props }: ScrollSpyProps) {
+export function ScrollSpy({ items, label = "On this page", offset, root, onActiveChange, compact = false, className, xstyle, ...props }: ScrollSpyProps) {
   const track = React.useRef<HTMLDivElement>(null)
   const texts = React.useRef<(HTMLSpanElement | null)[]>([])
   const activeRef = React.useRef<string | null>(null)
@@ -171,26 +254,27 @@ export function ScrollSpy({ items, label = "On this page", offset, root, onActiv
   }
 
   const y = slot?.[0] ?? 0, height = slot?.[1] ?? 0
-  const block = { transform: `translate3d(0,${y}px,0) scaleY(${height})` }
+  const block = styles.place(`translate3d(0,${y}px,0) scaleY(${height})`)
+  const moving = ready && live
+  const sx = stylex.props(styles.root, xstyle)
   return (
-    <nav {...props} aria-label={label} className={cn("wlkr-scroll-spy", className)} data-ready={ready} data-live={ready && live} data-direction={travel.direction}>
-      <style>{styles}</style>
-      <div ref={track} className="wlkr-scroll-spy-track">
-        <svg aria-hidden="true" focusable="false">
+    <nav {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} aria-label={label} data-ready={ready} data-live={moving} data-direction={travel.direction}>
+      <div ref={track} {...stylex.props(styles.track)}>
+        <svg {...stylex.props(styles.defs)} aria-hidden="true" focusable="false">
           <filter id={filter} colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="1" />
             <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 14 -5" />
           </filter>
         </svg>
-        <span className="wlkr-scroll-spy-marker" aria-hidden="true" style={{ filter: `url(#${filter})` }}>
-          <span className="wlkr-scroll-spy-tail" style={block} />
-          <span className="wlkr-scroll-spy-neck" style={{ top: y, bottom: Math.max(0, (layout?.height ?? 0) - y - height) }} />
-          <span className="wlkr-scroll-spy-head" style={block} />
+        <span {...stylex.props(styles.marker, ready && styles.ready, styles.goo(`url(#${filter})`))} aria-hidden="true">
+          <span {...stylex.props(styles.bar, styles.end, block, moving && styles.tailLive)} />
+          <span {...stylex.props(styles.bar, styles.span(`${y}px`, `${Math.max(0, (layout?.height ?? 0) - y - height)}px`), moving && (travel.direction === "up" ? styles.neckUp : styles.neckDown))} />
+          <span {...stylex.props(styles.bar, styles.end, block, moving && styles.headLive)} />
         </span>
-        <ul className="wlkr-scroll-spy-list">
+        <ul {...stylex.props(styles.list)}>
           {items.map((item, index) => (
             <li key={`${item.id}-${index}`}>
-              <a href={`#${item.id}`} className="wlkr-scroll-spy-link" data-depth={item.depth ?? 0} aria-current={item.id === active ? "location" : undefined} onClick={event => jump(event, item.id)}>
+              <a href={`#${item.id}`} {...stylex.props(styles.link, compact && styles.compact, depthStyle[item.depth ?? 0], item.id === active && styles.current)} data-depth={item.depth ?? 0} aria-current={item.id === active ? "location" : undefined} onClick={event => jump(event, item.id)}>
                 <span ref={node => { texts.current[index] = node }}>{item.label}</span>
               </a>
             </li>

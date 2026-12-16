@@ -31,8 +31,9 @@ const [view, setView] = React.useState("overview")
       { name: "defaultValue", type: "string", default: "first enabled item", description: "Uncontrolled starting selection." },
       { name: "tone", type: `"ink" | "brand"`, default: `"ink"`, description: "Ink is a foreground drop with background text. Brand is a WLKR green drop with brand-foreground text." },
       { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "Both keep a 44 px hit height." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except role, onChange and children." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the tabs sit: margins, width, flex and grid placement. Nothing that changes their look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except role, onChange, children and style." },
     ],
   }],
   notes: [
@@ -43,4 +44,6 @@ const [view, setView] = React.useState("overview")
     "Reduced motion moves the selection instantly.",
   ],
   related: ["filter-list", "theme-toggle"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

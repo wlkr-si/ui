@@ -4,13 +4,17 @@
   "title": "Skeleton",
   "author": "WLKR Labs",
   "description": "A loading placeholder in block, text and circle shapes with a reduced-motion-aware pulse.",
+  "dependencies": [
+    "@stylexjs/stylex"
+  ],
   "registryDependencies": [
-    "https://ui.wlkr.si/r/theme.json"
+    "https://ui.wlkr.si/r/theme.json",
+    "https://ui.wlkr.si/r/stylex.json"
   ],
   "files": [
     {
       "path": "registry/wlkr/skeleton.tsx",
-      "content": "import type * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type SkeletonProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  variant?: \"block\" | \"text\" | \"circle\"\n  animate?: boolean\n}\n\nconst styles = `\n.wlkr-skeleton {\n  --wlkr-skeleton-cycle: calc(var(--wlkr-duration-slower) * 3);\n  display: block; max-inline-size: 100%; min-block-size: var(--wlkr-space-2);\n  border-radius: var(--wlkr-radius-md); background: var(--wlkr-fill-secondary);\n}\n.wlkr-skeleton[data-variant=block] { block-size: var(--wlkr-space-16); }\n.wlkr-skeleton[data-variant=text] { block-size: var(--wlkr-control-text-md); border-radius: var(--wlkr-radius-xs); }\n.wlkr-skeleton[data-variant=circle] {\n  flex: none; inline-size: var(--wlkr-control-h-md); block-size: var(--wlkr-control-h-md); border-radius: var(--wlkr-radius-full);\n}\n@keyframes wlkr-skeleton-pulse {\n  50% { opacity: .55; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  .wlkr-skeleton[data-animate=true] { animation: wlkr-skeleton-pulse var(--wlkr-skeleton-cycle) var(--wlkr-ease-in-out) infinite; }\n}\n`\n\nexport function Skeleton({ variant = \"block\", animate = true, className, ...props }: SkeletonProps) {\n  return <>\n    <style href=\"wlkr-skeleton\" precedence=\"default\">{styles}</style>\n    <span {...props} className={cn(\"wlkr-skeleton\", className)} data-variant={variant} data-animate={animate} aria-hidden=\"true\" />\n  </>\n}\n",
+      "content": "import type * as React from \"react\"\nimport * as stylex from \"@stylexjs/stylex\"\nimport type { LayoutStyles } from \"./layout\"\nimport { color, control, duration, ease, media, radius, space } from \"./tokens.stylex\"\n\nexport type SkeletonProps = Omit<React.ComponentProps<\"span\">, \"children\" | \"style\"> & {\n  variant?: \"block\" | \"text\" | \"circle\"\n  animate?: boolean\n  /** Where the placeholder sits and how wide it is: margins, width, flex and grid placement. */\n  xstyle?: LayoutStyles\n}\n\n/** Values only Skeleton has. Everything else comes from the tokens. */\nconst local = {\n  /** One slow breath in and out. */\n  cycle: `calc(${duration.slower} * 3)`,\n  /** The faintest point of the pulse. */\n  dim: 0.55,\n}\n\nconst pulse = stylex.keyframes({ \"50%\": { opacity: local.dim } })\n\nconst styles = stylex.create({\n  root: {\n    display: \"block\",\n    maxInlineSize: \"100%\",\n    minBlockSize: space[2],\n    borderRadius: radius.md,\n    backgroundColor: color.fillSecondary,\n  },\n  block: { blockSize: space[16] },\n  text: { blockSize: control.textMd, borderRadius: radius.xs },\n  circle: { flex: \"none\", inlineSize: control.hMd, blockSize: control.hMd, borderRadius: radius.full },\n  animate: {\n    animationName: { default: pulse, [media.reducedMotion]: \"none\" },\n    animationDuration: local.cycle,\n    animationTimingFunction: ease.inOut,\n    animationIterationCount: \"infinite\",\n  },\n})\n\n/** A loading placeholder in block, text and circle shapes, with a pulse that reduced motion turns off. */\nexport function Skeleton({ variant = \"block\", animate = true, className, xstyle, ...props }: SkeletonProps) {\n  const sx = stylex.props(styles.root, styles[variant] ?? styles.block, animate && styles.animate, xstyle)\n  return <span {...props} {...sx} className={className ? `${sx.className ?? \"\"} ${className}` : sx.className} aria-hidden=\"true\" />\n}\n",
       "type": "registry:component",
       "target": "components/wlkr/skeleton.tsx"
     }

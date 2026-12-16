@@ -201,7 +201,7 @@ export default async function SystemPage() {
       <DocPager href="/system" />
     </article>
     <aside className="doc-toc">
-      <ScrollSpy items={sections} label="On this page" offset={48} />
+      <ScrollSpy items={sections} label="On this page" offset={48} compact />
     </aside>
   </div>
 }

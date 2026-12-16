@@ -1,164 +1,159 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
 import { Slot } from "radix-ui"
 import { Button } from "@/registry/wlkr/button"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, shadow, space, weight, z } from "./tokens.stylex"
 
 export type MenuSize = "xs" | "sm" | "default" | "lg"
 export type MenuItem =
   | { id: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean; onSelect?: () => void; type?: "item" }
   | { id: string; type: "separator" }
 
-export type MenuProps = Omit<React.ComponentProps<"span">, "children" | "dangerouslySetInnerHTML"> & {
+export type MenuProps = Omit<React.ComponentProps<"span">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   trigger?: React.ReactElement<{ id?: string }>
   items: readonly MenuItem[]
   size?: MenuSize
   align?: "start" | "end"
   label?: string
+  /** Where the menu sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-menu {
-  --wlkr-menu-width: 208px;
-  --wlkr-menu-max-width: 320px;
-  --wlkr-menu-list-height: min(384px, 60dvh);
-  --wlkr-menu-shift: 0px;
-  --wlkr-menu-h: var(--wlkr-control-h-md);
-  --wlkr-menu-px: var(--wlkr-control-px-md);
-  --wlkr-menu-text: var(--wlkr-control-text-md);
-  --wlkr-menu-icon: var(--wlkr-control-icon-md);
-  --wlkr-menu-gap: var(--wlkr-control-gap-md);
-  position: relative;
-  display: inline-flex;
-  max-width: 100%;
-}
-.wlkr-menu[data-size=xs] {
-  --wlkr-menu-h: var(--wlkr-control-h-xs);
-  --wlkr-menu-px: var(--wlkr-control-px-xs);
-  --wlkr-menu-text: var(--wlkr-control-text-xs);
-  --wlkr-menu-icon: var(--wlkr-control-icon-xs);
-  --wlkr-menu-gap: var(--wlkr-control-gap-xs);
-}
-.wlkr-menu[data-size=sm] {
-  --wlkr-menu-h: var(--wlkr-control-h-sm);
-  --wlkr-menu-px: var(--wlkr-control-px-sm);
-  --wlkr-menu-text: var(--wlkr-control-text-sm);
-  --wlkr-menu-icon: var(--wlkr-control-icon-sm);
-  --wlkr-menu-gap: var(--wlkr-control-gap-sm);
-}
-.wlkr-menu[data-size=lg] {
-  --wlkr-menu-h: var(--wlkr-control-h-lg);
-  --wlkr-menu-px: var(--wlkr-control-px-lg);
-  --wlkr-menu-text: var(--wlkr-control-text-lg);
-  --wlkr-menu-icon: var(--wlkr-control-icon-lg);
-  --wlkr-menu-gap: var(--wlkr-control-gap-lg);
+/** Sizes and effects only Menu has. Everything else comes from the tokens. */
+const local = {
+  width: "208px",
+  maxWidth: "320px",
+  listHeight: "min(384px, 60dvh)",
+  scale: ".97",
+  lineHeight: 1.25,
 }
 
-.wlkr-menu-trigger:focus-visible, .wlkr-menu-popup:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    maxWidth: "100%",
+  },
+  popup: {
+    // keepInView sets this on the element when the popup would run past an edge.
+    "--wlkr-menu-shift": "0px",
+    WebkitTapHighlightColor: "transparent",
+    boxSizing: "border-box",
+    position: "absolute",
+    // A closed popup takes no room, so one near an edge cannot make the page scroll sideways.
+    display: "none",
+    translate: "var(--wlkr-menu-shift) 0",
+    insetInlineEnd: 0,
+    top: `calc(100% + ${space["1_5"]})`,
+    zIndex: z.overlay,
+    width: "max-content",
+    minWidth: `min(${local.width}, 100vw - ${space[8]})`,
+    maxWidth: `min(${local.maxWidth}, 100vw - ${space[8]})`,
+    maxHeight: local.listHeight,
+    overflow: "auto",
+    overscrollBehavior: "contain",
+    padding: space[1],
+    backgroundColor: color.surfaceOverlay,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    boxShadow: shadow.overlay,
+    opacity: 0,
+    visibility: "hidden",
+    pointerEvents: "none",
+    // It grows out of the corner by its trigger, and closes quicker than it opens. Reduced motion keeps the fade and drops the movement.
+    transform: { default: `translateY(calc(-1 * ${space["0_5"]})) scale(${local.scale})`, [media.reducedMotion]: "none" },
+    transformOrigin: { default: "top right", ":dir(rtl)": "top left" },
+    transitionProperty: "opacity, transform, visibility, display",
+    transitionDuration: duration.fast,
+    transitionTimingFunction: `${ease.out}, ${ease.out}, ${ease.out}, ease`,
+    // eslint-disable-next-line @stylexjs/valid-styles -- lets display wait for the fade: valid CSS the rule's list does not cover
+    transitionBehavior: "normal, normal, normal, allow-discrete",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  popupStart: {
+    insetInlineStart: 0,
+    insetInlineEnd: "auto",
+    transformOrigin: { default: "top left", ":dir(rtl)": "top right" },
+  },
+  popupOpen: {
+    display: "block",
+    opacity: { default: 1, "@starting-style": 0 },
+    visibility: "visible",
+    transform: {
+      default: "none",
+      "@starting-style": { default: `translateY(calc(-1 * ${space["0_5"]})) scale(${local.scale})`, [media.reducedMotion]: "none" },
+    },
+    pointerEvents: "auto",
+    // Make items focusable immediately while opacity and position animate in.
+    transitionProperty: "opacity, transform",
+    transitionDuration: duration.base,
+  },
 
-.wlkr-menu-popup {
-  --wlkr-menu-scale: .97;
-  -webkit-tap-highlight-color: transparent;
-  box-sizing: border-box;
-  position: absolute;
-  /* A closed popup takes no room, so one near an edge cannot make the page scroll sideways. */
-  display: none;
-  translate: var(--wlkr-menu-shift) 0;
-  inset-inline-end: 0;
-  top: calc(100% + var(--wlkr-space-1_5));
-  z-index: var(--wlkr-z-overlay);
-  width: max-content;
-  min-width: min(var(--wlkr-menu-width), 100vw - var(--wlkr-space-8));
-  max-width: min(var(--wlkr-menu-max-width), 100vw - var(--wlkr-space-8));
-  max-height: var(--wlkr-menu-list-height);
-  overflow: auto; overscroll-behavior: contain;
-  padding: var(--wlkr-space-1);
-  background: var(--wlkr-surface-overlay);
-  border: 0;
-  border-radius: var(--wlkr-radius-lg);
-  box-shadow: var(--wlkr-shadow-overlay);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  /* It grows out of the corner by its trigger, and closes quicker than it opens. */
-  transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
-  transform-origin: top right;
-  transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out), visibility var(--wlkr-duration-fast) var(--wlkr-ease-out), display var(--wlkr-duration-fast) allow-discrete;
-}
-.wlkr-menu-popup:dir(rtl) { transform-origin: top left; }
-.wlkr-menu[data-align=start] .wlkr-menu-popup {
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-  transform-origin: top left;
-}
-.wlkr-menu[data-align=start] .wlkr-menu-popup:dir(rtl) { transform-origin: top right; }
-.wlkr-menu[data-open=true] .wlkr-menu-popup {
-  display: block;
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  pointer-events: auto;
-  /* Make items focusable immediately while opacity and position animate in. */
-  transition-property: opacity, transform;
-  transition-duration: var(--wlkr-duration-base);
-}
-@starting-style {
-  .wlkr-menu[data-open=true] .wlkr-menu-popup {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--wlkr-space-0_5))) scale(var(--wlkr-menu-scale));
-  }
-}
-.wlkr-menu-item {
-  touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--wlkr-menu-gap);
-  width: 100%;
-  min-height: var(--wlkr-menu-h);
-  padding: var(--wlkr-space-0_5) var(--wlkr-menu-px);
-  border: 0;
-  border-radius: var(--wlkr-radius-md);
-  background: transparent;
-  color: var(--wlkr-content-secondary);
-  font-family: inherit;
-  font-weight: var(--wlkr-weight-medium);
-  font-size: var(--wlkr-menu-text);
-  line-height: 1.25;
-  text-align: start;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-/* The active row wakes the same way in every floating list: a wash, and its words go to full ink. */
-.wlkr-menu-item:focus {
-  outline: none;
-  background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary);
-}
-.wlkr-menu-item:not([aria-disabled=true]):active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-menu-item[aria-disabled=true] { opacity: var(--wlkr-disabled-opacity); cursor: default; }
-.wlkr-menu-icon { display: inline-flex; flex: none; }
-.wlkr-menu-icon svg { width: var(--wlkr-menu-icon); height: var(--wlkr-menu-icon); }
-/* A separator is a pause, not a line. */
-.wlkr-menu-separator { display: block; block-size: var(--wlkr-space-2); }
+  item: {
+    touchAction: "manipulation",
+    userSelect: "none",
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    width: "100%",
+    paddingBlock: space["0_5"],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    // The active row wakes the same way in every floating list: a wash, and its words go to full ink.
+    backgroundColor: { default: "transparent", ":focus": color.fillHover },
+    color: { default: color.contentSecondary, ":focus": color.contentPrimary },
+    outlineWidth: { default: null, ":focus": "medium" },
+    outlineStyle: { default: null, ":focus": "none" },
+    outlineColor: { default: null, ":focus": "currentColor" },
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: local.lineHeight,
+    textAlign: "start",
+    overflowWrap: "anywhere",
+    cursor: "pointer",
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  itemXs: { gap: control.gapXs, minHeight: control.hXs, paddingInline: control.pxXs, fontSize: control.textXs },
+  itemSm: { gap: control.gapSm, minHeight: control.hSm, paddingInline: control.pxSm, fontSize: control.textSm },
+  itemMd: { gap: control.gapMd, minHeight: control.hMd, paddingInline: control.pxMd, fontSize: control.textMd },
+  itemLg: { gap: control.gapLg, minHeight: control.hLg, paddingInline: control.pxLg, fontSize: control.textLg },
+  itemLive: {
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  /** The pointer lights a row only while no row has focus, so two rows never light at once. */
+  itemHover: {
+    backgroundColor: { default: "transparent", ":focus": color.fillHover, [media.hover]: { default: "transparent", ":focus": color.fillHover, ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, ":focus": color.contentPrimary, [media.hover]: { default: color.contentSecondary, ":focus": color.contentPrimary, ":hover": color.contentPrimary } },
+  },
+  itemDisabled: { opacity: faded.opacity, cursor: "default" },
+  icon: { display: "inline-flex", flex: "none" },
+  iconXs: { "--wlkr-icon-size": control.iconXs },
+  iconSm: { "--wlkr-icon-size": control.iconSm },
+  iconMd: { "--wlkr-icon-size": control.iconMd },
+  iconLg: { "--wlkr-icon-size": control.iconLg },
+  /** A separator is a pause, not a line. */
+  separator: { display: "block", blockSize: space[2] },
+})
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-menu-popup:not(:has(.wlkr-menu-item:focus)) .wlkr-menu-item:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion keeps the fade and drops the movement. */
-  .wlkr-menu-item { transition: none; }
-  .wlkr-menu-popup, .wlkr-menu[data-open=true] .wlkr-menu-popup, .wlkr-menu-item:not([aria-disabled=true]):active { transform: none; }
-  @starting-style {
-    .wlkr-menu[data-open=true] .wlkr-menu-popup { transform: none; }
-  }
-}
-`
+const sizeStyle = {
+  xs: { item: styles.itemXs, icon: styles.iconXs },
+  sm: { item: styles.itemSm, icon: styles.iconSm },
+  default: { item: styles.itemMd, icon: styles.iconMd },
+  lg: { item: styles.itemLg, icon: styles.iconLg },
+} as const
 
 function menuItems(popup: HTMLSpanElement | null) {
   return Array.from(popup?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])
@@ -182,7 +177,7 @@ function focusMenuEdge(popup: HTMLSpanElement | null, edge: "first" | "last") {
   focusTarget?.focus()
 }
 
-export function Menu({ trigger, items, size = "default", align = "end", label, className, ref, ...props }: MenuProps) {
+export function Menu({ trigger, items, size = "default", align = "end", label, className, xstyle, ref, ...props }: MenuProps) {
   const id = React.useId()
   const triggerId = trigger?.props?.id ?? `${id}-trigger`
   const [open, setOpen] = React.useState(false)
@@ -191,6 +186,7 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
   const popup = React.useRef<HTMLSpanElement>(null)
   const openAt = React.useRef<"first" | "last">("first")
   const search = React.useRef({ text: "", time: 0 })
+  const [rowFocused, setRowFocused] = React.useState(false)
 
   React.useLayoutEffect(() => {
     if (!open) return
@@ -268,7 +264,7 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
       search.current = { text: typed, time: now }
       const term = [...typed].every(char => char === typed[0]) ? typed[0] : typed
       const ordered = [...rows.slice(index + 1), ...rows.slice(0, index + 1)]
-      next = ordered.find(row => row.querySelector(".wlkr-menu-label")?.textContent?.trim().toLocaleLowerCase().startsWith(term))
+      next = ordered.find(row => row.querySelector("[data-label]")?.textContent?.trim().toLocaleLowerCase().startsWith(term))
     }
     if (next) {
       event.preventDefault()
@@ -276,8 +272,9 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
     }
   }
 
-  return <>
-    <style href="wlkr-menu" precedence="default">{styles}</style>
+  const sized = sizeStyle[size]
+  const sx = stylex.props(styles.root, xstyle)
+  return (
     <span
       {...props}
       ref={node => {
@@ -285,15 +282,12 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
         if (typeof ref === "function") return ref(node)
         if (ref) ref.current = node
       }}
-      className={cn("wlkr-menu", className)}
-      data-align={align}
-      data-size={size}
-      data-open={open}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
     >
       <Slot.Root
         ref={triggerRef}
         id={triggerId}
-        className="wlkr-menu-trigger"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={`${id}-popup`}
@@ -312,20 +306,29 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
         role="menu"
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
-        className="wlkr-menu-popup"
+        {...stylex.props(styles.popup, align === "start" && styles.popupStart, open && styles.popupOpen)}
         inert={!open}
         tabIndex={-1}
         onKeyDown={handleMenuKey}
+        onFocus={event => setRowFocused(event.target !== event.currentTarget)}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget) || event.relatedTarget === event.currentTarget) setRowFocused(false)
+        }}
       >
         {items.map(item => item.type === "separator"
-          ? <span key={item.id} role="separator" className="wlkr-menu-separator" />
+          ? <span key={item.id} role="separator" {...stylex.props(styles.separator)} />
           : <button
               key={item.id}
               type="button"
               role="menuitem"
               tabIndex={-1}
               aria-disabled={item.disabled || undefined}
-              className="wlkr-menu-item"
+              {...stylex.props(
+                styles.item,
+                sized.item,
+                item.disabled ? styles.itemDisabled : styles.itemLive,
+                !item.disabled && !rowFocused && styles.itemHover,
+              )}
               onPointerMove={event => {
                 if (!item.disabled && event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true })
               }}
@@ -335,10 +338,10 @@ export function Menu({ trigger, items, size = "default", align = "end", label, c
                 item.onSelect?.()
               }}
             >
-              {item.icon && <span className="wlkr-menu-icon" aria-hidden="true">{item.icon}</span>}
-              <span className="wlkr-menu-label">{item.label}</span>
+              {item.icon && <span {...stylex.props(styles.icon, sized.icon)} data-wlkr-icons="" aria-hidden="true">{item.icon}</span>}
+              <span data-label="">{item.label}</span>
             </button>)}
       </span>
     </span>
-  </>
+  )
 }

@@ -28,6 +28,9 @@ export const meta: ComponentMeta = {
       { name: "groups", type: "SidebarGroup[]", description: "`{ id, label?, items, collapsible?, defaultOpen? }`." },
       { name: "current", type: "string", description: "The id of the page being shown." },
       { name: "onSelect", type: "(id, event) => void", description: "Runs when a page is pressed." },
+      { name: "bare", type: "boolean", default: "false", description: "Drops the column's width, padding and surface and quietens the title, for a list of pages inside a card or page. The rows hang outside the column, so their icons line up with the text around them." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the sidebar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"nav\">", description: "Native nav props and ref pass through, except `style`. `className` is added after the sidebar's own classes, which win any conflict." },
     ] },
     { title: "SidebarItem", props: [
       { name: "id", type: "string", description: "Matches `current`." },
@@ -41,9 +44,10 @@ export const meta: ComponentMeta = {
     "A group with no items is left out, heading and all.",
     "The current page carries `aria-current=\"page\"`.",
     "A collapsible group heading is a button with `aria-expanded`. Enter and Space open and close it.",
+    "Inside AppShell's navigation drawer the sheet supplies the surface, and the rows grow to 36px for fingers.",
   ],
   related: ["app-shell", "nav-rail", "badge"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/badge.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/app-shell.json", "https://ui.wlkr.si/r/badge.json"],
   system: true,
 }

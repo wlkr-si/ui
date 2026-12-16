@@ -40,7 +40,8 @@ const [size, setSize] = React.useState("15")
       { name: "side", type: "\"top\" | \"right\" | \"bottom\" | \"left\"", default: "\"bottom\"", description: "Where the list opens. It flips when there is no room." },
       { name: "align", type: "\"start\" | \"center\" | \"end\"", default: "\"start\"", description: "How the list lines up with the field." },
       { name: "sideOffset", type: "number", default: "6", description: "Pixels between the field and the list." },
-      { name: "Native props and ref", type: "React.ComponentProps<\"button\">", description: "Pass through to the field's button. className is merged." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "Native props and ref", type: "React.ComponentProps<\"button\">", description: "Pass through to the field's button, except `style`. `className` is added after the field's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -49,8 +50,8 @@ const [size, setSize] = React.useState("15")
     "The field is its words: no outline and no box, a wash under the pointer and a stronger one while open.",
     "Reduced motion keeps the fade and drops the movement.",
   ],
-  dependencies: ["radix-ui", "lucide-react"],
+  dependencies: ["radix-ui", "lucide-react", "@stylexjs/stylex"],
   related: ["select", "menu", "segmented"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

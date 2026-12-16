@@ -30,7 +30,8 @@ export const meta: ComponentMeta = {
         { name: "onChange", type: "ChangeEventHandler<HTMLTextAreaElement>", description: "Receives native edits." },
         { name: "disabled / readOnly", type: "boolean", description: "Controls whether the text can be edited." },
         { name: "aria-invalid", type: "React.AriaAttributes[\"aria-invalid\"]", description: "Highlights the border when a value needs correction." },
-        { name: "...props", type: "React.ComponentProps<\"textarea\">", description: "Native attributes and ref pass to the textarea." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the textarea sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "...props", type: "React.ComponentProps<\"textarea\">", description: "Native attributes and ref pass to the textarea, except `style`. `className` is added after the textarea's own classes, which win any conflict." },
       ],
     },
   ],
@@ -39,6 +40,7 @@ export const meta: ComponentMeta = {
     "Use Field or an accessible name to identify the input.",
   ],
   related: ["field", "input"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

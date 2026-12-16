@@ -31,6 +31,7 @@ for (const slug of slugs) {
   if (!meta.registryDependencies?.includes(THEME)) report(1, `meta must list ${THEME} in registryDependencies, so the tokens install with it.`)
   if (!meta.examples?.length) report(1, "meta needs examples: one section per variant, size or state.")
 
+  if (source.includes("stylex.create(")) { lintStylex(file, source, report); continue }
   const start = source.indexOf("const styles = `")
   if (start < 0) { report(1, "expected the component's CSS in `const styles = \\`...\\``."); continue }
   const end = source.indexOf("`", start + 16)
@@ -68,6 +69,46 @@ for (const slug of slugs) {
     }
   })
 }
+
+// StyleX components: every literal inside stylex.create and stylex.keyframes must be a token reference, a keyword or a
+// small structural number. A component's own effect values live in one `const local = { ... }` object above the styles.
+function lintStylex(file, source, report) {
+  if (/<style[\s>]/.test(source)) report(1, "a StyleX component must not render a <style> tag; put the styles in stylex.create.")
+  if (/from "@\/lib\/utils"/.test(source)) report(1, "StyleX components merge with stylex.props, not cn().")
+  if (!/from "\.\/tokens\.stylex"/.test(source)) report(1, "import tokens from \"./tokens.stylex\" (relative, so StyleX can resolve them).")
+  const lineAt = offset => source.slice(0, offset).split("\n").length
+  for (const call of source.matchAll(/stylex\.(create|keyframes)\(/g)) {
+    let depth = 0, end = call.index + call[0].length - 1
+    for (; end < source.length; end++) {
+      if (source[end] === "(") depth++
+      else if (source[end] === ")" && --depth === 0) break
+    }
+    const body = source.slice(call.index, end)
+    for (const literal of body.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
+      const raw = (literal[1] ?? literal[2] ?? literal[3] ?? "").replace(/\$\{[^}]*\}/g, "")
+      const line = lineAt(call.index + literal.index)
+      const property = (body.slice(Math.max(0, literal.index - 60), literal.index).match(/([a-zA-Z-]+)\s*:\s*[^:]*$/) || [])[1] || "value"
+      const say = message => report(line, `${property}: ${message}`)
+      if (/^--wlkr-/.test(raw) || /^[:@]/.test(raw) && !/^@media/.test(raw)) continue
+      if (/^@media/.test(raw)) { say("raw media query; use the media tokens."); continue }
+      if (/#[0-9a-f]{3,8}\b/i.test(raw)) say("raw hex colour; use a semantic colour token.")
+      if (/\b(rgba?|hsla?|oklch|oklab)\(/i.test(raw)) say("raw colour function; use a semantic colour token.")
+      if (/var\(--(?!wlkr-)/.test(raw)) say("non-WLKR variable; use the tokens.")
+      if (/var\(--wlkr-(gray|green|red|amber)-\d/.test(raw)) say("primitive colour; use the semantic role instead.")
+      if (/cubic-bezier\(/.test(raw)) say("raw easing; use ease.*.")
+      if (/(^|[\s(,])-?\d*\.?\d+m?s\b/.test(raw)) say("raw duration; use duration.* or the component's local object.")
+      for (const match of raw.matchAll(/(^|[\s(,])(-?\d*\.?\d+)px\b/g)) {
+        if (Math.abs(Number(match[2])) > 2) say(`raw ${match[2]}px; use a token or the component's local object.`)
+      }
+    }
+    for (const size of body.matchAll(/fontSize:\s*([^,\n}]+)/g)) {
+      if (!/^(text|control)[.[]|^"inherit"|^\{|^`[^`]*\$\{(text|control)[.[]|^"var\(--wlkr-[a-z0-9-]+\)"/.test(size[1].trim())) report(lineAt(call.index + size.index), "fontSize must come from text.* or control.text*.")
+    }
+  }
+}
+
+const hatches = (await readFile("registry/wlkr/slots.css", "utf8")).split("\n").filter(line => /\{/.test(line) && !line.trim().startsWith("/*"))
+console.log(`Escape hatches: ${hatches.length} plain CSS rule${hatches.length === 1 ? "" : "s"} outside StyleX, in registry/wlkr/slots.css:\n${hatches.map(rule => "  " + rule.trim()).join("\n")}`)
 
 if (problems.length) {
   console.error(`Token lint: ${problems.length} problem${problems.length === 1 ? "" : "s"} in system components.\n\n${problems.join("\n")}\n\nSee docs/design-system.md.`)

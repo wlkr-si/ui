@@ -40,7 +40,8 @@ const days = [
       { name: "unit", type: "[singular: string, plural: string]", default: `["contribution", "contributions"]`, description: "Words used in the readout and cell names." },
       { name: "formatDate", type: "(date: Date) => string", default: "Mar 14, 2026", description: "Formats a day. The Date is midnight UTC; read it with UTC getters." },
       { name: "showMonths", type: "boolean", default: "true", description: "Three-letter month labels above the first week of each month." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the grid sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.HTMLAttributes<HTMLDivElement>", description: "Native div attributes pass through to the root, except `style`. `className` is added after the grid's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -51,4 +52,6 @@ const days = [
     "Cells ripple in from the left the first time the grid scrolls into view. Reduced motion shows them at once.",
   ],
   related: ["pixel-bars", "dot-field"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

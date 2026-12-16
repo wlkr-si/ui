@@ -67,7 +67,7 @@ const navCards: { title: string; current?: string; groups: SidebarGroup[] }[] = 
 
 function NavCard({ title, current: initial, groups }: (typeof navCards)[number]) {
   const [current, setCurrent] = React.useState(initial)
-  return <Card className={s.navCard}><Sidebar title={title} groups={groups} current={current} onSelect={setCurrent} /></Card>
+  return <Card><Sidebar bare title={title} groups={groups} current={current} onSelect={setCurrent} /></Card>
 }
 
 const sessions = [
@@ -109,7 +109,6 @@ const deliveries = [
 ]
 
 const lufs = (value: number) => value + " LUFS"
-const still: React.CSSProperties = { resize: "none" }
 
 function Wall() {
   const [list, setList] = React.useState(tasks)
@@ -125,7 +124,7 @@ function Wall() {
                 <Button variant="ghost">Ghost</Button>
               </div>
               <Input className="w-full" aria-label="Name" placeholder="Name" icon={<Search />} />
-              <Textarea className="w-full" style={still} aria-label="Message" placeholder="Message" rows={2} />
+              <Textarea className="w-full" aria-label="Message" placeholder="Message" rows={2} />
               <div className={s.rowSpread}>
                 <span className={s.row}><Badge tone="brand">Badge</Badge><Badge>Neutral</Badge></span>
                 <span className={s.row}>
@@ -145,8 +144,8 @@ function Wall() {
                   </>}
                 />
                 <span className={s.split}>
-                  <Button variant="secondary">Menu</Button>
-                  <Menu label="More actions" trigger={<Button variant="secondary" size="icon" aria-label="More actions"><ChevronDown aria-hidden="true" /></Button>} items={[
+                  <Button variant="secondary" attach="end">Menu</Button>
+                  <Menu label="More actions" trigger={<Button variant="secondary" size="icon" attach="start" aria-label="More actions"><ChevronDown aria-hidden="true" /></Button>} items={[
                     { id: "duplicate", label: "Duplicate" }, { id: "rename", label: "Rename" }, { id: "sep", type: "separator" }, { id: "archive", label: "Archive" },
                   ]} />
                 </span>
@@ -179,7 +178,7 @@ function Wall() {
             <CardCaption>The last five months of studio time.</CardCaption>
             <CardContent className={s.stack}>
               <BarChart label="Sessions recorded each month" data={sessions} height={180} />
-              <DataList size="sm" className={s.ledger}>
+              <DataList size="sm" ledger>
                 <DataListItem label="Next session">14 Jan, Studio B</DataListItem>
                 <DataListItem label="Engineer">Mina Chen</DataListItem>
               </DataList>
@@ -192,7 +191,7 @@ function Wall() {
               <p className={s.figure}>$2,184.60</p>
             </div>
             <CardContent>
-              <DataList size="sm" className={s.ledger}>
+              <DataList size="sm" ledger>
                 <DataListItem label="Streaming" tabular>$1,902.15</DataListItem>
                 <DataListItem label="Licensing" tabular>$410.00</DataListItem>
                 <DataListItem label="Distribution fee" tabular>-$127.55</DataListItem>
@@ -243,7 +242,7 @@ function Wall() {
                 </Select>
               </Field>
               <Slider label="Integrated level" defaultValue={-14} min={-24} max={-6} format={lufs} showValue />
-              <Field label="Notes"><Textarea className="w-full" style={still} placeholder="Anything the mastering engineer should know" rows={3} /></Field>
+              <Field label="Notes"><Textarea className="w-full" placeholder="Anything the mastering engineer should know" rows={3} /></Field>
             </CardContent>
             <CardFooter className={s.actions}><Button>Save target</Button></CardFooter>
           </Card>
@@ -282,12 +281,12 @@ function Wall() {
             </CardHeader>
             <CardCaption>Ask about a session, a master or a statement.</CardCaption>
             <div className={s.composer}>
-              <Textarea className="w-full" style={still} aria-label="Question" rows={2} defaultValue="Which masters still miss the loudness target?" />
+              <Textarea className="w-full" aria-label="Question" rows={2} defaultValue="Which masters still miss the loudness target?" />
               <Button size="icon" aria-label="Send"><ArrowUp aria-hidden="true" /></Button>
             </div>
           </Card>
           <Card>
-            <Crumbs className={s.crumbs} items={trail} max={3} caret={false} renderLink={crumbLink} />
+            <Crumbs items={trail} max={3} caret={false} renderLink={crumbLink} />
             <CardContent>
               <ul className={s.rows}>
                 {deliveries.map(item => <li key={item.title}>

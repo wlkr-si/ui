@@ -1,37 +1,112 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Check, Fingerprint } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, focus, media, space, text, weight } from "./tokens.stylex"
 
-const styles = `
-.wlkr-hold-action{position:relative;display:inline-flex;max-width:100%;vertical-align:middle}
-.wlkr-hold-action-button{display:inline-grid;max-width:100%;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--foreground,currentColor);font:inherit;font-size:14px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.wlkr-hold-action-button:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:4px}
-.wlkr-hold-action-button:disabled{cursor:not-allowed;opacity:.5}
-.wlkr-hold-action-button[data-tone=destructive]{color:var(--destructive,#b42318)}
-.wlkr-hold-action-layer{grid-area:1/1;display:grid;align-items:center;min-height:44px;padding:0 12px}
-.wlkr-hold-action-state{grid-area:1/1;display:inline-flex;align-items:center;gap:10px}
-.wlkr-hold-action-state[aria-hidden=true]{visibility:hidden}
-.wlkr-hold-action-armed{width:0;white-space:nowrap}
-.wlkr-hold-action-state svg{width:16px;height:16px;flex-shrink:0}
-.wlkr-hold-action-success{color:var(--success,#087d3d)}
-.wlkr-hold-action-fill{--wlkr-hold-action-x:calc(var(--wlkr-hold-action-p,0)*(100% + 10px));background:var(--foreground,currentColor);color:var(--background,#fff);pointer-events:none;clip-path:polygon(0 0,var(--wlkr-hold-action-x) 0,var(--wlkr-hold-action-x) 20%,calc(var(--wlkr-hold-action-x) - 6px) 20%,calc(var(--wlkr-hold-action-x) - 6px) 40%,calc(var(--wlkr-hold-action-x) - 2px) 40%,calc(var(--wlkr-hold-action-x) - 2px) 60%,calc(var(--wlkr-hold-action-x) - 8px) 60%,calc(var(--wlkr-hold-action-x) - 8px) 80%,calc(var(--wlkr-hold-action-x) - 4px) 80%,calc(var(--wlkr-hold-action-x) - 4px) 100%,0 100%)}
-.wlkr-hold-action-button[data-tone=destructive] .wlkr-hold-action-fill{background:var(--destructive,#b42318)}
-.wlkr-hold-action-fill .wlkr-hold-action-success{color:inherit}
-.wlkr-hold-action-button[data-state=confirmed] .wlkr-hold-action-fill{opacity:0;transition:opacity 360ms cubic-bezier(.2,.7,.2,1) 120ms}
-.wlkr-hold-action-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-hold-action-settle{0%{transform:translateY(0)}35%{transform:translateY(2px)}100%{transform:translateY(0)}}
-@media(hover:hover){.wlkr-hold-action-button:not(:disabled):hover .wlkr-hold-action-base{background:var(--muted,#f3f3f3)}}
-@media(prefers-reduced-motion:no-preference){.wlkr-hold-action-button[data-state=confirmed] .wlkr-hold-action-layer{animation:wlkr-hold-action-settle 280ms cubic-bezier(.2,.7,.2,1)}}
-@media(prefers-reduced-motion:reduce){.wlkr-hold-action-fill{clip-path:inset(0 calc((1 - var(--wlkr-hold-action-p,0))*100%) 0 0)}.wlkr-hold-action-button[data-state=confirmed] .wlkr-hold-action-fill{transition:none}}
-`
+/** The fill's right edge: its share of the width, run a little past the end so a full fill covers the button. */
+const edge = "var(--wlkr-hold-action-x)"
+
+/** Values only HoldAction has. Everything else comes from the tokens. */
+const local = {
+  /** A full touch target tall. */
+  target: "44px",
+  overshoot: "10px",
+  leading: 1.3,
+  /** The fill's edge is ragged, stepped in from the right in pixel rows. */
+  ragged: `polygon(0 0, ${edge} 0, ${edge} 20%, calc(${edge} - 6px) 20%, calc(${edge} - 6px) 40%, calc(${edge} - 2px) 40%, calc(${edge} - 2px) 60%, calc(${edge} - 8px) 60%, calc(${edge} - 8px) 80%, calc(${edge} - 4px) 80%, calc(${edge} - 4px) 100%, 0 100%)`,
+  /** Reduced motion keeps the fill, with a straight edge. */
+  straight: "inset(0 calc((1 - var(--wlkr-hold-action-p, 0)) * 100%) 0 0)",
+  fade: "360ms",
+  fadeDelay: "120ms",
+  settle: "280ms",
+  curve: "cubic-bezier(.2, .7, .2, 1)",
+  drop: "2px",
+}
+
+/** After confirming, the label dips 2px and comes back. */
+const settle = stylex.keyframes({
+  "0%": { transform: "translateY(0)" },
+  "35%": { transform: `translateY(${local.drop})` },
+  "100%": { transform: "translateY(0)" },
+})
+
+const styles = stylex.create({
+  root: { position: "relative", display: "inline-flex", maxWidth: "100%", verticalAlign: "middle" },
+  button: {
+    display: "inline-grid",
+    maxWidth: "100%",
+    minHeight: local.target,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    color: color.contentPrimary,
+    font: "inherit",
+    fontSize: text.md,
+    fontWeight: weight.medium,
+    lineHeight: local.leading,
+    textAlign: "left",
+    cursor: "pointer",
+    userSelect: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- iOS only; stops the long-press callout while holding
+    WebkitTouchCallout: "none",
+    touchAction: "manipulation",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": space[1] },
+  },
+  disabled: { cursor: "not-allowed", opacity: faded.opacity },
+  destructive: { color: color.danger },
+  /** The resting layer and the fill share one grid cell, so the fill lies exactly over the label. */
+  layer: { gridArea: "1 / 1", display: "grid", alignItems: "center", minHeight: local.target, paddingBlock: 0, paddingInline: space[3] },
+  /** Hovering the button tints the resting layer. The fill above lets the pointer through, so the layer is hovered too. */
+  hoverable: { backgroundColor: { default: null, "@media (hover: hover)": { default: null, ":hover": color.fillSecondary } } },
+  settled: {
+    animationName: { default: settle, [media.reducedMotion]: "none" },
+    animationDuration: local.settle,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    animationTimingFunction: local.curve,
+  },
+  fill: {
+    "--wlkr-hold-action-x": `calc(var(--wlkr-hold-action-p, 0) * (100% + ${local.overshoot}))`,
+    backgroundColor: color.contentPrimary,
+    color: color.surfacePage,
+    pointerEvents: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a clip path from local
+    clipPath: { default: local.ragged, [media.reducedMotion]: local.straight },
+  },
+  fillDestructive: { backgroundColor: color.danger },
+  /** Once confirmed the fill fades away, leaving the done label in the resting layer. */
+  fillGone: {
+    opacity: 0,
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.fade,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    transitionTimingFunction: local.curve,
+    transitionDelay: local.fadeDelay,
+  },
+  state: { gridArea: "1 / 1", display: "inline-flex", alignItems: "center", gap: space["2_5"] },
+  hidden: { visibility: "hidden" },
+  armed: { width: 0, whiteSpace: "nowrap" },
+  icon: { width: control.iconMd, height: control.iconMd, flexShrink: 0 },
+  success: { color: color.success },
+  sr: { position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: 0, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", borderWidth: 0, borderStyle: "none", borderColor: "currentcolor" },
+})
 
 const clamp = (value: number, min: number, max: number, fallback: number) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
 const ARM_WINDOW = 4000
 const SLOP = 12
 
-export type HoldActionProps = Omit<React.ComponentPropsWithoutRef<"button">, "children" | "onClick" | "type"> & {
+export type HoldActionProps = Omit<React.ComponentPropsWithoutRef<"button">, "children" | "onClick" | "type" | "style"> & {
   /** Runs once when the hold completes. A rejected promise returns the control to rest. */
   onConfirm: () => void | Promise<unknown>
   /** The resting label, e.g. "Hold to delete". */
@@ -41,12 +116,14 @@ export type HoldActionProps = Omit<React.ComponentPropsWithoutRef<"button">, "ch
   duration?: number
   /** Milliseconds before returning to rest after confirming; `null` stays confirmed. */
   resetAfter?: number | null
-  /** `destructive` fills with `--destructive`. */
+  /** `destructive` fills with the danger colour. */
   tone?: "ink" | "destructive"
+  /** Where the control sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** Press and hold to confirm. Assistive technology gets a two-step confirm instead of the hold. */
-export function HoldAction({ onConfirm, children, confirmedLabel = "Done", duration = 1100, resetAfter = 2200, tone = "ink", disabled = false, className, onBlur, onContextMenu, onKeyDown, onKeyUp, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, ...props }: HoldActionProps) {
+export function HoldAction({ onConfirm, children, confirmedLabel = "Done", duration = 1100, resetAfter = 2200, tone = "ink", disabled = false, className, xstyle, onBlur, onContextMenu, onKeyDown, onKeyUp, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, ...props }: HoldActionProps) {
   const [phase, setPhase] = React.useState<"rest" | "armed" | "confirmed">("rest")
   const [message, setMessage] = React.useState("")
   const hintId = React.useId()
@@ -120,19 +197,20 @@ export function HoldAction({ onConfirm, children, confirmedLabel = "Done", durat
   }
 
   const states = (fill: boolean) => <>
-    <span className="wlkr-hold-action-state" aria-hidden={phase !== "rest"}><Fingerprint aria-hidden="true" />{children}</span>
-    <span className="wlkr-hold-action-state wlkr-hold-action-armed" aria-hidden={phase !== "armed"}><Fingerprint aria-hidden="true" />Press again to confirm</span>
-    <span className="wlkr-hold-action-state" aria-hidden={phase !== "confirmed"}><Check className={fill ? undefined : "wlkr-hold-action-success"} aria-hidden="true" />{confirmedLabel}</span>
+    <span {...stylex.props(styles.state, phase !== "rest" && styles.hidden)} aria-hidden={phase !== "rest"}><Fingerprint aria-hidden="true" {...stylex.props(styles.icon)} />{children}</span>
+    <span {...stylex.props(styles.state, styles.armed, phase !== "armed" && styles.hidden)} aria-hidden={phase !== "armed"}><Fingerprint aria-hidden="true" {...stylex.props(styles.icon)} />Press again to confirm</span>
+    <span {...stylex.props(styles.state, phase !== "confirmed" && styles.hidden)} aria-hidden={phase !== "confirmed"}><Check aria-hidden="true" {...stylex.props(styles.icon, !fill && styles.success)} />{confirmedLabel}</span>
   </>
 
+  const confirmed = phase === "confirmed"
+  const sx = stylex.props(styles.root, xstyle)
   return (
-    <span className={cn("wlkr-hold-action", className)}>
-      <style>{styles}</style>
+    <span {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <button
         {...props}
         ref={button}
         type="button"
-        className="wlkr-hold-action-button"
+        {...stylex.props(styles.button, tone === "destructive" && styles.destructive, disabled && styles.disabled)}
         data-tone={tone}
         data-state={phase}
         disabled={disabled}
@@ -171,11 +249,11 @@ export function HoldAction({ onConfirm, children, confirmedLabel = "Done", durat
         onBlur={event => { onBlur?.(event); release() }}
         onContextMenu={event => { onContextMenu?.(event); if (holding.current) event.preventDefault() }}
       >
-        <span className="wlkr-hold-action-layer wlkr-hold-action-base">{states(false)}</span>
-        <span className="wlkr-hold-action-layer wlkr-hold-action-fill" aria-hidden="true">{states(true)}</span>
+        <span {...stylex.props(styles.layer, !disabled && styles.hoverable, confirmed && styles.settled)}>{states(false)}</span>
+        <span {...stylex.props(styles.layer, styles.fill, tone === "destructive" && styles.fillDestructive, confirmed && [styles.settled, styles.fillGone])} aria-hidden="true">{states(true)}</span>
       </button>
-      <span id={hintId} className="wlkr-hold-action-sr">Press and hold to confirm</span>
-      <span role="status" className="wlkr-hold-action-sr">{message}</span>
+      <span id={hintId} {...stylex.props(styles.sr)}>Press and hold to confirm</span>
+      <span role="status" {...stylex.props(styles.sr)}>{message}</span>
     </span>
   )
 }

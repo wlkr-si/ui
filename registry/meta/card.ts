@@ -9,7 +9,8 @@ export const meta: ComponentMeta = {
   keywords: ["card", "surface", "panel", "header", "caption"],
   since: "0.25.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardCaption } from "@/components/wlkr/card"
 
 <Card>
@@ -34,10 +35,11 @@ export const meta: ComponentMeta = {
           type: "ReactNode",
           description: "Content to place inside the raised surface."
         },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the card sits: margins, width, flex and grid placement. Nothing that changes its look." },
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the card's own classes, which win any conflict."
         }
       ]
     },
@@ -52,7 +54,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the part's own classes."
         }
       ]
     },
@@ -73,7 +75,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"h3\">",
-          description: "Native h3 props and ref pass through. className is merged on the root."
+          description: "Native h3 props and ref pass through, except `style`. `className` is added after the title's own classes."
         }
       ]
     },
@@ -88,7 +90,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the part's own classes."
         }
       ]
     },
@@ -103,7 +105,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the part's own classes."
         }
       ]
     },
@@ -118,7 +120,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the part's own classes."
         }
       ]
     },
@@ -133,7 +135,7 @@ export const meta: ComponentMeta = {
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"p\">",
-          description: "Native p props and ref pass through. className is merged on the root."
+          description: "Native p props and ref pass through, except `style`. `className` is added after the caption's own classes."
         }
       ]
     }
@@ -141,7 +143,8 @@ export const meta: ComponentMeta = {
   notes: [
     "Give each control inside the card an accessible name.",
     "CardTitle renders h3. Match the surrounding document heading order when composing the screen.",
-    "All sections are optional. Card supplies the surface and spacing between sections."
+    "All sections are optional. Card supplies the surface and spacing between sections.",
+    "Straight inside a SidePanel a card takes a 16px inset, tinted or not, so the panel's cards line up."
   ],
   related: [
     "stat",

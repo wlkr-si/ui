@@ -39,7 +39,8 @@ const [volume, setVolume] = React.useState(64)
       { name: "showValue", type: "boolean", default: "false", description: "Shows the value on the right, at a fixed width." },
       { name: "formatValue", type: "(value: number) => string", description: "Formats the shown value and the value read to screen readers." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the slider and ignores input." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the slider sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the root, except `style`. `className` is added after the slider's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -50,4 +51,6 @@ const [volume, setVolume] = React.useState(64)
     "The hit area is at least 44px tall, and vertical page scrolling still works over it on touch screens.",
   ],
   related: ["pixel-progress", "liquid-switch"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

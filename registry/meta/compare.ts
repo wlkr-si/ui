@@ -34,7 +34,8 @@ const [position, setPosition] = React.useState(30)
       { name: "showLabels", type: "boolean", default: "true", description: "Small ink labels in the top corners that fade as the divider nears them." },
       { name: "hint", type: "boolean", default: "true", description: "One small sweep the first time it scrolls into view." },
       { name: "label", type: "string", default: `"Comparison position"`, description: "Accessible name of the slider." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the comparison sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the root, except `style`. `className` is added after the root's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -45,4 +46,6 @@ const [position, setPosition] = React.useState(30)
     "The intro sweep plays once, stops at the first interaction, and is skipped under reduced motion.",
   ],
   related: ["pixel-image", "pixel-slider"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

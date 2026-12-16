@@ -1,94 +1,154 @@
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, media, radius, space, text, weight } from "./tokens.stylex"
 
 export type SelectSize = "xs" | "sm" | "default" | "lg"
 
-export type SelectProps = Omit<React.ComponentProps<"select">, "size" | "multiple" | "value" | "defaultValue"> & {
+export type SelectProps = Omit<React.ComponentProps<"select">, "size" | "multiple" | "value" | "defaultValue" | "style"> & {
   /** Visible prefix and accessible name, unless overridden by ARIA. */
   label?: string
   size?: SelectSize
   multiple?: false
   value?: string | number
   defaultValue?: string | number
+  /** Where the select sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-select {
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  --wlkr-select-h: var(--wlkr-control-h-md);
-  --wlkr-select-px: var(--wlkr-control-px-md);
-  --wlkr-select-gap: var(--wlkr-control-gap-md);
-  --wlkr-select-icon: var(--wlkr-control-icon-md);
-  box-sizing: border-box; position: relative; display: inline-flex; align-items: center;
-  max-width: 100%; min-width: 0; height: var(--wlkr-select-h);
-  border: 0; border-radius: var(--wlkr-radius-md);
-  color: var(--wlkr-content-primary); cursor: pointer;
-  font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
+/** Values only Select uses. Everything else comes from the tokens. */
+const local = {
+  /** Phones zoom into a field set under 16px and never zoom back out. */
+  coarse: "@media (pointer: coarse)",
 }
-.wlkr-select[data-size=xs] {
-  --wlkr-select-h: var(--wlkr-control-h-xs); --wlkr-select-px: var(--wlkr-control-px-xs);
-  --wlkr-select-gap: var(--wlkr-control-gap-xs); --wlkr-select-icon: var(--wlkr-control-icon-xs);
-  font-size: var(--wlkr-control-text-xs);
-}
-.wlkr-select[data-size=sm] {
-  --wlkr-select-h: var(--wlkr-control-h-sm); --wlkr-select-px: var(--wlkr-control-px-sm);
-  --wlkr-select-gap: var(--wlkr-control-gap-sm); --wlkr-select-icon: var(--wlkr-control-icon-sm);
-  font-size: var(--wlkr-control-text-sm);
-}
-.wlkr-select[data-size=lg] {
-  --wlkr-select-h: var(--wlkr-control-h-lg); --wlkr-select-px: var(--wlkr-control-px-lg);
-  --wlkr-select-gap: var(--wlkr-control-gap-lg); --wlkr-select-icon: var(--wlkr-control-icon-lg);
-  font-size: var(--wlkr-control-text-lg);
-}
-.wlkr-select-label {
-  min-width: 0; margin-inline-start: 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--wlkr-content-secondary);
-}
-.wlkr-select-control {
-  appearance: none; box-sizing: border-box; flex: 1; min-width: 0; height: 100%;
-  padding-block: 0; padding-inline-start: 0;
-  padding-inline-end: calc(var(--wlkr-select-icon) + var(--wlkr-select-gap));
-  border: 0; outline: none; background: transparent; color: inherit; cursor: inherit;
-  font: inherit; text-overflow: ellipsis; color-scheme: var(--wlkr-color-scheme);
-}
-.wlkr-select-label + .wlkr-select-control { padding-inline-start: var(--wlkr-select-gap); }
-.wlkr-select-chevron {
-  position: absolute; inset-inline-end: 0; inset-block: 0; margin-block: auto;
-  width: var(--wlkr-select-icon); height: var(--wlkr-select-icon);
-  color: var(--wlkr-content-secondary); pointer-events: none;
-}
-.wlkr-select:has(> .wlkr-select-control:focus-visible) { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
-.wlkr-select:has(> .wlkr-select-control:disabled) { opacity: var(--wlkr-disabled-opacity); cursor: default; transform: none; }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-select:hover:where(:not(:has(> .wlkr-select-control:disabled))) {
-    background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle);
-  }
-}
-.wlkr-select:has(> .wlkr-select-control:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling])) {
-  background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-select { transition: none; }
-  .wlkr-select:active { transform: none; }
-}
-/* Phones zoom into a field set under 16px and never zoom back out. */
-@media (pointer: coarse) {
-  .wlkr-select .wlkr-select-control { font-size: var(--wlkr-text-lg); }
-}
-`
 
-export function Select({ label, size = "default", className, children, ...props }: SelectProps) {
+const styles = stylex.create({
+  root: {
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    boxSizing: "border-box",
+    position: "relative",
+    display: "inline-flex",
+    alignItems: "center",
+    maxWidth: "100%",
+    minWidth: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.md,
+    color: color.contentPrimary,
+    cursor: "pointer",
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    // The wrapper tints while the select inside has keyboard focus.
+    backgroundColor: { default: null, [stylex.when.descendant(":focus-visible")]: color.fillHover },
+    boxShadow: { default: null, [stylex.when.descendant(":focus-visible")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    transitionProperty: { default: "background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  xs: { height: control.hXs, fontSize: control.textXs },
+  sm: { height: control.hSm, fontSize: control.textSm },
+  md: { height: control.hMd, fontSize: control.textMd },
+  lg: { height: control.hLg, fontSize: control.textLg },
+  /** Hover tints an enabled select; keyboard focus keeps its own tint under the pointer. */
+  hoverable: {
+    backgroundColor: {
+      default: null,
+      [stylex.when.descendant(":focus-visible")]: color.fillHover,
+      [media.hover]: { default: null, ":hover": { default: color.fillSubtle, [stylex.when.descendant(":focus-visible")]: color.fillHover } },
+    },
+    boxShadow: {
+      default: null,
+      [stylex.when.descendant(":focus-visible")]: `0 0 0 ${space["1_5"]} ${color.fillHover}`,
+      [media.hover]: { default: null, ":hover": { default: `0 0 0 ${space["1_5"]} ${color.fillSubtle}`, [stylex.when.descendant(":focus-visible")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` } },
+    },
+  },
+  invalid: {
+    backgroundColor: color.dangerSubtle,
+    boxShadow: `0 0 0 ${space["1_5"]} ${color.dangerSubtle}`,
+  },
+  disabled: { opacity: faded.opacity, cursor: "default" },
+
+  label: {
+    minWidth: 0,
+    marginInlineStart: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    color: color.contentSecondary,
+  },
+
+  control: {
+    appearance: "none",
+    boxSizing: "border-box",
+    flex: "1",
+    minWidth: 0,
+    height: "100%",
+    paddingBlock: 0,
+    paddingInlineStart: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    outline: "none",
+    backgroundColor: "transparent",
+    color: "inherit",
+    cursor: "inherit",
+    font: "inherit",
+    // eslint-disable-next-line @stylexjs/valid-styles -- there is no media token for coarse pointers yet, so the query lives in local
+    fontSize: { default: null, [local.coarse]: text.lg },
+    textOverflow: "ellipsis",
+    // eslint-disable-next-line @stylexjs/valid-styles -- the theme sets light or dark here; the rule only knows keywords
+    colorScheme: "var(--wlkr-color-scheme)",
+  },
+  /** Room on the end for the chevron. */
+  controlXs: { paddingInlineEnd: `calc(${control.iconXs} + ${control.gapXs})` },
+  controlSm: { paddingInlineEnd: `calc(${control.iconSm} + ${control.gapSm})` },
+  controlMd: { paddingInlineEnd: `calc(${control.iconMd} + ${control.gapMd})` },
+  controlLg: { paddingInlineEnd: `calc(${control.iconLg} + ${control.gapLg})` },
+  /** A gap between the prefix and the value. */
+  afterLabelXs: { paddingInlineStart: control.gapXs },
+  afterLabelSm: { paddingInlineStart: control.gapSm },
+  afterLabelMd: { paddingInlineStart: control.gapMd },
+  afterLabelLg: { paddingInlineStart: control.gapLg },
+
+  chevron: {
+    position: "absolute",
+    insetInlineEnd: 0,
+    insetBlock: 0,
+    marginBlock: "auto",
+    color: color.contentSecondary,
+    pointerEvents: "none",
+  },
+  chevronXs: { width: control.iconXs, height: control.iconXs },
+  chevronSm: { width: control.iconSm, height: control.iconSm },
+  chevronMd: { width: control.iconMd, height: control.iconMd },
+  chevronLg: { width: control.iconLg, height: control.iconLg },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+const controlStyle = { xs: styles.controlXs, sm: styles.controlSm, default: styles.controlMd, lg: styles.controlLg } as const
+const afterLabelStyle = { xs: styles.afterLabelXs, sm: styles.afterLabelSm, default: styles.afterLabelMd, lg: styles.afterLabelLg } as const
+const chevronStyle = { xs: styles.chevronXs, sm: styles.chevronSm, default: styles.chevronMd, lg: styles.chevronLg } as const
+
+/** A native select on the control scale, with an optional faint prefix that also names it. */
+export function Select({ label, size = "default", className, xstyle, children, ...props }: SelectProps) {
   const Wrapper = label ? "label" : "span"
+  const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true" || props["aria-invalid"] === "grammar" || props["aria-invalid"] === "spelling"
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[size],
+    !props.disabled && styles.hoverable,
+    invalid && styles.invalid,
+    props.disabled && styles.disabled,
+    xstyle,
+  )
 
-  return <>
-    <style href="wlkr-select" precedence="default">{styles}</style>
-    <Wrapper data-size={size} className={cn("wlkr-select", className)}>
-      {label && <span className="wlkr-select-label">{label}</span>}
-      <select {...props} className="wlkr-select-control">{children}</select>
-      <ChevronDown aria-hidden="true" className="wlkr-select-chevron" />
-    </Wrapper>
-  </>
+  return <Wrapper data-size={size} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    {label && <span {...stylex.props(styles.label)}>{label}</span>}
+    <select {...props} {...stylex.props(stylex.defaultMarker(), styles.control, controlStyle[size], label ? afterLabelStyle[size] : null)}>{children}</select>
+    <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron, chevronStyle[size])} />
+  </Wrapper>
 }

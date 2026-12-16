@@ -31,7 +31,8 @@ export const meta: ComponentMeta = {
       { name: "interactive", type: "boolean", default: "true", description: "The pointer adds a soft bright spot the pattern dithers around." },
       { name: "fade", type: `"none" | "bottom" | "edges"`, default: `"none"`, description: "Thins pixels out toward the bottom or all edges, through the dither rather than transparency." },
       { name: "opacity", type: "number", default: "0.5", description: "Strength of the ink, 0.05–1, so content on top stays readable." },
-      { name: "className", type: "string", description: "Merged onto the root. Give the root its size." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Give the root its size here. Other div props pass through, except style." },
     ],
   }],
   notes: [
@@ -43,4 +44,6 @@ export const meta: ComponentMeta = {
   ],
   related: ["dot-field", "pixel-trail", "pixel-image"],
   stage: "fill",
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

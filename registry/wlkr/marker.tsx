@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media } from "./tokens.stylex"
 
-export type MarkerProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
+export type MarkerProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "style"> & {
   /** Inline content: a few words inside a sentence. */
   children: React.ReactNode
   variant?: "highlight" | "underline" | "strike"
@@ -18,25 +20,76 @@ export type MarkerProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & 
   trigger?: "view" | "mount" | "hover"
   /** Controlled: overrides the trigger when set. */
   drawn?: boolean
+  /** Where the mark sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-marker{--wlkr-marker-fill:var(--brand,#33f282);color:inherit;background-color:transparent;background-image:linear-gradient(var(--wlkr-marker-fill),var(--wlkr-marker-fill));background-repeat:no-repeat;background-size:0% var(--wlkr-marker-height);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--wlkr-marker-duration) steps(var(--wlkr-marker-steps),jump-end)}
-.wlkr-marker[data-drawn=true]{background-size:100% var(--wlkr-marker-height);transition-delay:var(--wlkr-marker-delay)}
-.wlkr-marker[data-tone=ink]{--wlkr-marker-fill:var(--foreground,#010101)}
-.wlkr-marker[data-variant=highlight]{--wlkr-marker-height:100%;padding:.06em .12em;margin:0 -.12em;background-position:0 0}
-.wlkr-marker[data-variant=highlight][data-drawn=true]{color:var(--brand-foreground,#010101);animation:wlkr-marker-hold calc(var(--wlkr-marker-delay) + var(--wlkr-marker-duration) / 2) step-end}
-.wlkr-marker[data-variant=highlight][data-tone=ink][data-drawn=true]{color:var(--background,#fff)}
-@keyframes wlkr-marker-hold{from{color:inherit}}
-.wlkr-marker[data-variant=underline]{--wlkr-marker-height:.14em;background-position:0 calc(100% - .04em)}
-.wlkr-marker[data-variant=strike]{--wlkr-marker-height:.1em;background-position:0 58%}
-@media(prefers-reduced-motion:reduce){.wlkr-marker,.wlkr-marker[data-variant][data-drawn]{transition:none;animation:none}}
-`
+/** Effects only Marker has. Everything else comes from the tokens. */
+const local = {
+  /** A highlight reaches a little past its words on every side. */
+  padBlock: ".06em",
+  padInline: ".12em",
+  bleed: "-.12em",
+  underline: ".14em",
+  /** The underline sits just above the bottom of the line box. */
+  underlineLift: ".04em",
+  strike: ".1em",
+  strikeAt: "58%",
+}
+
+/** Holds the text colour until the highlight is half drawn, then lets it switch. */
+const hold = stylex.keyframes({ from: { color: "inherit" } })
+
+const styles = stylex.create({
+  root: {
+    color: "inherit",
+    backgroundColor: "transparent",
+    backgroundRepeat: "no-repeat",
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still needs the prefix to draw each wrapped line its own mark
+    WebkitBoxDecorationBreak: "clone",
+    boxDecorationBreak: "clone",
+    transitionProperty: { default: "background-size", [media.reducedMotion]: "none" },
+  },
+  timing: (duration: string, steps: string) => ({ transitionDuration: duration, transitionTimingFunction: steps }),
+  delay: (delay: string) => ({ transitionDelay: delay }),
+  brand: { backgroundImage: `linear-gradient(${color.brand}, ${color.brand})` },
+  ink: { backgroundImage: `linear-gradient(${color.contentPrimary}, ${color.contentPrimary})` },
+  highlight: {
+    paddingBlock: local.padBlock,
+    paddingInline: local.padInline,
+    marginBlock: 0,
+    marginInline: local.bleed,
+    backgroundPosition: "0 0",
+    backgroundSize: "0% 100%",
+  },
+  highlightDrawn: { backgroundSize: "100% 100%" },
+  underline: {
+    backgroundPosition: `0 calc(100% - ${local.underlineLift})`,
+    backgroundSize: `0% ${local.underline}`,
+  },
+  underlineDrawn: { backgroundSize: `100% ${local.underline}` },
+  strike: {
+    backgroundPosition: `0 ${local.strikeAt}`,
+    backgroundSize: `0% ${local.strike}`,
+  },
+  strikeDrawn: { backgroundSize: `100% ${local.strike}` },
+  /** Text on a drawn highlight takes a contrasting colour, halfway through the draw. */
+  onBrand: { color: color.brandInk },
+  onInk: { color: color.surfacePage },
+  holding: {
+    animationName: { default: hold, [media.reducedMotion]: "none" },
+    animationTimingFunction: "step-end",
+  },
+  holdFor: (duration: string) => ({ animationDuration: duration }),
+})
+
+const variantStyle = { highlight: styles.highlight, underline: styles.underline, strike: styles.strike } as const
+const drawnStyle = { highlight: styles.highlightDrawn, underline: styles.underlineDrawn, strike: styles.strikeDrawn } as const
 const clamp = (value: number | undefined, min: number, max: number, fallback: number) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
 
 /** Inline emphasis that draws a highlight, underline or strike through its words in pixel steps. Follows line breaks. */
-export function Marker({ children, variant = "highlight", tone = "brand", duration, delay, steps, trigger = "view", drawn, className, style, ...props }: MarkerProps) {
+export function Marker({ children, variant = "highlight", tone = "brand", duration, delay, steps, trigger = "view", drawn, className, xstyle, ...props }: MarkerProps) {
   const root = React.useRef<HTMLElement | null>(null)
   const [triggered, setTriggered] = React.useState(false)
   const controlled = typeof drawn === "boolean"
@@ -77,15 +130,25 @@ export function Marker({ children, variant = "highlight", tone = "brand", durati
     return () => observer.disconnect()
   }, [controlled, trigger])
 
-  const timing = {
-    "--wlkr-marker-duration": `${clamp(duration, 120, 3000, 520)}ms`,
-    "--wlkr-marker-delay": `${clamp(delay, 0, 10000, 0)}ms`,
-    "--wlkr-marker-steps": Math.round(clamp(steps, 2, 60, 12)),
-  } as React.CSSProperties
+  const ms = clamp(duration, 120, 3000, 520)
+  const wait = clamp(delay, 0, 10000, 0)
+  const shown = controlled ? drawn : triggered
+  const ink = tone === "ink"
+  const sx = stylex.props(
+    styles.root,
+    styles.timing(`${ms}ms`, `steps(${Math.round(clamp(steps, 2, 60, 12))}, jump-end)`),
+    ink ? styles.ink : styles.brand,
+    variantStyle[kind],
+    shown && drawnStyle[kind],
+    shown && styles.delay(`${wait}ms`),
+    shown && kind === "highlight" && (ink ? styles.onInk : styles.onBrand),
+    shown && kind === "highlight" && styles.holding,
+    shown && kind === "highlight" && styles.holdFor(`calc(${wait}ms + ${ms}ms / 2)`),
+    xstyle,
+  )
   const setRoot = React.useCallback((node: HTMLElement | null) => { root.current = node }, [])
   const Tag = kind === "highlight" ? "mark" : "span"
-  return <Tag ref={setRoot} {...props} className={cn("wlkr-marker", className)} style={{ ...timing, ...style }} data-variant={kind} data-tone={tone === "ink" ? "ink" : "brand"} data-drawn={String(controlled ? drawn : triggered)}>
-    <style>{styles}</style>
+  return <Tag ref={setRoot} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
     {children}
   </Tag>
 }

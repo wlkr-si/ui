@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 import { Button } from "@/registry/wlkr/button"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type SheetSide = "left" | "right" | "top" | "bottom"
-export type SheetProps = Omit<React.ComponentProps<typeof SheetPrimitive.Content>, "title" | "asChild" | "forceMount"> & {
+export type SheetProps = Omit<React.ComponentProps<typeof SheetPrimitive.Content>, "title" | "asChild" | "forceMount" | "style"> & {
   /** The single element that opens the sheet, usually a Button. Leave it out to control `open` yourself. */
   trigger?: React.ReactElement
   /** Names the sheet. Hide it visually with `hideTitle`; it is still announced. */
@@ -24,65 +26,200 @@ export type SheetProps = Omit<React.ComponentProps<typeof SheetPrimitive.Content
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   closeLabel?: string
+  /** Where the panel sits: its width beside the edge, and margins. Nothing that changes its look. */
+  xstyle?: LayoutStyles
 }
 
 /** Closes the surrounding sheet. Wrap navigation links in it with `asChild`. */
 export const SheetClose = SheetPrimitive.Close
 
-const styles = `
-.wlkr-sheet-scrim { position: fixed; inset: 0; z-index: var(--wlkr-z-modal); background: var(--wlkr-surface-scrim); }
-.wlkr-sheet {
-  -webkit-tap-highlight-color: transparent;
-  --wlkr-sheet-width: 320px;
-  --wlkr-sheet-max-height: 85dvh;
-  --wlkr-sheet-x: 0px;
-  --wlkr-sheet-y: 0px;
-  box-sizing: border-box; position: fixed; z-index: var(--wlkr-z-modal); display: flex; flex-direction: column;
-  padding: var(--wlkr-space-1);
-  border: 0 solid var(--wlkr-border-default);
-  background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
-  font-family: inherit; text-align: start;
+/** Sizes only Sheet has. Everything else comes from the tokens. */
+const local = {
+  width: "320px",
+  maxHeight: "85dvh",
+  lineHeight: 1.5,
+  /** Where a side sheet waits off screen, set per edge. */
+  offset: "translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y))",
 }
-.wlkr-sheet:is([data-side=left],[data-side=right]) {
-  top: 0; bottom: 0; width: min(var(--wlkr-sheet-width), 100vw - var(--wlkr-space-12));
-  padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom));
-}
-.wlkr-sheet[data-side=left] { --wlkr-sheet-x: -100%; left: 0; padding-left: env(safe-area-inset-left); border-right-width: var(--wlkr-control-border); border-radius: 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0; }
-.wlkr-sheet[data-side=right] { --wlkr-sheet-x: 100%; right: 0; padding-right: env(safe-area-inset-right); border-left-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) 0 0 var(--wlkr-radius-lg); }
-.wlkr-sheet:is([data-side=top],[data-side=bottom]) { left: 0; right: 0; max-height: var(--wlkr-sheet-max-height); }
-.wlkr-sheet[data-side=top] { --wlkr-sheet-y: -100%; top: 0; padding-top: calc(var(--wlkr-space-1) + env(safe-area-inset-top)); border-bottom-width: var(--wlkr-control-border); border-radius: 0 0 var(--wlkr-radius-lg) var(--wlkr-radius-lg); }
-.wlkr-sheet[data-side=bottom] { --wlkr-sheet-y: 100%; bottom: 0; padding-bottom: calc(var(--wlkr-space-1) + env(safe-area-inset-bottom)); border-top-width: var(--wlkr-control-border); border-radius: var(--wlkr-radius-lg) var(--wlkr-radius-lg) 0 0; }
 
-.wlkr-sheet-header {
-  display: grid; flex: none; gap: var(--wlkr-space-1); min-height: var(--wlkr-control-h-sm); padding: var(--wlkr-space-3);
-  padding-inline-end: calc(var(--wlkr-space-3) + var(--wlkr-control-h-sm) + var(--wlkr-space-2));
-}
-.wlkr-sheet-title { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-sm); overflow-wrap: anywhere; }
-.wlkr-sheet-title[data-hidden] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wlkr-sheet-description { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); line-height: 1.5; overflow-wrap: anywhere; }
-.wlkr-sheet-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--wlkr-space-1) var(--wlkr-space-3) var(--wlkr-space-3); font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }
-.wlkr-sheet-body[data-flush] { padding: var(--wlkr-space-0_5) var(--wlkr-space-0_5) var(--wlkr-space-1); }
-.wlkr-sheet-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--wlkr-space-2); margin-top: auto; padding: var(--wlkr-space-3); }
-.wlkr-sheet > .wlkr-sheet-close { position: absolute; top: calc(var(--wlkr-space-1) + var(--wlkr-space-3)); inset-inline-end: calc(var(--wlkr-space-1) + var(--wlkr-space-3)); }
-.wlkr-sheet:is([data-side=left],[data-side=right],[data-side=top]) > .wlkr-sheet-close { margin-top: env(safe-area-inset-top); }
-.wlkr-sheet[data-side=bottom] > .wlkr-sheet-close { margin-top: 0; }
-.wlkr-sheet:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
+/** A drawer slides in whole, takes a little longer to arrive than a menu, and leaves quicker than it came. Reduced motion keeps the fade and drops the slide. */
+const slideIn = stylex.keyframes({ from: { transform: local.offset } })
+const slideOut = stylex.keyframes({ to: { transform: local.offset } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } })
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } })
 
-/* A drawer slides in whole, takes a little longer to arrive than a menu, and leaves quicker than it came. */
-.wlkr-sheet[data-state=open] { animation: wlkr-sheet-in var(--wlkr-duration-slow) var(--wlkr-ease-out); }
-.wlkr-sheet[data-state=closed] { animation: wlkr-sheet-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-.wlkr-sheet-scrim[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-sheet-scrim[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-sheet-in { from { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
-@keyframes wlkr-sheet-out { to { transform: translate(var(--wlkr-sheet-x), var(--wlkr-sheet-y)); } }
-@keyframes wlkr-sheet-fade-in { from { opacity: 0; } }
-@keyframes wlkr-sheet-fade-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion keeps the fade and drops the slide. */
-  .wlkr-sheet[data-state=open] { animation: wlkr-sheet-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-  .wlkr-sheet[data-state=closed] { animation: wlkr-sheet-fade-out var(--wlkr-duration-fast) var(--wlkr-ease-out) forwards; }
-}
-`
+const styles = stylex.create({
+  // Radix sets data-state as the sheet opens and closes, and keeps it mounted until the closing animation ends.
+  scrim: {
+    position: "fixed",
+    inset: 0,
+    zIndex: z.modal,
+    backgroundColor: color.surfaceScrim,
+    animationName: {
+      default: null,
+      ":is([data-state=open])": fadeIn,
+      ":is([data-state=closed])": fadeOut,
+    },
+    animationDuration: { default: null, ":is([data-state])": duration.base },
+    animationTimingFunction: { default: null, ":is([data-state])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  panel: {
+    WebkitTapHighlightColor: "transparent",
+    // App shells set their own drawer width through this.
+    "--wlkr-sheet-width": local.width,
+    "--wlkr-sheet-x": "0px",
+    "--wlkr-sheet-y": "0px",
+    boxSizing: "border-box",
+    position: "fixed",
+    zIndex: z.modal,
+    display: "flex",
+    flexDirection: "column",
+    padding: space[1],
+    borderWidth: 0,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+    backgroundColor: color.surfaceOverlay,
+    color: color.contentPrimary,
+    boxShadow: shadow.overlay,
+    fontFamily: "inherit",
+    textAlign: "start",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` },
+    animationName: {
+      default: null,
+      ":is([data-state=open])": slideIn,
+      ":is([data-state=closed])": slideOut,
+      [media.reducedMotion]: { default: null, ":is([data-state=open])": fadeIn, ":is([data-state=closed])": fadeOut },
+    },
+    animationDuration: {
+      default: null,
+      ":is([data-state=open])": duration.slow,
+      ":is([data-state=closed])": duration.base,
+      [media.reducedMotion]: { default: null, ":is([data-state=open])": duration.base, ":is([data-state=closed])": duration.fast },
+    },
+    animationTimingFunction: { default: null, ":is([data-state])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  /** Left and right sheets run the full height and keep clear of the notch and home bar. */
+  inline: {
+    top: 0,
+    bottom: 0,
+    width: `min(var(--wlkr-sheet-width), 100vw - ${space[12]})`,
+    paddingTop: `calc(${space[1]} + env(safe-area-inset-top))`,
+    paddingBottom: `calc(${space[1]} + env(safe-area-inset-bottom))`,
+  },
+  left: {
+    "--wlkr-sheet-x": "-100%",
+    left: 0,
+    paddingLeft: "env(safe-area-inset-left)",
+    borderRightWidth: control.border,
+    borderTopRightRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+  },
+  right: {
+    "--wlkr-sheet-x": "100%",
+    right: 0,
+    paddingRight: "env(safe-area-inset-right)",
+    borderLeftWidth: control.border,
+    borderTopLeftRadius: radius.lg,
+    borderBottomLeftRadius: radius.lg,
+  },
+  /** Top and bottom sheets run the full width and are as tall as their content, up to a limit. */
+  block: { left: 0, right: 0, maxHeight: local.maxHeight },
+  top: {
+    "--wlkr-sheet-y": "-100%",
+    top: 0,
+    paddingTop: `calc(${space[1]} + env(safe-area-inset-top))`,
+    borderBottomWidth: control.border,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+  },
+  bottom: {
+    "--wlkr-sheet-y": "100%",
+    bottom: 0,
+    paddingBottom: `calc(${space[1]} + env(safe-area-inset-bottom))`,
+    borderTopWidth: control.border,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+
+  header: {
+    display: "grid",
+    flex: "none",
+    gap: space[1],
+    minHeight: control.hSm,
+    paddingTop: space[3],
+    paddingBottom: space[3],
+    paddingInlineStart: space[3],
+    // Clear of the close button.
+    paddingInlineEnd: `calc(${space[3]} + ${control.hSm} + ${space[2]})`,
+  },
+  title: {
+    margin: 0,
+    fontSize: text.md,
+    fontWeight: weight.semibold,
+    lineHeight: control.hSm,
+    overflowWrap: "anywhere",
+  },
+  /** Still announced, but takes no room. */
+  titleHidden: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+  },
+  description: {
+    margin: 0,
+    color: color.contentSecondary,
+    fontSize: text.sm,
+    lineHeight: local.lineHeight,
+    overflowWrap: "anywhere",
+  },
+  body: {
+    boxSizing: "border-box",
+    flex: "1 1 auto",
+    minHeight: 0,
+    overflow: "auto",
+    overscrollBehavior: "contain",
+    paddingTop: space[1],
+    paddingBottom: space[3],
+    paddingInline: space[3],
+    fontSize: text.md,
+    lineHeight: local.lineHeight,
+    overflowWrap: "anywhere",
+  },
+  flush: { paddingTop: space["0_5"], paddingBottom: space[1], paddingInline: space["0_5"] },
+  footer: {
+    display: "flex",
+    flex: "none",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: space[2],
+    marginTop: "auto",
+    padding: space[3],
+  },
+  close: {
+    position: "absolute",
+    top: `calc(${space[1]} + ${space[3]})`,
+    insetInlineEnd: `calc(${space[1]} + ${space[3]})`,
+    display: "flex",
+    marginTop: "env(safe-area-inset-top)",
+  },
+  /** A bottom sheet's close button is nowhere near the notch. */
+  closeBottom: { marginTop: 0 },
+})
+
+const sideStyle = {
+  left: [styles.inline, styles.left],
+  right: [styles.inline, styles.right],
+  top: [styles.block, styles.top],
+  bottom: [styles.block, styles.bottom],
+} as const
 
 /** Panels render in a portal, so carry over a forced light or dark panel from where the sheet was opened. */
 function useOrigin() {
@@ -98,21 +235,23 @@ function useOrigin() {
 /** A modal panel that slides in from an edge: navigation on a phone, filters, details. Focus stays inside until it closes. */
 export function Sheet({
   trigger, title, hideTitle = false, description, footer, side = "right", flush = false, open, defaultOpen, onOpenChange, closeLabel = "Close",
-  children, className, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, ...props
+  children, className, xstyle, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, ...props
 }: SheetProps) {
   const { theme, ref: originRef } = useOrigin()
   const returnTo = React.useRef<HTMLElement | null>(null)
-  return <>
-    <style href="wlkr-sheet" precedence="default">{styles}</style>
+  const scrim = stylex.props(styles.scrim)
+  const panel = stylex.props(styles.panel, sideStyle[side], xstyle)
+  return (
     <SheetPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <SheetPrimitive.Trigger asChild ref={originRef}>{trigger}</SheetPrimitive.Trigger>}
       <SheetPrimitive.Portal>
-        <SheetPrimitive.Overlay className={cn("wlkr-sheet-scrim", theme)} />
+        <SheetPrimitive.Overlay {...scrim} className={[scrim.className, theme].filter(Boolean).join(" ")} />
         <SheetPrimitive.Content
           {...(description ? {} : { "aria-describedby": undefined })}
           {...props}
-          className={cn("wlkr-sheet", theme, className)}
-          data-side={side}
+          {...panel}
+          // wlkr-sheet carries no styles: tooltips, popovers and dialogs opened inside look for it to stack above the sheet.
+          className={[panel.className, "wlkr-sheet", theme, className].filter(Boolean).join(" ")}
           onOpenAutoFocus={event => {
             // Without a trigger there is nothing for focus to go back to, so remember what had it.
             returnTo.current = document.activeElement as HTMLElement | null
@@ -131,18 +270,20 @@ export function Sheet({
             if (event.target instanceof Element && event.target.closest("[role=menu]")) event.preventDefault()
           }}
         >
-          <div className="wlkr-sheet-header">
-            <SheetPrimitive.Title className="wlkr-sheet-title" data-hidden={hideTitle || undefined}>{title}</SheetPrimitive.Title>
-            {description && <SheetPrimitive.Description className="wlkr-sheet-description">{description}</SheetPrimitive.Description>}
+          <div {...stylex.props(styles.header)}>
+            <SheetPrimitive.Title {...stylex.props(styles.title, hideTitle && styles.titleHidden)}>{title}</SheetPrimitive.Title>
+            {description && <SheetPrimitive.Description {...stylex.props(styles.description)}>{description}</SheetPrimitive.Description>}
           </div>
-          {children && <div className="wlkr-sheet-body" data-flush={flush || undefined}>{children}</div>}
-          {footer && <div className="wlkr-sheet-footer">{footer}</div>}
+          {children && <div {...stylex.props(styles.body, flush && styles.flush)}>{children}</div>}
+          {footer && <div {...stylex.props(styles.footer)}>{footer}</div>}
           {/* Last in the tab order, so opening lands on the first link or field. */}
-          <SheetPrimitive.Close asChild>
-            <Button variant="ghost" size="icon-sm" className="wlkr-sheet-close" aria-label={closeLabel}><X aria-hidden="true" /></Button>
-          </SheetPrimitive.Close>
+          <span {...stylex.props(styles.close, side === "bottom" && styles.closeBottom)}>
+            <SheetPrimitive.Close asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={closeLabel}><X aria-hidden="true" /></Button>
+            </SheetPrimitive.Close>
+          </span>
         </SheetPrimitive.Content>
       </SheetPrimitive.Portal>
     </SheetPrimitive.Root>
-  </>
+  )
 }

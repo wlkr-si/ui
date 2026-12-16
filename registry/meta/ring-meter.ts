@@ -33,7 +33,8 @@ export const meta: ComponentMeta = {
       { name: "label", type: "string", description: "Small caps line under the number. Also the accessible name when no aria-label is given." },
       { name: "format", type: "(value: number) => string", default: "rounds, adds % for 0-100", description: "Formats the centre number and the announced value text." },
       { name: "children", type: "React.ReactNode", description: "Replaces the centre content." },
-      { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the meter sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through, except `style`. `className` is added after the meter's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -43,4 +44,6 @@ export const meta: ComponentMeta = {
     "The value is shown by the count of filled ticks, so very small changes may not move the ring until they cross a segment.",
   ],
   related: ["pixel-progress", "pixel-bars", "rolling-number"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

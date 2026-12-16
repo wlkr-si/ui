@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type CompareProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "onChange"> & {
+export type CompareProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "onChange" | "style"> & {
   /** Shown left of the divider, laid over `after`. */
   before: React.ReactNode
   /** Shown right of the divider. Without `aspectRatio` it sets the size. */
@@ -23,24 +24,120 @@ export type CompareProps = Omit<React.ComponentPropsWithoutRef<"div">, "children
   hint?: boolean
   /** Accessible name of the slider. */
   label?: string
+  /** Where the comparison sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-compare{--wlkr-compare-p:50;position:relative;display:block;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;color:var(--foreground,currentColor);background:var(--muted,#f3f3f3)}
-.wlkr-compare-layer{position:relative;width:100%}
-.wlkr-compare[data-ratio=true] .wlkr-compare-layer,.wlkr-compare-before{position:absolute;inset:0;height:100%}
-.wlkr-compare-before{z-index:1;clip-path:inset(0 calc(100% - var(--wlkr-compare-p) * 1%) 0 0)}
-.wlkr-compare-layer>img,.wlkr-compare-layer>video,.wlkr-compare-layer>svg{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
-.wlkr-compare-tag{position:absolute;top:12px;z-index:1;padding:4px 7px;font-size:11px;font-weight:500;line-height:1;letter-spacing:0;white-space:nowrap;border-radius:0;background:var(--foreground,#010101);color:var(--background,#fff);transition:opacity 160ms ease}
-.wlkr-compare-before .wlkr-compare-tag{left:12px;opacity:clamp(0,(var(--wlkr-compare-p) - 12) / 14,1)}
-.wlkr-compare-after .wlkr-compare-tag{right:12px;opacity:clamp(0,(88 - var(--wlkr-compare-p)) / 14,1)}
-.wlkr-compare-line{position:absolute;top:0;bottom:0;left:calc(var(--wlkr-compare-p) * 1%);z-index:2;width:4px;transform:translateX(-50%);box-sizing:border-box;border:solid var(--foreground,currentColor);border-width:0 1px;background:var(--background,#fff);pointer-events:none}
-.wlkr-compare-handle{position:absolute;top:50%;left:calc(var(--wlkr-compare-p) * 1%);z-index:3;display:grid;place-items:center;width:44px;height:44px;transform:translate(-50%,-50%);outline:none;cursor:ew-resize}
-.wlkr-compare-handle>span{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border:1px solid var(--background,#fff);border-radius:2px;background:var(--foreground,currentColor);color:var(--background,#fff)}
-.wlkr-compare-handle:focus-visible>span{outline:2px solid var(--ring,currentColor);outline-offset:4px}
-.wlkr-compare[data-pointer] .wlkr-compare-handle:focus-visible>span{outline:none}
-.wlkr-compare-handle svg{display:block}
-`
+/** Values only Compare has. Compare keeps its own fallbacks, so it renders without the WLKR theme. Its colours are
+ *  written in place in the styles, because StyleX's lint wants literals there: ink is var(--foreground, currentColor),
+ *  paper is var(--background, #fff), the empty frame is var(--muted, #f3f3f3) and the focus ring is var(--ring, currentColor). */
+const local = {
+  tagInset: "12px",
+  tagPadBlock: "4px",
+  tagPadInline: "7px",
+  tagSize: "11px",
+  tagFade: "160ms",
+  lineWidth: "4px",
+  hairline: "1px",
+  handle: "44px",
+  grip: "32px",
+  gripRadius: "2px",
+  ring: "2px",
+  ringGap: "4px",
+}
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "block",
+    overflow: "hidden",
+    userSelect: "none",
+    touchAction: "pan-y",
+    cursor: "ew-resize",
+    color: "var(--foreground, currentColor)",
+    backgroundColor: "var(--muted, #f3f3f3)",
+  },
+  /** The divider position, 0–100, read by the clip, the line, the handle and the labels. */
+  at: (position: string) => ({ "--wlkr-compare-p": position }),
+  ratio: (aspectRatio: string) => ({ aspectRatio }),
+  layer: { position: "relative", width: "100%" },
+  /** Laid over the frame: always for before, and for after too once a ratio sets the size. */
+  cover: { position: "absolute", inset: 0, height: "100%" },
+  before: { zIndex: 1, clipPath: "inset(0 calc(100% - var(--wlkr-compare-p) * 1%) 0 0)" },
+  tag: {
+    position: "absolute",
+    top: local.tagInset,
+    zIndex: 1,
+    paddingBlock: local.tagPadBlock,
+    paddingInline: local.tagPadInline,
+    fontSize: local.tagSize,
+    fontWeight: 500,
+    lineHeight: 1,
+    letterSpacing: 0,
+    whiteSpace: "nowrap",
+    borderRadius: 0,
+    backgroundColor: "var(--foreground, #010101)",
+    color: "var(--background, #fff)",
+    transitionProperty: "opacity",
+    transitionDuration: local.tagFade,
+    transitionTimingFunction: "ease",
+  },
+  /** Each label fades out over the 14 points before the divider reaches it. */
+  tagBefore: { left: local.tagInset, opacity: "clamp(0, (var(--wlkr-compare-p) - 12) / 14, 1)" },
+  tagAfter: { right: local.tagInset, opacity: "clamp(0, (88 - var(--wlkr-compare-p)) / 14, 1)" },
+  line: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: "calc(var(--wlkr-compare-p) * 1%)",
+    zIndex: 2,
+    width: local.lineWidth,
+    transform: "translateX(-50%)",
+    boxSizing: "border-box",
+    borderStyle: "solid",
+    borderColor: "var(--foreground, currentColor)",
+    borderTopWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: local.hairline,
+    borderRightWidth: local.hairline,
+    backgroundColor: "var(--background, #fff)",
+    pointerEvents: "none",
+  },
+  handle: {
+    position: "absolute",
+    top: "50%",
+    left: "calc(var(--wlkr-compare-p) * 1%)",
+    zIndex: 3,
+    display: "grid",
+    placeItems: "center",
+    width: local.handle,
+    height: local.handle,
+    transform: "translate(-50%, -50%)",
+    outlineStyle: "none",
+    cursor: "ew-resize",
+  },
+  grip: {
+    display: "grid",
+    placeItems: "center",
+    boxSizing: "border-box",
+    width: local.grip,
+    height: local.grip,
+    borderWidth: local.hairline,
+    borderStyle: "solid",
+    borderColor: "var(--background, #fff)",
+    borderRadius: local.gripRadius,
+    backgroundColor: "var(--foreground, currentColor)",
+    color: "var(--background, #fff)",
+  },
+  /** The grip shows the ring while the handle has keyboard focus, but not while a pointer drags it. */
+  gripRing: {
+    outlineWidth: { default: null, [stylex.when.ancestor(":focus-visible")]: local.ring },
+    outlineStyle: { default: null, [stylex.when.ancestor(":focus-visible")]: "solid" },
+    outlineColor: { default: null, [stylex.when.ancestor(":focus-visible")]: "var(--ring, currentColor)" },
+  },
+  gripRingGap: { outlineOffset: { default: null, [stylex.when.ancestor(":focus-visible")]: local.ringGap } },
+  icon: { display: "block" },
+})
 
 const clamp = (input: unknown, fallback: number) => {
   const number = Number(input)
@@ -53,10 +150,14 @@ const HINT_REACH = 12
 
 type Press = { id: number; x: number; y: number; offset: number; dragging: boolean }
 
-const paint = (element: HTMLElement | null, value: number) => element?.style.setProperty("--wlkr-compare-p", String(value))
+/** Moves the divider between renders by writing the same inline value a render would. */
+const paint = (element: HTMLElement | null, value: number) => {
+  const { style } = stylex.props(styles.at(String(value)))
+  if (element && style) for (const [name, next] of Object.entries(style)) element.style.setProperty(name, String(next))
+}
 
 /** Before and after, either side of a divider you can drag, click or move with the arrow keys. */
-export function Compare({ before, after, beforeLabel = "Before", afterLabel = "After", position, onPositionChange, defaultPosition = 50, aspectRatio, showLabels = true, hint = true, label = "Comparison position", className, style, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: CompareProps) {
+export function Compare({ before, after, beforeLabel = "Before", afterLabel = "After", position, onPositionChange, defaultPosition = 50, aspectRatio, showLabels = true, hint = true, label = "Comparison position", className, xstyle, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: CompareProps) {
   const controlled = position !== undefined
   const [committed, setCommitted] = React.useState(() => clamp(defaultPosition, 50))
   const shown = controlled ? clamp(position, 50) : committed
@@ -65,6 +166,7 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
   const current = React.useRef(shown)
   const press = React.useRef<Press | null>(null)
   const touched = React.useRef(false)
+  const [pointer, setPointer] = React.useState(false)
   const stopHint = React.useRef<() => void>(() => {})
   const changeRef = React.useRef(onPositionChange)
   const ratio = ratioOf(aspectRatio)
@@ -132,7 +234,7 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
     event.currentTarget.setPointerCapture(event.pointerId)
     if (dragging) {
       event.preventDefault()
-      event.currentTarget.dataset.pointer = ""
+      setPointer(true)
       handle.current?.focus({ preventScroll: true })
       move(fromPointer(event.clientX + offset), false)
     }
@@ -164,7 +266,7 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    delete root.current?.dataset.pointer
+    setPointer(false)
     const base = Math.round(current.current)
     let next: number | undefined
     if (event.key === "Home") next = 0
@@ -176,32 +278,33 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
   }
 
   const rounded = Math.round(shown)
+  const sx = stylex.props(styles.root, styles.at(String(shown)), ratio !== undefined && styles.ratio(ratio), xstyle)
   return (
     <div
       {...props}
       ref={root}
-      className={cn("wlkr-compare", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-ratio={ratio !== undefined}
-      style={{ ...style, aspectRatio: ratio, "--wlkr-compare-p": shown } as React.CSSProperties}
+      data-pointer={pointer ? "" : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={event => { onPointerUp?.(event); finish(event, false) }}
       onPointerCancel={event => { onPointerCancel?.(event); finish(event, true) }}
       onDragStart={event => event.preventDefault()}
     >
-      <style>{styles}</style>
-      <div className="wlkr-compare-layer wlkr-compare-before">
+      <div {...stylex.props(styles.layer, styles.cover, styles.before)} data-wlkr-media="">
         {before}
-        {showLabels && <span className="wlkr-compare-tag">{beforeLabel}</span>}
+        {showLabels && <span {...stylex.props(styles.tag, styles.tagBefore)}>{beforeLabel}</span>}
       </div>
-      <div className="wlkr-compare-layer wlkr-compare-after">
+      <div {...stylex.props(styles.layer, ratio !== undefined && styles.cover)} data-wlkr-media="">
         {after}
-        {showLabels && <span className="wlkr-compare-tag">{afterLabel}</span>}
+        {showLabels && <span {...stylex.props(styles.tag, styles.tagAfter)}>{afterLabel}</span>}
       </div>
-      <span className="wlkr-compare-line" aria-hidden="true" />
+      <span {...stylex.props(styles.line)} aria-hidden="true" />
       <div
         ref={handle}
-        className="wlkr-compare-handle"
+        {...stylex.props(styles.handle, stylex.defaultMarker())}
         role="slider"
         tabIndex={0}
         aria-label={label}
@@ -212,10 +315,10 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         onFocus={() => { touched.current = true; stopHint.current() }}
-        onBlur={() => { delete root.current?.dataset.pointer }}
+        onBlur={() => setPointer(false)}
       >
-        <span aria-hidden="true">
-          <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor" shapeRendering="crispEdges" focusable="false">
+        <span {...stylex.props(styles.grip, styles.gripRingGap, !pointer && styles.gripRing)} aria-hidden="true">
+          <svg {...stylex.props(styles.icon)} width="16" height="10" viewBox="0 0 16 10" fill="currentColor" shapeRendering="crispEdges" focusable="false">
             <path d="M0 4h2v2H0zM2 2h2v2H2zM2 6h2v2H2zM4 0h2v2H4zM4 8h2v2H4zM14 4h2v2h-2zM12 2h2v2h-2zM12 6h2v2h-2zM10 0h2v2h-2zM10 8h2v2h-2z" />
           </svg>
         </span>

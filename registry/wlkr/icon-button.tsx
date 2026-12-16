@@ -1,78 +1,112 @@
-import type { ComponentProps } from "react"
-import { cn } from "@/lib/utils"
+import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space } from "./tokens.stylex"
 
-export type IconButtonProps = ComponentProps<"button"> & {
+export type IconButtonProps = Omit<React.ComponentProps<"button">, "style"> & {
   "aria-label": string
   variant?: "glass" | "plain" | "outline"
   size?: "xs" | "sm" | "default" | "lg"
+  /** Where the button sits in its layout: margins, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-icon-button {
-  --wlkr-icon-button-glass-blur: 16px;
-  --wlkr-icon-button-glass-opacity: 52%;
-  --wlkr-icon-button-glass-saturation: 140%;
-  --wlkr-icon-button-h: var(--wlkr-control-h-md);
-  --wlkr-icon-button-icon: var(--wlkr-control-icon-md);
-  --wlkr-icon-button-fill: transparent;
-  --wlkr-icon-button-ink: var(--wlkr-content-primary);
-  --wlkr-icon-button-line: transparent;
-  box-sizing: border-box; position: relative; display: inline-grid; place-items: center; flex: none;
-  width: var(--wlkr-icon-button-h); height: var(--wlkr-icon-button-h); padding: 0;
-  border: var(--wlkr-control-border) solid var(--wlkr-icon-button-line); border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-icon-button-fill); color: var(--wlkr-icon-button-ink);
-  font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out),
-    border-color var(--wlkr-duration-fast) var(--wlkr-ease-out),
-    color var(--wlkr-duration-fast) var(--wlkr-ease-out),
-    transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
+/** The glass recipe. Each value can be tuned from an ancestor or a class through its custom property. */
+const local = {
+  glassBlur: "var(--wlkr-icon-button-glass-blur, 16px)",
+  glassOpacity: "var(--wlkr-icon-button-glass-opacity, 52%)",
+  glassSaturation: "var(--wlkr-icon-button-glass-saturation, 140%)",
 }
-.wlkr-icon-button svg { display: block; width: var(--wlkr-icon-button-icon); height: var(--wlkr-icon-button-icon); }
-.wlkr-icon-button[data-size=xs] { --wlkr-icon-button-h: var(--wlkr-control-h-xs); --wlkr-icon-button-icon: var(--wlkr-control-icon-xs); }
-.wlkr-icon-button[data-size=sm] { --wlkr-icon-button-h: var(--wlkr-control-h-sm); --wlkr-icon-button-icon: var(--wlkr-control-icon-sm); }
-.wlkr-icon-button[data-size=lg] { --wlkr-icon-button-h: var(--wlkr-control-h-lg); --wlkr-icon-button-icon: var(--wlkr-control-icon-lg); }
 
-.wlkr-icon-button[data-variant=glass] {
-  --wlkr-icon-button-fill: color-mix(in srgb, var(--wlkr-surface-overlay) var(--wlkr-icon-button-glass-opacity), transparent);
-  -webkit-backdrop-filter: blur(var(--wlkr-icon-button-glass-blur)) saturate(var(--wlkr-icon-button-glass-saturation));
-  backdrop-filter: blur(var(--wlkr-icon-button-glass-blur)) saturate(var(--wlkr-icon-button-glass-saturation));
-}
-.wlkr-icon-button[data-variant=plain] { --wlkr-icon-button-ink: var(--wlkr-content-secondary); }
-.wlkr-icon-button[data-variant=outline] { --wlkr-icon-button-fill: var(--wlkr-fill-subtle); }
-.wlkr-icon-button[aria-pressed=true] {
-  --wlkr-icon-button-fill: var(--wlkr-brand);
-  --wlkr-icon-button-ink: var(--wlkr-brand-ink);
-  --wlkr-icon-button-line: transparent;
-}
-.wlkr-icon-button[aria-pressed=true]::after {
-  content: ''; position: absolute; bottom: var(--wlkr-space-0_5); left: 50%; translate: -50% 0;
-  width: var(--wlkr-space-0_5); height: var(--wlkr-space-0_5); border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-brand-ink);
-}
-.wlkr-icon-button:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-icon-button:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-icon-button:disabled { opacity: var(--wlkr-disabled-opacity); cursor: default; transform: none; pointer-events: none; }
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    position: "relative",
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    padding: 0,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: "transparent",
+    borderRadius: radius.full,
+    backgroundColor: "transparent",
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "background-color, border-color, color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-icon-button:not(:disabled, [aria-pressed=true]):hover {
-    --wlkr-icon-button-fill: var(--wlkr-fill-hover);
-    --wlkr-icon-button-ink: var(--wlkr-content-primary);
-  }
-  .wlkr-icon-button[data-variant=glass]:not(:disabled, [aria-pressed=true]):hover {
-    --wlkr-icon-button-fill: color-mix(in srgb, var(--wlkr-fill-secondary) var(--wlkr-icon-button-glass-opacity), transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-icon-button { transition: none; }
-  .wlkr-icon-button:active { transform: none; }
-}
-`
+  xs: { "--wlkr-icon-size": control.iconXs, width: control.hXs, height: control.hXs },
+  sm: { "--wlkr-icon-size": control.iconSm, width: control.hSm, height: control.hSm },
+  md: { "--wlkr-icon-size": control.iconMd, width: control.hMd, height: control.hMd },
+  lg: { "--wlkr-icon-size": control.iconLg, width: control.hLg, height: control.hLg },
 
-export function IconButton({ variant = "glass", size = "default", type = "button", className, children, ...props }: IconButtonProps) {
-  return <>
-    <style href="wlkr-icon-button" precedence="default">{styles}</style>
-    <button {...props} type={type} data-variant={variant} data-size={size} className={cn("wlkr-icon-button", className)}>
-      {children}
-    </button>
-  </>
+  /** Hover lifts the fill and brings the ink to full strength. Pressed buttons replace both, so they never hover. */
+  glass: {
+    backgroundColor: {
+      default: `color-mix(in srgb, ${color.surfaceOverlay} ${local.glassOpacity}, transparent)`,
+      [media.hover]: {
+        default: `color-mix(in srgb, ${color.surfaceOverlay} ${local.glassOpacity}, transparent)`,
+        ":hover": `color-mix(in srgb, ${color.fillSecondary} ${local.glassOpacity}, transparent)`,
+      },
+    },
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari before 18 reads only the prefixed property
+    WebkitBackdropFilter: `blur(${local.glassBlur}) saturate(${local.glassSaturation})`,
+    backdropFilter: `blur(${local.glassBlur}) saturate(${local.glassSaturation})`,
+  },
+  plain: {
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
+  },
+  outline: {
+    backgroundColor: { default: color.fillSubtle, [media.hover]: { default: color.fillSubtle, ":hover": color.fillHover } },
+  },
+
+  /** On: a brand fill with a small dot under the icon. */
+  pressed: {
+    backgroundColor: color.brand,
+    color: color.brandInk,
+    "::after": {
+      content: "''",
+      position: "absolute",
+      bottom: space["0_5"],
+      left: "50%",
+      translate: "-50% 0",
+      width: space["0_5"],
+      height: space["0_5"],
+      borderRadius: radius.full,
+      backgroundColor: color.brandInk,
+    },
+  },
+
+  disabled: { opacity: faded.opacity, cursor: "default", transform: "none", pointerEvents: "none" },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+
+/** A round icon-only control for media players and toolbars, with a brand-coloured on state. */
+export function IconButton({ variant = "glass", size = "default", type = "button", className, xstyle, children, ...props }: IconButtonProps) {
+  const pressed = props["aria-pressed"] === true || props["aria-pressed"] === "true"
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[size],
+    styles[variant],
+    pressed && styles.pressed,
+    props.disabled && styles.disabled,
+    xstyle,
+  )
+  return <button {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} type={type} data-wlkr-icons="" data-variant={variant} data-size={size}>
+    {children}
+  </button>
 }

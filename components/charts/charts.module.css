@@ -71,8 +71,6 @@
 .links a { color: var(--wlkr-content-secondary); text-decoration: underline; text-decoration-color: var(--wlkr-border-default); text-underline-offset: var(--wlkr-space-1); }
 .links a:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); border-radius: var(--wlkr-radius-xs); }
 
-/* View Code sheet: 700 wide from the right, or up to 80% of the screen from the bottom. */
-:global(.wlkr-sheet).sheet { --wlkr-sheet-width: 700px; --wlkr-sheet-max-height: 80dvh; }
 .source { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .caption {
   display: flex;

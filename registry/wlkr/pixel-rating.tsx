@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
-export type PixelRatingProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange"> & {
+export type PixelRatingProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "style"> & {
   /** Controlled value, 0 (none) to `max`. */
   value?: number
   /** Starting value when uncontrolled. */
@@ -15,27 +17,82 @@ export type PixelRatingProps = Omit<React.ComponentPropsWithoutRef<"div">, "chil
   disabled?: boolean
   /** Block size: 12px, 16px or 22px. */
   size?: "sm" | "md" | "lg"
+  /** Where the rating sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-pixel-rating{--wlkr-pixel-rating-size:16px;display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%;vertical-align:middle;touch-action:manipulation}
-.wlkr-pixel-rating[data-size=sm]{--wlkr-pixel-rating-size:12px;gap:3px}
-.wlkr-pixel-rating[data-size=lg]{--wlkr-pixel-rating-size:22px;gap:5px}
-.wlkr-pixel-rating-block{position:relative;box-sizing:border-box;flex:none;width:var(--wlkr-pixel-rating-size);height:var(--wlkr-pixel-rating-size);border:1px solid var(--border,currentColor);border-radius:0;background:var(--background,#fff);outline:none;cursor:pointer}
-.wlkr-pixel-rating[data-interactive=false] .wlkr-pixel-rating-block{cursor:default}
-.wlkr-pixel-rating[data-disabled] .wlkr-pixel-rating-block{cursor:not-allowed}
-.wlkr-pixel-rating[data-disabled]{opacity:.45}
-.wlkr-pixel-rating-block:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-pixel-rating-fill{position:absolute;inset:1px;border-radius:0;background:var(--foreground,currentColor)}
-.wlkr-pixel-rating-block[data-newest] .wlkr-pixel-rating-fill{background:var(--brand,#33f282)}
-.wlkr-pixel-rating-block[data-state=dim] .wlkr-pixel-rating-fill{opacity:.3}
-.wlkr-pixel-rating-block[data-state=preview] .wlkr-pixel-rating-fill{background:repeating-conic-gradient(var(--foreground,currentColor) 0 25%,transparent 0 50%) 0 0/4px 4px}
-.wlkr-pixel-rating-block[data-state=preview][data-newest] .wlkr-pixel-rating-fill{background:repeating-conic-gradient(var(--brand,#33f282) 0 25%,transparent 0 50%) 0 0/4px 4px}
-@keyframes wlkr-pixel-rating-pop{0%{transform:scale(0)}50%{transform:scale(.5)}100%{transform:none}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-pixel-rating-fill[data-pop]{animation:wlkr-pixel-rating-pop 150ms steps(3,end) both;animation-delay:calc(var(--wlkr-pixel-rating-i,0) * 45ms)}
+/** Values only Pixel rating has. Its colours follow the app's shadcn names (ink is var(--foreground), rules var(--border),
+ *  the block var(--background) and the newest var(--brand)), with plain fallbacks so it works without a theme. */
+const local = {
+  gapSm: "3px",
+  gapMd: "4px",
+  gapLg: "5px",
+  blockSm: "12px",
+  blockMd: "16px",
+  blockLg: "22px",
+  line: "1px",
+  ring: "2px",
+  faded: 0.45,
+  dim: 0.3,
+  /** Filled blocks pop in three hard steps, one after another. */
+  pop: "150ms",
+  stagger: 45,
 }
-`
+
+const pop = stylex.keyframes({
+  "0%": { transform: "scale(0)" },
+  "50%": { transform: "scale(.5)" },
+  "100%": { transform: "none" },
+})
+
+const styles = stylex.create({
+  root: { display: "inline-flex", flexWrap: "wrap", gap: local.gapMd, maxWidth: "100%", verticalAlign: "middle", touchAction: "manipulation" },
+  rootSm: { gap: local.gapSm },
+  rootLg: { gap: local.gapLg },
+  rootDisabled: { opacity: local.faded },
+  block: {
+    position: "relative",
+    boxSizing: "border-box",
+    flex: "none",
+    width: local.blockMd,
+    height: local.blockMd,
+    borderWidth: local.line,
+    borderStyle: "solid",
+    borderColor: "var(--border, currentColor)",
+    borderRadius: 0,
+    backgroundColor: "var(--background, #fff)",
+    cursor: "pointer",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: null, ":focus-visible": local.ring },
+  },
+  blockSm: { width: local.blockSm, height: local.blockSm },
+  blockLg: { width: local.blockLg, height: local.blockLg },
+  still: { cursor: "default" },
+  blocked: { cursor: "not-allowed" },
+  fill: { position: "absolute", inset: local.line, borderRadius: 0, backgroundColor: "var(--foreground, currentColor)" },
+  newest: { backgroundColor: "var(--brand, #33f282)" },
+  dim: { opacity: local.dim },
+  /** Hover previews blocks past the value with a 2px checker. */
+  preview: {
+    backgroundColor: "transparent",
+    backgroundImage: "repeating-conic-gradient(var(--foreground, currentColor) 0 25%, transparent 0 50%)",
+    backgroundPosition: "0 0",
+    backgroundSize: "4px 4px",
+  },
+  previewNewest: { backgroundImage: "repeating-conic-gradient(var(--brand, #33f282) 0 25%, transparent 0 50%)" },
+  pop: {
+    animationName: { default: pop, [media.reducedMotion]: "none" },
+    animationDuration: local.pop,
+    animationTimingFunction: "steps(3, end)",
+    animationFillMode: "both",
+  },
+  popDelay: (delay: string) => ({ animationDelay: delay }),
+})
+
+const rootSize = { sm: styles.rootSm, md: null, lg: styles.rootLg } as const
+const blockSize = { sm: styles.blockSm, md: null, lg: styles.blockLg } as const
 
 const clamp = (n: number, max: number) => Math.min(max, Math.max(0, Math.round(n)))
 
@@ -49,6 +106,7 @@ export function PixelRating({
   disabled = false,
   size = "md",
   className,
+  xstyle,
   onPointerLeave,
   ...props
 }: PixelRatingProps) {
@@ -91,6 +149,8 @@ export function PixelRating({
 
   const focusIndex = value > 0 ? value - 1 : 0
   const shown = interactive && hover !== null ? hover : value
+  const step = size === "sm" || size === "lg" ? size : "md"
+  const sx = stylex.props(styles.root, rootSize[step], disabled && styles.rootDisabled, xstyle)
 
   return (
     <div
@@ -98,16 +158,15 @@ export function PixelRating({
       role="radiogroup"
       aria-readonly={readOnly || undefined}
       aria-disabled={disabled || undefined}
-      className={cn("wlkr-pixel-rating", className)}
-      data-size={size === "sm" || size === "lg" ? size : "md"}
-      data-interactive={interactive}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
+      data-size={step}
       data-disabled={disabled ? "" : undefined}
       onPointerLeave={event => {
         setHover(null)
         onPointerLeave?.(event)
       }}
     >
-      <style>{styles}</style>
       {Array.from({ length: max }, (_, i) => {
         const n = i + 1
         let state: "on" | "preview" | "dim" | "off" = "off"
@@ -127,9 +186,7 @@ export function PixelRating({
             aria-label={`${n} of ${max}`}
             aria-disabled={disabled || undefined}
             tabIndex={disabled ? -1 : i === focusIndex ? 0 : -1}
-            className="wlkr-pixel-rating-block"
-            data-state={state}
-            data-newest={newest ? "" : undefined}
+            {...stylex.props(styles.block, blockSize[step], disabled ? styles.blocked : !interactive && styles.still)}
             onKeyDown={event => onKeyDown(event, i)}
             onPointerEnter={event => {
               if (interactive && event.pointerType === "mouse") setHover(n)
@@ -141,9 +198,12 @@ export function PixelRating({
             {state !== "off" && (
               <span
                 key={pop ? `pop-${stamp}` : "still"}
-                className="wlkr-pixel-rating-fill"
-                data-pop={pop ? "" : undefined}
-                style={{ "--wlkr-pixel-rating-i": n - popFrom - 1 } as React.CSSProperties}
+                {...stylex.props(
+                  styles.fill,
+                  state === "preview" ? [styles.preview, newest && styles.previewNewest] : newest && styles.newest,
+                  state === "dim" && styles.dim,
+                  pop && [styles.pop, styles.popDelay(`${(n - popFrom - 1) * local.stagger}ms`)],
+                )}
                 aria-hidden="true"
               />
             )}

@@ -64,9 +64,14 @@ export const meta: ComponentMeta = {
           description: "Disables every choice."
         },
         {
+          name: "xstyle",
+          type: "LayoutStyles",
+          description: "StyleX styles for where the control sits: margins, width, flex and grid placement. Nothing that changes its look."
+        },
+        {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through to the radiogroup. className is merged on the root."
+          description: "Native div props and ref pass through to the radiogroup, except `style`. `className` is added after the control's own classes, which win any conflict."
         }
       ]
     }
@@ -81,6 +86,7 @@ export const meta: ComponentMeta = {
     "select",
     "chip"
   ],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

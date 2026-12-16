@@ -32,8 +32,8 @@ export const meta: ComponentMeta = {
       { name: "allowInInputs", type: "boolean", default: "false", description: "Also fire while typing in a field. Combinations with mod, ctrl or alt always fire." },
       { name: "disabled", type: "boolean", default: "false", description: "Stops listening and pressing." },
       { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "16 or 20px keycaps." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"kbd\">", description: "Other kbd props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the shortcut sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"kbd\">", description: "Other kbd props pass through, except `style`. `className` is added after the shortcut's own classes, which win any conflict. `hidden` hides it." },
     ],
   }],
   notes: [
@@ -43,7 +43,8 @@ export const meta: ComponentMeta = {
     "Symbol caps carry a hidden name, so ⌘K reads as “Command K”.",
     "The gallery’s own search hotkey uses this component.",
   ],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
   related: ["hold-action", "filter-list"],
 }

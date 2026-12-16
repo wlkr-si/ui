@@ -35,7 +35,8 @@ export const meta: ComponentMeta = {
       { name: "size", type: "\"xs\" | \"sm\" | \"default\" | \"lg\"", default: "\"default\"", description: "Field and option row height on the shared 24, 28, 32 and 36px control scale." },
       { name: "emptyMessage", type: "string", default: "\"No results\"", description: "Message shown when there are no matches." },
       { name: "clearLabel", type: "string", default: "\"Clear selection\"", description: "Accessible name for the clear action." },
-      { name: "Native props and ref", type: "React.ComponentProps<\"input\">", description: "Native input props and ref pass through. className styles the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the combobox sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "Native props and ref", type: "React.ComponentProps<\"input\">", description: "Native input props and ref pass through to the input, except `style`. `className` goes on the wrapper, after the combobox's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -45,7 +46,7 @@ export const meta: ComponentMeta = {
     "The listbox follows the WLKR overlay pattern and respects reduced motion. Native form props target the input, which submits the displayed label.",
   ],
   related: ["input", "select"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

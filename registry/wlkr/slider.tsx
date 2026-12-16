@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, font, media, radius, shadow, space, weight } from "./tokens.stylex"
 
 export type SliderSize = "xs" | "sm" | "default" | "lg"
-export type SliderProps = Omit<React.ComponentProps<"input">, "type" | "size" | "value" | "defaultValue" | "min" | "max" | "step" | "children" | "dangerouslySetInnerHTML"> & {
+export type SliderProps = Omit<React.ComponentProps<"input">, "type" | "size" | "value" | "defaultValue" | "min" | "max" | "step" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   label?: string
   showValue?: boolean
   format?: (value: number) => string
@@ -15,159 +17,154 @@ export type SliderProps = Omit<React.ComponentProps<"input">, "type" | "size" | 
   max?: number
   step?: number
   size?: SliderSize
+  /** Where the slider sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-slider {
-  --wlkr-slider-hover-scale: 1.1;
-  --wlkr-slider-press-scale: 1.2;
-  --wlkr-slider-fill: 0%;
-  --wlkr-slider-toward: to right;
-  --wlkr-slider-edge: left;
-  --wlkr-slider-height: var(--wlkr-control-h-md);
-  --wlkr-slider-gap: var(--wlkr-control-gap-md);
-  --wlkr-slider-text: var(--wlkr-control-text-md);
-  --wlkr-slider-thumb: var(--wlkr-space-4);
-  --wlkr-slider-track: var(--wlkr-space-1);
-  box-sizing: border-box;
-  display: grid;
-  align-content: center;
-  gap: var(--wlkr-slider-gap);
-  min-block-size: var(--wlkr-slider-height);
-  inline-size: 100%;
-  min-inline-size: 0;
-  font-family: inherit;
+/** Values only Slider has. Everything else comes from the tokens. */
+const local = {
+  /** The thumb grows a little under the pointer, and more while held. */
+  hoverScale: 1.1,
+  pressScale: 1.2,
+  thumbLine: "2px",
+  leading: 1.2,
 }
-.wlkr-slider:dir(rtl) {
-  --wlkr-slider-toward: to left;
-  --wlkr-slider-edge: right;
-}
-.wlkr-slider[data-size=xs] {
-  --wlkr-slider-height: var(--wlkr-control-h-xs);
-  --wlkr-slider-gap: var(--wlkr-control-gap-xs);
-  --wlkr-slider-text: var(--wlkr-control-text-xs);
-  --wlkr-slider-thumb: var(--wlkr-space-3);
-}
-.wlkr-slider[data-size=sm] {
-  --wlkr-slider-height: var(--wlkr-control-h-sm);
-  --wlkr-slider-gap: var(--wlkr-control-gap-sm);
-  --wlkr-slider-text: var(--wlkr-control-text-sm);
-  --wlkr-slider-thumb: calc(var(--wlkr-space-3) + 2px);
-}
-.wlkr-slider[data-size=lg] {
-  --wlkr-slider-height: var(--wlkr-control-h-lg);
-  --wlkr-slider-gap: var(--wlkr-control-gap-lg);
-  --wlkr-slider-text: var(--wlkr-control-text-lg);
-  --wlkr-slider-thumb: var(--wlkr-space-5);
-  --wlkr-slider-track: var(--wlkr-space-1_5);
-}
-.wlkr-slider[data-disabled] { opacity: var(--wlkr-disabled-opacity); }
-.wlkr-slider-readout {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--wlkr-space-0_5) var(--wlkr-space-2);
-  font-size: var(--wlkr-slider-text);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.wlkr-slider-label { color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
-.wlkr-slider-value {
-  margin-inline-start: auto;
-  color: var(--wlkr-content-secondary);
-  font-family: var(--wlkr-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-/* The native range input keeps the keyboard, touch and form behaviour; only its track and thumb are redrawn. */
-.wlkr-slider-input {
-  box-sizing: border-box;
-  appearance: none;
-  -webkit-appearance: none;
-  display: block;
-  inline-size: 100%;
-  block-size: calc(var(--wlkr-slider-thumb) + var(--wlkr-space-1));
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
-}
-.wlkr-slider-input:disabled { cursor: not-allowed; }
-.wlkr-slider-input:focus-visible { outline: none; }
-/* The fill runs between the two thumb centres, so its end always sits under the middle of the thumb. */
-.wlkr-slider-input::-webkit-slider-runnable-track {
-  box-sizing: border-box;
-  inline-size: 100%;
-  block-size: var(--wlkr-slider-track);
-  border: 0;
-  border-radius: var(--wlkr-radius-full);
-  background:
-    linear-gradient(var(--wlkr-action-primary), var(--wlkr-action-primary)) var(--wlkr-slider-edge) center / calc(var(--wlkr-slider-thumb) / 2) 100% no-repeat,
-    linear-gradient(var(--wlkr-slider-toward), var(--wlkr-action-primary) var(--wlkr-slider-fill), transparent var(--wlkr-slider-fill)) center / calc(100% - var(--wlkr-slider-thumb)) 100% no-repeat,
-    var(--wlkr-fill-secondary);
-}
-.wlkr-slider-input::-moz-range-track {
-  box-sizing: border-box;
-  inline-size: 100%;
-  block-size: var(--wlkr-slider-track);
-  border: 0;
-  border-radius: var(--wlkr-radius-full);
-  background:
-    linear-gradient(var(--wlkr-action-primary), var(--wlkr-action-primary)) var(--wlkr-slider-edge) center / calc(var(--wlkr-slider-thumb) / 2) 100% no-repeat,
-    linear-gradient(var(--wlkr-slider-toward), var(--wlkr-action-primary) var(--wlkr-slider-fill), transparent var(--wlkr-slider-fill)) center / calc(100% - var(--wlkr-slider-thumb)) 100% no-repeat,
-    var(--wlkr-fill-secondary);
-}
-.wlkr-slider-input::-webkit-slider-thumb {
-  box-sizing: border-box;
-  appearance: none;
-  -webkit-appearance: none;
-  margin-block-start: calc((var(--wlkr-slider-track) - var(--wlkr-slider-thumb)) / 2);
-  inline-size: var(--wlkr-slider-thumb);
-  block-size: var(--wlkr-slider-thumb);
-  border: 2px solid var(--wlkr-action-primary);
-  border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-surface-raised);
-  box-shadow: var(--wlkr-shadow-raised);
-  transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-slider-input:focus-visible::-webkit-slider-thumb {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-slider-input:active:not(:disabled)::-webkit-slider-thumb { transform: scale(var(--wlkr-slider-press-scale)); }
-.wlkr-slider-input::-moz-range-thumb {
-  box-sizing: border-box;
-  appearance: none;
-  inline-size: var(--wlkr-slider-thumb);
-  block-size: var(--wlkr-slider-thumb);
-  border: 2px solid var(--wlkr-action-primary);
-  border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-surface-raised);
-  box-shadow: var(--wlkr-shadow-raised);
-  transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-slider-input:focus-visible::-moz-range-thumb {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-slider-input:active:not(:disabled)::-moz-range-thumb { transform: scale(var(--wlkr-slider-press-scale)); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-slider-input:hover:not(:disabled, :active)::-webkit-slider-thumb { transform: scale(var(--wlkr-slider-hover-scale)); }
-  .wlkr-slider-input:hover:not(:disabled, :active)::-moz-range-thumb { transform: scale(var(--wlkr-slider-hover-scale)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-slider-input::-webkit-slider-thumb { transition: none; }
-  .wlkr-slider-input:hover:not(:disabled)::-webkit-slider-thumb, .wlkr-slider-input:active:not(:disabled)::-webkit-slider-thumb { transform: none; }
-  .wlkr-slider-input::-moz-range-thumb { transition: none; }
-  .wlkr-slider-input:hover:not(:disabled)::-moz-range-thumb, .wlkr-slider-input:active:not(:disabled)::-moz-range-thumb { transform: none; }
-}
-`
 
-export function Slider({ label, showValue, format, value, defaultValue, onValueChange, onChange, min = 0, max = 100, step = 1, size = "default", disabled, id, className, ...props }: SliderProps) {
+/** The track and thumb are drawn from three custom properties the wrapper sets: the thumb and track sizes for the
+ *  size, and the fill for the value. The fill runs between the two thumb centres, so its end always sits under the
+ *  middle of the thumb. */
+const thumb = "var(--wlkr-slider-thumb)"
+const trackLine = "var(--wlkr-slider-track)"
+
+const track = {
+  boxSizing: "border-box",
+  inlineSize: "100%",
+  blockSize: trackLine,
+  borderWidth: 0,
+  borderStyle: "none",
+  borderColor: "currentColor",
+  borderRadius: radius.full,
+  backgroundColor: color.fillSecondary,
+  backgroundImage: `linear-gradient(${color.actionPrimary}, ${color.actionPrimary}), linear-gradient(var(--wlkr-slider-toward), ${color.actionPrimary} var(--wlkr-slider-fill), transparent var(--wlkr-slider-fill))`,
+  backgroundPosition: "var(--wlkr-slider-edge) center, center",
+  backgroundSize: `calc(${thumb} / 2) 100%, calc(100% - ${thumb}) 100%`,
+  backgroundRepeat: "no-repeat",
+} as const
+
+const knob = {
+  boxSizing: "border-box",
+  appearance: "none",
+  inlineSize: thumb,
+  blockSize: thumb,
+  borderWidth: local.thumbLine,
+  borderStyle: "solid",
+  borderColor: color.actionPrimary,
+  borderRadius: radius.full,
+  backgroundColor: color.surfaceRaised,
+  boxShadow: shadow.raised,
+  transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+  transitionDuration: duration.fast,
+  transitionTimingFunction: ease.out,
+  outlineWidth: { default: null, ":focus-visible": focus.width },
+  outlineStyle: { default: null, ":focus-visible": "solid" },
+  outlineColor: { default: null, ":focus-visible": color.focusRing },
+  outlineOffset: { default: null, ":focus-visible": focus.offset },
+} as const
+
+/** Grows the thumb on hover and press, held over hover; reduced motion keeps it still. */
+const grow = {
+  transform: {
+    default: null,
+    ":active": { default: `scale(${local.pressScale})`, [media.reducedMotion]: "none" },
+    [media.hover]: {
+      default: null,
+      ":hover": { default: `scale(${local.hoverScale})`, [media.reducedMotion]: "none" },
+      ":active": { default: `scale(${local.pressScale})`, [media.reducedMotion]: "none" },
+    },
+  },
+} as const
+
+const styles = stylex.create({
+  root: {
+    "--wlkr-slider-toward": { default: "to right", ":dir(rtl)": "to left" },
+    "--wlkr-slider-edge": { default: "left", ":dir(rtl)": "right" },
+    boxSizing: "border-box",
+    display: "grid",
+    alignContent: "center",
+    inlineSize: "100%",
+    minInlineSize: 0,
+    fontFamily: "inherit",
+  },
+  fill: (percent: string) => ({ "--wlkr-slider-fill": percent }),
+  disabled: { opacity: faded.opacity },
+  xs: { "--wlkr-slider-thumb": space[3], "--wlkr-slider-track": space[1], gap: control.gapXs, minBlockSize: control.hXs },
+  sm: { "--wlkr-slider-thumb": `calc(${space[3]} + 2px)`, "--wlkr-slider-track": space[1], gap: control.gapSm, minBlockSize: control.hSm },
+  md: { "--wlkr-slider-thumb": space[4], "--wlkr-slider-track": space[1], gap: control.gapMd, minBlockSize: control.hMd },
+  lg: { "--wlkr-slider-thumb": space[5], "--wlkr-slider-track": space["1_5"], gap: control.gapLg, minBlockSize: control.hLg },
+
+  readout: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    gap: `${space["0_5"]} ${space[2]}`,
+    lineHeight: local.leading,
+    overflowWrap: "anywhere",
+  },
+  textXs: { fontSize: control.textXs },
+  textSm: { fontSize: control.textSm },
+  textMd: { fontSize: control.textMd },
+  textLg: { fontSize: control.textLg },
+  label: { color: color.contentPrimary, fontWeight: weight.medium },
+  value: {
+    marginInlineStart: "auto",
+    color: color.contentSecondary,
+    fontFamily: `${font.mono}`,
+    fontVariantNumeric: "tabular-nums",
+  },
+
+  /** The native range input keeps the keyboard, touch and form behaviour; only its track and thumb are redrawn. */
+  input: {
+    boxSizing: "border-box",
+    appearance: "none",
+    WebkitAppearance: "none",
+    display: "block",
+    inlineSize: "100%",
+    blockSize: `calc(${thumb} + ${space[1]})`,
+    margin: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    fontFamily: "inherit",
+    cursor: "pointer",
+    touchAction: "pan-y",
+    WebkitTapHighlightColor: "transparent",
+    outlineWidth: { default: null, ":focus-visible": "medium" },
+    outlineStyle: { default: null, ":focus-visible": "none" },
+    outlineColor: { default: null, ":focus-visible": "currentColor" },
+    "::-webkit-slider-runnable-track": { ...track },
+    "::-moz-range-track": { ...track },
+    "::-webkit-slider-thumb": { ...knob, marginBlockStart: `calc((${trackLine} - ${thumb}) / 2)` },
+    "::-moz-range-thumb": { ...knob },
+  },
+  inputDisabled: { cursor: "not-allowed" },
+  inputLive: {
+    "::-webkit-slider-thumb": { ...grow },
+    "::-moz-range-thumb": { ...grow },
+  },
+})
+
+const sizeStyle = {
+  xs: { root: styles.xs, text: styles.textXs },
+  sm: { root: styles.sm, text: styles.textSm },
+  default: { root: styles.md, text: styles.textMd },
+  lg: { root: styles.lg, text: styles.textLg },
+} as const
+
+export function Slider({ label, showValue, format, value, defaultValue, onValueChange, onChange, min = 0, max = 100, step = 1, size = "default", disabled, id, className, xstyle, ...props }: SliderProps) {
   const autoId = React.useId()
   const inputId = id ?? autoId
   const [internal, setInternal] = React.useState(defaultValue ?? min)
@@ -185,22 +182,23 @@ export function Slider({ label, showValue, format, value, defaultValue, onValueC
     onValueChange?.(next)
   }
 
-  return <>
-    <style href="wlkr-slider" precedence="default">{styles}</style>
+  const sized = sizeStyle[size]
+  const sx = stylex.props(styles.root, sized.root, disabled && styles.disabled, styles.fill(fill + "%"), xstyle)
+  return (
     <div
-      className={cn("wlkr-slider", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-size={size}
       data-disabled={disabled || undefined}
-      style={{ "--wlkr-slider-fill": fill + "%" } as React.CSSProperties}
     >
-      {(label || showValue) && <div className="wlkr-slider-readout">
-        {label && <label className="wlkr-slider-label" htmlFor={inputId}>{label}</label>}
-        {showValue && <output className="wlkr-slider-value" htmlFor={inputId}>{text}</output>}
+      {(label || showValue) && <div {...stylex.props(styles.readout, sized.text)}>
+        {label && <label {...stylex.props(styles.label)} htmlFor={inputId}>{label}</label>}
+        {showValue && <output {...stylex.props(styles.value)} htmlFor={inputId}>{text}</output>}
       </div>}
       <input
         {...props}
         id={inputId}
-        className="wlkr-slider-input"
+        {...stylex.props(styles.input, disabled ? styles.inputDisabled : styles.inputLive)}
         type="range"
         min={min}
         max={max}
@@ -211,5 +209,5 @@ export function Slider({ label, showValue, format, value, defaultValue, onValueC
         onChange={handleChange}
       />
     </div>
-  </>
+  )
 }

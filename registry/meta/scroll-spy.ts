@@ -26,10 +26,12 @@ export const meta: ComponentMeta = {
     props: [
       { name: "items", type: "{ id: string; label: string; depth?: 0 | 1 | 2 }[]", description: "One link per section. ids that are not in the document are skipped." },
       { name: "offset", type: "number", default: "96", description: "Pixels from the top of the viewport, or of root, that count as the reading line, 0–600. Match it to a sticky header." },
+      { name: "compact", type: "boolean", default: "false", description: "Tighter 30px rows on every pointer, for a long table of contents beside docs." },
       { name: "root", type: "React.RefObject<HTMLElement | null>", description: "A scroll container holding the sections. Defaults to the window." },
       { name: "onActiveChange", type: "(id: string | null) => void", description: "Called when the active section changes." },
       { name: "label", type: "string", default: `"On this page"`, description: "Accessible name for the navigation landmark." },
-      { name: "className", type: "string", description: "Merged onto the root nav." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the list sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Native nav props pass through, except `style`. `className` is added after the list's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -40,4 +42,6 @@ export const meta: ComponentMeta = {
     "Reduced motion scrolls instantly and the marker jumps. On coarse pointers each link is at least 44px tall.",
   ],
   related: ["liquid-tabs", "dock"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

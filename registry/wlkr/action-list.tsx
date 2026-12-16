@@ -1,6 +1,8 @@
 import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/registry/wlkr/button"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, space } from "./tokens.stylex"
 
 export type ActionListItem = {
   id: string
@@ -11,39 +13,33 @@ export type ActionListItem = {
   | { onSelect?: never; disabled: true }
 )
 
-export type ActionListProps = Omit<React.ComponentProps<"ul">, "children" | "dangerouslySetInnerHTML"> & {
+export type ActionListProps = Omit<React.ComponentProps<"ul">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   items: readonly ActionListItem[]
+  /** Where the list sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-action-list { display: grid; gap: var(--wlkr-space-1_5); margin: 0; padding: 0; list-style: none; }
-.wlkr-action-list > li { min-inline-size: 0; }
-.wlkr-action-list .wlkr-action-list-button {
-  justify-content: flex-start;
-  inline-size: 100%;
-  block-size: auto;
-  min-block-size: var(--wlkr-control-h-md);
-  padding-block: var(--wlkr-space-1);
-  line-height: 1.3;
-  text-align: start;
-  white-space: normal;
-}
-/* The icon sits with the first line when a label wraps. */
-.wlkr-action-list-button .wlkr-button-label { align-items: flex-start; }
-.wlkr-action-list-button .wlkr-action-list-icon { display: inline-flex; flex: none; align-items: center; block-size: 1lh; color: var(--wlkr-content-secondary); }
-.wlkr-action-list-label { min-inline-size: 0; overflow-wrap: anywhere; }
-`
+const styles = stylex.create({
+  root: { display: "grid", gap: space["1_5"], margin: 0, padding: 0, listStyle: "none" },
+  item: { minInlineSize: 0 },
+  /** Each suggestion runs the full width of the list. */
+  button: { width: "100%" },
+  /** The icon sits with the first line when a label wraps. */
+  icon: { display: "inline-flex", flex: "none", alignItems: "center", blockSize: "1lh", color: color.contentSecondary },
+  label: { minInlineSize: 0, overflowWrap: "anywhere" },
+})
 
-export function ActionList({ items, className, ...props }: ActionListProps) {
-  return <>
-    <style href="wlkr-action-list" precedence="default">{styles}</style>
-    <ul {...props} role="list" className={cn("wlkr-action-list", className)}>
-      {items.map(item => <li key={item.id}>
-        <Button className="wlkr-action-list-button" variant="secondary" disabled={item.disabled} onClick={item.onSelect}>
-          <span className="wlkr-action-list-icon" aria-hidden="true">{item.icon}</span>
-          <span className="wlkr-action-list-label">{item.label}</span>
-        </Button>
-      </li>)}
-    </ul>
-  </>
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
+export function ActionList({ items, className, xstyle, ...props }: ActionListProps) {
+  return <ul {...props} role="list" {...withClass(stylex.props(styles.root, xstyle), className)}>
+    {items.map(item => <li key={item.id} {...stylex.props(styles.item)}>
+      <Button variant="secondary" align="start" wrap xstyle={styles.button} disabled={item.disabled} onClick={item.onSelect}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">{item.icon}</span>
+        <span {...stylex.props(styles.label)}>{item.label}</span>
+      </Button>
+    </li>)}
+  </ul>
 }

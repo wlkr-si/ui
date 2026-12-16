@@ -1,5 +1,6 @@
 "use client"
 
+import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import { LayoutGrid, LogOut, Plus, Settings, UserRound } from "lucide-react"
 import { AppHeader, AppHeaderAccount } from "@/registry/wlkr/app-header"
@@ -12,6 +13,9 @@ import { Menu } from "@/registry/wlkr/menu"
 import { PageHeader, PageLayout } from "@/registry/wlkr/page-layout"
 import { Sidebar } from "@/registry/wlkr/sidebar"
 import { sampleData, type ShellData } from "./data"
+
+/** The header search fills its slot: CommandMenu keeps its own width unless told otherwise. */
+const fill = stylex.create({ search: { width: "100%" } })
 
 /** An app frame to build in: a grouped sidebar that hides on wide screens and becomes a sheet on a phone, a header that says where you are, and an empty page. */
 export function SidebarShell({ data = sampleData }: { data?: ShellData }) {
@@ -30,6 +34,7 @@ export function SidebarShell({ data = sampleData }: { data?: ShellData }) {
       home={{ label: workspace.name, href: workspace.href, icon: <LayoutGrid /> }}
       trail={trail.length > 0 && <Crumbs truncate caret={false} items={trail} />}
       search={<CommandMenu
+        xstyle={fill.search}
         variant="inline"
         label="Go to a page"
         placeholder="Go to a page…"

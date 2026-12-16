@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type DitherFieldProps = Omit<React.ComponentProps<"div">, "children" | "ref"> & {
+export type DitherFieldProps = Omit<React.ComponentProps<"div">, "children" | "ref" | "style"> & {
   children?: React.ReactNode
   /** The soft field behind the dither: drifting waves, orbiting glows, scrolling noise or a breathing gradient. */
   pattern?: "waves" | "orbit" | "noise" | "linear"
@@ -25,15 +26,32 @@ export type DitherFieldProps = Omit<React.ComponentProps<"div">, "children" | "r
   fade?: "none" | "bottom" | "edges"
   /** Strength of the ink, 0.05–1, so content on top stays readable. */
   opacity?: number
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Rgb = [number, number, number]
 
-const styles = `
-.wlkr-dither-field{position:relative;display:grid;overflow:hidden;touch-action:pan-y}
-.wlkr-dither-field-canvas{position:absolute;left:0;top:0;display:block;pointer-events:none;image-rendering:crisp-edges;image-rendering:pixelated}
-.wlkr-dither-field-content{position:relative;min-width:0}
-`
+const styles = stylex.create({
+  root: { position: "relative", display: "grid", overflow: "hidden", touchAction: "pan-y" },
+  /** One canvas pixel per dither cell, scaled up without smoothing. Its size is set while drawing. */
+  canvas: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    display: "block",
+    pointerEvents: "none",
+    imageRendering: stylex.firstThatWorks("pixelated", "crisp-edges"),
+  },
+  ink: (opacity: number) => ({ opacity }),
+  content: { position: "relative", minWidth: 0 },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
 const MAX_PIXELS = 120000
 const FRAME_MS = 50
 const MAX_DT = 0.1
@@ -78,7 +96,7 @@ function toRgb(probe: CanvasRenderingContext2D, value: string): Rgb {
 }
 
 /** A one-bit background: a slow, soft field of light rendered through an ordered dither, with children on top. */
-export function DitherField({ children, pattern = "waves", cell, speed, density, contrast, matrix, accent = false, interactive = true, fade = "none", opacity, className, ...props }: DitherFieldProps) {
+export function DitherField({ children, pattern = "waves", cell, speed, density, contrast, matrix, accent = false, interactive = true, fade = "none", opacity, className, xstyle, ...props }: DitherFieldProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const pixel = clamp(cell, 2, 16, 4)
@@ -223,9 +241,8 @@ export function DitherField({ children, pattern = "waves", cell, speed, density,
     }
   }, [pattern, pixel, rate, ink, gain, order, accent, interactive, fade])
 
-  return <div ref={rootRef} {...props} className={cn("wlkr-dither-field", className)}>
-    <style>{styles}</style>
-    <canvas ref={canvasRef} className="wlkr-dither-field-canvas" style={{ opacity: strength }} aria-hidden="true" />
-    <div className="wlkr-dither-field-content">{children}</div>
+  return <div ref={rootRef} {...props} {...withClass(stylex.props(styles.root, xstyle), className)}>
+    <canvas ref={canvasRef} {...stylex.props(styles.canvas, styles.ink(strength))} aria-hidden="true" />
+    <div {...stylex.props(styles.content)}>{children}</div>
   </div>
 }

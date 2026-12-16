@@ -1,21 +1,17 @@
 /* Site chrome, reduced: a row of words, a few tools and a line of small print. The header height lives in --site-header-h (globals.css). */
 .header { position: sticky; top: 0; z-index: var(--wlkr-z-sticky); box-sizing: border-box; height: var(--site-header-h); display: flex; align-items: center; gap: var(--wlkr-space-2); padding: 0 var(--wlkr-space-6); background: var(--wlkr-surface-page); }
 .nav { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(-1 * var(--wlkr-control-px-sm)); }
-.nav a[data-variant=ghost]:not([aria-current=page]) { --wlkr-button-ink: var(--wlkr-content-secondary); }
-@media (hover: hover) and (pointer: fine) { .nav a[data-variant=ghost]:not([aria-current=page]):hover { --wlkr-button-ink: var(--wlkr-content-primary); } }
 .tools { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: var(--wlkr-space-2); min-width: 0; margin-inline-start: auto; }
 .search { flex: 0 1 256px; min-width: 0; }
 .search > * { width: 100%; }
-.github { padding-inline: var(--wlkr-control-px-sm); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); }
-.theme { color: var(--wlkr-content-secondary); }
-.new { margin-inline-start: var(--wlkr-space-2); }
+.github { padding-inline: var(--wlkr-control-px-sm); }
 
-/* Menu: the folded header for tablets and phones. */
-.header .menuTrigger { display: none; margin-inline-start: calc(-1 * var(--wlkr-control-px-sm)); }
+/* Menu: the folded header for tablets and phones. The slot around the button hides it on wide screens and adds no box. */
+.menuSlot { display: none; }
 .menuIcon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; overflow: visible; }
 .menuIcon path { transform-box: fill-box; transform-origin: center; transition: transform var(--wlkr-duration-instant) var(--wlkr-ease-out); }
-.menuTrigger[data-open] .menuIcon path:first-child { transform: translateY(2.5px) rotate(45deg); }
-.menuTrigger[data-open] .menuIcon path:last-child { transform: translateY(-2.5px) rotate(-45deg); }
+.menuIcon[data-open] path:first-child { transform: translateY(2.5px) rotate(45deg); }
+.menuIcon[data-open] path:last-child { transform: translateY(-2.5px) rotate(-45deg); }
 .menu { position: fixed; inset: var(--site-header-h) 0 0 0; box-sizing: border-box; width: 100%; max-width: none; height: auto; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); }
 .menu::backdrop { background: transparent; }
 .menuBody { display: grid; gap: var(--wlkr-space-12); padding: var(--wlkr-space-6) var(--wlkr-space-6) calc(var(--wlkr-space-16) + env(safe-area-inset-bottom)); }
@@ -37,7 +33,7 @@
 @media (min-width: 1101px) and (max-width: 1279px) { .search { flex-basis: 192px; } }
 @media (max-width: 1100px) {
   .nav { display: none; }
-  .header .menuTrigger { display: inline-flex; }
+  .menuSlot { display: contents; }
   .github > span { display: none; }
 }
 @media (max-width: 640px) {
@@ -45,5 +41,4 @@
   .search { display: none; }
   .tools { gap: var(--wlkr-space-1); }
   .menuBody { padding-inline: var(--wlkr-layout-gutter-sm); }
-  .new { margin-inline-start: var(--wlkr-space-1); }
 }

@@ -24,7 +24,8 @@ export const meta: ComponentMeta = {
       { name: "size", type: `"sm" | "md" | "lg"`, default: `"md"`, description: "Cell size. Cells shrink with the viewport so ten fit at 320px." },
       { name: "accent", type: "boolean", default: "false", description: "Flash the last cell to settle in WLKR green." },
       { name: "announce", type: "boolean", default: "false", description: "Makes the hidden text a polite live region so changes are read out." },
-      { name: "className", type: "string", description: "Merged onto the root span. Native span props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the row sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root span after the component's own classes, which win any conflict. Native span props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -34,4 +35,6 @@ export const meta: ComponentMeta = {
     "The first render shows the value already settled, so server output matches the client.",
   ],
   related: ["rolling-number", "decode-text", "dot-matrix"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

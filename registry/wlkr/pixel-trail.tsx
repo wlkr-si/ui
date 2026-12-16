@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type PixelTrailProps = Omit<React.ComponentProps<"div">, "children" | "ref"> & {
+export type PixelTrailProps = Omit<React.ComponentProps<"div">, "children" | "ref" | "style"> & {
   children?: React.ReactNode
   /** Grid cell size in pixels, 6–64. Grows on very large areas to keep the grid under ~20,000 cells. */
   cell?: number
@@ -16,13 +17,16 @@ export type PixelTrailProps = Omit<React.ComponentProps<"div">, "children" | "re
   shape?: "square" | "round"
   /** Until a pointer first enters, a quiet sparkle lights a cell now and then. */
   idle?: boolean
+  /** Where the trail sits in its layout: margins, width, flex and grid placement. Give it a height with `className`. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-pixel-trail{position:relative;display:grid;overflow:hidden;touch-action:pan-y}
-.wlkr-pixel-trail-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.wlkr-pixel-trail-content{position:relative;min-width:0}
-`
+/** The canvas lies under the content and never takes the pointer; vertical page scrolling still works on touch. */
+const styles = stylex.create({
+  root: { position: "relative", display: "grid", overflow: "hidden", touchAction: "pan-y" },
+  canvas: { position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", pointerEvents: "none" },
+  content: { position: "relative", minWidth: 0 },
+})
 const MAX_CELLS = 20000
 const STEPS = [1, 0.62, 0.3]
 const IDLE_START = 1400
@@ -43,7 +47,7 @@ const prng = (seed: number) => () => {
 }
 
 /** A wrapper with an invisible grid: cells the pointer crosses switch on, then off, in a short blocky tail. */
-export function PixelTrail({ children, cell, fade, tone = "mixed", gap, shape = "square", idle = true, className, ...props }: PixelTrailProps) {
+export function PixelTrail({ children, cell, fade, tone = "mixed", gap, shape = "square", idle = true, className, xstyle, ...props }: PixelTrailProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const seed = seedFrom(React.useId())
@@ -193,9 +197,9 @@ export function PixelTrail({ children, cell, fade, tone = "mixed", gap, shape = 
     }
   }, [seed, spacing, life, inset, round, tone, idle])
 
-  return <div ref={rootRef} {...props} className={cn("wlkr-pixel-trail", className)}>
-    <style>{styles}</style>
-    <canvas ref={canvasRef} className="wlkr-pixel-trail-canvas" aria-hidden="true" />
-    <div className="wlkr-pixel-trail-content">{children}</div>
+  const sx = stylex.props(styles.root, xstyle)
+  return <div ref={rootRef} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <canvas ref={canvasRef} {...stylex.props(styles.canvas)} aria-hidden="true" />
+    <div {...stylex.props(styles.content)}>{children}</div>
   </div>
 }

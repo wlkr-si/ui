@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, duration, focus, media, radius, space, text, weight } from "./tokens.stylex"
 
-export type PagerProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children" | "aria-label" | "onChange"> & {
+export type PagerProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children" | "aria-label" | "onChange" | "style"> & {
   /** The current page, 1-based. Clamped into 1…count. */
   page: number
   onPageChange?: (page: number) => void
@@ -17,32 +19,142 @@ export type PagerProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children" 
   showPages?: boolean
   /** Accessible name for the navigation landmark. */
   label?: string
+  /** Where the pager sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Slot = number | "start" | "end"
 
-const styles = `
-.wlkr-pager{display:block;width:100%;container-type:inline-size;color:var(--foreground,currentColor);line-height:1}
-.wlkr-pager-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px}
-.wlkr-pager-steps{display:flex;align-items:center}
-.wlkr-pager-arrow{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:2px;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.wlkr-pager-arrow:is(:disabled,[aria-disabled=true]){color:var(--muted-foreground,#696969);opacity:.4;cursor:default}
-.wlkr-pager-arrow svg{display:block;width:12px;height:12px}
-.wlkr-pager-counter{display:inline-flex;align-items:center;gap:.35em;padding:0 4px;font-size:15px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.wlkr-pager-digits{display:inline-flex}
-.wlkr-pager-wheel{display:block;width:1ch;height:1em;overflow:hidden}
-.wlkr-pager-strip{display:block;white-space:pre;line-height:1em;will-change:transform}
-.wlkr-pager-total{color:var(--muted-foreground,#696969)}
-.wlkr-pager-pages{--wlkr-pager-cell:min(44px,calc(100cqi / var(--wlkr-pager-slots)));position:relative;display:flex;margin:0;padding:0;list-style:none}
-.wlkr-pager-pages>li{display:grid;place-items:center;flex:none;width:var(--wlkr-pager-cell);height:44px;font-size:13px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:var(--muted-foreground,#696969)}
-.wlkr-pager-page{display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;border-radius:2px;background:none;font:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.wlkr-pager-page[aria-current=page]{color:var(--foreground,currentColor);cursor:default}
-@media(hover:hover){.wlkr-pager-page:hover{color:var(--foreground,currentColor)}}
-.wlkr-pager-pages>.wlkr-pager-mark{position:absolute;left:0;bottom:7px;width:5px;height:5px;background:var(--brand,#33f282);transform:translateX(calc(var(--wlkr-pager-slot) * var(--wlkr-pager-cell) + var(--wlkr-pager-cell) / 2 - 2.5px));pointer-events:none}
-.wlkr-pager :is(.wlkr-pager-arrow,.wlkr-pager-page):focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}
-.wlkr-pager-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(prefers-reduced-motion:no-preference){.wlkr-pager-pages>.wlkr-pager-mark{transition:transform 380ms cubic-bezier(.2,.7,.2,1)}.wlkr-pager-page{transition:color 120ms ease}}
-`
+/** Values only Pager has. Everything else comes from the tokens. */
+const local = {
+  /** Every control keeps a 44px hit area; page cells shrink below it only when the row runs out of room. */
+  hit: "44px",
+  chevron: "12px",
+  counter: "15px",
+  digitGap: ".35em",
+  ringGap: "3px",
+  dim: ".4",
+  /** The square that marks the current page, and how far it sits above the cell's foot. */
+  dot: "5px",
+  dotHalf: "2.5px",
+  dotLift: "7px",
+  glide: "380ms",
+}
+
+const styles = stylex.create({
+  root: { display: "block", width: "100%", containerType: "inline-size", color: color.contentPrimary, lineHeight: 1 },
+  row: { display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: space[5] },
+  steps: { display: "flex", alignItems: "center" },
+  arrow: {
+    display: "grid",
+    placeItems: "center",
+    flex: "none",
+    width: local.hit,
+    height: local.hit,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.xs,
+    backgroundColor: "transparent",
+    color: "inherit",
+    cursor: "pointer",
+    touchAction: "manipulation",
+    WebkitTapHighlightColor: "transparent",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  arrowBlocked: { color: color.contentSecondary, opacity: local.dim, cursor: "default" },
+  chevron: { display: "block", width: local.chevron, height: local.chevron },
+  flip: { transform: "scaleX(-1)" },
+  counter: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: local.digitGap,
+    paddingBlock: 0,
+    paddingInline: space[1],
+    fontSize: local.counter,
+    fontWeight: weight.medium,
+    whiteSpace: "nowrap",
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: '"tnum"',
+  },
+  digits: { display: "inline-flex" },
+  wheel: { display: "block", width: "1ch", height: "1em", overflow: "hidden" },
+  strip: { display: "block", whiteSpace: "pre", lineHeight: "1em", willChange: "transform" },
+  at: (transform: string) => ({ transform }),
+  total: { color: color.contentSecondary },
+  /** Each cell is 44px wide, or an equal share of the row when that is narrower. */
+  pages: {
+    "--wlkr-pager-cell": `min(${local.hit}, calc(100cqi / var(--wlkr-pager-slots)))`,
+    position: "relative",
+    display: "flex",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  slots: (count: string) => ({ "--wlkr-pager-slots": count }),
+  cell: {
+    display: "grid",
+    placeItems: "center",
+    flex: "none",
+    width: "var(--wlkr-pager-cell)",
+    height: local.hit,
+    fontSize: text.sm,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: '"tnum"',
+    color: color.contentSecondary,
+  },
+  page: {
+    display: "grid",
+    placeItems: "center",
+    width: "100%",
+    height: "100%",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.xs,
+    backgroundColor: "transparent",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    lineHeight: "inherit",
+    color: { default: "inherit", "@media (hover: hover)": { default: "inherit", ":hover": color.contentPrimary } },
+    textDecoration: "none",
+    cursor: "pointer",
+    touchAction: "manipulation",
+    WebkitTapHighlightColor: "transparent",
+    transitionProperty: { default: "color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: "ease",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  current: { color: color.contentPrimary, cursor: "default" },
+  mark: {
+    position: "absolute",
+    left: 0,
+    bottom: local.dotLift,
+    width: local.dot,
+    height: local.dot,
+    backgroundColor: color.brand,
+    pointerEvents: "none",
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: local.glide,
+    transitionTimingFunction: "cubic-bezier(.2,.7,.2,1)",
+  },
+  spoken: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 const DIGITS = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0"
 const DURATION = 380
@@ -111,19 +223,19 @@ function Wheel({ digit, direction, delay, reduced }: { digit: number; direction:
     const state = motion.current
     return () => cancelAnimationFrame(state.frame)
   }, [])
-  return <span className="wlkr-pager-wheel"><span ref={strip} className="wlkr-pager-strip" style={{ transform: `translateY(${-resting}em)` }}>{DIGITS}</span></span>
+  return <span {...stylex.props(styles.wheel)}><span ref={strip} {...stylex.props(styles.strip, styles.at(`translateY(${-resting}em)`))}>{DIGITS}</span></span>
 }
 
 function Chevron({ flip }: { flip?: boolean }) {
   return (
-    <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" focusable="false" style={flip ? { transform: "scaleX(-1)" } : undefined}>
+    <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" focusable="false" {...stylex.props(styles.chevron, flip && styles.flip)}>
       <path fill="currentColor" d="M7 1h2v2H7zM5 3h2v2H5zM3 5h2v2H3zM5 7h2v2H5zM7 9h2v2H7z" />
     </svg>
   )
 }
 
 /** Pagination with a counter that rolls in the direction you moved, plus an optional strip of page numbers. */
-export function Pager({ page, onPageChange, count, getHref, siblings = 1, showPages = true, label = "Pagination", className, onKeyDown, ...props }: PagerProps) {
+export function Pager({ page, onPageChange, count, getHref, siblings = 1, showPages = true, label = "Pagination", className, xstyle, onKeyDown, ...props }: PagerProps) {
   const total = Math.floor(clamp(count, 0, 99999, 0))
   const current = Math.round(clamp(page, 1, Math.max(1, total), 1))
   const around = Math.round(clamp(siblings, 0, 3, 1))
@@ -156,7 +268,7 @@ export function Pager({ page, onPageChange, count, getHref, siblings = 1, showPa
   const arrow = (step: "prev" | "next") => {
     const target = current + (step === "prev" ? -1 : 1)
     const disabled = target < 1 || target > total
-    const shared = { className: "wlkr-pager-arrow", "data-step": step, "aria-label": step === "prev" ? "Previous page" : "Next page" }
+    const shared = { ...stylex.props(styles.arrow, disabled && styles.arrowBlocked), "data-step": step, "aria-label": step === "prev" ? "Previous page" : "Next page" }
     const icon = <Chevron flip={step === "next"} />
     return getHref
       ? <a {...shared} href={disabled ? undefined : getHref(target)} aria-disabled={disabled || undefined} onClick={disabled ? undefined : () => go(target)}>{icon}</a>
@@ -168,34 +280,33 @@ export function Pager({ page, onPageChange, count, getHref, siblings = 1, showPa
   const slots = slotsFor(current, total, around)
 
   return (
-    <nav {...props} ref={nav} aria-label={label} className={cn("wlkr-pager", className)} onKeyDown={handleKeyDown}>
-      <style>{styles}</style>
-      <div className="wlkr-pager-row">
-        <div className="wlkr-pager-steps">
+    <nav {...props} ref={nav} aria-label={label} {...withClass(stylex.props(styles.root, xstyle), className)} onKeyDown={handleKeyDown}>
+      <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.steps)}>
           {arrow("prev")}
-          <span className="wlkr-pager-counter" aria-hidden="true">
-            <span className="wlkr-pager-digits">
+          <span {...stylex.props(styles.counter)} aria-hidden="true">
+            <span {...stylex.props(styles.digits)}>
               {[...digits].map((digit, index) => {
                 const fromRight = width - 1 - index
                 return <Wheel key={fromRight} digit={Number(digit)} direction={view.direction} delay={fromRight * STAGGER} reduced={reduced} />
               })}
             </span>
-            <span className="wlkr-pager-total">/ {total}</span>
+            <span {...stylex.props(styles.total)}>/ {total}</span>
           </span>
           {arrow("next")}
         </div>
         {showPages && (
-          <ul className="wlkr-pager-pages" style={{ "--wlkr-pager-slots": slots.length } as React.CSSProperties}>
+          <ul {...stylex.props(styles.pages, styles.slots(String(slots.length)))}>
             {slots.map(slot => typeof slot === "number"
-              ? <li key={slot}>{getHref
-                ? <a className="wlkr-pager-page" href={getHref(slot)} aria-label={`Page ${slot}`} aria-current={slot === current ? "page" : undefined} onClick={() => go(slot)}>{slot}</a>
-                : <button type="button" className="wlkr-pager-page" aria-label={`Page ${slot}`} aria-current={slot === current ? "page" : undefined} onClick={() => go(slot)}>{slot}</button>}</li>
-              : <li key={slot} aria-hidden="true">…</li>)}
-            <li className="wlkr-pager-mark" aria-hidden="true" style={{ "--wlkr-pager-slot": slots.indexOf(current) } as React.CSSProperties} />
+              ? <li key={slot} {...stylex.props(styles.cell)}>{getHref
+                ? <a {...stylex.props(styles.page, slot === current && styles.current)} href={getHref(slot)} aria-label={`Page ${slot}`} aria-current={slot === current ? "page" : undefined} onClick={() => go(slot)}>{slot}</a>
+                : <button type="button" {...stylex.props(styles.page, slot === current && styles.current)} aria-label={`Page ${slot}`} aria-current={slot === current ? "page" : undefined} onClick={() => go(slot)}>{slot}</button>}</li>
+              : <li key={slot} {...stylex.props(styles.cell)} aria-hidden="true">…</li>)}
+            <li {...stylex.props(styles.cell, styles.mark, styles.at(`translateX(calc(${slots.indexOf(current)} * var(--wlkr-pager-cell) + var(--wlkr-pager-cell) / 2 - ${local.dotHalf}))`))} aria-hidden="true" />
           </ul>
         )}
       </div>
-      <span role="status" className="wlkr-pager-sr">Page {current} of {total}</span>
+      <span role="status" {...stylex.props(styles.spoken)}>Page {current} of {total}</span>
     </nav>
   )
 }

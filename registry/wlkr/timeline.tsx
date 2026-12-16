@@ -1,12 +1,16 @@
-import type * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, font, media, radius, space, text, weight } from "./tokens.stylex"
 
 export type TimelineSize = "sm" | "default"
 export type TimelineTone = "neutral" | "success" | "warning" | "danger" | "brand"
-export type TimelineProps = React.ComponentProps<"ol"> & {
+export type TimelineProps = Omit<React.ComponentProps<"ol">, "style"> & {
   size?: TimelineSize
+  /** Where the timeline sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
-export type TimelineItemProps = Omit<React.ComponentProps<"li">, "title"> & {
+export type TimelineItemProps = Omit<React.ComponentProps<"li">, "title" | "style"> & {
   title: React.ReactNode
   time?: React.ReactNode
   dateTime?: string
@@ -15,156 +19,179 @@ export type TimelineItemProps = Omit<React.ComponentProps<"li">, "title"> & {
   current?: boolean
 }
 
-const styles = `
-.wlkr-timeline {
-  --wlkr-timeline-pulse-from: 0.55;
-  --wlkr-timeline-pulse-from-icon: 0.75;
-  --wlkr-timeline-pulse-peak: 0.6;
-  --wlkr-timeline-pulse-rest: 0.35;
-  --wlkr-timeline-marker: var(--wlkr-space-6);
-  --wlkr-timeline-dot: var(--wlkr-space-2);
-  --wlkr-timeline-icon: calc(var(--wlkr-space-3) + var(--wlkr-space-0_5));
-  --wlkr-timeline-text: var(--wlkr-control-text-md);
-  --wlkr-timeline-meta: var(--wlkr-text-xs);
-  --wlkr-timeline-gap: var(--wlkr-space-5);
-  --wlkr-timeline-tone: var(--wlkr-content-tertiary);
-  box-sizing: border-box;
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  inline-size: 100%;
-  min-inline-size: 0;
-  font-family: inherit;
+/** Values only Timeline has. Everything else comes from the tokens. */
+const local = {
+  /** Where the current ring starts its pulse, as a scale of its full size. An icon's ring starts closer. */
+  pulseFrom: 0.55,
+  pulseFromIcon: 0.75,
+  pulsePeak: 0.6,
+  /** The ring's opacity when it stops pulsing under reduced motion. */
+  pulseRest: 0.35,
+  bodyLeading: 1.5,
 }
-.wlkr-timeline[data-size=sm] {
-  --wlkr-timeline-marker: var(--wlkr-space-5);
-  --wlkr-timeline-icon: var(--wlkr-space-3);
-  --wlkr-timeline-text: var(--wlkr-control-text-sm);
-  --wlkr-timeline-meta: var(--wlkr-text-2xs);
-  --wlkr-timeline-gap: var(--wlkr-space-3);
-}
-.wlkr-timeline-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--wlkr-timeline-marker) minmax(0, 1fr);
-  column-gap: var(--wlkr-space-3);
-  padding-block-end: var(--wlkr-timeline-gap);
-}
-.wlkr-timeline-item:last-child { padding-block-end: 0; }
-/* The rail runs from under one marker to just above the next, so the last item ends the line. */
-.wlkr-timeline-item:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  inset-block: calc(var(--wlkr-timeline-marker) + var(--wlkr-space-0_5)) var(--wlkr-space-0_5);
-  inset-inline-start: calc((var(--wlkr-timeline-marker) - var(--wlkr-control-border)) / 2);
-  inline-size: var(--wlkr-control-border);
-  background: var(--wlkr-border-default);
-}
-.wlkr-timeline-item[data-tone=success] { --wlkr-timeline-tone: var(--wlkr-success); }
-.wlkr-timeline-item[data-tone=warning] { --wlkr-timeline-tone: var(--wlkr-warning); }
-.wlkr-timeline-item[data-tone=danger] { --wlkr-timeline-tone: var(--wlkr-danger); }
-.wlkr-timeline-item[data-tone=brand] { --wlkr-timeline-tone: var(--wlkr-brand); }
-.wlkr-timeline-item[data-current][data-tone=neutral] { --wlkr-timeline-tone: var(--wlkr-content-primary); }
-.wlkr-timeline-marker {
-  display: grid;
-  place-items: center;
-  inline-size: var(--wlkr-timeline-marker);
-  block-size: var(--wlkr-timeline-marker);
-}
-.wlkr-timeline-node {
-  position: relative;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  inline-size: var(--wlkr-timeline-dot);
-  block-size: var(--wlkr-timeline-dot);
-  color: var(--wlkr-timeline-tone);
-  background: var(--wlkr-timeline-tone);
-  border-radius: var(--wlkr-radius-full);
-}
-.wlkr-timeline-node[data-icon] {
-  --wlkr-timeline-pulse-from: var(--wlkr-timeline-pulse-from-icon);
-  inline-size: 100%;
-  block-size: 100%;
-  background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
-}
-.wlkr-timeline-node svg {
-  inline-size: var(--wlkr-timeline-icon);
-  block-size: var(--wlkr-timeline-icon);
-}
-.wlkr-timeline-item[data-current] .wlkr-timeline-node::after {
-  content: "";
-  position: absolute;
-  inset: calc(var(--wlkr-space-1) * -1);
-  border: var(--wlkr-focus-width) solid var(--wlkr-timeline-tone);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  animation: wlkr-timeline-pulse calc(var(--wlkr-duration-slower) * 4) var(--wlkr-ease-out) infinite;
-}
-@keyframes wlkr-timeline-pulse {
-  from { transform: scale(var(--wlkr-timeline-pulse-from)); opacity: var(--wlkr-timeline-pulse-peak); }
-  to { transform: scale(1); opacity: 0; }
-}
-.wlkr-timeline-content { min-inline-size: 0; }
-.wlkr-timeline-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--wlkr-space-3);
-  line-height: var(--wlkr-timeline-marker);
-}
-.wlkr-timeline-title {
-  min-inline-size: 0;
-  color: var(--wlkr-content-primary);
-  font-size: var(--wlkr-timeline-text);
-  font-weight: var(--wlkr-weight-medium);
-  overflow-wrap: anywhere;
-}
-.wlkr-timeline-time {
-  flex: none;
-  color: var(--wlkr-content-tertiary);
-  font-family: var(--wlkr-font-mono);
-  font-size: var(--wlkr-timeline-meta);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.wlkr-timeline-body {
-  margin-block-start: var(--wlkr-space-0_5);
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-timeline-text);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-timeline-item[data-current] .wlkr-timeline-node::after {
-    animation: none;
-    opacity: var(--wlkr-timeline-pulse-rest);
-  }
-}
-`
 
-export function Timeline({ size = "default", className, children, ...props }: TimelineProps) {
-  return <>
-    <style href="wlkr-timeline" precedence="default">{styles}</style>
-    <ol {...props} className={cn("wlkr-timeline", className)} data-size={size}>{children}</ol>
-  </>
+const markerMd = space[6]
+const markerSm = space[5]
+
+const pulse = stylex.keyframes({
+  from: { transform: `scale(${local.pulseFrom})`, opacity: local.pulsePeak },
+  to: { transform: "scale(1)", opacity: 0 },
+})
+const pulseIcon = stylex.keyframes({
+  from: { transform: `scale(${local.pulseFromIcon})`, opacity: local.pulsePeak },
+  to: { transform: "scale(1)", opacity: 0 },
+})
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "grid",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+    inlineSize: "100%",
+    minInlineSize: 0,
+    fontFamily: "inherit",
+    /** The timeline hands its size to its items through these, so it can stay a server component. */
+    "--wlkr-timeline-marker": markerMd,
+    "--wlkr-timeline-step": space[5],
+    "--wlkr-timeline-text": control.textMd,
+    "--wlkr-timeline-time": text.xs,
+    "--wlkr-timeline-icon": `calc(${space[3]} + ${space["0_5"]})`,
+  },
+  rootSm: {
+    "--wlkr-timeline-marker": markerSm,
+    "--wlkr-timeline-step": space[3],
+    "--wlkr-timeline-text": control.textSm,
+    "--wlkr-timeline-time": text["2xs"],
+    "--wlkr-timeline-icon": space[3],
+  },
+  item: {
+    position: "relative",
+    display: "grid",
+    gridTemplateColumns: "var(--wlkr-timeline-marker) minmax(0, 1fr)",
+    columnGap: space[3],
+    paddingBlockEnd: { default: "var(--wlkr-timeline-step)", ":last-child": 0 },
+    /** The rail runs from under one marker to just above the next, so the last item ends the line. */
+    "::before": {
+      content: { default: "''", ":last-child": "none" },
+      position: "absolute",
+      insetBlockStart: `calc(var(--wlkr-timeline-marker) + ${space["0_5"]})`,
+      insetBlockEnd: space["0_5"],
+      insetInlineStart: `calc((var(--wlkr-timeline-marker) - ${control.border}) / 2)`,
+      inlineSize: control.border,
+      backgroundColor: color.borderDefault,
+    },
+  },
+  marker: {
+    display: "grid",
+    placeItems: "center",
+    inlineSize: "var(--wlkr-timeline-marker)",
+    blockSize: "var(--wlkr-timeline-marker)",
+  },
+  node: {
+    position: "relative",
+    boxSizing: "border-box",
+    display: "grid",
+    placeItems: "center",
+    inlineSize: space[2],
+    blockSize: space[2],
+    color: "var(--wlkr-timeline-tone)",
+    backgroundColor: "var(--wlkr-timeline-tone)",
+    borderRadius: radius.full,
+  },
+  neutral: { "--wlkr-timeline-tone": color.contentTertiary },
+  neutralCurrent: { "--wlkr-timeline-tone": color.contentPrimary },
+  success: { "--wlkr-timeline-tone": color.success },
+  warning: { "--wlkr-timeline-tone": color.warning },
+  danger: { "--wlkr-timeline-tone": color.danger },
+  brand: { "--wlkr-timeline-tone": color.brand },
+  /** An icon replaces the dot with a small ringed circle the size of the marker. */
+  icon: {
+    "--wlkr-icon-size": "var(--wlkr-timeline-icon)",
+    inlineSize: "100%",
+    blockSize: "100%",
+    backgroundColor: color.surfaceRaised,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+  },
+  /** A ring that pulses out from the current step, and stays still under reduced motion. */
+  current: {
+    "::after": {
+      content: "''",
+      position: "absolute",
+      inset: `calc(${space[1]} * -1)`,
+      borderWidth: focus.width,
+      borderStyle: "solid",
+      borderColor: "var(--wlkr-timeline-tone)",
+      borderRadius: "inherit",
+      opacity: { default: 0, [media.reducedMotion]: local.pulseRest },
+      pointerEvents: "none",
+      animationName: { default: pulse, [media.reducedMotion]: "none" },
+      animationDuration: `calc(${duration.slower} * 4)`,
+      animationTimingFunction: ease.out,
+      animationIterationCount: "infinite",
+    },
+  },
+  currentIcon: {
+    "::after": { animationName: { default: pulseIcon, [media.reducedMotion]: "none" } },
+  },
+  content: { minInlineSize: 0 },
+  head: {
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: space[3],
+    lineHeight: "var(--wlkr-timeline-marker)",
+  },
+  title: {
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    fontSize: "var(--wlkr-timeline-text)",
+    fontWeight: weight.medium,
+    overflowWrap: "anywhere",
+  },
+  time: {
+    flex: "none",
+    color: color.contentTertiary,
+    fontFamily: font.mono,
+    fontSize: "var(--wlkr-timeline-time)",
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+  },
+  body: {
+    marginBlockStart: space["0_5"],
+    color: color.contentSecondary,
+    fontSize: "var(--wlkr-timeline-text)",
+    lineHeight: local.bodyLeading,
+    overflowWrap: "anywhere",
+  },
+})
+
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
+export function Timeline({ size = "default", className, xstyle, children, ...props }: TimelineProps) {
+  return <ol {...props} {...withClass(stylex.props(styles.root, size === "sm" && styles.rootSm, xstyle), className)} data-size={size}>
+    {children}
+  </ol>
 }
 
 export function TimelineItem({ title, time, dateTime, icon, tone = "neutral", current, className, children, ...props }: TimelineItemProps) {
+  const ink = tone === "neutral" && current ? styles.neutralCurrent : styles[tone]
   return (
-    <li {...props} className={cn("wlkr-timeline-item", className)} data-tone={tone} data-current={current || undefined} aria-current={current ? "step" : undefined}>
-      <span className="wlkr-timeline-marker" aria-hidden="true">
-        <span className="wlkr-timeline-node" data-icon={icon ? "" : undefined}>{icon}</span>
+    <li {...props} {...withClass(stylex.props(styles.item), className)} data-tone={tone} data-current={current || undefined} aria-current={current ? "step" : undefined}>
+      <span {...stylex.props(styles.marker)} aria-hidden="true">
+        <span {...stylex.props(styles.node, ink, icon ? styles.icon : null, current && [styles.current, icon ? styles.currentIcon : null])} data-wlkr-icons={icon ? "" : undefined}>{icon}</span>
       </span>
-      <div className="wlkr-timeline-content">
-        <div className="wlkr-timeline-head">
-          <div className="wlkr-timeline-title">{title}</div>
-          {time != null && <time className="wlkr-timeline-time" dateTime={dateTime}>{time}</time>}
+      <div {...stylex.props(styles.content)}>
+        <div {...stylex.props(styles.head)}>
+          <div {...stylex.props(styles.title)}>{title}</div>
+          {time != null && <time {...stylex.props(styles.time)} dateTime={dateTime}>{time}</time>}
         </div>
-        {children != null && children !== false && <div className="wlkr-timeline-body">{children}</div>}
+        {children != null && children !== false && <div {...stylex.props(styles.body)}>{children}</div>}
       </div>
     </li>
   )

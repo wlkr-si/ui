@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type PixelSliderProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "children"> & {
+export type PixelSliderProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "children" | "style"> & {
   /** Controlled value. Pair with `onValueChange`. */
   value?: number
   onValueChange?: (value: number) => void
@@ -25,27 +26,86 @@ export type PixelSliderProps = Omit<React.ComponentPropsWithoutRef<"div">, "defa
   /** Formats the shown value and the value read to screen readers. */
   formatValue?: (value: number) => string
   disabled?: boolean
+  /** Where the slider sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-pixel-slider{display:flex;align-items:center;gap:12px;width:100%;min-width:0;color:var(--foreground,currentColor)}
-.wlkr-pixel-slider[data-disabled=true]{opacity:.5}
-.wlkr-pixel-slider-track{position:relative;flex:1 1 auto;display:flex;align-items:center;min-width:0;min-height:44px;container-type:inline-size}
-.wlkr-pixel-slider-track:has(:focus-visible){outline:2px solid var(--ring,currentColor);outline-offset:4px}
-@supports not selector(:has(*)){.wlkr-pixel-slider-track:focus-within{outline:2px solid var(--ring,currentColor);outline-offset:4px}}
-.wlkr-pixel-slider-grid{display:block;width:100%;height:auto;overflow:visible}
-.wlkr-pixel-slider-off{fill:var(--border,#dedede)}
-.wlkr-pixel-slider-preview{fill:var(--muted-foreground,#696969);opacity:.45}
-.wlkr-pixel-slider-ink{fill:currentColor}
-.wlkr-pixel-slider-brand{fill:var(--brand,#33f282)}
-.wlkr-pixel-slider-input{position:absolute;left:0;top:50%;width:100%;height:max(100%,44px);margin:0;padding:0;transform:translateY(-50%);opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:none;touch-action:pan-y}
-.wlkr-pixel-slider-input:disabled{cursor:default}
-.wlkr-pixel-slider-input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:calc(100cqi / var(--wlkr-pixel-slider-columns));height:44px;border:0}
-.wlkr-pixel-slider-input::-moz-range-thumb{width:calc(100cqi / var(--wlkr-pixel-slider-columns));height:44px;border:0;border-radius:0}
-.wlkr-pixel-slider-value{flex:none;display:inline-grid;font-size:12px;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:var(--muted-foreground,#696969)}
-.wlkr-pixel-slider-value>span{grid-area:1/1;justify-self:end;white-space:nowrap}
-.wlkr-pixel-slider-reserve{visibility:hidden}
-`
+/** Values only PixelSlider has. It is not a system component: its colours still read the shadcn theme names
+ *  with fallbacks, and valid-styles reads a colour only from a string or template literal. */
+const local = {
+  ink: "var(--foreground, currentColor)",
+  off: "var(--border, #dedede)",
+  muted: "var(--muted-foreground, #696969)",
+  brand: "var(--brand, #33f282)",
+  ring: "var(--ring, currentColor)",
+  gap: "12px",
+  /** The hit area is at least 44px tall, larger than the drawing. */
+  hit: "44px",
+  ringWidth: "2px",
+  ringGap: "4px",
+  faded: 0.5,
+  preview: 0.45,
+  valueSize: "12px",
+  /** The invisible thumb is one column wide, so a press lands on the column under the pointer. */
+  thumb: "calc(100cqi / var(--wlkr-pixel-slider-columns))",
+}
+
+const styles = stylex.create({
+  root: { display: "flex", alignItems: "center", gap: local.gap, width: "100%", minWidth: 0, color: `${local.ink}` },
+  columns: (columns: string) => ({ "--wlkr-pixel-slider-columns": columns }),
+  disabled: { opacity: local.faded },
+  /** The ring shows around the drawing while the range input inside it has keyboard focus. Browsers without
+   *  :has() show it whenever focus is inside. */
+  track: {
+    position: "relative",
+    flex: "1 1 auto",
+    display: "flex",
+    alignItems: "center",
+    minWidth: 0,
+    minHeight: local.hit,
+    containerType: "inline-size",
+    outlineWidth: { default: null, ":has(:focus-visible)": local.ringWidth, "@supports not selector(:has(*))": { default: null, ":focus-within": local.ringWidth } },
+    outlineStyle: { default: null, ":has(:focus-visible)": "solid", "@supports not selector(:has(*))": { default: null, ":focus-within": "solid" } },
+    outlineColor: { default: null, ":has(:focus-visible)": `${local.ring}`, "@supports not selector(:has(*))": { default: null, ":focus-within": `${local.ring}` } },
+    outlineOffset: { default: null, ":has(:focus-visible)": local.ringGap, "@supports not selector(:has(*))": { default: null, ":focus-within": local.ringGap } },
+  },
+  grid: { display: "block", width: "100%", height: "auto", overflow: "visible" },
+  aspect: (ratio: string) => ({ aspectRatio: ratio }),
+  off: { fill: `${local.off}` },
+  preview: { fill: `${local.muted}`, opacity: local.preview },
+  ink: { fill: "currentColor" },
+  brand: { fill: `${local.brand}` },
+  input: {
+    position: "absolute",
+    left: 0,
+    top: "50%",
+    width: "100%",
+    height: `max(100%, ${local.hit})`,
+    margin: 0,
+    padding: 0,
+    transform: "translateY(-50%)",
+    opacity: 0,
+    cursor: { default: "pointer", ":disabled": "default" },
+    appearance: "none",
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    touchAction: "pan-y",
+    "::-webkit-slider-thumb": { appearance: "none", width: local.thumb, height: local.hit, borderWidth: 0, borderStyle: "none" },
+    "::-moz-range-thumb": { width: local.thumb, height: local.hit, borderWidth: 0, borderStyle: "none", borderRadius: 0 },
+  },
+  value: {
+    flex: "none",
+    display: "inline-grid",
+    fontSize: local.valueSize,
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: '"tnum"',
+    color: `${local.muted}`,
+  },
+  /** The longest possible value holds the width; the current one sits over it, right-aligned. */
+  valueText: { gridArea: "1 / 1", justifySelf: "end", whiteSpace: "nowrap" },
+  reserve: { visibility: "hidden" },
+})
 
 /** 4×4 ordered-dither thresholds, normalised to 0–1. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(step => (step + 0.5) / 16)
@@ -70,7 +130,7 @@ const subscribeMotion = (notify: () => void) => {
 }
 
 /** A slider drawn in pixels: a dithered fill and one green thumb column, over a real range input. */
-export function PixelSlider({ value, onValueChange, defaultValue = 50, onValueCommit, min = 0, max = 100, step = 1, columns = 40, rows = 3, label, showValue = false, formatValue = plain, disabled = false, className, style, ...props }: PixelSliderProps) {
+export function PixelSlider({ value, onValueChange, defaultValue = 50, onValueCommit, min = 0, max = 100, step = 1, columns = 40, rows = 3, label, showValue = false, formatValue = plain, disabled = false, className, xstyle, ...props }: PixelSliderProps) {
   const low = finite(min, 0)
   const top = finite(max, 100)
   const high = top > low ? top : low + 1
@@ -162,20 +222,20 @@ export function PixelSlider({ value, onValueChange, defaultValue = 50, onValueCo
   const formatted = formatValue(current)
   const longest = [formatValue(low), formatValue(high)].reduce((a, b) => (b.length > a.length ? b : a), formatted)
 
+  const sx = stylex.props(styles.root, styles.columns(String(columnCount)), disabled && styles.disabled, xstyle)
   return (
-    <div {...props} className={cn("wlkr-pixel-slider", className)} style={{ ...style, "--wlkr-pixel-slider-columns": columnCount } as React.CSSProperties} data-disabled={disabled}>
-      <style>{styles}</style>
-      <div className="wlkr-pixel-slider-track" onPointerMove={handleHover} onPointerLeave={() => setHover(null)}>
-        <svg className="wlkr-pixel-slider-grid" viewBox={`0 -1 ${columnCount} ${rowCount + 2}`} style={{ aspectRatio: `${columnCount} / ${rowCount + 2}` }} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-          <path className="wlkr-pixel-slider-off" d={off} />
-          <path className="wlkr-pixel-slider-preview" d={preview} />
-          <path className="wlkr-pixel-slider-ink" d={ink} />
-          <path className="wlkr-pixel-slider-brand" d={brand} />
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      <div {...stylex.props(styles.track)} onPointerMove={handleHover} onPointerLeave={() => setHover(null)}>
+        <svg {...stylex.props(styles.grid, styles.aspect(`${columnCount} / ${rowCount + 2}`))} viewBox={`0 -1 ${columnCount} ${rowCount + 2}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+          <path {...stylex.props(styles.off)} d={off} />
+          <path {...stylex.props(styles.preview)} d={preview} />
+          <path {...stylex.props(styles.ink)} d={ink} />
+          <path {...stylex.props(styles.brand)} d={brand} />
         </svg>
         <input
           ref={input}
           type="range"
-          className="wlkr-pixel-slider-input"
+          {...stylex.props(styles.input)}
           aria-label={label}
           aria-valuetext={formatValue === plain ? undefined : formatted}
           min={low}
@@ -188,7 +248,7 @@ export function PixelSlider({ value, onValueChange, defaultValue = 50, onValueCo
           onKeyUp={event => { if (COMMIT_KEYS.has(event.key)) onValueCommit?.(current) }}
         />
       </div>
-      {showValue && <span className="wlkr-pixel-slider-value" aria-hidden="true"><span className="wlkr-pixel-slider-reserve">{longest}</span><span>{formatted}</span></span>}
+      {showValue && <span {...stylex.props(styles.value)} aria-hidden="true"><span {...stylex.props(styles.valueText, styles.reserve)}>{longest}</span><span {...stylex.props(styles.valueText)}>{formatted}</span></span>}
     </div>
   )
 }

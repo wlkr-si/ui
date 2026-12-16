@@ -28,7 +28,8 @@ export const meta: ComponentMeta = {
       { name: "completed", type: "React.ReactNode", description: "Shown in place of the wheels once finished. Without it the zeros stay." },
       { name: "separator", type: "boolean", default: "true", description: "A quiet colon of two small squares between units." },
       { name: "aria-label", type: "string", default: `"Time remaining"`, description: "Accessible name of the timer." },
-      { name: "className", type: "string", description: "Merged onto the root. Digits inherit font size, weight, tracking and colour from it." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the countdown sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added after the countdown's own classes, which win any conflict. Digits inherit font size, weight, tracking and colour from it. Other native div props pass to the root, except `style`." },
     ],
   }],
   notes: [
@@ -39,4 +40,6 @@ export const meta: ComponentMeta = {
     "With reduced motion the digits switch without rolling.",
   ],
   related: ["rolling-number", "ticker"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

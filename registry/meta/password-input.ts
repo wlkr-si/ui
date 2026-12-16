@@ -33,7 +33,8 @@ const rules = [
       { name: "size", type: "\"xs\" | \"sm\" | \"default\" | \"lg\"", default: "\"default\"", description: "24, 28, 32 or 36px tall on the control scale." },
       { name: "aria-invalid", type: "boolean", description: "Draws the danger wash and turns unmet rules red. Field sets it for you when it has an error." },
       { name: "value / defaultValue", type: "string", description: "Native controlled or uncontrolled value. The rules follow either." },
-      { name: "...props", type: "React.ComponentProps<\"input\">", description: "Native input attributes except type. className styles the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"input\">", description: "Native input attributes and ref pass to the input, except `type` and `style`. `className` is added to the wrapper after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -43,7 +44,7 @@ const rules = [
     "On touch screens the text is 16px so the page does not zoom, and the show button's hit area reaches past its icon.",
   ],
   related: ["input", "field"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

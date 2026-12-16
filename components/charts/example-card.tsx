@@ -2,10 +2,15 @@
 
 import * as React from "react"
 import { Check, Code2, Copy } from "lucide-react"
+import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/registry/wlkr/button"
 import { Sheet } from "@/registry/wlkr/sheet"
 import { Tooltip } from "@/registry/wlkr/tooltip"
+import { space } from "../../registry/wlkr/tokens.stylex"
 import s from "./charts.module.css"
+
+/** View Code opens 700 wide from the right. */
+const sheetStyles = stylex.create({ wide: { width: `min(700px, 100vw - ${space[12]})` } })
 
 const WIDE = "(min-width: 768px)"
 function subscribeWide(onChange: () => void) {
@@ -59,7 +64,7 @@ export function ExampleCard({ id, name, title, description, file, code, markup, 
         <Sheet
           side={wide ? "right" : "bottom"}
           title={label}
-          className={s.sheet}
+          xstyle={wide ? sheetStyles.wide : undefined}
           trigger={<Button size="xs" variant="secondary" aria-label={`View Code for ${label}`}><Code2 aria-hidden="true" />View Code</Button>}
         >
           <div className={s.source}>

@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, media, radius, space, text, weight } from "./tokens.stylex"
 
 export type CrumbItem = { label: string; href?: string }
 
 export type CrumbLinkProps = { href: string; className: string; children: React.ReactNode }
 
-export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"> & {
+export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children" | "style"> & {
   items: CrumbItem[]
   /** Most items shown before the middle collapses into `…`. Minimum 2. */
   max?: number
@@ -18,65 +20,156 @@ export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"
   truncate?: boolean
   /** Render a router link instead of a plain anchor. */
   renderLink?: (item: CrumbItem, props: CrumbLinkProps) => React.ReactNode
+  /** Where the trail sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-crumbs {
-  --wlkr-crumbs-blink: 1.06s;
-  --wlkr-crumbs-caret-width: .6em;
-  --wlkr-crumbs-caret-height: 1.05em;
-  box-sizing: border-box; max-width: 100%; min-width: 0;
-  color: var(--wlkr-content-secondary); font-family: inherit; font-size: var(--wlkr-text-sm); line-height: 1.5; text-align: start;
+/** Effects only Crumbs has. Everything else comes from the tokens. */
+const local = {
+  caretWidth: ".6em",
+  caretHeight: "1.05em",
+  blink: "1.06s",
 }
-.wlkr-crumbs-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wlkr-space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
-.wlkr-crumbs-item { display: inline-flex; align-items: baseline; gap: var(--wlkr-space-2); min-width: 0; overflow-wrap: anywhere; }
-.wlkr-crumbs-sep { flex: none; color: var(--wlkr-content-tertiary); -webkit-user-select: none; user-select: none; }
-.wlkr-crumbs-link {
-  position: relative; min-width: 0; border-radius: var(--wlkr-radius-md); color: inherit; text-decoration: none; outline: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-crumbs-link::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--wlkr-control-border)); height: var(--wlkr-control-border);
-  background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out);
-}
-.wlkr-crumbs-link:focus-visible::after { transform: scaleX(1); }
-.wlkr-crumbs-text { min-width: 0; color: inherit; }
-.wlkr-crumbs-current { display: inline-flex; align-items: baseline; min-width: 0; color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
-.wlkr-crumbs-caret { display: inline-block; flex: none; align-self: center; width: var(--wlkr-crumbs-caret-width); height: var(--wlkr-crumbs-caret-height); margin-left: var(--wlkr-space-0_5); background: var(--wlkr-brand); }
-.wlkr-crumbs-more {
-  padding: 0 var(--wlkr-space-1); border: 0; border-radius: var(--wlkr-radius-md); background: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-crumbs-more:active { background: var(--wlkr-fill-active); }
-:is(.wlkr-crumbs-link, .wlkr-crumbs-more):focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
 
-/* One line: the trail keeps its height and long labels end in an ellipsis, as in a header. */
-.wlkr-crumbs[data-truncate] .wlkr-crumbs-list { flex-wrap: nowrap; overflow: hidden; }
-.wlkr-crumbs[data-truncate] :is(.wlkr-crumbs-link, .wlkr-crumbs-more):focus-visible { outline-offset: calc(-1 * var(--wlkr-focus-width)); }
-/* Every level shrinks in proportion to its length, so each keeps a readable start. */
-.wlkr-crumbs[data-truncate] .wlkr-crumbs-item { flex: 0 1 auto; overflow: hidden; overflow-wrap: normal; white-space: nowrap; }
-.wlkr-crumbs[data-truncate] :is(.wlkr-crumbs-link, .wlkr-crumbs-text, .wlkr-crumbs-label) { overflow: hidden; text-overflow: ellipsis; }
-.wlkr-crumbs[data-truncate] .wlkr-crumbs-current { overflow: hidden; }
+const blink = stylex.keyframes({
+  "0%": { opacity: 1 },
+  "49.9%": { opacity: 1 },
+  "50%": { opacity: 0 },
+  "100%": { opacity: 0 },
+})
+const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 
-@media (hover: hover) and (pointer: fine) {
-  :is(.wlkr-crumbs-link, .wlkr-crumbs-more):hover { color: var(--wlkr-content-primary); }
-  .wlkr-crumbs-link:hover::after { transform: scaleX(1); }
-  .wlkr-crumbs-more:hover { background: var(--wlkr-fill-hover); }
-}
-@keyframes wlkr-crumbs-blink { 0%, 49.9% { opacity: 1 } 50%, 100% { opacity: 0 } }
-@keyframes wlkr-crumbs-in { from { opacity: 0 } to { opacity: 1 } }
-@media (prefers-reduced-motion: no-preference) {
-  .wlkr-crumbs-caret { animation: wlkr-crumbs-blink var(--wlkr-crumbs-blink) steps(1, end) infinite; }
-  .wlkr-crumbs-item[data-revealed] { animation: wlkr-crumbs-in var(--wlkr-duration-base) var(--wlkr-ease-out) both; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-crumbs-link, .wlkr-crumbs-link::after, .wlkr-crumbs-more { transition: none; }
-}
-`
+const focusRing = {
+  outlineWidth: { default: null, ":focus-visible": focus.width },
+  outlineColor: { default: null, ":focus-visible": color.focusRing },
+  outlineOffset: { default: null, ":focus-visible": focus.offset },
+} as const
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    maxWidth: "100%",
+    minWidth: 0,
+    color: color.contentSecondary,
+    fontFamily: "inherit",
+    fontSize: text.sm,
+    lineHeight: 1.5,
+    textAlign: "start",
+  },
+  list: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    rowGap: 0,
+    columnGap: space[2],
+    minWidth: 0,
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  item: {
+    display: "inline-flex",
+    alignItems: "baseline",
+    gap: space[2],
+    minWidth: 0,
+    overflowWrap: "anywhere",
+  },
+  revealed: {
+    animationName: { default: fadeIn, [media.reducedMotion]: "none" },
+    animationDuration: duration.base,
+    animationTimingFunction: ease.out,
+    animationFillMode: "both",
+  },
+  separator: {
+    flex: "none",
+    color: color.contentTertiary,
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+    userSelect: "none",
+  },
+  link: {
+    position: "relative",
+    minWidth: 0,
+    borderRadius: radius.md,
+    color: { default: "inherit", [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    textDecoration: "none",
+    transitionProperty: { default: "color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    ...focusRing,
+    "::after": {
+      content: "''",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: `calc(-1 * ${control.border})`,
+      height: control.border,
+      backgroundColor: "currentColor",
+      transform: { default: "scaleX(0)", ":focus-visible": "scaleX(1)", [media.hover]: { default: null, ":hover": "scaleX(1)" } },
+      transformOrigin: "0 50%",
+      transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+      transitionDuration: duration.base,
+      transitionTimingFunction: ease.out,
+    },
+  },
+  text: { minWidth: 0, color: "inherit" },
+  current: {
+    display: "inline-flex",
+    alignItems: "baseline",
+    minWidth: 0,
+    color: color.contentPrimary,
+    fontWeight: weight.medium,
+  },
+  caret: {
+    display: "inline-block",
+    flex: "none",
+    alignSelf: "center",
+    width: local.caretWidth,
+    height: local.caretHeight,
+    marginLeft: space["0_5"],
+    backgroundColor: color.brand,
+    animationName: { default: blink, [media.reducedMotion]: "none" },
+    animationDuration: local.blink,
+    animationTimingFunction: "steps(1, end)",
+    animationIterationCount: "infinite",
+  },
+  more: {
+    paddingBlock: 0,
+    paddingInline: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.md,
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    backgroundImage: "none",
+    color: { default: "inherit", [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    transitionProperty: { default: "color, background-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    ...focusRing,
+  },
+
+  /** One line: the trail keeps its height and every level shrinks in proportion to its length, so each keeps a readable start. */
+  listTruncate: { flexWrap: "nowrap", overflow: "hidden" },
+  itemTruncate: { flex: "0 1 auto", overflow: "hidden", overflowWrap: "normal", whiteSpace: "nowrap" },
+  ellipsis: { overflow: "hidden", textOverflow: "ellipsis" },
+  currentTruncate: { overflow: "hidden" },
+  /** Inside the clipped trail the focus ring is drawn inward, so it stays visible. */
+  ringInset: { outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` } },
+})
 
 /** A path-like breadcrumb. Earlier segments link back; the current page can carry a block caret. */
-export function Crumbs({ items, max = 4, separator = "/", caret = true, truncate = false, renderLink, className, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
+export function Crumbs({ items, max = 4, separator = "/", caret = true, truncate = false, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
   const [expanded, setExpanded] = React.useState(false)
   const listRef = React.useRef<HTMLOListElement>(null)
   const frame = React.useRef<number | null>(null)
@@ -102,40 +195,43 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, truncate
     })
   }
 
+  const itemStyle = (revealed: boolean) => stylex.props(styles.item, truncate && styles.itemTruncate, revealed && styles.revealed)
+  const linkClass = stylex.props(styles.link, truncate && [styles.ellipsis, styles.ringInset]).className ?? ""
+
   const renderItem = (item: CrumbItem, index: number, revealed: boolean) => {
     const last = index === items.length - 1
-    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: "wlkr-crumbs-link", children: item.label } : null
+    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: linkClass, children: item.label } : null
     return (
-      <li key={`${id}-${index}`} className="wlkr-crumbs-item" data-index={index} data-revealed={revealed || undefined}>
-        {index > 0 && <span className="wlkr-crumbs-sep" aria-hidden="true">{separator}</span>}
+      <li key={`${id}-${index}`} {...itemStyle(revealed)} data-index={index} data-revealed={revealed || undefined}>
+        {index > 0 && <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>}
         {last ? (
-          <span className="wlkr-crumbs-current" aria-current="page">
-            <span className="wlkr-crumbs-label" title={truncate ? item.label : undefined}>{item.label}</span>
-            {caret && <span className="wlkr-crumbs-caret" aria-hidden="true" />}
+          <span {...stylex.props(styles.current, truncate && styles.currentTruncate)} aria-current="page">
+            <span {...stylex.props(truncate && styles.ellipsis)} title={truncate ? item.label : undefined}>{item.label}</span>
+            {caret && <span {...stylex.props(styles.caret)} aria-hidden="true" />}
           </span>
         ) : linkProps ? (
           renderLink ? renderLink(item, linkProps) : <a href={linkProps.href} className={linkProps.className}>{linkProps.children}</a>
         ) : (
-          <span className="wlkr-crumbs-text">{item.label}</span>
+          <span {...stylex.props(styles.text, truncate && styles.ellipsis)}>{item.label}</span>
         )}
       </li>
     )
   }
 
   const hiddenCount = hiddenEnd - 1
+  const sx = stylex.props(styles.root, xstyle)
 
   return (
-    <nav {...props} aria-label={ariaLabel} className={cn("wlkr-crumbs", className)} data-truncate={truncate || undefined}>
-      <style href="wlkr-crumbs" precedence="default">{styles}</style>
-      <ol ref={listRef} className="wlkr-crumbs-list">
+    <nav {...props} aria-label={ariaLabel} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      <ol ref={listRef} {...stylex.props(styles.list, truncate && styles.listTruncate)}>
         {collapsed ? (
           <>
             {renderItem(items[0], 0, false)}
-            <li className="wlkr-crumbs-item">
-              <span className="wlkr-crumbs-sep" aria-hidden="true">{separator}</span>
+            <li {...itemStyle(false)}>
+              <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>
               <button
                 type="button"
-                className="wlkr-crumbs-more"
+                {...stylex.props(styles.more, truncate && styles.ringInset)}
                 aria-expanded={false}
                 aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "level" : "levels"}`}
                 onClick={expand}

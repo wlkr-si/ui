@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["timeline", "history", "activity", "events", "audit log", "steps"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Timeline, TimelineItem } from "@/components/wlkr/timeline"
 
 <Timeline>
@@ -25,6 +25,8 @@ export const meta: ComponentMeta = {
   api: [
     { title: "Timeline", props: [
       { name: "size", type: '"sm" | "default"', default: '"default"', description: "Sets marker size, text size and the gap between items." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the timeline sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"ol">', description: "Native ol props and ref pass through, except `style`. `className` is added after the timeline's own classes, which win any conflict." },
     ] },
     { title: "TimelineItem", props: [
       { name: "title", type: "ReactNode", description: "The event, in a few words." },
@@ -34,6 +36,7 @@ export const meta: ComponentMeta = {
       { name: "tone", type: '"neutral" | "success" | "warning" | "danger" | "brand"', default: '"neutral"', description: "Colours the marker." },
       { name: "current", type: "boolean", description: "Marks the step in progress with a pulsing ring and aria-current." },
       { name: "children", type: "ReactNode", description: "Optional detail under the title." },
+      { name: "...props", type: 'React.ComponentProps<"li">', description: "Native li props pass through, except `style`." },
     ] },
   ],
   notes: [

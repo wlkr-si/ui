@@ -24,7 +24,8 @@ const [syncing, setSyncing] = useState(true)
       { name: "duration", type: "number", default: "1600", description: "Milliseconds per pass, 600–6000. Each pass is followed by a short rest." },
       { name: "spread", type: "number", default: "6", description: "Width of the light band in characters, 2–24." },
       { name: "as", type: `"span" | "p" | "div"`, default: `"span"`, description: "The root element." },
-      { name: "className", type: "string", description: "Merged onto the root. Other native props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the text sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other native props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -34,4 +35,6 @@ const [syncing, setSyncing] = useState(true)
     "Reduced motion shows the grey text with no band, still distinct from finished text. Without CSS mask support it simply stays grey.",
   ],
   related: ["pixel-skeleton", "async-action", "decode-text"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import { X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 type Tone = "default" | "success" | "error"
 type Leaving = false | "drop" | "left" | "right"
@@ -17,12 +19,14 @@ export type ToastOptions = {
   id?: string
 }
 
-export type ToasterProps = Omit<React.ComponentPropsWithoutRef<"section">, "children" | "aria-label"> & {
+export type ToasterProps = Omit<React.ComponentPropsWithoutRef<"section">, "children" | "aria-label" | "style"> & {
   position?: "bottom-right" | "bottom-left" | "bottom-center" | "top-right" | "top-left" | "top-center"
   /** Toasts visible at once, 1–6. Older ones leave first. */
   max?: number
   /** Accessible name of the region. */
   label?: string
+  /** Where the region sits: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type ToastRecord = { id: string; message: string; description?: string; tone: Tone; duration: number; action?: ToastOptions["action"]; leaving: Leaving }
@@ -70,49 +74,211 @@ export const toast = Object.assign((message: string, options?: ToastOptions) => 
   dismiss: (id?: string) => (id === undefined ? toasts.map(item => item.id) : [id]).forEach(each => close(each)),
 })
 
-const styles = `
-.wlkr-toaster{position:fixed;z-index:2147483000;display:flex;padding:16px;pointer-events:none;--wlkr-toaster-dir:1;--wlkr-toaster-ok:var(--brand,#33f282);--wlkr-toaster-bad:#ff938a}
-.dark .wlkr-toaster{--wlkr-toaster-ok:#087d3d;--wlkr-toaster-bad:#b42318}
-.wlkr-toaster[data-y=bottom]{bottom:0}
-.wlkr-toaster[data-y=top]{top:0;--wlkr-toaster-dir:-1}
-.wlkr-toaster[data-x=right]{right:0}
-.wlkr-toaster[data-x=left]{left:0}
-.wlkr-toaster[data-x=center]{left:0;right:0;justify-content:center}
-.wlkr-toaster-list{position:relative;display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.wlkr-toaster[data-y=top] .wlkr-toaster-list{flex-direction:column-reverse}
-.wlkr-toaster-item{width:min(360px,calc(100vw - 32px));pointer-events:auto}
-.wlkr-toaster-item[inert]{pointer-events:none}
-.wlkr-toaster-toast{position:relative;display:flex;align-items:flex-start;box-sizing:border-box;min-height:44px;padding:0 5px 0 14px;border-radius:0;background:var(--foreground,#010101);color:var(--background,#fff);font-size:14px;line-height:20px;touch-action:pan-y;translate:var(--wlkr-toaster-dx,0px) 0;transition:translate 320ms cubic-bezier(.3,1.4,.5,1);animation:wlkr-toaster-in 260ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-toaster-toast[data-dragging]{transition:none;user-select:none;-webkit-user-select:none}
-.wlkr-toaster-toast[data-leaving=drop]{animation:wlkr-toaster-drop ${EXIT}ms cubic-bezier(.4,0,1,1) forwards}
-.wlkr-toaster-toast[data-leaving=left]{animation:wlkr-toaster-left ${EXIT}ms cubic-bezier(.4,0,1,1) forwards}
-.wlkr-toaster-toast[data-leaving=right]{animation:wlkr-toaster-right ${EXIT}ms cubic-bezier(.4,0,1,1) forwards}
-.wlkr-toaster-tone{flex:none;width:8px;height:8px;margin:23px 10px 0 0}
-.wlkr-toaster-tone[data-tone=success]{background:var(--wlkr-toaster-ok)}
-.wlkr-toaster-tone[data-tone=error]{background:var(--wlkr-toaster-bad)}
-.wlkr-toaster-body{flex:1 1 auto;min-width:0;padding:17px 0;overflow-wrap:anywhere}
-.wlkr-toaster-description{display:block;margin-top:2px;font-size:13px;line-height:18px;opacity:.7}
-.wlkr-toaster-toast button{flex:none;min-height:44px;margin:5px 0 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
-.wlkr-toaster-toast button:focus-visible{outline:2px solid var(--background,#fff);outline-offset:3px}
-.wlkr-toaster-toast .wlkr-toaster-action{margin-left:8px;padding:0 8px;font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.wlkr-toaster-close{display:grid;place-items:center;width:44px;padding:0;opacity:.7}
-.wlkr-toaster-close:hover{opacity:1}
-.wlkr-toaster-close svg{width:16px;height:16px}
-.wlkr-toaster-timer{position:absolute;left:14px;right:14px;bottom:6px;display:flex;justify-content:space-between;pointer-events:none}
-.wlkr-toaster-timer>span{width:3px;height:3px;background:currentColor;opacity:clamp(.2,calc(var(--wlkr-toaster-on,${CELLS}) - var(--wlkr-toaster-i)),1)}
-@keyframes wlkr-toaster-in{from{opacity:0;transform:translateY(calc(var(--wlkr-toaster-dir) * (100% + 16px)))}}
-@keyframes wlkr-toaster-drop{to{opacity:0;transform:translateY(calc(var(--wlkr-toaster-dir) * 12px))}}
-@keyframes wlkr-toaster-left{to{opacity:0;transform:translateX(-100%)}}
-@keyframes wlkr-toaster-right{to{opacity:0;transform:translateX(100%)}}
-@keyframes wlkr-toaster-fade-in{from{opacity:0}}
-@keyframes wlkr-toaster-fade-out{to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.wlkr-toaster-toast{transition:none;animation-name:wlkr-toaster-fade-in}.wlkr-toaster-toast[data-leaving]{animation-name:wlkr-toaster-fade-out}}
-`
+/** Values only Toaster has. It keeps its own fallbacks, so it renders without the WLKR theme. Its colours are written
+ *  in place in the styles: the toast is var(--foreground, #010101) with var(--background, #fff) ink, success is
+ *  var(--brand, #33f282) (#087d3d in dark) and error #ff938a (#b42318 in dark). */
+const local = {
+  /** Above everything an app is likely to stack. */
+  layer: 2147483000,
+  inset: "16px",
+  gap: "8px",
+  width: "min(360px, calc(100vw - 32px))",
+  minHeight: "44px",
+  padStart: "14px",
+  /** The close button brings its own room, so the end padding is small. */
+  padEnd: "5px",
+  textSize: "14px",
+  leading: "20px",
+  descriptionGap: "2px",
+  smallSize: "13px",
+  smallLeading: "18px",
+  quiet: 0.7,
+  tone: "8px",
+  toneTop: "23px",
+  toneGap: "10px",
+  bodyPad: "17px",
+  buttonTop: "5px",
+  actionGap: "8px",
+  underlineGap: "3px",
+  ring: "2px",
+  ringGap: "3px",
+  close: "44px",
+  closeIcon: "16px",
+  timerEdge: "14px",
+  timerFoot: "6px",
+  cell: "3px",
+  /** A drag that is let go springs back with a little overshoot. */
+  settle: "320ms",
+  settleEase: "cubic-bezier(.3,1.4,.5,1)",
+  enter: "260ms",
+  enterEase: "cubic-bezier(.2,.7,.2,1)",
+  exit: `${EXIT}ms`,
+  exitEase: "cubic-bezier(.4,0,1,1)",
+}
 
-const cells = Array.from({ length: CELLS }, (_, index) => <span key={index} style={{ "--wlkr-toaster-i": index } as React.CSSProperties} />)
+const slideIn = stylex.keyframes({ from: { opacity: 0, transform: "translateY(calc(var(--wlkr-toaster-dir) * (100% + 16px)))" } })
+const drop = stylex.keyframes({ to: { opacity: 0, transform: "translateY(calc(var(--wlkr-toaster-dir) * 12px))" } })
+const toLeft = stylex.keyframes({ to: { opacity: 0, transform: "translateX(-100%)" } })
+const toRight = stylex.keyframes({ to: { opacity: 0, transform: "translateX(100%)" } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } })
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } })
+
+const styles = stylex.create({
+  /** --wlkr-toaster-dir is 1 when toasts rise from the bottom and -1 when they drop from the top. */
+  root: {
+    "--wlkr-toaster-dir": 1,
+    position: "fixed",
+    zIndex: local.layer,
+    display: "flex",
+    padding: local.inset,
+    pointerEvents: "none",
+  },
+  bottom: { bottom: 0 },
+  top: { "--wlkr-toaster-dir": -1, top: 0 },
+  right: { right: 0 },
+  left: { left: 0 },
+  center: { left: 0, right: 0, justifyContent: "center" },
+  list: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    gap: local.gap,
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  listTop: { flexDirection: "column-reverse" },
+  item: { width: local.width, pointerEvents: "auto" },
+  itemLeaving: { pointerEvents: "none" },
+  /** The drag code writes --wlkr-toaster-dx and data-dragging straight onto the toast. */
+  toast: {
+    position: "relative",
+    display: "flex",
+    alignItems: "flex-start",
+    boxSizing: "border-box",
+    minHeight: local.minHeight,
+    paddingTop: 0,
+    paddingRight: local.padEnd,
+    paddingBottom: 0,
+    paddingLeft: local.padStart,
+    borderRadius: 0,
+    backgroundColor: "var(--foreground, #010101)",
+    backgroundImage: "none",
+    color: "var(--background, #fff)",
+    fontSize: local.textSize,
+    lineHeight: local.leading,
+    touchAction: "pan-y",
+    translate: "var(--wlkr-toaster-dx, 0px) 0",
+    transitionProperty: { default: "translate", ":is([data-dragging])": "none", [media.reducedMotion]: "none" },
+    transitionDuration: { default: local.settle, ":is([data-dragging])": "0s", [media.reducedMotion]: "0s" },
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    transitionTimingFunction: { default: local.settleEase, ":is([data-dragging])": "ease", [media.reducedMotion]: "ease" },
+    userSelect: { default: null, ":is([data-dragging])": "none" },
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still needs the prefix to stop selection while dragging
+    WebkitUserSelect: { default: null, ":is([data-dragging])": "none" },
+    animationName: { default: slideIn, [media.reducedMotion]: fadeIn },
+    animationDuration: local.enter,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    animationTimingFunction: local.enterEase,
+  },
+  leaving: {
+    animationDuration: local.exit,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    animationTimingFunction: local.exitEase,
+    animationFillMode: "forwards",
+  },
+  exitDrop: { animationName: { default: drop, [media.reducedMotion]: fadeOut } },
+  exitLeft: { animationName: { default: toLeft, [media.reducedMotion]: fadeOut } },
+  exitRight: { animationName: { default: toRight, [media.reducedMotion]: fadeOut } },
+  tone: {
+    flex: "none",
+    width: local.tone,
+    height: local.tone,
+    marginTop: local.toneTop,
+    marginRight: local.toneGap,
+    marginBottom: 0,
+    marginLeft: 0,
+  },
+  success: { backgroundColor: { default: "var(--brand, #33f282)", ":is(.dark *)": "#087d3d" } },
+  error: { backgroundColor: { default: "#ff938a", ":is(.dark *)": "#b42318" } },
+  body: { flex: "1 1 auto", minWidth: 0, paddingBlock: local.bodyPad, paddingInline: 0, overflowWrap: "anywhere" },
+  description: {
+    display: "block",
+    marginTop: local.descriptionGap,
+    fontSize: local.smallSize,
+    lineHeight: local.smallLeading,
+    opacity: local.quiet,
+  },
+  button: {
+    flex: "none",
+    minHeight: local.minHeight,
+    marginTop: local.buttonTop,
+    marginRight: 0,
+    marginBottom: 0,
+    marginLeft: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    color: "inherit",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    cursor: "pointer",
+    touchAction: "manipulation",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--background, #fff)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  action: {
+    marginLeft: local.actionGap,
+    paddingBlock: 0,
+    paddingInline: local.actionGap,
+    fontSize: local.smallSize,
+    fontWeight: 500,
+    textDecorationLine: "underline",
+    textUnderlineOffset: local.underlineGap,
+  },
+  close: {
+    display: "grid",
+    placeItems: "center",
+    width: local.close,
+    padding: 0,
+    opacity: { default: local.quiet, ":hover": 1 },
+  },
+  closeIcon: { width: local.closeIcon, height: local.closeIcon },
+  timer: {
+    position: "absolute",
+    left: local.timerEdge,
+    right: local.timerEdge,
+    bottom: local.timerFoot,
+    display: "flex",
+    justifyContent: "space-between",
+    pointerEvents: "none",
+  },
+  /** The frame loop writes --wlkr-toaster-on, the number of cells still lit, onto each toast's item. */
+  cell: {
+    width: local.cell,
+    height: local.cell,
+    backgroundColor: "currentColor",
+    opacity: `clamp(.2, calc(var(--wlkr-toaster-on, ${CELLS}) - var(--wlkr-toaster-i)), 1)`,
+  },
+  cellAt: (index: string) => ({ "--wlkr-toaster-i": index }),
+})
+
+const leaveStyle = { drop: styles.exitDrop, left: styles.exitLeft, right: styles.exitRight } as const
+const xStyle = { right: styles.right, left: styles.left, center: styles.center } as const
+
+
+const cells = Array.from({ length: CELLS }, (_, index) => <span key={index} {...stylex.props(styles.cell, styles.cellAt(String(index)))} />)
 
 /** Renders the toast stack. Mount one, anywhere; call `toast()` from anywhere. */
-export function Toaster({ position = "bottom-right", max = 3, label = "Notifications", className, ...props }: ToasterProps) {
+export function Toaster({ position = "bottom-right", max = 3, label = "Notifications", className, xstyle, ...props }: ToasterProps) {
   const all = React.useSyncExternalStore(subscribe, () => toasts, () => EMPTY)
   const limit = Math.round(Number.isFinite(Number(max)) ? Math.min(6, Math.max(1, Number(max))) : 3)
   const [y, x] = (POSITIONS.includes(position) ? position : "bottom-right").split("-")
@@ -198,6 +364,7 @@ export function Toaster({ position = "bottom-right", max = 3, label = "Notificat
     else element.style.setProperty("--wlkr-toaster-dx", "0px")
   }
 
+  const sx = stylex.props(styles.root, y === "top" ? styles.top : styles.bottom, xStyle[x as keyof typeof xStyle], xstyle)
   return (
     <section
       {...props}
@@ -205,26 +372,25 @@ export function Toaster({ position = "bottom-right", max = 3, label = "Notificat
       aria-label={label}
       data-x={x}
       data-y={y}
-      className={cn("wlkr-toaster", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       onKeyDown={onKeyDown}
       onFocus={event => { props.onFocus?.(event); if (!event.currentTarget.contains(event.relatedTarget)) returnTo.current = event.relatedTarget as HTMLElement | null }}
     >
-      <style>{styles}</style>
       <ol
         ref={list}
-        className="wlkr-toaster-list"
+        {...stylex.props(styles.list, y === "top" && styles.listTop)}
         onPointerMove={event => { pointer.current.type = event.pointerType }}
         onPointerDown={event => { pointer.current = { type: event.pointerType, down: event.pointerType === "touch" } }}
         onPointerUp={() => { pointer.current.down = false }}
         onPointerCancel={() => { pointer.current.down = false }}
       >
         {shown.map(item => (
-          <li key={item.id} data-toast-id={item.id} className="wlkr-toaster-item" inert={!!item.leaving} aria-hidden={item.leaving ? true : undefined}>
+          <li key={item.id} data-toast-id={item.id} {...stylex.props(styles.item, !!item.leaving && styles.itemLeaving)} inert={!!item.leaving} aria-hidden={item.leaving ? true : undefined}>
             <div
               role={item.tone === "error" ? "alert" : "status"}
               aria-atomic="true"
-              className="wlkr-toaster-toast"
-              data-leaving={item.leaving || undefined}
+              {...stylex.props(styles.toast, item.leaving && [styles.leaving, leaveStyle[item.leaving]])}
               onPointerDown={event => {
                 if (event.button !== 0 || (event.target as HTMLElement).closest("button")) return
                 drag.current = { id: item.id, pointer: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, time: event.timeStamp, speed: 0, active: false }
@@ -250,14 +416,14 @@ export function Toaster({ position = "bottom-right", max = 3, label = "Notificat
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
             >
-              {item.tone !== "default" && <span className="wlkr-toaster-tone" data-tone={item.tone} aria-hidden="true" />}
-              <div className="wlkr-toaster-body">
+              {item.tone !== "default" && <span {...stylex.props(styles.tone, item.tone === "success" ? styles.success : styles.error)} aria-hidden="true" />}
+              <div {...stylex.props(styles.body)}>
                 {item.message}
-                {item.description && <span className="wlkr-toaster-description">{item.description}</span>}
+                {item.description && <span {...stylex.props(styles.description)}>{item.description}</span>}
               </div>
-              {item.action && <button type="button" className="wlkr-toaster-action" onClick={() => { item.action?.onClick(); close(item.id) }}>{item.action.label}</button>}
-              <button type="button" className="wlkr-toaster-close" aria-label="Dismiss" onClick={() => close(item.id)}><X aria-hidden="true" /></button>
-              {item.duration !== Infinity && <span className="wlkr-toaster-timer" aria-hidden="true">{cells}</span>}
+              {item.action && <button type="button" {...stylex.props(styles.button, styles.action)} onClick={() => { item.action?.onClick(); close(item.id) }}>{item.action.label}</button>}
+              <button type="button" {...stylex.props(styles.button, styles.close)} aria-label="Dismiss" onClick={() => close(item.id)}><X {...stylex.props(styles.closeIcon)} aria-hidden="true" /></button>
+              {item.duration !== Infinity && <span {...stylex.props(styles.timer)} aria-hidden="true">{cells}</span>}
             </div>
           </li>
         ))}

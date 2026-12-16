@@ -30,7 +30,8 @@ export const meta: ComponentMeta = {
       { name: "trigger", type: `"view" | "mount"`, default: `"view"`, description: "Start once 30% is visible, or straight away." },
       { name: "as", type: `"span" | "p" | "div" | "h1" | "h2" | "h3"`, default: `"span"`, description: "The root element." },
       { name: "label", type: "string", description: "What assistive tech reads. Defaults to the first phrase." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the line sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other native props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -41,4 +42,6 @@ export const meta: ComponentMeta = {
     "Playback pauses off-screen and in a hidden tab. With reduced motion it stays on the first phrase with a solid caret.",
   ],
   related: ["terminal", "decode-text"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

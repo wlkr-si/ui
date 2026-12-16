@@ -1,60 +1,134 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, focus, media, radius, space, text, weight } from "./tokens.stylex"
 
-export type CardProps = React.ComponentProps<"div"> & {
+export type CardProps = Omit<React.ComponentProps<"div">, "style"> & {
   /** Sets the group on a flat tint of the page. Leave it off unless space alone cannot hold the group together. */
   tint?: boolean
+  /** Where the card sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
-export type CardHeaderProps = React.ComponentProps<"div">
-export type CardTitleProps = React.ComponentProps<"h3"> & {
+export type CardHeaderProps = Omit<React.ComponentProps<"div">, "style">
+export type CardTitleProps = Omit<React.ComponentProps<"h3">, "style"> & {
   /** The heading level that fits the page's outline. */
   as?: "h2" | "h3" | "h4"
 }
-export type CardToolsProps = React.ComponentProps<"div">
-export type CardContentProps = React.ComponentProps<"div">
-export type CardFooterProps = React.ComponentProps<"div">
-export type CardCaptionProps = React.ComponentProps<"p">
+export type CardToolsProps = Omit<React.ComponentProps<"div">, "style">
+export type CardContentProps = Omit<React.ComponentProps<"div">, "style">
+export type CardFooterProps = Omit<React.ComponentProps<"div">, "style">
+export type CardCaptionProps = Omit<React.ComponentProps<"p">, "style">
 
-const styles = `
-.wlkr-card {
-  --wlkr-card-gap: var(--wlkr-space-3);
-  box-sizing: border-box; position: relative; display: flex; flex-direction: column;
-  min-width: 0; gap: var(--wlkr-card-gap);
-  color: var(--wlkr-content-primary); font-family: inherit;
+/** Values only Card has. Everything else comes from the tokens. */
+const local = {
+  titleLeading: 1.4,
+  textLeading: 1.5,
 }
-/* By default a card draws nothing: its title, its spacing and the space around it are the group. */
-.wlkr-card[data-tint] { padding: var(--wlkr-space-5); border-radius: var(--wlkr-radius-xl); background: var(--wlkr-surface-raised); }
-.wlkr-card-header {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-2) var(--wlkr-space-3);
-}
-.wlkr-card-title {
-  display: flex; align-items: center; flex: auto; gap: var(--wlkr-space-2); min-width: 0; margin: 0;
-  font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4; overflow-wrap: anywhere;
-}
-.wlkr-card-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wlkr-space-1_5); min-width: 0; max-width: 100%; margin-inline-start: auto; }
-/* A ghost button's padding is invisible at rest, so its words line up with the card's edge. */
-.wlkr-card-tools:has(> .wlkr-button[data-variant=ghost]:last-child) { margin-inline-end: calc(-1 * var(--wlkr-control-px-sm)); }
-.wlkr-card-content { position: relative; min-width: 0; font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }
-.wlkr-card-caption {
-  margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); line-height: 1.5; overflow-wrap: anywhere;
-}
-/* A caption straight after the header belongs to the title, so it sits closer than the card's other blocks. */
-.wlkr-card-header + .wlkr-card-caption { margin-block-start: calc(var(--wlkr-space-1) - var(--wlkr-card-gap)); }
-@media (forced-colors: active) { .wlkr-card[data-tint] { outline: var(--wlkr-control-border) solid CanvasText; } }
-.wlkr-card:focus-visible, .wlkr-card :where(:focus-visible) {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
-}
-`
 
-export function Card({ tint, className, children, ...props }: CardProps) {
-  return <>
-    <style href="wlkr-card" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-card", className)} data-tint={tint || undefined}>{children}</div>
-  </>
+/** A card straight inside a SidePanel takes an inset, so the column's cards line up whether or not they are tinted.
+ *  Decided in CSS, so it holds for cards an app hands the panel, in any framework. */
+const inPanel = ":where([data-wlkr-side-panel] > *)"
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    minWidth: 0,
+    // An app or page may set --wlkr-card-gap to space a card's blocks further apart or together.
+    gap: `var(--wlkr-card-gap, ${space[3]})`,
+    padding: { default: null, [inPanel]: space[4] },
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  /** By default a card draws nothing: its title, its spacing and the space around it are the group. */
+  tint: {
+    padding: { default: space[5], [inPanel]: space[4] },
+    borderRadius: radius.xl,
+    backgroundColor: color.surfaceRaised,
+    // Windows high contrast keeps the tint's edge.
+    outlineWidth: { default: null, ":focus-visible": focus.width, [media.forcedColors]: { default: control.border, ":focus-visible": focus.width } },
+    outlineStyle: { default: null, ":focus-visible": "solid", [media.forcedColors]: "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing, [media.forcedColors]: { default: "CanvasText", ":focus-visible": color.focusRing } },
+  },
+  header: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    rowGap: space[2],
+    columnGap: space[3],
+  },
+  title: {
+    display: "flex",
+    alignItems: "center",
+    flex: "auto",
+    gap: space[2],
+    minWidth: 0,
+    margin: 0,
+    fontSize: text.md,
+    fontWeight: weight.semibold,
+    lineHeight: local.titleLeading,
+    overflowWrap: "anywhere",
+  },
+  tools: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space["1_5"],
+    minWidth: 0,
+    maxWidth: "100%",
+    marginInlineStart: "auto",
+    // A ghost button's padding is invisible at rest, so its words line up with the card's edge.
+    marginInlineEnd: { default: null, ":has(> [data-variant=ghost]:last-child)": `calc(-1 * ${control.pxSm})` },
+  },
+  content: {
+    position: "relative",
+    minWidth: 0,
+    fontSize: text.md,
+    lineHeight: local.textLeading,
+    overflowWrap: "anywhere",
+  },
+  caption: {
+    marginInline: 0,
+    marginBlockEnd: 0,
+    // A caption straight after the header belongs to the title, so it sits closer than the card's other blocks.
+    marginBlockStart: { default: 0, ":where([data-wlkr-card-header] + *)": `calc(${space[1]} - var(--wlkr-card-gap, ${space[3]}))` },
+    color: color.contentSecondary,
+    fontSize: text.sm,
+    lineHeight: local.textLeading,
+    overflowWrap: "anywhere",
+  },
+})
+
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
-export function CardHeader({ className, ...props }: CardHeaderProps) { return <div {...props} className={cn("wlkr-card-header", className)} /> }
-export function CardTitle({ as: Heading = "h3", className, ...props }: CardTitleProps) { return <Heading {...props} className={cn("wlkr-card-title", className)} /> }
-export function CardTools({ className, ...props }: CardToolsProps) { return <div {...props} className={cn("wlkr-card-tools", className)} /> }
-export function CardContent({ className, ...props }: CardContentProps) { return <div {...props} className={cn("wlkr-card-content", className)} /> }
-export function CardFooter({ className, ...props }: CardFooterProps) { return <div {...props} className={cn("wlkr-card-footer", className)} /> }
-export function CardCaption({ className, ...props }: CardCaptionProps) { return <p {...props} className={cn("wlkr-card-caption", className)} /> }
+
+/** A group of related content under an optional heading. It draws nothing unless tinted. */
+export function Card({ tint, className, xstyle, children, ...props }: CardProps) {
+  // data-wlkr-card lets what sits inside, such as Checklist, line up with the card's edge.
+  return <div {...props} {...withClass(stylex.props(styles.root, tint && styles.tint, xstyle), className)} data-wlkr-card="">{children}</div>
+}
+export function CardHeader({ className, ...props }: CardHeaderProps) {
+  return <div {...props} {...withClass(stylex.props(styles.header), className)} data-wlkr-card-header="" />
+}
+export function CardTitle({ as: Heading = "h3", className, ...props }: CardTitleProps) {
+  return <Heading {...props} {...withClass(stylex.props(styles.title), className)} />
+}
+export function CardTools({ className, ...props }: CardToolsProps) {
+  return <div {...props} {...withClass(stylex.props(styles.tools), className)} />
+}
+export function CardContent({ className, ...props }: CardContentProps) {
+  return <div {...props} {...withClass(stylex.props(styles.content), className)} />
+}
+export function CardFooter({ className, ...props }: CardFooterProps) {
+  return <div {...props} className={className} />
+}
+export function CardCaption({ className, ...props }: CardCaptionProps) {
+  return <p {...props} {...withClass(stylex.props(styles.caption), className)} />
+}

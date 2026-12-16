@@ -24,6 +24,8 @@ export const meta: ComponentMeta = {
       { name: "items", type: "{ id: string; label: string; description?: string; keywords?: string[] }[]", description: "The list. Ids must be unique; results keep this order." },
       { name: "label", type: "string", default: `"Search items"`, description: "Accessible name for the search input." },
       { name: "placeholder", type: "string", default: `"Find something…"`, description: "Placeholder text in the input." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the list sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -33,7 +35,7 @@ export const meta: ComponentMeta = {
     "An empty result shows a short message instead of a blank list.",
     "Text editing stays native, with a block caret where the browser supports caret-shape.",
   ],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["input", "button"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["liquid-tabs", "index-row"],
 }

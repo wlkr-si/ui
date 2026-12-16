@@ -23,7 +23,8 @@ export const meta: ComponentMeta = {
       { name: "duration", type: "number", default: "700", description: "Milliseconds for the sweep, 200–4000." },
       { name: "glyphs", type: "string", default: `"01"`, description: "Characters the noise is drawn from." },
       { name: "as", type: `"span" | "p" | "div" | "h1" | "h2" | "h3"`, default: `"span"`, description: "The root element." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the text sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other native props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -33,4 +34,6 @@ export const meta: ComponentMeta = {
     "Reduced motion, or a hidden tab, shows the final text immediately.",
   ],
   related: ["page-intro", "rolling-number"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

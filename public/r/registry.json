@@ -7,13 +7,15 @@
       "name": "button",
       "type": "registry:component",
       "title": "Button",
-      "description": "A button with six variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim.",
+      "description": "A button with five variants, four sizes and matching square icon sizes, width-preserving loading, aria-pressed toggling, asChild links and an optional animated spectrum rim.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -29,8 +31,12 @@
       "title": "Icon button",
       "description": "A round icon-only button with glass, plain and outline variants, four sizes that match Button and a brand-coloured toggle state.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -46,8 +52,12 @@
       "title": "Segmented",
       "description": "A single-choice control with an optional leading label and arrow-key navigation.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -64,10 +74,12 @@
       "description": "A native select with four control sizes, an optional prefix label and a chevron.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -84,10 +96,12 @@
       "description": "A text field with four control sizes, an optional leading icon and clear action, and focus, invalid and disabled states.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -104,10 +118,12 @@
       "description": "An editable combobox with accent-insensitive filtering, a listbox, keyboard navigation and a clear action.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -124,10 +140,12 @@
       "description": "A password field on the Input look with a show button and an optional list of rules that tick off while someone types.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -145,10 +163,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -164,8 +184,12 @@
       "title": "Chip",
       "description": "A small pill toggle or static legend label with an optional leading colour swatch or icon.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -183,10 +207,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/button.json"
       ],
       "files": [
@@ -204,10 +230,12 @@
       "description": "A single-selection radio group with four sizes, horizontal and vertical layouts, and arrow-key navigation.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -223,8 +251,12 @@
       "title": "Card",
       "description": "A raised panel with composable slots for a heading, tools, content and a footer.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -241,10 +273,12 @@
       "description": "An on and off control with four sizes on the shared control scale.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -261,10 +295,12 @@
       "description": "A metric tile with a monospaced value and an optional trend, note and chart slot, alongside a responsive Stats grid.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -280,8 +316,12 @@
       "title": "Textarea",
       "description": "A native multiline field with four sizes, vertical resizing and an invalid state.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -297,8 +337,12 @@
       "title": "Field",
       "description": "A form wrapper that connects a control to its label, optional hint and validation message.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -316,10 +360,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/button.json"
       ],
       "files": [
@@ -337,10 +383,12 @@
       "description": "An accessible popover with a title or label, four sides, three alignments, edge-to-edge rows and controlled or uncontrolled state.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -357,10 +405,12 @@
       "description": "An accessible tooltip for hover and keyboard focus with four sides, a shared delay for toolbars and icon rails, and popover-friendly triggers.",
       "author": "WLKR Labs",
       "dependencies": [
-        "radix-ui"
+        "radix-ui",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -378,10 +428,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/button.json"
       ],
       "files": [
@@ -399,10 +451,12 @@
       "description": "Stacked disclosure rows with animated height, single or multiple open sections and full keyboard movement.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -418,8 +472,12 @@
       "title": "Separator",
       "description": "A horizontal or vertical divider with an optional accessible separator role.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -436,10 +494,11 @@
       "description": "A copyable command with honest clipboard feedback and a manual fallback.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "button"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -456,10 +515,12 @@
       "description": "Promise-aware action with pending, success, failure and retry states.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "button"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -476,7 +537,12 @@
       "description": "A press-and-hold confirmation button with a pixel-stepped fill and a two-step fallback for assistive technology.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -492,8 +558,12 @@
       "title": "Shortcut",
       "description": "Platform-aware keycaps that press with the real keys and run a handler when the combination lands.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -510,7 +580,12 @@
       "description": "A native repository link with an app-supplied count, rolling digits, green star fill, and a bounded burst.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -526,8 +601,12 @@
       "title": "Action list",
       "description": "A short stack of outlined buttons, each with a leading icon and label.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/button.json"
       ],
       "files": [
@@ -544,6 +623,13 @@
       "title": "Pixel button",
       "description": "A button whose fill sweeps across as an ordered-dither grid of square pixels on hover and focus, with solid, outline and brand variants and a three-pixel loading state.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-button.tsx",
@@ -559,10 +645,12 @@
       "description": "A two-state button with ghost and outline variants on the four control sizes.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -579,11 +667,12 @@
       "description": "An accessible searchable list with accent-insensitive matching and empty states.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "input",
-        "button"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -599,6 +688,13 @@
       "title": "Scrub input",
       "description": "A numeric text field whose label scrubs the value by dragging, with a tick ruler that glides with the number.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/scrub-input.tsx",
@@ -613,6 +709,13 @@
       "title": "Code input",
       "description": "A one-time-code field that draws a row of cells and a block caret over a single native input.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/code-input.tsx",
@@ -627,6 +730,12 @@
       "title": "Pixel slider",
       "description": "A range slider drawn as a pixel grid with a dithered fill and a green thumb column, over a native range input.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-slider.tsx",
@@ -641,6 +750,13 @@
       "title": "Liquid switch",
       "description": "A toggle switch whose thumb stretches, necks and snaps across the track like a drop of liquid.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/liquid-switch.tsx",
@@ -655,6 +771,13 @@
       "title": "Dial",
       "description": "A rotary knob input drawn in SVG with a ring of ticks, a green current tick and a mono readout, driven by pointer drag and the keyboard.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dial.tsx",
@@ -670,10 +793,12 @@
       "description": "A file drop target with type and size limits, a chosen-file list and notes for rejected files.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -690,10 +815,12 @@
       "description": "A numeric field with joined stepper buttons, limits, hold to repeat and optional prefix or suffix text.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -711,10 +838,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -730,6 +859,13 @@
       "title": "Pixel calendar",
       "description": "A single-month date picker on a borderless seven-column grid with a solid selected block, a green pixel for today and full ARIA grid keyboard support.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-calendar.tsx",
@@ -744,6 +880,12 @@
       "title": "Pixel canvas",
       "description": "A pixel-art drawing pad: a grid of square cells you paint by click or drag in ink, WLKR green or erase, with keyboard control and a numeric value.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-canvas.tsx",
@@ -758,6 +900,12 @@
       "title": "Pixel checkbox",
       "description": "A native checkbox whose square box fills with a 4x4 grid of pixels in ordered-dither order, with an indeterminate middle row.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-checkbox.tsx",
@@ -772,6 +920,12 @@
       "title": "Pixel rating",
       "description": "A rating input made of square blocks: hover previews, click sets, and filled blocks pop in with a stepped stagger, the newest in WLKR green.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-rating.tsx",
@@ -787,10 +941,12 @@
       "description": "A star rating input with radio semantics, half steps, hover preview and a fractional read-only display.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -806,8 +962,12 @@
       "title": "Slider",
       "description": "A single-thumb range control on a native input, with a filled track, optional label and value readout, and four control sizes.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -823,6 +983,13 @@
       "title": "Tag input",
       "description": "A token field on a single underline: Enter or comma adds a square mono tag, Backspace removes, paste splits on commas and newlines, and duplicates shake.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/tag-input.tsx",
@@ -837,6 +1004,13 @@
       "title": "Liquid tabs",
       "description": "A keyboard-accessible segmented control with a liquid selection that stretches and snaps.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/liquid-tabs.tsx",
@@ -851,6 +1025,12 @@
       "title": "Index row",
       "description": "Borderless index link with three fixed digits that roll on hover and focus.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/index-row.tsx",
@@ -865,8 +1045,13 @@
       "title": "Text link",
       "description": "A normal text link with an optional keyboard-accessible Radix HoverCard preview.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "hover-card"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -883,10 +1068,12 @@
       "description": "An application frame with header, icon rail, sidebar, scrolling main, side panel and status bar slots that fold into a drawer on smaller screens, with a skip link and landmarks.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/icon-button.json",
         "https://ui.wlkr.si/r/sheet.json"
       ],
@@ -904,6 +1091,12 @@
       "title": "Dock",
       "description": "A navigation row of square icon tiles that magnify around the pointer or keyboard focus from a fixed baseline.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dock.tsx",
@@ -919,10 +1112,12 @@
       "description": "An application header with a home link, a centred search slot, an arrow-key toolbar of icon buttons with unread dots and an account button, which reflows to two rows on a phone.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/app-shell.json",
         "https://ui.wlkr.si/r/avatar.json",
         "https://ui.wlkr.si/r/badge.json",
@@ -943,8 +1138,12 @@
       "title": "Nav rail",
       "description": "A vertical icon navigation rail with tooltips, a current section and a bottom slot, which becomes a labelled list inside the app shell drawer.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/app-shell.json",
         "https://ui.wlkr.si/r/tooltip.json"
       ],
@@ -963,10 +1162,13 @@
       "description": "A titled sidebar navigation with labelled and collapsible groups, icons, a current page and count badges.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
+        "https://ui.wlkr.si/r/app-shell.json",
         "https://ui.wlkr.si/r/badge.json"
       ],
       "files": [
@@ -983,8 +1185,12 @@
       "title": "Side panel",
       "description": "A complementary right-hand column of stacked cards which lays them side by side when the app shell moves it under the content.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1000,8 +1206,12 @@
       "title": "Status bar",
       "description": "A footer strip with a status on one side and links and a version on the other, staying on one line when narrow: the status truncates and the links scroll sideways.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1017,8 +1227,12 @@
       "title": "Page layout",
       "description": "A page body with a heading row, gutter-spaced blocks and a two to one column pair that reflow by the page's own width.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1034,6 +1248,12 @@
       "title": "Scroll spy",
       "description": "An on-this-page list of section links with a liquid marker that tracks the section at the reading line.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/scroll-spy.tsx",
@@ -1048,6 +1268,13 @@
       "title": "Steps",
       "description": "A numbered step indicator whose connecting line fills in pixel increments, with numbers that roll over to a pixel check and optional jump-back navigation.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/steps.tsx",
@@ -1062,6 +1289,13 @@
       "title": "Pager",
       "description": "Pagination with previous and next arrows, a zero-padded page counter whose digits roll in the direction of travel, and a strip of page numbers.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pager.tsx",
@@ -1076,6 +1310,12 @@
       "title": "File tree",
       "description": "An accessible file tree with stepped pixel chevrons, animated folders, guide lines and full tree keyboard support.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/file-tree.tsx",
@@ -1090,6 +1330,12 @@
       "title": "Scroll progress",
       "description": "A one-cell-tall strip of pixels pinned to the viewport edge, or inline, that fills as the page or a scroll container scrolls.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/scroll-progress.tsx",
@@ -1105,10 +1351,12 @@
       "description": "A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/shortcut.json"
       ],
       "files": [
@@ -1125,8 +1373,12 @@
       "title": "Crumbs",
       "description": "A breadcrumb trail with slash separators, an optional blinking block caret on the current page, a collapsible middle and a one-line mode for headers.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1142,6 +1394,12 @@
       "title": "Pop menu",
       "description": "A dropdown menu button following the WAI-ARIA menu button pattern, with an outlined flat panel, stepped row reveal and an inverted active row.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pop-menu.tsx",
@@ -1156,8 +1414,12 @@
       "title": "Split Pane",
       "description": "A resizable two-panel layout, horizontal or vertical, with pointer, keyboard and double-click reset.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1174,10 +1436,12 @@
       "description": "Keyboard-operated tabs with panels, four control sizes and a horizontally scrollable strip for closable views.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1193,6 +1457,12 @@
       "title": "Pixel progress",
       "description": "An accessible pixel-grid progress bar with a dithered leading edge and an indeterminate state.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-progress.tsx",
@@ -1207,6 +1477,12 @@
       "title": "WLKR loader",
       "description": "A tunable Open Lens loader with optional liquid split-body motion, a hover bounce, pause and reduced-motion support.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/wlkr-loader.tsx",
@@ -1227,7 +1503,11 @@
       "description": "Ink-block toast notifications with a draining pixel timer, called from anywhere with toast().",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1243,8 +1523,12 @@
       "title": "Status dot",
       "description": "An inline status indicator: a small dot with a label, a ping when live and a slow pulse when busy.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1260,6 +1544,12 @@
       "title": "Pixel skeleton",
       "description": "A loading placeholder for text, blocks and avatars, drawn as a checker texture with a stepped pixel band sweeping across.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-skeleton.tsx",
@@ -1274,6 +1564,13 @@
       "title": "Shimmer text",
       "description": "Inline status text in a quiet grey with a stepped, dithered band of brighter text passing through it while work is in progress.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/shimmer-text.tsx",
@@ -1289,10 +1586,12 @@
       "description": "An inline callout with five tones, a leading icon, an action slot and an optional dismiss button.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1308,6 +1607,13 @@
       "title": "Dither dialog",
       "description": "A modal dialog on the native dialog element with an ordered-dither backdrop that steps in through three densities and a square panel that snaps into place.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dither-dialog.tsx",
@@ -1322,8 +1628,12 @@
       "title": "Empty State",
       "description": "A centred empty state with an icon tile, title, description, action slot, two sizes and a dashed bordered variant.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1339,6 +1649,13 @@
       "title": "Hint",
       "description": "A tooltip that shows a solid mono label beside its trigger on hover or keyboard focus, with a stepped clip reveal and viewport flipping.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/hint.tsx",
@@ -1353,6 +1670,12 @@
       "title": "Pixel spinner",
       "description": "A family of inline loading indicators drawn on a 3x3 pixel grid, animated with stepped CSS keyframes in six patterns.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-spinner.tsx",
@@ -1367,8 +1690,12 @@
       "title": "Progress",
       "description": "A plain progress bar with a label, readable value and four control sizes.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1384,8 +1711,12 @@
       "title": "Skeleton",
       "description": "A loading placeholder in block, text and circle shapes with a reduced-motion-aware pulse.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1401,6 +1732,13 @@
       "title": "Rolling number",
       "description": "A formatted number whose digits roll to each new value like an odometer.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/rolling-number.tsx",
@@ -1415,6 +1753,13 @@
       "title": "Dot matrix",
       "description": "A dot-matrix display with a built-in 5×7 font and stepped scrolling for long messages.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dot-matrix.tsx",
@@ -1429,6 +1774,13 @@
       "title": "Countdown",
       "description": "A countdown to a target time with days, hours, minutes and seconds on rolling digit wheels, a hydration-safe placeholder and one shared wall-clock ticker.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/countdown.tsx",
@@ -1443,6 +1795,13 @@
       "title": "Pixel bars",
       "description": "A bar chart drawn as stacks of square cells that build up on view, with a hover and keyboard readout.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-bars.tsx",
@@ -1457,6 +1816,13 @@
       "title": "Heat grid",
       "description": "An activity grid of days by week, shaded in four ink steps with the busiest days in brand green.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/heat-grid.tsx",
@@ -1471,6 +1837,13 @@
       "title": "Pixel avatar",
       "description": "A deterministic, symmetric pixel identicon drawn from any string, with optional image and an overlapping group.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-avatar.tsx",
@@ -1486,7 +1859,12 @@
       "description": "A masked API key or token field that decodes on reveal, re-masks on a timer and copies without showing the value.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1502,8 +1880,12 @@
       "title": "Badge",
       "description": "A compact status label, count or dot in five semantic tones.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1519,8 +1901,12 @@
       "title": "Bar Chart",
       "description": "A responsive SVG bar chart with single or grouped series, a hover and keyboard readout and a table for screen readers.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1536,8 +1922,12 @@
       "title": "Chart Card",
       "description": "A chart surface with a title row, optional controls, a coordinated legend and a footnote.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/card.json",
         "https://ui.wlkr.si/r/chart-legend.json"
       ],
@@ -1555,8 +1945,12 @@
       "title": "Chart Legend",
       "description": "A wrapping series key that coordinates emphasis with a line chart in the same card.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1573,10 +1967,12 @@
       "description": "A list of completed and outstanding tasks with a progress bar, checkbox rows and optional links or actions.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/progress.json"
       ],
       "files": [
@@ -1593,8 +1989,12 @@
       "title": "Data list",
       "description": "A description list with aligned labels, side-by-side or stacked layouts, dividers, and tabular or mono values.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1610,6 +2010,12 @@
       "title": "Diff view",
       "description": "A unified line-level text diff with old and new line numbers, a sign column, hatched removed lines and collapsible unchanged runs.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/diff-view.tsx",
@@ -1624,8 +2030,12 @@
       "title": "Donut Chart",
       "description": "An SVG donut chart with a centre readout, a legend with values and percentages, and hover and keyboard focus per segment.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1641,8 +2051,12 @@
       "title": "Feed",
       "description": "An activity list with avatars, event icons, unread markers and machine-readable timestamps.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/avatar.json",
         "https://ui.wlkr.si/r/badge.json"
       ],
@@ -1660,8 +2074,12 @@
       "title": "Gauge",
       "description": "A half-arc SVG meter with a mono value, a label, range ends, four tones and three sizes.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1677,8 +2095,12 @@
       "title": "Line Chart",
       "description": "A responsive SVG time series with one value axis, a point readout and a data table.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json",
         "https://ui.wlkr.si/r/chart-legend.json"
       ],
       "files": [
@@ -1695,8 +2117,12 @@
       "title": "Ranked Bars",
       "description": "An ordered list, sorted by value, with a native meter and a tabular readout for every row.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1712,6 +2138,12 @@
       "title": "Ring meter",
       "description": "A radial progress meter drawn as discrete SVG segments, with a green leading tick, stepped fill transitions and a mono value in the centre.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/ring-meter.tsx",
@@ -1726,8 +2158,12 @@
       "title": "Sparkline",
       "description": "A small inline SVG trend line with an optional soft area and pointer or keyboard scrubbing.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1743,8 +2179,12 @@
       "title": "Stacked bar",
       "description": "A part-to-whole bar in the chart palette with a value and percentage legend.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1760,8 +2200,12 @@
       "title": "Table",
       "description": "A native HTML table with headers, numeric alignment, totals and horizontal scrolling.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1778,10 +2222,12 @@
       "description": "A vertical event history with toned markers, icon slots, mono timestamps and a pulsing current step.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1797,6 +2243,12 @@
       "title": "Page intro",
       "description": "Gallery typography with a width-stable binary heading reveal.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/page-intro.tsx",
@@ -1811,6 +2263,13 @@
       "title": "Decode text",
       "description": "Inline text that resolves out of glyph noise on view, hover or focus, with a stable width.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/decode-text.tsx",
@@ -1825,6 +2284,13 @@
       "title": "Typewriter",
       "description": "Inline text that types a phrase, holds, deletes back to the beginning it shares with the next and types that, behind a block caret.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/typewriter.tsx",
@@ -1839,6 +2305,13 @@
       "title": "Marker",
       "description": "Inline emphasis that draws a highlight, underline or strike through its words in discrete steps, across line breaks, on view, mount or hover.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/marker.tsx",
@@ -1853,6 +2326,12 @@
       "title": "Terminal",
       "description": "A self-playing terminal session that types commands behind a block caret and lands output a row at a time, at its final height from the first frame.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/terminal.tsx",
@@ -1867,6 +2346,13 @@
       "title": "Ticker",
       "description": "A constant-speed marquee that eases to a stop on hover and focus, drags with momentum, and steps out at the edges.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/ticker.tsx",
@@ -1881,6 +2367,13 @@
       "title": "Segment display",
       "description": "A seven-segment SVG readout for numbers, a few letters and a live clock, with ghost segments and a stepped colon blink.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/segment-display.tsx",
@@ -1895,6 +2388,13 @@
       "title": "Split flap",
       "description": "A split-flap text display: square ink cells that step through a character set, staggered left to right, whenever the value changes.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/split-flap.tsx",
@@ -1909,6 +2409,12 @@
       "title": "Pixel object",
       "description": "A projected pixel sphere, custom point cloud or mask, with rotation, flicker patterns, shape morphing and considerate motion controls.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-object.tsx",
@@ -1923,6 +2429,12 @@
       "title": "Pixel image",
       "description": "An image that resolves from coarse colour blocks to the real picture when it enters view.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-image.tsx",
@@ -1937,6 +2449,12 @@
       "title": "Compare",
       "description": "A before-and-after comparison with a draggable, clickable and keyboard-controlled divider.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/compare.tsx",
@@ -1951,6 +2469,12 @@
       "title": "Pixel wave",
       "description": "An audio meter of square-cell bars for listening, speaking and recording states, driven by a microphone stream, a supplied level or a simulation.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-wave.tsx",
@@ -1967,10 +2491,12 @@
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -1986,8 +2512,12 @@
       "title": "QR code",
       "description": "A QR code rendered as one SVG shape, encoded in the component with no dependency, in the page's text colour.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2003,6 +2533,13 @@
       "title": "Dot field",
       "description": "A canvas dot grid that swells, tints and springs away from the pointer, with a slow ambient wave.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dot-field.tsx",
@@ -2017,6 +2554,13 @@
       "title": "Dither field",
       "description": "A canvas background that renders a slow, soft light field through an ordered-dither matrix as crisp one-bit pixels, with children on top.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dither-field.tsx",
@@ -2031,6 +2575,12 @@
       "title": "Pixel trail",
       "description": "A wrapper with an invisible grid whose cells light up under the pointer and switch off in stepped pixels, leaving a short blocky trail.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-trail.tsx",
@@ -2045,6 +2595,13 @@
       "title": "Dissolve",
       "description": "A wrapper that reveals or hides any content through a 4×4 ordered-dither mask, on view, on mount or on command.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/dissolve.tsx",
@@ -2059,6 +2616,13 @@
       "title": "Magnetic",
       "description": "A wrapper that pulls its children a little way toward a nearby pointer on a spring, with a deeper parallax layer, and springs them home on leave.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/magnetic.tsx",
@@ -2073,6 +2637,13 @@
       "title": "Binary rain",
       "description": "A decorative canvas background of stepped, falling binary columns with a brand-green head and an ordered fade, with content layered on top.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/binary-rain.tsx",
@@ -2087,6 +2658,13 @@
       "title": "Pixel burst",
       "description": "A wrapper that throws a stepped burst of square ink and green pixels from the click point, or on demand through a ref.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
       "files": [
         {
           "path": "registry/wlkr/pixel-burst.tsx",
@@ -2101,8 +2679,12 @@
       "title": "Spotlight Card",
       "description": "A surface card with a pointer-tracked border glow and radial wash, plus title and description helpers.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2118,8 +2700,12 @@
       "title": "Tilt card",
       "description": "A raised card that tilts in 3D under the mouse with an optional glare, and stays flat for touch and reduced motion.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "https://ui.wlkr.si/r/theme.json"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2133,13 +2719,15 @@
       "name": "theme-toggle",
       "type": "registry:component",
       "title": "Theme toggle",
-      "description": "A basic shadcn Toggle that switches light and dark themes, follows the system until chosen and remembers the choice.",
+      "description": "A toggle button that switches light and dark themes, follows the system until chosen and remembers the choice.",
       "author": "WLKR Labs",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
-        "toggle"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2160,9 +2748,13 @@
       "title": "Footer controls",
       "description": "Compact system, light and dark theme controls with a link to a real app-owned plain-text page for agents.",
       "author": "WLKR Labs",
+      "dependencies": [
+        "radix-ui",
+        "@stylexjs/stylex"
+      ],
       "registryDependencies": [
-        "toggle-group",
-        "tooltip"
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
         {
@@ -2187,7 +2779,8 @@
         "templates"
       ],
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/action-list.json",
@@ -2298,7 +2891,8 @@
         "templates"
       ],
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "@stylexjs/stylex"
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/app-header.json",
@@ -2693,7 +3287,50 @@
           "chart-4": "var(--wlkr-chart-4)",
           "chart-5": "var(--wlkr-chart-5)"
         }
+      },
+      "css": {
+        "[data-wlkr-icons] svg": {
+          "flex": "none",
+          "width": "var(--wlkr-icon-size)",
+          "height": "var(--wlkr-icon-size)"
+        },
+        "[data-wlkr-icons=\"inert\"] svg": {
+          "pointer-events": "none"
+        },
+        "[data-wlkr-media] > img, [data-wlkr-media] > video, [data-wlkr-media] > svg": {
+          "display": "block",
+          "width": "100%",
+          "height": "100%",
+          "object-fit": "cover",
+          "-webkit-user-drag": "none",
+          "pointer-events": "none"
+        }
       }
+    },
+    {
+      "name": "stylex",
+      "type": "registry:lib",
+      "title": "WLKR StyleX tokens",
+      "description": "The WLKR tokens as typed StyleX constants, and the layout styles an app may pass to a component. Components written with StyleX depend on it; the app needs the StyleX compiler.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/tokens.stylex.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/tokens.stylex.ts"
+        },
+        {
+          "path": "registry/wlkr/layout.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/layout.ts"
+        }
+      ]
     },
     {
       "name": "typography",

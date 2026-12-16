@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, focus, media, space, text } from "./tokens.stylex"
 
-export type TagInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> & {
+export type TagInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "style"> & {
   value?: string[]
   defaultValue?: string[]
   onValueChange?: (value: string[]) => void
@@ -12,38 +14,167 @@ export type TagInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "default
   max?: number
   disabled?: boolean
   "aria-label"?: string
+  /** Where the tag input sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-tag-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;width:100%;padding:6px 0;border-bottom:1px solid var(--border,currentColor);color:var(--foreground,currentColor);cursor:text}
-.wlkr-tag-input:focus-within{border-bottom-color:var(--brand,#33f282);box-shadow:0 1px 0 0 var(--brand,#33f282)}
-.wlkr-tag-input[data-disabled]{opacity:.5;cursor:not-allowed}
-.wlkr-tag-input-list{display:contents;list-style:none;margin:0;padding:0}
-.wlkr-tag-input-item{display:inline-flex}
-.wlkr-tag-input-tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 2px 0 8px;border:1px solid var(--border,currentColor);border-radius:0;background:var(--background,#fff);font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1;white-space:nowrap;max-width:100%;cursor:default}
-.wlkr-tag-input-tag:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-tag-input-tag:focus{border-color:var(--brand,#33f282);background:var(--brand,#33f282);color:#000}
-.wlkr-tag-input-text{overflow:hidden;text-overflow:ellipsis}
-.wlkr-tag-input-remove{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;opacity:.6}
-.wlkr-tag-input-remove:hover{opacity:1;background:var(--foreground,currentColor);color:var(--background,#fff)}
-.wlkr-tag-input-remove:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px;opacity:1}
-.wlkr-tag-input-remove svg{width:8px;height:8px;shape-rendering:crispEdges}
-.wlkr-tag-input-field{flex:1 1 80px;min-width:80px;height:24px;padding:0 2px;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-size:14px;outline:none;caret-color:var(--brand,#33f282)}
-.wlkr-tag-input-field::placeholder{color:var(--muted-foreground,#6b6b6b)}
-.wlkr-tag-input-field:disabled{cursor:not-allowed}
-.wlkr-tag-input-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-tag-input-shake-a{0%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}100%{transform:translateX(0)}}
-@keyframes wlkr-tag-input-shake-b{0%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}100%{transform:translateX(0)}}
-.wlkr-tag-input-tag[data-shake]{border-color:var(--brand,#33f282)}
-.wlkr-tag-input-tag[data-shake=a]{animation:wlkr-tag-input-shake-a 320ms steps(5,end)}
-.wlkr-tag-input-tag[data-shake=b]{animation:wlkr-tag-input-shake-b 320ms steps(5,end)}
-@media(prefers-reduced-motion:reduce){.wlkr-tag-input-tag[data-shake]{animation:none}}
-`
+/** Values only TagInput has. Everything else comes from the tokens. */
+const local = {
+  tracking: ".06em",
+  /** Text on a focused tag, which fills with the brand colour. */
+  focusInk: "#000",
+  removeSize: "18px",
+  removeDim: 0.6,
+  crossSize: "8px",
+  fieldBasis: "80px",
+  shake: "320ms",
+  shakeFar: "4px",
+  shakeNear: "2px",
+}
+
+/** Two copies of the same shake, so a repeat duplicate swaps the name and restarts it. */
+const shakeA = stylex.keyframes({
+  "0%": { transform: "translateX(0)" },
+  "20%": { transform: `translateX(-${local.shakeFar})` },
+  "40%": { transform: `translateX(${local.shakeFar})` },
+  "60%": { transform: `translateX(-${local.shakeNear})` },
+  "80%": { transform: `translateX(${local.shakeNear})` },
+  "100%": { transform: "translateX(0)" },
+})
+const shakeB = stylex.keyframes({
+  from: { transform: "translateX(0)" },
+  "20%": { transform: `translateX(-${local.shakeFar})` },
+  "40%": { transform: `translateX(${local.shakeFar})` },
+  "60%": { transform: `translateX(-${local.shakeNear})` },
+  "80%": { transform: `translateX(${local.shakeNear})` },
+  to: { transform: "translateX(0)" },
+})
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space["1_5"],
+    minWidth: 0,
+    width: "100%",
+    paddingBlock: space["1_5"],
+    paddingInline: 0,
+    borderBottomWidth: control.border,
+    borderBottomStyle: "solid",
+    borderBottomColor: { default: color.borderDefault, ":focus-within": color.brand },
+    boxShadow: { default: null, ":focus-within": `0 ${control.border} 0 0 ${color.brand}` },
+    color: color.contentPrimary,
+    cursor: "text",
+  },
+  rootDisabled: { opacity: faded.opacity, cursor: "not-allowed" },
+  list: { display: "contents", listStyleType: "none", margin: 0, padding: 0 },
+  item: { display: "inline-flex" },
+  tag: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: space[1],
+    height: control.hXs,
+    paddingBlock: 0,
+    paddingRight: space["0_5"],
+    paddingLeft: space[2],
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: { default: color.borderDefault, ":focus": color.brand },
+    borderRadius: 0,
+    backgroundColor: { default: color.surfacePage, ":focus": color.brand },
+    color: { default: null, ":focus": local.focusInk },
+    // The app's own mono stack, which the tags have always used, rather than the WLKR one.
+    fontFamily: "var(--font-mono,ui-monospace,monospace)",
+    fontSize: text["2xs"],
+    letterSpacing: local.tracking,
+    textTransform: "uppercase",
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    maxWidth: "100%",
+    cursor: "default",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.brand },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  shakeA: {
+    borderColor: color.brand,
+    animationName: { default: shakeA, [media.reducedMotion]: "none" },
+    animationDuration: local.shake,
+    animationTimingFunction: "steps(5,end)",
+  },
+  shakeB: {
+    borderColor: color.brand,
+    animationName: { default: shakeB, [media.reducedMotion]: "none" },
+    animationDuration: local.shake,
+    animationTimingFunction: "steps(5,end)",
+  },
+  text: { overflow: "hidden", textOverflow: "ellipsis" },
+  remove: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: local.removeSize,
+    height: local.removeSize,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    backgroundColor: { default: "transparent", ":hover": color.contentPrimary },
+    backgroundImage: "none",
+    color: { default: "inherit", ":hover": color.surfacePage },
+    font: "inherit",
+    cursor: "pointer",
+    opacity: { default: local.removeDim, ":hover": 1, ":focus-visible": 1 },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.brand },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  cross: { width: local.crossSize, height: local.crossSize, shapeRendering: "crispEdges" },
+  field: {
+    flex: `1 1 ${local.fieldBasis}`,
+    minWidth: local.fieldBasis,
+    height: control.hXs,
+    paddingBlock: 0,
+    paddingInline: space["0_5"],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    color: "inherit",
+    font: "inherit",
+    fontSize: text.md,
+    outlineWidth: "medium",
+    outlineStyle: "none",
+    outlineColor: "currentColor",
+    caretColor: color.brand,
+    "::placeholder": { color: color.contentSecondary },
+  },
+  fieldDisabled: { cursor: "not-allowed" },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0,0,0,0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
 
 const clean = (raw: string) => raw.replace(/\s+/g, " ").trim()
 
 /** A token field. Type and press Enter or comma; tags are square, mono and uppercase. */
-export function TagInput({ value, defaultValue, onValueChange, placeholder, max, disabled, className, "aria-label": ariaLabel = "Tags", onClick, ...props }: TagInputProps) {
+export function TagInput({ value, defaultValue, onValueChange, placeholder, max, disabled, className, xstyle, "aria-label": ariaLabel = "Tags", onClick, ...props }: TagInputProps) {
   const id = React.useId()
   const [inner, setInner] = React.useState<string[]>(defaultValue ?? [])
   const tags = value ?? inner
@@ -134,30 +265,30 @@ export function TagInput({ value, defaultValue, onValueChange, placeholder, max,
     else if (e.key === "Escape") { e.preventDefault(); inputRef.current?.focus() }
   }
 
+  const sx = stylex.props(styles.root, disabled && styles.rootDisabled, xstyle)
   return (
     <div
       {...props}
       role="group"
       aria-label={ariaLabel}
-      className={cn("wlkr-tag-input", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-disabled={disabled ? "" : undefined}
       onClick={e => { onClick?.(e); if (e.target === e.currentTarget) inputRef.current?.focus() }}
     >
-      <style>{styles}</style>
-      <ul className="wlkr-tag-input-list" aria-label={`${ariaLabel}, ${tags.length}${max !== undefined ? ` of ${max}` : ""}`}>
+      <ul {...stylex.props(styles.list)} aria-label={`${ariaLabel}, ${tags.length}${max !== undefined ? ` of ${max}` : ""}`}>
         {tags.map((tag, i) => (
-          <li key={tag} className="wlkr-tag-input-item">
+          <li key={tag} {...stylex.props(styles.item)}>
             <span
               ref={node => { if (node) tagRefs.current.set(i, node); else tagRefs.current.delete(i) }}
-              className="wlkr-tag-input-tag"
+              {...stylex.props(styles.tag, shake?.tag === tag && (shake.n % 2 ? styles.shakeA : styles.shakeB))}
               tabIndex={-1}
               aria-label={`${tag}. Press Backspace to remove.`}
-              data-shake={shake?.tag === tag ? (shake.n % 2 ? "a" : "b") : undefined}
               onKeyDown={e => onTagKey(e, i)}
             >
-              <span className="wlkr-tag-input-text" aria-hidden="true">{tag}</span>
-              <button type="button" className="wlkr-tag-input-remove" tabIndex={-1} disabled={disabled} aria-label={`Remove ${tag}`} onClick={() => remove(i, false)}>
-                <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h2v2H0zM6 0h2v2H6zM2 2h4v4H2zM0 6h2v2H0zM6 6h2v2H6z" fill="currentColor" /></svg>
+              <span {...stylex.props(styles.text)} aria-hidden="true">{tag}</span>
+              <button type="button" {...stylex.props(styles.remove)} tabIndex={-1} disabled={disabled} aria-label={`Remove ${tag}`} onClick={() => remove(i, false)}>
+                <svg viewBox="0 0 8 8" aria-hidden="true" {...stylex.props(styles.cross)}><path d="M0 0h2v2H0zM6 0h2v2H6zM2 2h4v4H2zM0 6h2v2H0zM6 6h2v2H6z" fill="currentColor" /></svg>
               </button>
             </span>
           </li>
@@ -166,7 +297,7 @@ export function TagInput({ value, defaultValue, onValueChange, placeholder, max,
       <input
         ref={inputRef}
         id={`${id}-field`}
-        className="wlkr-tag-input-field"
+        {...stylex.props(styles.field, disabled && styles.fieldDisabled)}
         value={draft}
         disabled={disabled}
         placeholder={full ? undefined : placeholder}
@@ -179,8 +310,8 @@ export function TagInput({ value, defaultValue, onValueChange, placeholder, max,
         onPaste={onPaste}
         onBlur={() => { if (draft.trim() && add([draft])) setDraft("") }}
       />
-      <span id={`${id}-hint`} className="wlkr-tag-input-sr">Enter or comma adds a tag. Backspace on an empty field selects the last tag; press it again to remove.{full ? " The limit is reached." : ""}</span>
-      <span className="wlkr-tag-input-sr" role="status" aria-live="polite">{announce}</span>
+      <span id={`${id}-hint`} {...stylex.props(styles.sr)}>Enter or comma adds a tag. Backspace on an empty field selects the last tag; press it again to remove.{full ? " The limit is reached." : ""}</span>
+      <span {...stylex.props(styles.sr)} role="status" aria-live="polite">{announce}</span>
     </div>
   )
 }

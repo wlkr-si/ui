@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Activity, BarChart3, Bell, CircleHelp, Folder, House, Inbox, LayoutGrid, Plug, Settings, Sparkles, Star, UserPlus, Users } from "lucide-react"
 import { ActionList } from "@/registry/wlkr/action-list"
 import { AppHeader, AppHeaderAccount, AppHeaderTool } from "@/registry/wlkr/app-header"
@@ -48,9 +49,13 @@ const events = [
   { name: "Priya Raman", text: "invited three teammates", time: "1h" },
 ]
 
-const rowStart = { justifyContent: "flex-start" }
 const caption = "text-[length:var(--wlkr-text-xs)] text-[var(--wlkr-content-secondary)]"
 const well = "rounded-[var(--wlkr-radius-md)] bg-[var(--wlkr-fill-subtle)]"
+// A metric tile: a tighter inset and a small gap between its label and figure.
+const metric = "p-[var(--wlkr-space-4)] [--wlkr-card-gap:var(--wlkr-space-1)]"
+
+// The header's search slot leaves a field its own width, so the search stretches to fill it.
+const layout = stylex.create({ search: { width: "100%" } })
 
 /** The whole frame with placeholder content. `fullScreen` fills the window and owns the page's main landmark. */
 export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
@@ -65,12 +70,13 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
   const current = pages.find(item => item.id === page) ?? pages[0]
 
   return <AppShell
-    style={fullScreen ? undefined : { height: 600 }}
+    height={fullScreen ? undefined : 600}
     mainAs={fullScreen ? "main" : "div"}
     header={<AppHeader
       home={{ label: "Northline", href: "#overview", icon: <LayoutGrid />, onSelect: () => setPage("overview") }}
       search={<CommandMenu
         variant="inline"
+        xstyle={layout.search}
         label="Search workspace"
         placeholder="Search workspace"
         hotkey={fullScreen ? "k" : false}
@@ -94,8 +100,8 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
             <div className="font-[var(--wlkr-weight-medium)]">Avery Quinn</div>
             <div className={caption}>Workspace owner</div>
           </div>
-          <Button variant="ghost" style={rowStart}>Profile</Button>
-          <Button variant="ghost" style={rowStart}>Sign out</Button>
+          <Button variant="ghost" align="start">Profile</Button>
+          <Button variant="ghost" align="start">Sign out</Button>
         </div>
       </Popover>}
     />}
@@ -133,7 +139,7 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
         </CardContent>
       </Card>
     </SidePanel>}
-    statusBar={<StatusBar status={<StatusDot status="idle" size="sm">Sample data</StatusDot>} meta="v1.0">
+    statusBar={<StatusBar status={<StatusDot status="idle" size="sm" truncate>Sample data</StatusDot>} meta="v1.0">
       {fullScreen ? <StatusBarLink href="#reference">Reference</StatusBarLink> : <StatusBarLink href="/preview/app-shell">Full screen</StatusBarLink>}
       <Popover side="top" align="end" title="Keyboard shortcuts" trigger={<StatusBarLink>Shortcuts</StatusBarLink>}>
         <div className="flex items-center justify-between gap-[var(--wlkr-space-3)]">Search<Shortcut keys="mod+k" size="sm" /></div>
@@ -146,7 +152,7 @@ export function AppShellDemo({ fullScreen = false }: { fullScreen?: boolean }) {
     </div>
     <div className="@container">
       <div className="grid grid-cols-2 gap-[var(--wlkr-space-3)] @2xl:grid-cols-4">
-        {metrics.map(([label, value]) => <Card key={label} style={{ padding: "var(--wlkr-space-4)", gap: "var(--wlkr-space-1)" }}>
+        {metrics.map(([label, value]) => <Card key={label} className={metric}>
           <span className={caption}>{label}</span>
           <span className="font-[family-name:var(--wlkr-font-mono)] text-[length:var(--wlkr-text-2xl)] tabular-nums">{value}</span>
         </Card>)}

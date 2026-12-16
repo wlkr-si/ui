@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Menu as MenuIcon } from "lucide-react"
 import { useDisplayTheme } from "@/hooks/use-display-theme"
 import { Button } from "@/registry/wlkr/button"
@@ -26,12 +27,23 @@ function useMedia(query: string, server = false) {
 
 const WorkbenchContext = React.createContext({ phone: false, hover: true })
 
+/* Where the registry components sit. Their own styles win over this file's classes, so sizes they set themselves
+   (a field's width, a button's flex) change through xstyle. The phone query matches the module's. */
+const PHONE = "@media (max-width: 640px)"
+const layout = stylex.create({
+  /** A field fills the rail; on a phone it is one stop in the sideways strip. */
+  field: { width: { default: "100%", [PHONE]: "144px" } },
+  /** The actions fill the rail; on a phone they share the row. */
+  action: { width: "100%", flex: { default: "none", [PHONE]: "1 1 0" } },
+})
+
 /** A Picker that opens beside the rail on wide screens and above the strip on a phone, where it does not preview on touch. */
 export function WorkbenchPicker({ onPreview, ...props }: Omit<PickerProps, "side" | "align" | "sideOffset">) {
   const { phone, hover } = React.useContext(WorkbenchContext)
   return <Picker
     {...props}
     className={s.field}
+    xstyle={layout.field}
     side={phone ? "top" : "right"}
     align={phone ? "center" : "start"}
     sideOffset={phone ? 8 : 20}
@@ -122,8 +134,11 @@ export function Workbench({ label, controls, onShuffle, history, canvasLabel, ca
         <div className={s.railHead}><RailMenu onShuffle={onShuffle} history={history} /></div>
         <div className={s.controls}>{controls}</div>
         <div className={s.actions}>
-          <Button variant="secondary" size="lg" className={s.shuffle} onClick={onShuffle}>Shuffle</Button>
-          <Button variant="secondary" size="lg" className={s.getCode} onClick={() => setCodeOpen(true)} aria-haspopup="dialog">{code.title}</Button>
+          <Button variant="secondary" size="lg" className={s.action} xstyle={layout.action} onClick={onShuffle}>Shuffle</Button>
+          {/* Hidden beside the code panel. The wrapper hides it, since a class cannot outweigh the button's own display. */}
+          <span className={s.getCode}>
+            <Button variant="secondary" size="lg" className={s.action} xstyle={layout.action} onClick={() => setCodeOpen(true)} aria-haspopup="dialog">{code.title}</Button>
+          </span>
         </div>
       </section>
       <section className={s.canvas} aria-label={canvasLabel} tabIndex={0} data-ready={ready}>
@@ -142,7 +157,6 @@ export function Workbench({ label, controls, onShuffle, history, canvasLabel, ca
         side={phone ? "bottom" : "right"}
         title={code.title}
         description={code.description}
-        className={s.sheet}
       >
         {code.content}
       </Sheet>

@@ -28,7 +28,8 @@ const deploys = [
       { name: "gap", type: "number", default: "3", description: "Px between bars at full size, 0–16. Cells keep at least 1px between them vertically." },
       { name: "highlight", type: `"max" | "last" | "none"`, default: `"max"`, description: "Which bar is drawn in brand green and read out at rest." },
       { name: "formatValue", type: "(value: number) => string", default: "en-US number", description: "Formats values in the readout, the announcement and the table." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the chart sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other div props pass through, except style." },
     ],
   }],
   notes: [
@@ -39,4 +40,6 @@ const deploys = [
     "Bars grow in whole cells the first time the chart scrolls into view. Reduced motion shows final heights immediately.",
   ],
   related: ["heat-grid", "pixel-progress", "dot-matrix"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

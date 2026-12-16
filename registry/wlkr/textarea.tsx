@@ -1,54 +1,101 @@
 import type * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, media, radius, space, weight } from "./tokens.stylex"
 
 export type TextareaSize = "xs" | "sm" | "default" | "lg"
 
-export type TextareaProps = React.ComponentProps<"textarea"> & {
+export type TextareaProps = Omit<React.ComponentProps<"textarea">, "style"> & {
   size?: TextareaSize
+  /** Where the textarea sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-textarea {
-  --wlkr-textarea-h: var(--wlkr-control-h-md);
-  --wlkr-textarea-px: var(--wlkr-control-px-md);
-  --wlkr-textarea-text: var(--wlkr-control-text-md);
-  --wlkr-textarea-line: calc(var(--wlkr-textarea-text) * 1.5);
-  box-sizing: border-box; display: block; min-width: 0; max-width: 100%;
-  min-height: var(--wlkr-textarea-h); padding-inline: 0;
-  padding-block: calc((var(--wlkr-textarea-h) - var(--wlkr-textarea-line)) / 2 - var(--wlkr-control-border));
-  border: 0; border-radius: var(--wlkr-radius-md);
-  /* No grip: where the browser can, the field grows with what is written in it. */
-  background: transparent; color: var(--wlkr-content-primary); color-scheme: var(--wlkr-color-scheme); resize: none; field-sizing: content; caret-color: var(--wlkr-focus-ring);
-  font-family: inherit; font-size: var(--wlkr-textarea-text); font-weight: var(--wlkr-weight-medium); line-height: var(--wlkr-textarea-line);
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), box-shadow var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-textarea[data-size=xs] {
-  --wlkr-textarea-h: var(--wlkr-control-h-xs); --wlkr-textarea-px: var(--wlkr-control-px-xs);
-  --wlkr-textarea-text: var(--wlkr-control-text-xs);
-}
-.wlkr-textarea[data-size=sm] {
-  --wlkr-textarea-h: var(--wlkr-control-h-sm); --wlkr-textarea-px: var(--wlkr-control-px-sm);
-  --wlkr-textarea-text: var(--wlkr-control-text-sm);
-}
-.wlkr-textarea[data-size=lg] {
-  --wlkr-textarea-h: var(--wlkr-control-h-lg); --wlkr-textarea-px: var(--wlkr-control-px-lg);
-  --wlkr-textarea-text: var(--wlkr-control-text-lg);
-}
-.wlkr-textarea::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
-.wlkr-textarea:focus { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
-.wlkr-textarea:disabled { opacity: var(--wlkr-disabled-opacity); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-textarea:where(:enabled:hover) { background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle); }
-}
-.wlkr-textarea:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling]) { background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle); }
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-textarea { transition: none; }
-}
-`
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "block",
+    minWidth: 0,
+    maxWidth: "100%",
+    paddingInline: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.md,
+    // No grip: where the browser can, the field grows with what is written in it.
+    backgroundColor: { default: "transparent", ":focus": color.fillHover },
+    boxShadow: { default: null, ":focus": `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    outline: { default: null, ":focus": "none" },
+    color: color.contentPrimary,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the theme sets light or dark here; the rule only knows keywords
+    colorScheme: "var(--wlkr-color-scheme)",
+    resize: "none",
+    fieldSizing: "content",
+    caretColor: color.focusRing,
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    transitionProperty: { default: "background-color, box-shadow", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    "::placeholder": { color: color.contentTertiary, opacity: 1 },
+  },
+  /** Line height is one and a half times the text; the padding centres one line in the control height. */
+  xs: {
+    minHeight: control.hXs,
+    paddingBlock: `calc((${control.hXs} - ${control.textXs} * 1.5) / 2 - ${control.border})`,
+    fontSize: control.textXs,
+    lineHeight: `calc(${control.textXs} * 1.5)`,
+  },
+  sm: {
+    minHeight: control.hSm,
+    paddingBlock: `calc((${control.hSm} - ${control.textSm} * 1.5) / 2 - ${control.border})`,
+    fontSize: control.textSm,
+    lineHeight: `calc(${control.textSm} * 1.5)`,
+  },
+  md: {
+    minHeight: control.hMd,
+    paddingBlock: `calc((${control.hMd} - ${control.textMd} * 1.5) / 2 - ${control.border})`,
+    fontSize: control.textMd,
+    lineHeight: `calc(${control.textMd} * 1.5)`,
+  },
+  lg: {
+    minHeight: control.hLg,
+    paddingBlock: `calc((${control.hLg} - ${control.textLg} * 1.5) / 2 - ${control.border})`,
+    fontSize: control.textLg,
+    lineHeight: `calc(${control.textLg} * 1.5)`,
+  },
+  /** Hover tints an editable field; focus keeps its own tint while the pointer is over it. */
+  hoverable: {
+    backgroundColor: {
+      default: "transparent",
+      ":focus": color.fillHover,
+      [media.hover]: { default: null, ":hover": color.fillSubtle, ":focus": color.fillHover },
+    },
+    boxShadow: {
+      default: null,
+      ":focus": `0 0 0 ${space["1_5"]} ${color.fillHover}`,
+      [media.hover]: { default: null, ":hover": `0 0 0 ${space["1_5"]} ${color.fillSubtle}`, ":focus": `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    },
+  },
+  invalid: {
+    backgroundColor: color.dangerSubtle,
+    boxShadow: `0 0 0 ${space["1_5"]} ${color.dangerSubtle}`,
+  },
+  disabled: { opacity: faded.opacity },
+})
 
-export function Textarea({ size = "default", rows = 3, className, ...props }: TextareaProps) {
-  return <>
-    <style href="wlkr-textarea" precedence="default">{styles}</style>
-    <textarea {...props} rows={rows} data-size={size} className={cn("wlkr-textarea", className)} />
-  </>
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+
+/** A multiline text field on the control scale. It grows with its text where the browser allows. */
+export function Textarea({ size = "default", rows = 3, className, xstyle, ...props }: TextareaProps) {
+  const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true" || props["aria-invalid"] === "grammar" || props["aria-invalid"] === "spelling"
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[size],
+    !props.disabled && styles.hoverable,
+    invalid && styles.invalid,
+    props.disabled && styles.disabled,
+    xstyle,
+  )
+  return <textarea {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} rows={rows} data-size={size} />
 }

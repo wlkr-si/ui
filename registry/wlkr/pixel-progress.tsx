@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type PixelProgressProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" | "children" | "aria-label" | "aria-valuenow" | "aria-valuemin" | "aria-valuemax" | "aria-valuetext"> & {
+export type PixelProgressProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" | "children" | "aria-label" | "aria-valuenow" | "aria-valuemin" | "aria-valuemax" | "aria-valuetext" | "style"> & {
   /** 0–100. `null` or `undefined` shows the indeterminate packet. */
   value?: number | null
   /** Grid width in cells, 8–160. */
@@ -14,21 +15,39 @@ export type PixelProgressProps = Omit<React.ComponentPropsWithoutRef<"div">, "ro
   label: string
   /** Shows a right-aligned percentage with a fixed width. */
   showValue?: boolean
+  /** Where the bar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Frame = { progress: number; wave: number | null; done: boolean; phase: number }
 
-const styles = `
-.wlkr-pixel-progress{display:flex;align-items:center;gap:12px;width:100%;min-width:0;color:var(--foreground,currentColor)}
-.wlkr-pixel-progress-grid{display:block;flex:1 1 auto;width:100%;min-width:0;height:auto;overflow:visible}
-.wlkr-pixel-progress-off{fill:var(--muted,#f3f3f3)}
-.dark .wlkr-pixel-progress-off{fill:var(--border,#343434)}
-.wlkr-pixel-progress-ink{fill:currentColor}
-.wlkr-pixel-progress-brand{fill:var(--brand,#33f282)}
-.wlkr-pixel-progress-value{flex:none;display:inline-grid;font-size:12px;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:var(--muted-foreground,#696969)}
-.wlkr-pixel-progress-value>span{grid-area:1/1;justify-self:end}
-.wlkr-pixel-progress-reserve{visibility:hidden}
-`
+/** Values only Pixel progress has. Its colours follow the app's shadcn names, with plain fallbacks so it works without a theme. */
+const local = {
+  gap: "12px",
+  valueText: "12px",
+}
+
+const styles = stylex.create({
+  root: { display: "flex", alignItems: "center", gap: local.gap, width: "100%", minWidth: 0, color: "var(--foreground, currentColor)" },
+  grid: { display: "block", flex: "1 1 auto", width: "100%", minWidth: 0, height: "auto", overflow: "visible" },
+  ratio: (aspectRatio: string) => ({ aspectRatio }),
+  /** Empty cells: the muted fill, or the border colour when the page root is `.dark`. */
+  off: { fill: { default: "var(--muted, #f3f3f3)", [stylex.when.ancestor(":is(.dark *)")]: "var(--border, #343434)" } },
+  ink: { fill: "currentColor" },
+  brand: { fill: "var(--brand, #33f282)" },
+  value: {
+    flex: "none",
+    display: "inline-grid",
+    fontSize: local.valueText,
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+    color: "var(--muted-foreground, #696969)",
+  },
+  /** The reserve and the live number share one grid cell, so the width never changes. */
+  stack: { gridArea: "1 / 1", justifySelf: "end" },
+  reserve: { visibility: "hidden" },
+})
 
 /** 4×4 ordered-dither thresholds, normalised to 0–1. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(step => (step + 0.5) / 16)
@@ -57,7 +76,7 @@ const subscribeVisibility = (notify: () => void) => {
 }
 
 /** A progress bar drawn in pixels: a solid body, an ordered-dither front, and one green wave on completion. */
-export function PixelProgress({ value, columns = 48, rows = 4, label, showValue = false, className, ...props }: PixelProgressProps) {
+export function PixelProgress({ value, columns = 48, rows = 4, label, showValue = false, className, xstyle, ...props }: PixelProgressProps) {
   const columnCount = Math.round(clamp(columns, 8, 160, 48))
   const rowCount = Math.round(clamp(rows, 1, 8, 4))
   const indeterminate = typeof value !== "number" || !Number.isFinite(value)
@@ -135,6 +154,7 @@ export function PixelProgress({ value, columns = 48, rows = 4, label, showValue 
     }
   }
 
+  const sx = stylex.props(styles.root, stylex.defaultMarker(), xstyle)
   return (
     <div
       {...props}
@@ -145,15 +165,15 @@ export function PixelProgress({ value, columns = 48, rows = 4, label, showValue 
       aria-valuemax={100}
       aria-valuenow={indeterminate ? undefined : Math.round(target)}
       aria-valuetext={indeterminate ? undefined : `${Math.round(target)}%`}
-      className={cn("wlkr-pixel-progress", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
     >
-      <style>{styles}</style>
-      <svg className="wlkr-pixel-progress-grid" viewBox={`0 0 ${columnCount} ${rowCount}`} style={{ aspectRatio: `${columnCount} / ${rowCount}` }} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        <path className="wlkr-pixel-progress-off" d={off} />
-        <path className="wlkr-pixel-progress-ink" d={ink} />
-        <path className="wlkr-pixel-progress-brand" d={brand} />
+      <svg {...stylex.props(styles.grid, styles.ratio(`${columnCount} / ${rowCount}`))} viewBox={`0 0 ${columnCount} ${rowCount}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path {...stylex.props(styles.off)} d={off} />
+        <path {...stylex.props(styles.ink)} d={ink} />
+        <path {...stylex.props(styles.brand)} d={brand} />
       </svg>
-      {showValue && <span className="wlkr-pixel-progress-value" aria-hidden="true"><span className="wlkr-pixel-progress-reserve">100%</span><span>{indeterminate ? "" : `${Math.round(shown.progress)}%`}</span></span>}
+      {showValue && <span {...stylex.props(styles.value)} aria-hidden="true"><span {...stylex.props(styles.stack, styles.reserve)}>100%</span><span {...stylex.props(styles.stack)}>{indeterminate ? "" : `${Math.round(shown.progress)}%`}</span></span>}
     </div>
   )
 }

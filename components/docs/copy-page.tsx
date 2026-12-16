@@ -15,9 +15,12 @@ export function CopyPage({ markdown }: { markdown: string }) {
     timer.current = setTimeout(() => setState("idle"), 2000)
   }
   return <>
-    <Button variant="secondary" size="sm" className="doc-copy" onClick={copy} data-state={state}>
-      {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}Copy page
-    </Button>
+    {/* The wrapper adds no box. It lets the page hide the button on phones, which Button's own display would overrule. */}
+    <div className="doc-copy" data-state={state}>
+      <Button variant="secondary" size="sm" onClick={copy}>
+        {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}Copy page
+      </Button>
+    </div>
     <span className="sr-only" role="status">{state === "copied" ? "Page copied as Markdown." : state === "failed" ? "Copy failed." : ""}</span>
   </>
 }

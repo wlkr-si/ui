@@ -36,7 +36,8 @@ import { Sheet } from "@/components/wlkr/sheet"
       { name: "defaultOpen", type: "boolean", default: "false", description: "Open on first render." },
       { name: "onOpenChange", type: "(open: boolean) => void", description: "Runs when the sheet opens or closes." },
       { name: "closeLabel", type: "string", default: "\"Close\"", description: "Accessible name of the close button." },
-      { name: "Native props and ref", type: "Radix Dialog.Content props", description: "Pass through to the panel; `className` is merged." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the panel sits: its width beside the edge, and margins. Nothing that changes its look." },
+      { name: "Native props and ref", type: "Radix Dialog.Content props", description: "Pass through to the panel, except `style`. `className` is added after the panel's own classes, which win any conflict." },
     ] },
     { title: "SheetClose", props: [
       { name: "asChild", type: "boolean", default: "false", description: "Gives the single child, such as a link, the job of closing the sheet." },
@@ -49,7 +50,7 @@ import { Sheet } from "@/components/wlkr/sheet"
     "It layers above fixed headers, and tooltips and popovers opened inside it appear on top. It appears at once under reduced motion.",
   ],
   related: ["dialog", "popover", "button"],
-  dependencies: ["radix-ui", "lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/button.json"],
+  dependencies: ["radix-ui", "lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/button.json"],
   system: true,
 }

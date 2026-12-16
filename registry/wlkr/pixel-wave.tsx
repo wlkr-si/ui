@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
-export type PixelWaveProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "role" | "aria-label" | "aria-hidden"> & {
+export type PixelWaveProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "role" | "aria-label" | "aria-hidden" | "style"> & {
   /** `false` is the idle state: a low, slow breathing line. */
   active?: boolean
   /** Live audio to meter while active. The component never asks for the microphone itself. */
@@ -24,16 +25,29 @@ export type PixelWaveProps = Omit<React.ComponentPropsWithoutRef<"span">, "child
   tone?: "ink" | "brand"
   /** Accessible name, e.g. "Listening". Without it the wave is decorative. */
   label?: string
+  /** Where the wave sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-pixel-wave{display:inline-block;max-width:100%;vertical-align:middle;line-height:0;color:var(--foreground,currentColor)}
-.wlkr-pixel-wave-grid{display:block;max-width:100%;height:auto;overflow:visible}
-.wlkr-pixel-wave-off{fill:var(--border,#dedede);opacity:.7}
-.dark .wlkr-pixel-wave-off{opacity:1}
-.wlkr-pixel-wave-ink{fill:currentColor}
-.wlkr-pixel-wave-brand{fill:var(--brand,#33f282)}
-`
+/** Values only PixelWave has. It is not a system component: its colours still read the shadcn theme names
+ *  with fallbacks, and valid-styles reads a colour only from a string or template literal. */
+const local = {
+  ink: "var(--foreground, currentColor)",
+  off: "var(--border, #dedede)",
+  brand: "var(--brand, #33f282)",
+  /** Unlit cells are lighter in light mode; in dark mode the border colour is faint enough on its own. */
+  offLight: 0.7,
+  offDark: 1,
+}
+
+const styles = stylex.create({
+  root: { display: "inline-block", maxWidth: "100%", verticalAlign: "middle", lineHeight: 0, color: `${local.ink}` },
+  grid: { display: "block", maxWidth: "100%", height: "auto", overflow: "visible" },
+  /** Dark mode is read from the `.dark` class on the page root. */
+  off: { fill: `${local.off}`, opacity: { default: local.offLight, [stylex.when.ancestor(":is(.dark *)")]: local.offDark } },
+  ink: { fill: "currentColor" },
+  brand: { fill: `${local.brand}` },
+})
 
 const reduceQuery = "(prefers-reduced-motion: reduce)"
 const FRAME = 33
@@ -61,7 +75,7 @@ const idle = (index: number, time: number) => (Math.sin(time * 1.3 - index * 0.4
 const REST_TIME = 1.7
 
 /** A voice meter in pixels: bars of square cells that breathe when idle and move with speech when active. */
-export function PixelWave({ active = true, stream = null, level, bars = 24, rows = 8, cell = 5, gap = 2, mirror = true, tone = "ink", label, className, ...props }: PixelWaveProps) {
+export function PixelWave({ active = true, stream = null, level, bars = 24, rows = 8, cell = 5, gap = 2, mirror = true, tone = "ink", label, className, xstyle, ...props }: PixelWaveProps) {
   const barCount = Math.round(clamp(bars, 4, 96, 24))
   const rowCount = Math.round(clamp(rows, 3, 24, 8))
   const size = clamp(cell, 2, 16, 5)
@@ -182,13 +196,13 @@ export function PixelWave({ active = true, stream = null, level, bars = 24, rows
     }
   }, [reduced, active, stream, barCount, rowCount, floor, step, toCells, draw])
 
+  const sx = stylex.props(stylex.defaultMarker(), styles.root, xstyle)
   return (
-    <span {...props} ref={root} className={cn("wlkr-pixel-wave", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
-      <style>{styles}</style>
-      <svg className="wlkr-pixel-wave-grid" width={width} height={height} viewBox={`0 0 ${width} ${height}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        <path className="wlkr-pixel-wave-off" d={off} />
-        <path ref={ink} className="wlkr-pixel-wave-ink" d={shown.lit} />
-        <path ref={brand} className="wlkr-pixel-wave-brand" d={shown.accent} />
+    <span {...props} ref={root} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
+      <svg {...stylex.props(styles.grid)} width={width} height={height} viewBox={`0 0 ${width} ${height}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path {...stylex.props(styles.off)} d={off} />
+        <path ref={ink} {...stylex.props(styles.ink)} d={shown.lit} />
+        <path ref={brand} {...stylex.props(styles.brand)} d={shown.accent} />
       </svg>
     </span>
   )

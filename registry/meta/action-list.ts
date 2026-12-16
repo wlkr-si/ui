@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["action list", "suggestion", "assistant", "prompt", "button"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/button.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/button.json"],
   usage: `"use client"
 
 import { Sparkles } from "lucide-react"
@@ -31,6 +32,8 @@ export function Suggestions({ setDraft }: { setDraft: (value: string) => void })
   api: [
     { title: "ActionList", props: [
       { name: "items", type: "readonly ActionListItem[]", description: "Actions in display order." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the list sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"ul\">", description: "Native list props pass through, except `style` and `children`. `className` is added after the list's own classes, which win any conflict." },
     ] },
     { title: "ActionListItem", props: [
       { name: "id", type: "string", description: "A stable key for the suggestion." },

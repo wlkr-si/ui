@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["gauge", "meter", "arc", "usage", "quota", "capacity", "dial"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Gauge } from "@/components/wlkr/gauge"
 
 <Gauge label="Storage" value={68} />
@@ -29,6 +30,8 @@ export const meta: ComponentMeta = {
     { name: "tone", type: '"neutral" | "success" | "warning" | "danger"', default: '"neutral"', description: "Colours the arc." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Width of the dial." },
     { name: "hideRange", type: "boolean", description: "Drops the two range ends under the arc." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the gauge sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style`. `className` is added after the gauge's own classes, which win any conflict." },
   ] }],
   notes: ["It uses role=\"meter\" with the formatted value as its value text.", "The arc eases to a new reading, and jumps there under reduced motion."],
   related: ["ring-meter", "progress", "stat"],

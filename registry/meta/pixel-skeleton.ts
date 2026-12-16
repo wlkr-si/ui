@@ -27,7 +27,8 @@ export const meta: ComponentMeta = {
       { name: "cell", type: "number", default: "4", description: "Pixel pitch in px, 2–12." },
       { name: "active", type: "boolean", default: "true", description: "False holds the texture still." },
       { name: "label", type: "string", description: "Adds a visually hidden status with this text, e.g. \"Loading projects\". Without it the skeleton is decorative." },
-      { name: "className", type: "string", description: "Merged onto the root. Other div props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the skeleton sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through, except `style`. `className` is added after the skeleton's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -35,7 +36,9 @@ export const meta: ComponentMeta = {
     "Text lines are 0.7em bars inside one line-height each, so swapping in real text at the same font size barely moves anything.",
     "The band is an ordered-dither ramp that fills the checker in solid at its middle. It advances two cells at a time and rests between passes; text lines start 90ms apart so it reads as one diagonal sweep.",
     "Reduced motion or active={false} shows the still checker only. The sweep also pauses off-screen and in hidden tabs.",
-    "Pure CSS masks, no canvas. Browsers without CSS round() still sweep, just not snapped to the grid.",
+    "Pure CSS masks, no canvas. The sweep animates one registered CSS property, which the component registers once when it loads. Browsers without CSS round() still sweep, just not snapped to the grid.",
   ],
   related: ["shimmer-text", "pixel-progress", "async-action"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }
