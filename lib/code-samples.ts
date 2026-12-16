@@ -29,7 +29,7 @@ export const registryConfig = `{
 }`
 
 /** StyleX setup for a Next.js app (Turbopack picks up the Babel config on its own). */
-export const stylexNextInstall = "pnpm add @stylexjs/stylex && pnpm add -D @stylexjs/babel-plugin @stylexjs/postcss-plugin @babel/plugin-syntax-typescript"
+export const stylexNextInstall = "pnpm add @stylexjs/stylex && pnpm add -D @stylexjs/babel-plugin @stylexjs/postcss-plugin @babel/plugin-syntax-typescript@7"
 
 export const stylexNextBabel = `{
   "parserOpts": { "plugins": ["typescript", "jsx"] },
@@ -42,9 +42,9 @@ export const stylexNextBabel = `{
   ]
 }`
 
-export const stylexNextPostcss = `export default {
+export const stylexNextPostcss = `// Keep any plugins the app already lists here, with StyleX last.
+export default {
   plugins: {
-    "@tailwindcss/postcss": {},
     "@stylexjs/postcss-plugin": {
       include: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
     },

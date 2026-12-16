@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process"
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { stylexNextBabel, stylexNextCss, stylexNextPostcss } from "../lib/code-samples.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const registryDir = join(root, "public/r")
@@ -101,6 +102,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     if (!requested.has(name)) throw new Error("shadcn did not read the local registry item.")
     console.log(`Installed from the local build: ${[...requested].join(", ")}.`)
 
+    // Set up the StyleX compiler exactly as the installation page tells people to, from the same samples.
+    await run(project, "add", "-D", "@stylexjs/babel-plugin", "@stylexjs/postcss-plugin", "@babel/plugin-syntax-typescript@7")
+    await writeFile(join(project, "babel.config.json"), stylexNextBabel + "\n")
+    await writeFile(join(project, "postcss.config.mjs"), stylexNextPostcss + "\n")
+    await writeFile(join(project, "app/stylex.css"), stylexNextCss + "\n")
+    const layout = join(project, "app/layout.tsx")
+    await writeFile(layout, (await readFile(layout, "utf8")).replace('import "./globals.css"', 'import "./globals.css"\nimport "./stylex.css"'))
+
     const pages = item.files?.filter(file => file.type === "registry:page") ?? []
     const component = item.files?.find(file => file.type === "registry:component" && file.target?.endsWith(".tsx"))
     if (!pages.length && component) {
@@ -121,6 +130,9 @@ export default function RegistryProof() {
       if (file.target) await access(join(project, file.target.replace(/^~\//, "")))
     }
     await run(project, "build")
+    const cssDir = join(project, ".next/static/chunks")
+    const css = (await Promise.all((await readdir(cssDir)).filter(file => file.endsWith(".css")).map(file => readFile(join(cssDir, file), "utf8")))).join("\n")
+    if (!/\.x[a-z0-9]+:not\(#\\#\)/.test(css)) throw new Error("The consumer's CSS has no StyleX rules; the compiler did not run.")
     for (const { target } of pages) {
       await access(join(project, ".next/server", target.replace(/\.tsx$/, ".js")))
     }
@@ -132,7 +144,8 @@ export default function RegistryProof() {
   } finally {
     server.close()
     try {
-      if (scratch) await rm(scratch, { recursive: true, force: true })
+      if (scratch && !process.env.WLKR_KEEP_PROOF) await rm(scratch, { recursive: true, force: true })
+      else if (scratch) console.log(`Kept the consumer at ${scratch}.`)
     } finally {
       for (const [signal, handler] of handlers) process.off(signal, handler)
     }
