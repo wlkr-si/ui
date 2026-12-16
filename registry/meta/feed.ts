@@ -8,8 +8,10 @@ export const meta: ComponentMeta = {
   keywords: ["feed", "activity", "events", "timeline", "avatar", "unread"],
   since: "0.29.0",
   system: true,
+  dependencies: ["@stylexjs/stylex"],
   registryDependencies: [
     "https://ui.wlkr.si/r/theme.json",
+    "https://ui.wlkr.si/r/stylex.json",
     "https://ui.wlkr.si/r/avatar.json",
     "https://ui.wlkr.si/r/badge.json",
   ],
@@ -33,6 +35,8 @@ export const meta: ComponentMeta = {
     { title: "Feed", props: [
       { name: "events", type: "readonly FeedEvent[]", description: "Events in display order." },
       { name: "emptyText", type: "string", default: '"No activity yet"', description: "Shown when there are no events." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the feed sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"ul\">", description: "Native list props pass through to the root, except `style` and `children`. `className` is added after the feed's own classes, which win any conflict." },
     ] },
     { title: "FeedEvent", props: [
       { name: "id", type: "string", description: "A stable key for the event." },

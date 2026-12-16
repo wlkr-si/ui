@@ -24,8 +24,9 @@ export const meta: ComponentMeta = {
     props: [
       { name: "preview", type: "{ title: string; description?: string; image?: string; imageAlt?: string }", description: "Optional card shown on hover and keyboard focus. Without it, this is a plain link." },
       { name: "children", type: "React.ReactNode", description: "The link text." },
-      { name: "className", type: "string", description: "Merged onto the anchor." },
-      { name: "...props", type: "React.ComponentProps<\"a\">", description: "Other anchor props are passed through, including onFocus, onBlur and onKeyDown." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the link sits: margins, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the anchor after its own classes, which win any conflict." },
+      { name: "...props", type: "React.ComponentProps<\"a\">", description: "Other anchor props, including onFocus, onBlur and onKeyDown, pass through, except `style`." },
     ],
   }],
   notes: [
@@ -35,6 +36,7 @@ export const meta: ComponentMeta = {
     "Keep essential information in the link text or page. The preview is supplemental and may not be reached on touch.",
     "Reduced motion removes the underline transition and the card animation.",
   ],
-  registryDependencies: ["hover-card"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["index-row", "decode-text"],
 }

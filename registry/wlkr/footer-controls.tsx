@@ -1,9 +1,20 @@
 "use client"
 
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import { ToggleGroup, Tooltip } from "radix-ui"
+import type { LayoutStyles } from "./layout"
 import { useDisplayTheme, type DisplayTheme } from "@/hooks/use-display-theme"
-import { cn } from "@/lib/utils"
+import { color, focus, media, radius, space, text, weight } from "./tokens.stylex"
+
+export type FooterControlsProps = {
+  agentHref: string
+  storageKey?: string
+  /** Added to the root after its own classes, which win any conflict. */
+  className?: string
+  /** Where the controls sit in their layout: margins, flex and grid placement. */
+  xstyle?: LayoutStyles
+}
 
 // Exact 16 px icon paths from the Vercel footer reference supplied by the user.
 // Theme behavior, registry composition, and tooltip integration are WLKR code.
@@ -25,26 +36,143 @@ const icons:Record<DisplayTheme|"agent",{d:string;fillRule?:"evenodd";clipRule?:
     "clipRule": "evenodd"
   }
 }
-function FooterIcon({name}:{name:DisplayTheme|"agent"}) {
-  const icon=icons[name]
-  return <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d={icon.d} fill="currentColor" fillRule={icon.fillRule} clipRule={icon.clipRule}/></svg>
+
+/** Values only FooterControls has. Everything else comes from the tokens. */
+const local = {
+  /** Compact 24px targets, matching the footer reference. */
+  target: "24px",
+  track: "72px",
+  pill: "9999px",
+  icon: "16px",
+  /** 20px lines at the 14px size. */
+  leading: "20px",
+  ring: "3px",
+  raised: 10,
+  /** The tooltip: a small inverted label above its control. */
+  tipLayer: 50,
+  tipPadding: "5px 8px",
+  tipLeading: 1.5,
+  origin: "var(--radix-tooltip-content-transform-origin)",
+  nudge: "var(--wlkr-footer-controls-x), var(--wlkr-footer-controls-y)",
+  shift: "8px",
+  scale: ".95",
+  motion: "150ms",
 }
-const styles=`
-.wlkr-footer-controls.wlkr-footer-controls{display:inline-flex;align-items:center;gap:8px;color:var(--muted-foreground,#696969)}
-.wlkr-footer-controls [data-slot=toggle-group]{display:inline-flex;align-items:center;width:72px;height:24px;gap:0;padding:0;background:none;border:0;outline:1px solid var(--border,#dedede);border-radius:9999px;box-shadow:none}
-.wlkr-footer-controls .wlkr-footer-theme,.wlkr-footer-agent{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border:0;border-radius:50%;box-shadow:none;background:transparent;color:inherit;cursor:pointer;text-decoration:none}
-.wlkr-footer-controls .wlkr-footer-theme[aria-checked=true]{background:var(--muted,#f3f3f3);color:var(--foreground,#010101)}
-.wlkr-footer-controls .wlkr-footer-theme:focus-visible,.wlkr-footer-agent:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}
-.wlkr-footer-controls svg{display:block;width:16px;height:16px}
-.wlkr-footer-agent:hover{color:var(--foreground,currentColor)}
-.wlkr-footer-tip[data-slot=tooltip-content]{padding:5px 8px;border:0;border-radius:4px;box-shadow:none;background:var(--foreground,#010101);color:var(--background,#fff);font-size:11px;line-height:1.5}
-.wlkr-footer-tip[data-slot=tooltip-content] svg{display:none!important}
-@media(prefers-reduced-motion:reduce){.wlkr-footer-tip[data-slot=tooltip-content]{animation:none;transition:none}}
-`
+
+/** The tooltip eases in from 95% and 8px toward its control, and out to 95%. */
+const enter = stylex.keyframes({ from: { opacity: 0, transform: `translate3d(${local.nudge}, 0) scale3d(${local.scale}, ${local.scale}, ${local.scale})` } })
+const leave = stylex.keyframes({ to: { opacity: 0, transform: `scale3d(${local.scale}, ${local.scale}, ${local.scale})` } })
+
+const styles = stylex.create({
+  root: { display: "inline-flex", alignItems: "center", gap: space[2], color: color.contentSecondary },
+  group: {
+    display: "inline-flex",
+    alignItems: "center",
+    width: local.track,
+    height: local.target,
+    gap: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: local.pill,
+    backgroundColor: "transparent",
+    boxShadow: "none",
+  },
+  /** Shared by the three theme options and the agent link. */
+  target: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: local.target,
+    height: local.target,
+    minWidth: local.target,
+    minHeight: local.target,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: "50%",
+    boxShadow: "none",
+    backgroundColor: "transparent",
+    color: "inherit",
+    cursor: "pointer",
+    textDecoration: "none",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": local.ring },
+  },
+  theme: {
+    gap: space[2],
+    flexShrink: 0,
+    fontFamily: "inherit",
+    fontSize: text.md,
+    fontWeight: weight.medium,
+    lineHeight: local.leading,
+    whiteSpace: "nowrap",
+    zIndex: { default: null, ":focus": local.raised },
+  },
+  chosen: { backgroundColor: color.fillSecondary, color: color.contentPrimary },
+  agent: { color: { default: "inherit", ":hover": color.contentPrimary } },
+  icon: { display: "block", width: local.icon, height: local.icon },
+  inert: { flexShrink: 0, pointerEvents: "none" },
+  tip: {
+    boxSizing: "border-box",
+    zIndex: local.tipLayer,
+    width: "fit-content",
+    padding: local.tipPadding,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    boxShadow: "none",
+    backgroundColor: color.contentPrimary,
+    color: color.surfacePage,
+    fontSize: text["2xs"],
+    lineHeight: local.tipLeading,
+    textWrap: "balance",
+    transformOrigin: local.origin,
+    // Radix sets data-side after it flips the label for room, so the side is read from the attribute.
+    "--wlkr-footer-controls-x": { default: "0px", ":is([data-side=left])": local.shift, ":is([data-side=right])": `calc(-1 * ${local.shift})` },
+    "--wlkr-footer-controls-y": { default: "0px", ":is([data-side=top])": local.shift, ":is([data-side=bottom])": `calc(-1 * ${local.shift})` },
+    animationName: { default: enter, ":is([data-state=closed])": leave, [media.reducedMotion]: "none" },
+    animationDuration: local.motion,
+    animationTimingFunction: "ease",
+  },
+})
+
+function FooterIcon({ name, inert = false }: { name: DisplayTheme | "agent"; inert?: boolean }) {
+  const icon = icons[name]
+  return <svg {...stylex.props(styles.icon, inert && styles.inert)} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d={icon.d} fill="currentColor" fillRule={icon.fillRule} clipRule={icon.clipRule} /></svg>
+}
+
+/** The label each control shows on hover and keyboard focus. */
+function Tip({ label, children }: { label: string; children: React.ReactElement }) {
+  return <Tooltip.Root>
+    <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+    <Tooltip.Portal>
+      <Tooltip.Content {...stylex.props(styles.tip)} sideOffset={8}>{label}</Tooltip.Content>
+    </Tooltip.Portal>
+  </Tooltip.Root>
+}
+
+const labels: Record<DisplayTheme, string> = { system: "System theme", light: "Light theme", dark: "Dark theme" }
+
 /** Compact reference-matched display preferences and a real app-owned plain-text destination. */
-export function FooterControls({agentHref,className,storageKey="wlkr-theme"}:{agentHref:string;className?:string;storageKey?:string}) {
-  const {mode,setMode}=useDisplayTheme(storageKey)
-  return <div className={cn("wlkr-footer-controls",className)}><style>{styles}</style><TooltipProvider delayDuration={250}><ToggleGroup type="single" value={mode} onValueChange={value=>{if(value)setMode(value as DisplayTheme)}} aria-label="Color theme">
-    {(["system","light","dark"] as const).map(value=>{const label=value==="system"?"System theme":value==="light"?"Light theme":"Dark theme";return <Tooltip key={value}><TooltipTrigger asChild><ToggleGroupItem className="wlkr-footer-theme" value={value} aria-label={label}><FooterIcon name={value}/></ToggleGroupItem></TooltipTrigger><TooltipContent className="wlkr-footer-tip" sideOffset={8}>{label}</TooltipContent></Tooltip>})}
-  </ToggleGroup><Tooltip><TooltipTrigger asChild><a className="wlkr-footer-agent" href={agentHref} target="_blank" rel="noopener noreferrer" aria-label="View as agent"><FooterIcon name="agent"/></a></TooltipTrigger><TooltipContent className="wlkr-footer-tip" sideOffset={8}>View as agent</TooltipContent></Tooltip></TooltipProvider></div>
+export function FooterControls({ agentHref, className, storageKey = "wlkr-theme", xstyle }: FooterControlsProps) {
+  const { mode, setMode } = useDisplayTheme(storageKey)
+  const sx = stylex.props(styles.root, xstyle)
+  return <div {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <Tooltip.Provider delayDuration={250}>
+      <ToggleGroup.Root type="single" {...stylex.props(styles.group)} value={mode} onValueChange={value => { if (value) setMode(value as DisplayTheme) }} aria-label="Color theme">
+        {(["system", "light", "dark"] as const).map(value => <Tip key={value} label={labels[value]}>
+          <ToggleGroup.Item {...stylex.props(styles.target, styles.theme, mode === value && styles.chosen)} value={value} aria-label={labels[value]}><FooterIcon name={value} inert /></ToggleGroup.Item>
+        </Tip>)}
+      </ToggleGroup.Root>
+      <Tip label="View as agent">
+        <a {...stylex.props(styles.target, styles.agent)} href={agentHref} target="_blank" rel="noopener noreferrer" aria-label="View as agent"><FooterIcon name="agent" /></a>
+      </Tip>
+    </Tooltip.Provider>
+  </div>
 }

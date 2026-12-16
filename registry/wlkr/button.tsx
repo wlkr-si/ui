@@ -23,6 +23,8 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & SizePr
   asChild?: boolean
   /** Where the label sits. `start` suits rows of ghost buttons in menus, sheets and side navigation. */
   align?: "center" | "start"
+  /** Lets a long label wrap onto more lines, growing the button from its usual height. The icon stays with the first line. */
+  wrap?: boolean
   /** Where the button sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -30,6 +32,7 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & SizePr
 /** Effects only Button has. Everything else comes from the tokens. */
 const local = {
   tracking: "-.006em",
+  wrapLeading: 1.3,
   spinnerLine: "1.5px",
   spin: "800ms",
   spinSlow: "2000ms",
@@ -88,6 +91,7 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
   },
   hidden: { visibility: "hidden" },
+  labelWrap: { alignItems: "flex-start" },
   start: { justifyContent: "flex-start" },
 
   xs: { "--wlkr-icon-size": control.iconXs, height: control.hXs, paddingInline: control.pxXs, gap: control.gapXs, fontSize: control.textXs, borderRadius: radius.sm },
@@ -133,6 +137,12 @@ const styles = stylex.create({
     textDecorationLine: { default: null, [media.hover]: { default: null, ":hover": "underline" } },
     transform: { default: null, ":active": "none" },
   },
+  /** A wrapping label grows the button from its usual height. */
+  wrap: { height: "auto", paddingBlock: space[1], lineHeight: local.wrapLeading, whiteSpace: "normal", textAlign: "start" },
+  wrapXs: { minHeight: control.hXs },
+  wrapSm: { minHeight: control.hSm },
+  wrapMd: { minHeight: control.hMd },
+  wrapLg: { minHeight: control.hLg },
   linkXs: { minHeight: control.hXs },
   linkSm: { minHeight: control.hSm },
   linkMd: { minHeight: control.hMd },
@@ -204,10 +214,11 @@ const styles = stylex.create({
 const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
 const leadStyle = { xs: styles.leadXs, sm: styles.leadSm, default: styles.leadMd, lg: styles.leadLg } as const
 const squareStyle = { xs: styles.squareXs, sm: styles.squareSm, default: styles.squareMd, lg: styles.squareLg } as const
+const wrapStyle = { xs: styles.wrapXs, sm: styles.wrapSm, default: styles.wrapMd, lg: styles.wrapLg } as const
 const linkStyle = { xs: styles.linkXs, sm: styles.linkSm, default: styles.linkMd, lg: styles.linkLg } as const
 
 /** The everyday action: five variants, four sizes each with a square icon twin, loading and an optional spectrum glow. */
-export function Button({ variant = "default", size = "default", align = "center", glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "default", size = "default", align = "center", wrap = false, glow = false, loading = false, asChild = false, disabled, children, className, xstyle, onClickCapture, type = "button", ...props }: ButtonProps) {
   const blocked = disabled || loading
   const pressed = props["aria-pressed"] === true || props["aria-pressed"] === "true"
   const square = size.startsWith("icon")
@@ -225,6 +236,7 @@ export function Button({ variant = "default", size = "default", align = "center"
     sizeStyle[step],
     square && squareStyle[step],
     align === "start" && styles.start,
+    wrap && !square && [styles.wrap, wrapStyle[step]],
     !square && variant !== "link" && leadStyle[step],
     styles[variant],
     variant === "link" && linkStyle[step],
@@ -235,7 +247,7 @@ export function Button({ variant = "default", size = "default", align = "center"
     xstyle,
   )
   const content = <>
-    <span {...stylex.props(styles.label, loading && styles.hidden)}>{label}</span>
+    <span {...stylex.props(styles.label, wrap && styles.labelWrap, loading && styles.hidden)}>{label}</span>
     {loading && <span {...stylex.props(styles.spinner)} aria-hidden="true" />}
   </>
   return (

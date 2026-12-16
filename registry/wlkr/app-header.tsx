@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
 import { AppShellMenuButton } from "@/registry/wlkr/app-shell"
 import { Avatar } from "@/registry/wlkr/avatar"
 import { Badge } from "@/registry/wlkr/badge"
 import { IconButton } from "@/registry/wlkr/icon-button"
 import { Tooltip, TooltipProvider } from "@/registry/wlkr/tooltip"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, layout, media, press, radius, space, text, weight } from "./tokens.stylex"
 
 export type AppHeaderHome = {
   /** The product or workspace name. */
@@ -18,7 +20,7 @@ export type AppHeaderHome = {
   onSelect?: (event: React.MouseEvent<HTMLAnchorElement>) => void
 }
 
-export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children"> & {
+export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children" | "style"> & {
   home: AppHeaderHome
   /** The centre slot, usually a search field. On a phone it takes its own row. */
   search?: React.ReactNode
@@ -27,106 +29,206 @@ export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children"> & 
   /** The far end, usually an AppHeaderAccount that opens a popover or menu. */
   account?: React.ReactNode
   toolsLabel?: string
+  /** Where the header sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-export type AppHeaderToolProps = Omit<React.ComponentProps<"button">, "children" | "aria-label"> & {
+export type AppHeaderToolProps = Omit<React.ComponentProps<"button">, "children" | "aria-label" | "style"> & {
   /** Names the button and fills its tooltip. */
   label: string
   /** The icon. */
   children: React.ReactNode
   /** Shows a dot. Pass a string such as "3 unread" to say more than "unread". */
   unread?: boolean | string
+  /** Where the button sits in the toolbar: margins, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-export type AppHeaderAccountProps = Omit<React.ComponentProps<"button">, "children" | "name"> & {
+export type AppHeaderAccountProps = Omit<React.ComponentProps<"button">, "children" | "name" | "style"> & {
   name: string
   src?: string
+  /** Where the button sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-app-header {
-  --wlkr-app-header-search-width: 360px;
-  box-sizing: border-box; width: 100%; min-width: 0; padding-top: env(safe-area-inset-top);
-    background: var(--wlkr-surface-page); color: var(--wlkr-content-primary);
-  font-family: inherit; text-align: start; container: wlkr-app-header / inline-size;
+/** Values only App Header has. Everything else comes from the tokens. */
+const local = {
+  searchWidth: "360px",
+  leading: 1.4,
+  /** The account name stops here and ends in an ellipsis. */
+  nameMax: "16ch",
 }
-.wlkr-app-header-bar {
-  box-sizing: border-box; display: grid; align-items: center; column-gap: var(--wlkr-space-3);
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--wlkr-app-header-search-width)) minmax(max-content, 1fr);
-  grid-template-areas: "start search end";
-  min-height: calc(var(--wlkr-layout-header-h) - var(--wlkr-control-border)); padding: 0 var(--wlkr-space-3);
-}
-.wlkr-app-header-start { grid-area: start; display: flex; align-items: center; gap: var(--wlkr-space-1); min-width: 0; }
-.wlkr-app-header-search { grid-area: search; display: flex; justify-content: center; min-width: 0; }
-.wlkr-app-header .wlkr-app-header-search > * { width: 100%; max-width: 100%; }
-.wlkr-app-header-end { grid-area: end; display: flex; align-items: center; justify-content: flex-end; gap: var(--wlkr-space-2); min-width: 0; }
-.wlkr-app-header-tools { display: flex; align-items: center; gap: var(--wlkr-space-1); }
-.wlkr-app-header-tools + .wlkr-app-header-account-slot { display: flex; align-items: center; gap: var(--wlkr-space-2); }
-.wlkr-app-header-tools + .wlkr-app-header-account-slot::before { content: ""; width: var(--wlkr-control-border); height: var(--wlkr-space-5); background: var(--wlkr-border-default); }
 
-.wlkr-app-header-home {
-  display: inline-flex; align-items: center; gap: var(--wlkr-space-2); min-width: 0;
-  border-radius: var(--wlkr-radius-md); color: inherit; text-decoration: none;
-  font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: 1.4;
-}
-.wlkr-app-header-mark {
-  box-sizing: border-box; display: inline-grid; flex: none; place-items: center;
-  width: var(--wlkr-control-h-md); height: var(--wlkr-control-h-md);
-  border-radius: var(--wlkr-radius-md); background: var(--wlkr-fill-subtle);
-}
-.wlkr-app-header-mark svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
-.wlkr-app-header-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The header is a size container. Container queries cannot read variables, so its two widths are written out: the
+   sidebar break, where the account keeps only its avatar, and the rail break, where search takes its own row. */
+const styles = stylex.create({
+  root: {
+    containerName: "wlkr-app-header",
+    containerType: "inline-size",
+    boxSizing: "border-box",
+    width: "100%",
+    minWidth: 0,
+    paddingTop: "env(safe-area-inset-top)",
+    backgroundColor: color.surfacePage,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    textAlign: "start",
+  },
+  bar: {
+    boxSizing: "border-box",
+    display: "grid",
+    alignItems: "center",
+    columnGap: space[3],
+    gridTemplateColumns: {
+      default: `minmax(max-content, 1fr) minmax(0, ${local.searchWidth}) minmax(max-content, 1fr)`,
+      "@container wlkr-app-header (max-width: 640px)": "minmax(0, 1fr) auto",
+    },
+    gridTemplateAreas: { default: "\"start search end\"", "@container wlkr-app-header (max-width: 640px)": "\"start end\" \"search search\"" },
+    gridTemplateRows: { default: null, "@container wlkr-app-header (max-width: 640px)": `calc(${layout.headerH} - ${control.border})` },
+    minHeight: `calc(${layout.headerH} - ${control.border})`,
+    paddingBlock: 0,
+    paddingInline: { default: space[3], "@container wlkr-app-header (max-width: 640px)": layout.gutterSm },
+  },
+  start: { gridArea: "start", display: "flex", alignItems: "center", gap: space[1], minWidth: 0 },
+  /** A column, so the field an app passes in stretches to the width of the slot. */
+  search: {
+    gridArea: "search",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    minWidth: 0,
+    paddingBottom: { default: null, "@container wlkr-app-header (max-width: 640px)": space[3] },
+  },
+  end: { gridArea: "end", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: space[2], minWidth: 0 },
+  tools: { display: "flex", alignItems: "center", gap: space[1] },
+  /** After the toolbar, a short rule divides the tools from the account. */
+  accountSlot: {
+    display: "flex",
+    alignItems: "center",
+    gap: space[2],
+    "::before": { content: "''", width: control.border, height: space[5], backgroundColor: color.borderDefault },
+  },
 
-.wlkr-icon-button > .wlkr-app-header-dot { position: absolute; top: var(--wlkr-space-1_5); right: var(--wlkr-space-1_5); box-shadow: 0 0 0 var(--wlkr-space-0_5) var(--wlkr-surface-page); }
+  home: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: space[2],
+    minWidth: 0,
+    borderRadius: radius.md,
+    color: "inherit",
+    textDecoration: "none",
+    fontSize: text.md,
+    fontWeight: weight.semibold,
+    lineHeight: local.leading,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  mark: {
+    "--wlkr-icon-size": control.iconMd,
+    boxSizing: "border-box",
+    display: "inline-grid",
+    flex: "none",
+    placeItems: "center",
+    width: control.hMd,
+    height: control.hMd,
+    borderRadius: radius.md,
+    backgroundColor: color.fillSubtle,
+  },
+  name: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 
-.wlkr-app-header-account {
-  box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: var(--wlkr-control-gap-lg);
-  height: var(--wlkr-control-h-md); max-width: 100%; padding: 0 var(--wlkr-space-2) 0 var(--wlkr-space-1);
-  border: 0; border-radius: var(--wlkr-radius-full); background: transparent; color: var(--wlkr-content-primary);
-  font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-app-header-account-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; line-height: var(--wlkr-control-h-xs); }
-.wlkr-app-header-account > svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); color: var(--wlkr-content-secondary); }
-.wlkr-app-header-account[aria-expanded=true] { background: var(--wlkr-fill-active); }
-.wlkr-app-header-account:active { transform: scale(var(--wlkr-press-scale)); }
-:is(.wlkr-app-header-home, .wlkr-app-header-account):focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+  /** Holds the unread dot in the corner of the tool, ringed in the page colour so it reads against the icon. */
+  dot: {
+    position: "absolute",
+    top: space["1_5"],
+    right: space["1_5"],
+    display: "flex",
+    borderRadius: radius.full,
+    boxShadow: `0 0 0 ${space["0_5"]} ${color.surfacePage}`,
+  },
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-app-header-account:not([aria-expanded=true]):hover { background: var(--wlkr-fill-hover); }
-}
-@container wlkr-app-header (max-width: 900px) {
-  .wlkr-app-header-account { justify-content: center; width: var(--wlkr-control-h-md); padding: 0; }
-  .wlkr-app-header-account-name, .wlkr-app-header-account > svg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@container wlkr-app-header (max-width: 640px) {
-  .wlkr-app-header-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "start end" "search search"; grid-template-rows: calc(var(--wlkr-layout-header-h) - var(--wlkr-control-border)); padding-inline: var(--wlkr-layout-gutter-sm); }
-  .wlkr-app-header-search { padding-bottom: var(--wlkr-space-3); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-app-header-account { transition: none; }
-  .wlkr-app-header-account:active { transform: none; }
-}
-`
+  account: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    justifyContent: { default: null, "@container wlkr-app-header (max-width: 900px)": "center" },
+    gap: control.gapLg,
+    width: { default: null, "@container wlkr-app-header (max-width: 900px)": control.hMd },
+    height: control.hMd,
+    maxWidth: "100%",
+    paddingTop: 0,
+    paddingRight: { default: space[2], "@container wlkr-app-header (max-width: 900px)": 0 },
+    paddingBottom: 0,
+    paddingLeft: { default: space[1], "@container wlkr-app-header (max-width: 900px)": 0 },
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.full,
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    fontSize: control.textMd,
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  /** Open: the press tint holds, and hover no longer changes it. */
+  accountOpen: { backgroundColor: color.fillActive },
+  /** Once space is short the name and chevron leave the view but stay in the accessible name. */
+  accountName: {
+    maxWidth: local.nameMax,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    lineHeight: control.hXs,
+    position: { default: null, "@container wlkr-app-header (max-width: 900px)": "absolute" },
+    width: { default: null, "@container wlkr-app-header (max-width: 900px)": "1px" },
+    height: { default: null, "@container wlkr-app-header (max-width: 900px)": "1px" },
+    clipPath: { default: null, "@container wlkr-app-header (max-width: 900px)": "inset(50%)" },
+  },
+  chevron: {
+    flex: "none",
+    width: { default: control.iconSm, "@container wlkr-app-header (max-width: 900px)": "1px" },
+    height: { default: control.iconSm, "@container wlkr-app-header (max-width: 900px)": "1px" },
+    color: color.contentSecondary,
+    position: { default: null, "@container wlkr-app-header (max-width: 900px)": "absolute" },
+    overflow: { default: null, "@container wlkr-app-header (max-width: 900px)": "hidden" },
+    clipPath: { default: null, "@container wlkr-app-header (max-width: 900px)": "inset(50%)" },
+  },
+})
 
 /** An icon button for the header's toolbar, with a tooltip and an optional unread dot. It can be the trigger of a Popover or Menu. */
-export function AppHeaderTool({ label, unread = false, children, className, ...props }: AppHeaderToolProps) {
+export function AppHeaderTool({ label, unread = false, children, className, xstyle, ...props }: AppHeaderToolProps) {
   const note = typeof unread === "string" ? unread : unread ? "unread" : ""
   return <Tooltip {...props} label={label} side="bottom">
-    <IconButton variant="plain" aria-label={note ? `${label}, ${note}` : label} data-header-tool="" className={cn("wlkr-app-header-tool", className)}>
+    <IconButton variant="plain" aria-label={note ? `${label}, ${note}` : label} data-header-tool="" className={className} xstyle={xstyle}>
       {children}
-      {unread && <Badge variant="dot" tone="brand" className="wlkr-app-header-dot" />}
+      {unread && <span {...stylex.props(styles.dot)} aria-hidden="true"><Badge variant="dot" tone="brand" /></span>}
     </IconButton>
   </Tooltip>
 }
 
 /** The account button: an avatar and a name, or just the avatar once space is short. Use it as the trigger of a Popover or Menu. */
-export function AppHeaderAccount({ name, src, className, type = "button", ...props }: AppHeaderAccountProps) {
-  return <button {...props} type={type} className={cn("wlkr-app-header-account", className)}>
+export function AppHeaderAccount({ name, src, className, xstyle, type = "button", ...props }: AppHeaderAccountProps) {
+  const open = props["aria-expanded"] === true || props["aria-expanded"] === "true"
+  const sx = stylex.props(styles.account, open && styles.accountOpen, xstyle)
+  return <button {...props} {...sx} type={type} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
     <Avatar name={name} src={src} size="xs" aria-hidden="true" />
-    <span className="wlkr-app-header-account-name" title={name}>{name}</span>
-    <ChevronDown aria-hidden="true" />
+    <span {...stylex.props(styles.accountName)} title={name}>{name}</span>
+    <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron)} />
   </button>
 }
 
@@ -145,7 +247,7 @@ function Toolbar({ label, children }: { label: string; children: React.ReactNode
     ref={ref}
     role="toolbar"
     aria-label={label}
-    className="wlkr-app-header-tools"
+    {...stylex.props(styles.tools)}
     onFocus={event => rove(event.target)}
     onKeyDown={event => {
       const items = tools()
@@ -160,26 +262,24 @@ function Toolbar({ label, children }: { label: string; children: React.ReactNode
 }
 
 /** The application's top bar: home link, a centre slot for search, a toolbar of icon buttons and the account. Inside an AppShell it also carries the button that opens the navigation drawer. */
-export function AppHeader({ home, search, tools, account, toolsLabel = "Utilities", className, ...props }: AppHeaderProps) {
-  return <>
-    <style href="wlkr-app-header" precedence="default">{styles}</style>
-    <header {...props} className={cn("wlkr-app-header", className)}>
-      <TooltipProvider>
-        <div className="wlkr-app-header-bar">
-          <div className="wlkr-app-header-start">
-            <AppShellMenuButton />
-            <a className="wlkr-app-header-home" href={home.href} onClick={home.onSelect}>
-              {home.icon && <span className="wlkr-app-header-mark" aria-hidden="true">{home.icon}</span>}
-              <span className="wlkr-app-header-name" title={home.label}>{home.label}</span>
-            </a>
-          </div>
-          {search && <div className="wlkr-app-header-search">{search}</div>}
-          <div className="wlkr-app-header-end">
-            {tools && <Toolbar label={toolsLabel}>{tools}</Toolbar>}
-            {account && <div className="wlkr-app-header-account-slot">{account}</div>}
-          </div>
+export function AppHeader({ home, search, tools, account, toolsLabel = "Utilities", className, xstyle, ...props }: AppHeaderProps) {
+  const sx = stylex.props(styles.root, xstyle)
+  return <header {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <TooltipProvider>
+      <div {...stylex.props(styles.bar)}>
+        <div {...stylex.props(styles.start)}>
+          <AppShellMenuButton />
+          <a {...stylex.props(styles.home)} href={home.href} onClick={home.onSelect}>
+            {home.icon && <span {...stylex.props(styles.mark)} data-wlkr-icons="" aria-hidden="true">{home.icon}</span>}
+            <span {...stylex.props(styles.name)} title={home.label}>{home.label}</span>
+          </a>
         </div>
-      </TooltipProvider>
-    </header>
-  </>
+        {search && <div {...stylex.props(styles.search)}>{search}</div>}
+        <div {...stylex.props(styles.end)}>
+          {tools && <Toolbar label={toolsLabel}>{tools}</Toolbar>}
+          {account && <div {...stylex.props(tools ? styles.accountSlot : null)}>{account}</div>}
+        </div>
+      </div>
+    </TooltipProvider>
+  </header>
 }

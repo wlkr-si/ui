@@ -7,6 +7,8 @@ export type DataListProps = Omit<React.ComponentProps<"dl">, "style"> & {
   orientation?: "horizontal" | "vertical"
   size?: "sm" | "default"
   dividers?: boolean
+  /** Names on the left and values against the right edge, with figures lined up: for receipts, totals and ledgers. */
+  ledger?: boolean
   /** Where the list sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -51,6 +53,7 @@ const styles = stylex.create({
   stacked: { "--wlkr-data-list-columns": "minmax(0, 1fr)", "--wlkr-data-list-label-size": text.xs },
   dividers: { "--wlkr-data-list-rule": control.border, "--wlkr-data-list-rule-color": color.borderSubtle, "--wlkr-data-list-rule-gap": space[3] },
   dividersSm: { "--wlkr-data-list-rule-gap": space[2] },
+  ledger: { "--wlkr-data-list-columns": "minmax(0, 1fr) auto" },
   item: {
     display: "grid",
     gridTemplateColumns: "var(--wlkr-data-list-columns)",
@@ -67,7 +70,15 @@ const styles = stylex.create({
     borderBlockStartColor: { default: null, ":not(:first-child)": "var(--wlkr-data-list-rule-color)" },
   },
   label: { color: color.contentSecondary, overflowWrap: "anywhere", fontSize: "var(--wlkr-data-list-label-size)" },
-  value: { margin: 0, minInlineSize: 0, color: color.contentPrimary, overflowWrap: "anywhere" },
+  value: {
+    margin: 0,
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    overflowWrap: "anywhere",
+    // In a ledger the values sit against the right edge with their figures lined up.
+    textAlign: { default: null, ":where([data-ledger] *)": "end" },
+    fontVariantNumeric: { default: null, ":where([data-ledger] *)": "tabular-nums" },
+  },
   tabular: { fontVariantNumeric: "tabular-nums" },
   mono: { fontFamily: font.mono, fontSize: text.sm, fontVariantNumeric: "tabular-nums" },
 })
@@ -76,9 +87,9 @@ function withClass(sx: ReturnType<typeof stylex.props>, className: string | unde
   return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
 
-export function DataList({ orientation = "horizontal", size = "default", dividers = false, className, xstyle, children, ...props }: DataListProps) {
+export function DataList({ orientation = "horizontal", size = "default", dividers = false, ledger = false, className, xstyle, children, ...props }: DataListProps) {
   const sm = size === "sm"
-  return <dl {...props} {...withClass(stylex.props(styles.root, styles.layout, sm && styles.rootSm, orientation === "vertical" && styles.stacked, dividers && styles.dividers, dividers && sm && styles.dividersSm, xstyle), className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined}>
+  return <dl {...props} {...withClass(stylex.props(styles.root, styles.layout, sm && styles.rootSm, orientation === "vertical" && styles.stacked, dividers && styles.dividers, dividers && sm && styles.dividersSm, ledger && styles.ledger, xstyle), className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined} data-ledger={ledger || undefined}>
     {children}
   </dl>
 }

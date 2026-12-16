@@ -1,9 +1,12 @@
+import * as stylex from "@stylexjs/stylex"
 import { Settings, Users } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/wlkr/card"
 import { Feed } from "@/registry/wlkr/feed"
 
+const layout = stylex.create({ card: { maxWidth: 320 } })
+
 export function FeedDemo() {
-  return <Card className="w-full" style={{ maxInlineSize: 320 }}>
+  return <Card className="w-full" xstyle={layout.card}>
     <CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
     <CardContent>
       <Feed aria-label="Recent activity" events={[

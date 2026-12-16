@@ -51,7 +51,8 @@ export const meta: ComponentMeta = {
         { name: "opacity", type: "number", default: "1", description: "Overall opacity multiplier, 0–1." },
         { name: "restartKey", type: "number | string", default: "0", description: "Change it to restart rotation and timing without remounting." },
         { name: "morph", type: `{ shapes?: ("sphere" | "cube" | "torus")[]; duration?: number }`, description: "Continuous shape interpolation. Shapes default to all three; duration is seconds per transition, 2–60, default 8. Ignored with points or mask." },
-        { name: "className", type: "string", description: "Merged onto the root. Colour comes from currentColor." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the object sits: margins, width, flex and grid placement. Width defaults to `size` in pixels, capped at 100%. Nothing that changes its look." },
+        { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Colour comes from currentColor." },
       ],
     },
     {
@@ -70,4 +71,6 @@ export const meta: ComponentMeta = {
     "The object is plain SVG in currentColor, with depth shown by opacity.",
   ],
   related: ["pixel-image", "dot-field", "wlkr-loader"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

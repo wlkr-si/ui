@@ -40,7 +40,8 @@ const items = [
       { name: "placeholder", type: "string", default: `"Type a command"`, description: "Placeholder in the search input." },
       { name: "hotkey", type: "string | false", default: `"k"`, description: "Letter that opens the menu, or focuses the inline field, with Cmd or Ctrl. The inline field shows it as a hint. Pass false to turn it off." },
       { name: "label", type: "string", default: `"Command menu"`, description: "Accessible name for the dialog or field, and the list." },
-      { name: "className", type: "string", description: "Added to the dialog, or to the inline field's wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the dialog or the inline field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the dialog, or to the inline field's wrapper, after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -52,8 +53,8 @@ const items = [
     "Reduced motion opens it instantly.",
     "Only one menu should own a given hotkey on a page; pass hotkey={false} when something else already uses it. A combination another handler has already taken is left alone.",
   ],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/shortcut.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/shortcut.json"],
   system: true,
   related: ["shortcut", "dock", "filter-list"],
 }

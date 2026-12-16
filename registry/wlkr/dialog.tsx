@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/registry/wlkr/button"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type DialogSize = "sm" | "default" | "lg"
-export type DialogProps = Omit<React.ComponentProps<typeof DialogPrimitive.Content>, "title" | "asChild" | "forceMount"> & {
+export type DialogProps = Omit<React.ComponentProps<typeof DialogPrimitive.Content>, "title" | "asChild" | "forceMount" | "style"> & {
   /** The single element that opens the dialog, usually a Button. Leave it out to control `open` yourself. */
   trigger?: React.ReactElement
   /** Names the dialog. */
@@ -20,51 +22,144 @@ export type DialogProps = Omit<React.ComponentProps<typeof DialogPrimitive.Conte
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   closeLabel?: string
+  /** Where the panel sits: margins and width. Nothing that changes its look. */
+  xstyle?: LayoutStyles
 }
 
 /** Closes the surrounding dialog. */
 export const DialogClose = DialogPrimitive.Close
 
-const styles = `
-.wlkr-dialog-scrim { position: fixed; inset: 0; z-index: var(--wlkr-z-overlay); background: var(--wlkr-surface-scrim); }
-.wlkr-dialog {
-  --wlkr-dialog-width: 480px;
-  --wlkr-dialog-enter-scale: .98;
-  box-sizing: border-box; position: fixed; inset: 0; z-index: var(--wlkr-z-overlay); display: flex; flex-direction: column;
-  width: min(var(--wlkr-dialog-width), 100vw - var(--wlkr-space-8)); height: fit-content; max-height: calc(100dvh - var(--wlkr-space-8));
-  margin: auto; padding: var(--wlkr-space-1);
-  border: 0; border-radius: var(--wlkr-radius-lg);
-  background: var(--wlkr-surface-overlay); color: var(--wlkr-content-primary); box-shadow: var(--wlkr-shadow-overlay);
-  font-family: inherit; text-align: start;
+/** Sizes and effects only Dialog has. Everything else comes from the tokens. */
+const local = {
+  widthSm: "360px",
+  width: "480px",
+  widthLg: "640px",
+  enterScale: ".98",
+  titleTracking: "-.01em",
+  lineHeight: 1.5,
 }
-.wlkr-dialog[data-size=sm] { --wlkr-dialog-width: 360px; }
-.wlkr-dialog[data-size=lg] { --wlkr-dialog-width: 640px; }
-.wlkr-dialog-scrim[data-sheet], .wlkr-dialog[data-sheet] { z-index: var(--wlkr-z-modal); }
 
-.wlkr-dialog-header {
-  display: grid; flex: none; gap: var(--wlkr-space-1); padding: var(--wlkr-space-4) var(--wlkr-space-4) var(--wlkr-space-2);
-  padding-inline-end: calc(var(--wlkr-space-4) + var(--wlkr-control-h-sm) + var(--wlkr-space-2));
-}
-.wlkr-dialog-title { margin: 0; font-size: var(--wlkr-text-xl); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-sm); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.wlkr-dialog-description { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }
-.wlkr-dialog-body { box-sizing: border-box; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--wlkr-space-2) var(--wlkr-space-4); font-size: var(--wlkr-text-md); line-height: 1.5; overflow-wrap: anywhere; }
-.wlkr-dialog-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--wlkr-space-2); padding: var(--wlkr-space-2) var(--wlkr-space-4); }
-.wlkr-dialog > :nth-last-child(2) { padding-bottom: var(--wlkr-space-4); }
-.wlkr-dialog > .wlkr-dialog-close { position: absolute; top: calc(var(--wlkr-space-1) + var(--wlkr-space-4)); inset-inline-end: calc(var(--wlkr-space-1) + var(--wlkr-space-4)); }
-.wlkr-dialog:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+/** It rises a little as it fades in, and sinks back as it leaves. Reduced motion shows and hides it at once. */
+const enter = stylex.keyframes({ from: { opacity: 0, transform: `translateY(${space[2]}) scale(${local.enterScale})` } })
+const leave = stylex.keyframes({ to: { opacity: 0, transform: `translateY(${space[2]}) scale(${local.enterScale})` } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } })
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } })
 
-.wlkr-dialog[data-state=open] { animation: wlkr-dialog-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-dialog[data-state=closed] { animation: wlkr-dialog-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-.wlkr-dialog-scrim[data-state=open] { animation: wlkr-dialog-fade-in var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-dialog-scrim[data-state=closed] { animation: wlkr-dialog-fade-out var(--wlkr-duration-base) var(--wlkr-ease-out) forwards; }
-@keyframes wlkr-dialog-in { from { opacity: 0; transform: translateY(var(--wlkr-space-2)) scale(var(--wlkr-dialog-enter-scale)); } }
-@keyframes wlkr-dialog-out { to { opacity: 0; transform: translateY(var(--wlkr-space-2)) scale(var(--wlkr-dialog-enter-scale)); } }
-@keyframes wlkr-dialog-fade-in { from { opacity: 0; } }
-@keyframes wlkr-dialog-fade-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-dialog[data-state], .wlkr-dialog-scrim[data-state] { animation: none; }
-}
-`
+const styles = stylex.create({
+  // Radix sets data-state as the dialog opens and closes, and keeps it mounted until the closing animation ends.
+  scrim: {
+    position: "fixed",
+    inset: 0,
+    zIndex: z.overlay,
+    backgroundColor: color.surfaceScrim,
+    animationName: {
+      default: null,
+      ":is([data-state=open])": fadeIn,
+      ":is([data-state=closed])": fadeOut,
+      [media.reducedMotion]: { default: null, ":is([data-state=open])": "none", ":is([data-state=closed])": "none" },
+    },
+    animationDuration: { default: null, ":is([data-state])": duration.base },
+    animationTimingFunction: { default: null, ":is([data-state])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  panel: {
+    boxSizing: "border-box",
+    position: "fixed",
+    inset: 0,
+    zIndex: z.overlay,
+    display: "flex",
+    flexDirection: "column",
+    width: `min(${local.width}, 100vw - ${space[8]})`,
+    height: "fit-content",
+    maxHeight: `calc(100dvh - ${space[8]})`,
+    margin: "auto",
+    padding: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceOverlay,
+    color: color.contentPrimary,
+    boxShadow: shadow.overlay,
+    fontFamily: "inherit",
+    textAlign: "start",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    animationName: {
+      default: null,
+      ":is([data-state=open])": enter,
+      ":is([data-state=closed])": leave,
+      [media.reducedMotion]: { default: null, ":is([data-state=open])": "none", ":is([data-state=closed])": "none" },
+    },
+    animationDuration: { default: null, ":is([data-state])": duration.base },
+    animationTimingFunction: { default: null, ":is([data-state])": ease.out },
+    animationFillMode: { default: null, ":is([data-state=closed])": "forwards" },
+  },
+  sm: { width: `min(${local.widthSm}, 100vw - ${space[8]})` },
+  lg: { width: `min(${local.widthLg}, 100vw - ${space[8]})` },
+  /** Opened from inside a sheet, it stacks above the sheet. */
+  inSheet: { zIndex: z.modal },
+
+  header: {
+    display: "grid",
+    flex: "none",
+    gap: space[1],
+    paddingTop: space[4],
+    paddingBottom: space[2],
+    paddingInlineStart: space[4],
+    // Clear of the close button.
+    paddingInlineEnd: `calc(${space[4]} + ${control.hSm} + ${space[2]})`,
+  },
+  title: {
+    margin: 0,
+    fontSize: text.xl,
+    fontWeight: weight.semibold,
+    lineHeight: control.hSm,
+    letterSpacing: local.titleTracking,
+    overflowWrap: "anywhere",
+  },
+  description: {
+    margin: 0,
+    color: color.contentSecondary,
+    fontSize: text.md,
+    lineHeight: local.lineHeight,
+    overflowWrap: "anywhere",
+  },
+  body: {
+    boxSizing: "border-box",
+    minHeight: 0,
+    overflow: "auto",
+    overscrollBehavior: "contain",
+    paddingTop: space[2],
+    paddingBottom: space[2],
+    paddingInline: space[4],
+    fontSize: text.md,
+    lineHeight: local.lineHeight,
+    overflowWrap: "anywhere",
+  },
+  footer: {
+    display: "flex",
+    flex: "none",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: space[2],
+    paddingTop: space[2],
+    paddingBottom: space[2],
+    paddingInline: space[4],
+  },
+  /** The last section before the close button gets the room at the bottom. */
+  last: { paddingBottom: space[4] },
+  close: {
+    position: "absolute",
+    top: `calc(${space[1]} + ${space[4]})`,
+    insetInlineEnd: `calc(${space[1]} + ${space[4]})`,
+    display: "flex",
+  },
+})
+
+const sizeStyle = { sm: styles.sm, default: null, lg: styles.lg } as const
 
 /** Panels render in a portal, so remember where they were opened from: a forced light or dark panel, or a sheet they must stack above. */
 function useOrigin() {
@@ -82,22 +177,23 @@ function useOrigin() {
 /** A modal window for one task or decision. Focus stays inside until it closes. */
 export function Dialog({
   trigger, title, description, footer, size = "default", open, defaultOpen, onOpenChange, closeLabel = "Close",
-  children, className, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, ...props
+  children, className, xstyle, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, ...props
 }: DialogProps) {
   const { theme, inSheet, ref: originRef } = useOrigin()
   const returnTo = React.useRef<HTMLElement | null>(null)
-  return <>
-    <style href="wlkr-dialog" precedence="default">{styles}</style>
+  const last = footer ? "footer" : children ? "body" : "header"
+  const scrim = stylex.props(styles.scrim, inSheet && styles.inSheet)
+  const panel = stylex.props(styles.panel, sizeStyle[size], inSheet && styles.inSheet, xstyle)
+  return (
     <DialogPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <DialogPrimitive.Trigger asChild ref={originRef}>{trigger}</DialogPrimitive.Trigger>}
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={cn("wlkr-dialog-scrim", theme)} data-sheet={inSheet || undefined} />
+        <DialogPrimitive.Overlay {...scrim} className={[scrim.className, theme].filter(Boolean).join(" ")} />
         <DialogPrimitive.Content
           {...(description ? {} : { "aria-describedby": undefined })}
           {...props}
-          className={cn("wlkr-dialog", theme, className)}
-          data-size={size}
-          data-sheet={inSheet || undefined}
+          {...panel}
+          className={[panel.className, theme, className].filter(Boolean).join(" ")}
           onOpenAutoFocus={event => {
             // Without a trigger there is nothing for focus to go back to, so remember what had it.
             returnTo.current = document.activeElement as HTMLElement | null
@@ -116,18 +212,20 @@ export function Dialog({
             if (event.target instanceof Element && event.target.closest("[role=menu]")) event.preventDefault()
           }}
         >
-          <div className="wlkr-dialog-header">
-            <DialogPrimitive.Title className="wlkr-dialog-title">{title}</DialogPrimitive.Title>
-            {description && <DialogPrimitive.Description className="wlkr-dialog-description">{description}</DialogPrimitive.Description>}
+          <div {...stylex.props(styles.header, last === "header" && styles.last)}>
+            <DialogPrimitive.Title {...stylex.props(styles.title)}>{title}</DialogPrimitive.Title>
+            {description && <DialogPrimitive.Description {...stylex.props(styles.description)}>{description}</DialogPrimitive.Description>}
           </div>
-          {children && <div className="wlkr-dialog-body">{children}</div>}
-          {footer && <div className="wlkr-dialog-footer">{footer}</div>}
+          {children && <div {...stylex.props(styles.body, last === "body" && styles.last)}>{children}</div>}
+          {footer && <div {...stylex.props(styles.footer, styles.last)}>{footer}</div>}
           {/* Last in the tab order, so opening lands on the first field or action. */}
-          <DialogPrimitive.Close asChild>
-            <Button variant="ghost" size="icon-sm" className="wlkr-dialog-close" aria-label={closeLabel}><X aria-hidden="true" /></Button>
-          </DialogPrimitive.Close>
+          <span {...stylex.props(styles.close)}>
+            <DialogPrimitive.Close asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={closeLabel}><X aria-hidden="true" /></Button>
+            </DialogPrimitive.Close>
+          </span>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
-  </>
+  )
 }

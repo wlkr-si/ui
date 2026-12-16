@@ -20,17 +20,19 @@ export const meta: ComponentMeta = {
     props: [
       { name: "agentHref", type: "string", description: "A real Markdown or plain-text page owned by your app. Opens in a new tab." },
       { name: "storageKey", type: "string", default: `"wlkr-theme"`, description: "localStorage key for the stored choice, shared with Theme toggle." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the controls sit: margins, flex and grid placement. Nothing that changes their look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict." },
     ],
   }],
   notes: [
-    "System, Light and Dark form one stock ToggleGroup; arrow keys move between them and the choice stays in sync with Theme toggle.",
+    "System, Light and Dark form one Radix toggle group; arrow keys move between them and the choice stays in sync with Theme toggle.",
     "Choosing System removes the stored preference, so the page follows the operating system again.",
     "Tooltips name each option on hover and keyboard focus.",
     "The agent link is a plain anchor with rel=\"noopener noreferrer\". It does not run or invent an agent.",
     "Targets are a compact 24 px to match the footer reference, so the whole control is 104 × 24 px.",
   ],
-  registryDependencies: ["toggle-group", "tooltip"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   files: [{ path: "hooks/use-display-theme.ts", type: "registry:hook", target: "hooks/use-display-theme.ts" }],
   related: ["theme-toggle", "theme"],
 }

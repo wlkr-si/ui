@@ -1,5 +1,5 @@
-:global(.wlkr-card).card {
-  gap: 0;
+.card[data-wlkr-card] {
+  --wlkr-card-gap: 0px;
   padding: 0;
   overflow: hidden;
 }
@@ -34,17 +34,17 @@
   border-radius: inherit;
 }
 
-:global(.wlkr-card).card:has(.link:focus-visible) {
+.card[data-wlkr-card]:has(.link:focus-visible) {
   outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
   outline-offset: var(--wlkr-focus-offset);
 }
 
-:global(.wlkr-card).card .link:focus-visible {
+.card[data-wlkr-card] .link:focus-visible {
   outline: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :global(.wlkr-card).card:hover {
+  .card[data-wlkr-card]:hover {
     border-color: var(--wlkr-border-strong);
   }
 }

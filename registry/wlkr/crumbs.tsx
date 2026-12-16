@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { media } from "./tokens.stylex"
+import { media, text } from "./tokens.stylex"
 
 export type CrumbItem = { label: string; href?: string }
 
@@ -16,6 +16,8 @@ export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"
   separator?: React.ReactNode
   /** Blinking block caret after the current page. */
   caret?: boolean
+  /** Set false to use the page font at the small text size, for a trail that sits among other words. */
+  mono?: boolean
   /** Render a router link instead of a plain anchor. */
   renderLink?: (item: CrumbItem, props: CrumbLinkProps) => React.ReactNode
   /** Where the trail sits in its layout: margins, width, flex and grid placement. */
@@ -65,6 +67,7 @@ const styles = stylex.create({
     fontSize: local.size,
     lineHeight: local.leading,
   },
+  sans: { fontFamily: "inherit", fontSize: text.sm },
   list: {
     display: "flex",
     flexWrap: "wrap",
@@ -152,7 +155,7 @@ function withClass(sx: ReturnType<typeof stylex.props>, className: string | unde
 }
 
 /** A file-path breadcrumb. Earlier segments link back; the current page carries a block caret. */
-export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
+export function Crumbs({ items, max = 4, separator = "/", caret = true, mono = true, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
   const [expanded, setExpanded] = React.useState(false)
   const listRef = React.useRef<HTMLOListElement>(null)
   const frame = React.useRef<number | null>(null)
@@ -201,7 +204,7 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLi
   const hiddenCount = hiddenEnd - 1
 
   return (
-    <nav {...props} aria-label={ariaLabel} {...withClass(stylex.props(styles.root, xstyle), className)}>
+    <nav {...props} aria-label={ariaLabel} {...withClass(stylex.props(styles.root, !mono && styles.sans, xstyle), className)}>
       <ol ref={listRef} {...stylex.props(styles.list)}>
         {collapsed ? (
           <>

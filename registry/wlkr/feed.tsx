@@ -1,7 +1,9 @@
 import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Avatar, type AvatarProps } from "@/registry/wlkr/avatar"
 import { Badge } from "@/registry/wlkr/badge"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, radius, space, text } from "./tokens.stylex"
 
 export type FeedEvent = {
   id: string
@@ -14,84 +16,99 @@ export type FeedEvent = {
   | { icon: React.ReactNode; avatar?: never }
 )
 
-export type FeedProps = Omit<React.ComponentProps<"ul">, "children" | "dangerouslySetInnerHTML"> & {
+export type FeedProps = Omit<React.ComponentProps<"ul">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   events: readonly FeedEvent[]
   /** Shown when there are no events. */
   emptyText?: string
+  /** Where the feed sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-feed { display: grid; inline-size: 100%; margin: 0; padding: 0; list-style: none; font-family: inherit; container: wlkr-feed / inline-size; }
-.wlkr-feed-empty { color: var(--wlkr-chart-axis-text); font-size: var(--wlkr-text-xs); }
-.wlkr-feed-row {
-  display: grid;
-  grid-template-columns: var(--wlkr-control-h-xs) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--wlkr-space-2);
-  padding-block: var(--wlkr-space-2);
+/** Values only Feed has. Everything else comes from the tokens. */
+const local = {
+  leading: 1.4,
 }
-.wlkr-feed-row:first-child { padding-block-start: 0; }
-.wlkr-feed-row:last-child { padding-block-end: 0; }
-.wlkr-feed-icon {
-  display: grid;
-  place-items: center;
-  inline-size: var(--wlkr-control-h-xs);
-  block-size: var(--wlkr-control-h-xs);
-  border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-fill-secondary);
-  color: var(--wlkr-content-secondary);
-}
-.wlkr-feed-icon svg { inline-size: var(--wlkr-control-icon-xs); block-size: var(--wlkr-control-icon-xs); }
-.wlkr-feed-content {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--wlkr-space-0_5) var(--wlkr-space-2);
-  min-block-size: var(--wlkr-control-h-xs);
-  align-content: center;
-}
-.wlkr-feed-text {
-  display: flex;
-  align-items: baseline;
-  flex: 1 1 auto;
-  gap: var(--wlkr-space-1_5);
-  min-inline-size: 0;
-  color: var(--wlkr-content-primary);
-  font-size: var(--wlkr-control-text-sm);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.wlkr-feed-text > span:first-child { min-inline-size: 0; }
-/* A narrow feed puts every time on its own line, so rows do not differ by how long their words are. */
-@container wlkr-feed (max-width: 420px) {
-  .wlkr-feed-text { flex-basis: 100%; }
-}
-.wlkr-feed-time {
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-xs);
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-`
 
-export function Feed({ events, emptyText = "No activity yet", className, ...props }: FeedProps) {
-  return <>
-    <style href="wlkr-feed" precedence="default">{styles}</style>
-    <ul {...props} role="list" className={cn("wlkr-feed", className)}>
-      {events.length === 0 && <li className="wlkr-feed-empty">{emptyText}</li>}
-      {events.map(event => <li className="wlkr-feed-row" key={event.id}>
+const styles = stylex.create({
+  root: {
+    display: "grid",
+    inlineSize: "100%",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+    fontFamily: "inherit",
+    containerName: "wlkr-feed",
+    containerType: "inline-size",
+  },
+  empty: { color: color.chartAxisText, fontSize: text.xs },
+  row: {
+    display: "grid",
+    gridTemplateColumns: `${control.hXs} minmax(0, 1fr)`,
+    alignItems: "start",
+    gap: space[2],
+    paddingBlockStart: { default: space[2], ":first-child": 0 },
+    paddingBlockEnd: { default: space[2], ":last-child": 0 },
+  },
+  icon: {
+    "--wlkr-icon-size": control.iconXs,
+    display: "grid",
+    placeItems: "center",
+    inlineSize: control.hXs,
+    blockSize: control.hXs,
+    borderRadius: radius.full,
+    backgroundColor: color.fillSecondary,
+    color: color.contentSecondary,
+  },
+  content: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    alignContent: "center",
+    rowGap: space["0_5"],
+    columnGap: space[2],
+    minBlockSize: control.hXs,
+  },
+  text: {
+    display: "flex",
+    alignItems: "baseline",
+    flexGrow: 1,
+    flexShrink: 1,
+    /** A narrow feed puts every time on its own line, so rows do not differ by how long their words are. */
+    flexBasis: { default: "auto", "@container wlkr-feed (max-width: 420px)": "100%" },
+    gap: space["1_5"],
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    fontSize: control.textSm,
+    lineHeight: local.leading,
+    overflowWrap: "anywhere",
+  },
+  words: { minInlineSize: 0 },
+  time: {
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    lineHeight: local.leading,
+    fontVariantNumeric: "tabular-nums",
+    overflowWrap: "anywhere",
+  },
+})
+
+export function Feed({ events, emptyText = "No activity yet", className, xstyle, ...props }: FeedProps) {
+  const sx = stylex.props(styles.root, xstyle)
+  return (
+    <ul {...props} {...sx} role="list" className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      {events.length === 0 && <li {...stylex.props(styles.empty)}>{emptyText}</li>}
+      {events.map(event => <li {...stylex.props(styles.row)} key={event.id}>
         {event.avatar
           ? <Avatar {...event.avatar} size="xs" aria-hidden="true" />
-          : <span className="wlkr-feed-icon" aria-hidden="true">{event.icon}</span>}
-        <div className="wlkr-feed-content">
-          <div className="wlkr-feed-text">
-            <span>{event.text}</span>
+          : <span {...stylex.props(styles.icon)} data-wlkr-icons="" aria-hidden="true">{event.icon}</span>}
+        <div {...stylex.props(styles.content)}>
+          <div {...stylex.props(styles.text)}>
+            <span {...stylex.props(styles.words)}>{event.text}</span>
             {event.unread && <Badge variant="dot" tone="brand" aria-label="Unread" />}
           </div>
-          <time className="wlkr-feed-time" dateTime={event.dateTime}>{event.relativeTime}</time>
+          <time {...stylex.props(styles.time)} dateTime={event.dateTime}>{event.relativeTime}</time>
         </div>
       </li>)}
     </ul>
-  </>
+  )
 }

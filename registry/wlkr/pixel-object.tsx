@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
 export type PixelPoint = { x: number; y: number; z?: number }
 export type PixelMorphShape = "sphere" | "cube" | "torus"
@@ -9,6 +10,8 @@ export type PixelPattern = "steady" | "scatter" | "wave" | "scan"
 export type PixelObjectProps = {
   points?: PixelPoint[]; mask?: string[]; resolution?: number; size?: number
   label?: string; rotating?: boolean; className?: string
+  /** Where the object sits in its layout: margins, width, flex and grid placement. Width defaults to `size`, capped at 100%. */
+  xstyle?: LayoutStyles
   dotShape?: "square" | "rounded" | "circle"
   /** Nominal SVG pixels. Setting either dotSize or gap derives density from their pitch, overriding resolution. */
   dotSize?: number; gap?: number
@@ -34,13 +37,56 @@ export function spherePoints(count = 420): PixelPoint[] {
   })
 }
 const sphere = spherePoints()
-const styles = `
-.wlkr-pixel-object{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
-.wlkr-pixel-object svg{display:block;width:100%;height:auto;overflow:visible}
-.wlkr-pixel-canvas{display:block;width:100%;padding:0;margin:0;background:none;border:0;border-radius:0;color:inherit;font:inherit;line-height:0;cursor:pointer;touch-action:manipulation}
-.wlkr-pixel-canvas:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:5px}
-
-`
+/** Values only Pixel object has. Its focus ring follows the app's shadcn --ring, with currentColor as the fallback. */
+const local = {
+  gap: "12px",
+  ring: "2px",
+  ringGap: "5px",
+}
+const styles = stylex.create({
+  root: { display: "flex", flexDirection: "column", alignItems: "center", gap: local.gap, maxWidth: "100%" },
+  /** The object starts at its nominal size; `xstyle` can set another width. */
+  size: (width: string) => ({ width }),
+  svg: { display: "block", width: "100%", height: "auto", overflow: "visible" },
+  /** The pause button starts from nothing: no native button look, inherited text. */
+  canvas: {
+    display: "block",
+    width: "100%",
+    padding: 0,
+    margin: 0,
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    color: "inherit",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    fontVariant: "inherit",
+    fontStretch: "inherit",
+    lineHeight: 0,
+    cursor: "pointer",
+    touchAction: "manipulation",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--ring, currentColor)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+  },
+})
 function seedNumber(seed: string | number) {
   let result = 2166136261
   for (const character of String(seed)) result = Math.imul(result ^ character.charCodeAt(0), 16777619)
@@ -53,7 +99,7 @@ function noise(x: number, y: number, seed: number) {
 }
 
 /** Native SVG projection; seeded smooth patterns; no work while paused, hidden, off-screen or reduced-motion. */
-export function PixelObject({ points, mask, resolution = 36, size = 260, label = "Rotating pixel sphere", rotating = true, className, dotShape = "rounded", dotSize, gap, rotationSpeed = .15, flickerAmount = 0, flickerSpeed = .5, pattern = "steady", delay = 0, stagger = 0, seed = 1, randomness = 1, opacity = 1, restartKey = 0, morph }: PixelObjectProps) {
+export function PixelObject({ points, mask, resolution = 36, size = 260, label = "Rotating pixel sphere", rotating = true, className, xstyle, dotShape = "rounded", dotSize, gap, rotationSpeed = .15, flickerAmount = 0, flickerSpeed = .5, pattern = "steady", delay = 0, stagger = 0, seed = 1, randomness = 1, opacity = 1, restartKey = 0, morph }: PixelObjectProps) {
   const root = React.useRef<HTMLDivElement>(null)
   const timeline = React.useRef({ time:0, angle:0, key:restartKey })
   const [frame, setFrame] = React.useState({time:0, angle:0})
@@ -156,12 +202,13 @@ export function PixelObject({ points, mask, resolution = 36, size = 260, label =
     const wave=effect==="scatter" ? Math.sin(phase+offset) : effect==="wave" ? Math.sin(phase-(x+y)*.3-offset*.2) : Math.cos(phase-y/Math.max(1,grid-1)*Math.PI*2)
     return 1-strength*ramp*(.65*(1-(wave+1)/2))
   }
-  const image=<svg viewBox={`0 0 ${extent} ${extent}`} role="img" aria-label={label}>
+  const image=<svg {...stylex.props(styles.svg)} viewBox={`0 0 ${extent} ${extent}`} role="img" aria-label={label}>
       {[...pixels.entries()].map(([key,pixel]) => <rect key={key} x={inset+pixel.x*pitch} y={inset+pixel.y*pitch} width={dot} height={dot} rx={shape==="circle"?dot/2:shape==="rounded"?dot/12:0} fill="currentColor" opacity={alpha*(.22+Math.max(0,Math.min(1,(pixel.depth+1)/2))*.73)*intensity(pixel.x,pixel.y)} />)}
     </svg>
-  return <div ref={root} className={cn("wlkr-pixel-object",className)} style={{width:dimension}} data-motion={motion?"running":"paused"} data-pattern={effect} data-morph={morphing?"continuous":undefined}>
-    <style>{styles}</style>
-    {animated?<button type="button" className="wlkr-pixel-canvas" aria-label={`${paused?"Resume":"Pause"} animation: ${label}`} aria-pressed={paused} onClick={()=>setPaused(value=>!value)}>{image}</button>:image}
-    <span role="status" className="sr-only">{motion?"Object motion active.":"Object is still."}</span>
+  const sx = stylex.props(styles.root, styles.size(`${dimension}px`), xstyle)
+  // wlkr-pixel-object carries no styles: it is a hook for code that looks up the object's SVG, such as the docs playground's downloads.
+  return <div ref={root} {...sx} className={[sx.className, "wlkr-pixel-object", className].filter(Boolean).join(" ")} data-motion={motion?"running":"paused"} data-pattern={effect} data-morph={morphing?"continuous":undefined}>
+    {animated?<button type="button" {...stylex.props(styles.canvas)} aria-label={`${paused?"Resume":"Pause"} animation: ${label}`} aria-pressed={paused} onClick={()=>setPaused(value=>!value)}>{image}</button>:image}
+    <span role="status" {...stylex.props(styles.sr)}>{motion?"Object motion active.":"Object is still."}</span>
   </div>
 }

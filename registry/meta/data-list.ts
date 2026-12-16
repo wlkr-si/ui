@@ -28,6 +28,8 @@ export const meta: ComponentMeta = {
       { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Labels beside or above their values." },
       { name: "size", type: '"sm" | "default"', default: '"default"', description: "Text size and row spacing." },
       { name: "dividers", type: "boolean", description: "Draws a hairline between rows." },
+
+      { name: "ledger", type: "boolean", description: "Names on the left and values against the right edge, with figures lined up: for receipts, totals and ledgers." },
       { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the list sits: margins, width, flex and grid placement. Nothing that changes its look." },
       { name: "...props", type: 'React.ComponentProps<"dl">', description: "Native dl props and ref pass through, except `style`. `className` is added after the list's own classes, which win any conflict." },
     ] },

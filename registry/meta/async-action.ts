@@ -31,6 +31,8 @@ export const meta: ComponentMeta = {
       { name: "failureLabel", type: "string", default: `"Try again"`, description: "The short visible label after a failure." },
       { name: "errorLabel", type: "string", default: `"Could not save. Try again."`, description: "Announced to screen readers after a failure. Not shown." },
       { name: "disabled", type: "boolean", default: "false", description: "Disables the button." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the action sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the wrapper around the button, after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -40,7 +42,7 @@ export const meta: ComponentMeta = {
     "After success or failure the next click runs the action again.",
     "The pending label stays readable under a slow pixel mask; reduced motion removes the mask.",
   ],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["button"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["hold-action", "copy-command"],
 }

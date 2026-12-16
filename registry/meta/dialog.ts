@@ -39,7 +39,8 @@ import { Dialog, DialogClose } from "@/components/wlkr/dialog"
       { name: "defaultOpen", type: "boolean", default: "false", description: "Open on first render." },
       { name: "onOpenChange", type: "(open: boolean) => void", description: "Runs when the dialog opens or closes." },
       { name: "closeLabel", type: "string", default: "\"Close\"", description: "Accessible name of the close button." },
-      { name: "Native props and ref", type: "Radix Dialog.Content props", description: "Pass through to the panel; `className` is merged." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the panel sits: margins and width. Nothing that changes its look." },
+      { name: "Native props and ref", type: "Radix Dialog.Content props", description: "Pass through to the panel, except `style`. `className` is added after the panel's own classes, which win any conflict." },
     ] },
     { title: "DialogClose", props: [
       { name: "asChild", type: "boolean", default: "false", description: "Gives the single child, usually a Button, the job of closing the dialog." },
@@ -51,7 +52,7 @@ import { Dialog, DialogClose } from "@/components/wlkr/dialog"
     "It slides and fades in, and appears at once under reduced motion.",
   ],
   related: ["sheet", "popover", "button"],
-  dependencies: ["radix-ui", "lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/button.json"],
+  dependencies: ["radix-ui", "lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/button.json"],
   system: true,
 }

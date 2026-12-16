@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "card", "plot", "legend", "footnote"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/card.json", "https://ui.wlkr.si/r/chart-legend.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/card.json", "https://ui.wlkr.si/r/chart-legend.json"],
   usage: `import { ChartCard } from "@/components/wlkr/chart-card"
 import { ChartLegend } from "@/components/wlkr/chart-legend"
 import { LineChart } from "@/components/wlkr/line-chart"
@@ -27,6 +28,8 @@ import { LineChart } from "@/components/wlkr/line-chart"
     { name: "legend", type: "React.ReactNode", description: "Series key placed between the title and plot." },
     { name: "children", type: "React.ReactNode", description: "The plot or ranked list." },
     { name: "footnote", type: "React.ReactNode", description: "Optional caption for the measurement or source." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the card sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the card, except `style`. `className` is added after the card's own classes." },
   ] }],
   notes: ["A legend and its plot share focus and hover emphasis when they are inside the same card."],
   related: ["card", "chart-legend", "line-chart", "ranked-bars"],

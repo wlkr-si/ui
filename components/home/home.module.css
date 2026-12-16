@@ -16,7 +16,7 @@
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wlkr-space-16); max-height: 1150px; }
 .column { display: flex; flex-direction: column; gap: var(--wlkr-space-20); min-width: 0; }
 .column[data-col] { display: none; }
-.column > :global(.wlkr-card) { --wlkr-card-gap: var(--wlkr-space-5); }
+.column > [data-wlkr-card] { --wlkr-card-gap: var(--wlkr-space-5); }
 .fade { position: absolute; inset: auto 0 0; height: 192px; pointer-events: none; background: linear-gradient(to top, var(--wlkr-surface-page) 15%, transparent); }
 @media (min-width: 768px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } .column[data-col="4"] { display: flex; } }
 @media (min-width: 1024px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } .column[data-col="2"] { display: flex; } }
@@ -39,9 +39,6 @@
 .navCard :global(.wlkr-sidebar-title) { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); }
 
 .figure { margin: 0; font-size: var(--wlkr-text-3xl); font-weight: var(--wlkr-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -0.03em; }
-/* A ledger: names on the left, values against the right edge. */
-.ledger :global(.wlkr-data-list-item) { grid-template-columns: minmax(0, 1fr) auto; }
-.ledger :global(.wlkr-data-list-value) { font-variant-numeric: tabular-nums; text-align: end; }
 
 .rows { display: grid; gap: var(--wlkr-space-5); margin: 0; padding: 0; list-style: none; }
 .line, .action { box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-space-3); width: 100%; padding: 0; }
@@ -57,7 +54,7 @@
 .actionIcon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
 
 .composer { display: flex; align-items: flex-end; gap: var(--wlkr-space-2); }
-.column .crumbs { font-family: inherit; font-size: var(--wlkr-text-sm); }
+
 
 @media (prefers-reduced-motion: reduce) { .action > svg, .announce { transition: none; } .action:hover > svg { transform: none; } }
 @media (max-width: 640px) { .wall { padding-inline: var(--wlkr-space-4); } }

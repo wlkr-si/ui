@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["checklist", "tasks", "onboarding", "setup", "progress"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/progress.json"],
-  dependencies: ["lucide-react"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/progress.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
   usage: `import { Checklist } from "@/components/wlkr/checklist"
 
 <Checklist progressLabel="Setup tasks" items={[
@@ -25,6 +25,8 @@ export const meta: ComponentMeta = {
       { name: "items", type: "readonly ChecklistItem[]", description: "Tasks in display order. The progress bar counts the rows marked done." },
       { name: "progressLabel", type: "string", default: '"Tasks complete"', description: "Accessible name of the progress bar." },
       { name: "emptyText", type: "string", default: '"No tasks"', description: "Shown when there are no items." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the checklist sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through, except `style` and `children`. `className` is added after the checklist's own classes, which win any conflict." },
     ] },
     { title: "ChecklistItem", props: [
       { name: "id", type: "string", description: "A stable key for the task." },
@@ -35,6 +37,9 @@ export const meta: ComponentMeta = {
       { name: "onCheckedChange", type: "(done: boolean) => void", description: "Renders a native checkbox and reports its requested state." },
     ] },
   ],
-  notes: ["Each row can be static, a checkbox, a link or a button. The caller owns completion state. An empty list shows `emptyText` and no progress bar."],
+  notes: [
+    "Each row can be static, a checkbox, a link or a button. The caller owns completion state. An empty list shows `emptyText` and no progress bar.",
+    "Inside a Card the rows' padding hangs outside the card's edge, so the marks line up with the heading.",
+  ],
   related: ["progress", "card", "steps"],
 }

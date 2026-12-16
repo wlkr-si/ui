@@ -33,6 +33,7 @@ export const meta: ComponentMeta = {
       { name: "glow", type: "boolean", default: "false", description: "Adds the moving spectrum rim and light. One per screen." },
       { name: "asChild", type: "boolean", default: "false", description: "Renders the single child with the button's look and behaviour." },
       { name: "align", type: "\"center\" | \"start\"", default: "\"center\"", description: "Where the label sits. `start` suits rows of ghost buttons in menus, sheets and side navigation." },
+      { name: "wrap", type: "boolean", default: "false", description: "Lets a long label wrap onto more lines, growing the button from its usual height. The icon stays with the first line." },
       { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the button sits: margins, width, flex and grid placement. Nothing that changes its look." },
       { name: "disabled", type: "boolean", default: "false", description: "Fades the button and blocks presses. Links rendered with `asChild` also leave the tab order." },
       { name: "...props", type: "React.ComponentProps<\"button\">", description: "Native button props and ref pass through, except `style`. `className` is added after the button's own classes, which win any conflict. `type` defaults to `button`." },
