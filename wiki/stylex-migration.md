@@ -1,6 +1,6 @@
 # Moving components to StyleX
 
-Started 2026-12-15 on the `stylex/foundation` branch. Finished 2026-12-16 in 0.32.0: all 127 components are on StyleX, so this page is now a record of how it was done. Every component in `registry/wlkr` moves from a `const styles` CSS string to `stylex.create`, with no visible change. Button was moved first and is the model. The rules for writing a StyleX component are in `docs/design-system.md` under "Building a component"; this page covers only the move.
+Started 2026-12-15 on the `stylex/foundation` branch. Finished 2026-12-16: all 127 components are on StyleX, so this page is now a record of how it was done. The same day main shipped 0.32.0 (the site's new shape) from another session, so this work was renumbered 0.33.0 and main was merged in: its two new components and six changed ones were moved the same way, and its new pages were compared element by element with the live site, because site CSS that restyled components stopped applying (see "When a component styles another"). Every component in `registry/wlkr` moves from a `const styles` CSS string to `stylex.create`, with no visible change. Button was moved first and is the model. The rules for writing a StyleX component are in `docs/design-system.md` under "Building a component"; this page covers only the move.
 
 ## The goal is parity
 

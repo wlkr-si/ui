@@ -19,7 +19,7 @@ Also:
 - Three plain CSS rules remain outside StyleX, all in `registry/wlkr/slots.css`, for icons and media that apps pass in as children. `pnpm lint` lists them.
 - The token lint checks StyleX styles, ESLint runs the StyleX rules on every component, and the rules for writing a component are in docs/design-system.md.
 - Data list and Timeline stay server components.
-- The whole library's CSS is one cacheable stylesheet of 2,318 atomic rules, 32 KB gzipped, instead of component CSS repeated inline in every page.
+- The whole library's CSS is one cacheable stylesheet of atomic rules, about 33 KB gzipped, instead of component CSS repeated inline in every page.
 - Fixed: Button's press shrink and Pixel button's movement ran under reduced motion, and Button's leading icon padding was on the wrong side in right-to-left layouts.
 
 ## 0.32.0 — 2026-12-15
