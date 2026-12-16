@@ -1,6 +1,7 @@
 /* Site chrome, reduced: a row of words, a few tools and a line of small print. The header height lives in --site-header-h (globals.css). */
-.header { position: sticky; top: 0; z-index: var(--wlkr-z-sticky); box-sizing: border-box; height: var(--site-header-h); display: flex; align-items: center; gap: var(--wlkr-space-2); padding: 0 var(--wlkr-space-6); background: var(--wlkr-surface-page); }
-.nav { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(-1 * var(--wlkr-control-px-md)); }
+.header { position: sticky; top: 0; z-index: var(--wlkr-z-sticky); box-sizing: border-box; height: var(--site-header-h); display: flex; align-items: center; gap: var(--wlkr-space-2); padding: 0 var(--site-header-px); background: var(--wlkr-surface-page); }
+/* The first word's text sits 34px from the edge, as the reference's Home: the header's 24px plus 10px of button padding. */
+.nav { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(var(--wlkr-space-2_5) - var(--wlkr-control-px-md)); }
 .tools { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: var(--wlkr-space-2); min-width: 0; margin-inline-start: auto; }
 .search { flex: 0 1 256px; min-width: 0; }
 .search > * { width: 100%; }
@@ -9,7 +10,8 @@
 /* Menu: the folded header for tablets and phones. The slot around the button hides it on wide screens and adds no box. */
 .menuSlot { display: none; }
 /* The label reads at 18px, as the reference's Menu does; the button keeps its own height. */
-.menuLabel { font-size: var(--wlkr-text-xl); line-height: 1; }
+/* The label sits 10px after the icon (the reference's gap-2.5, label at 50px); the button's own gap is 6px. */
+.menuLabel { margin-inline-start: calc(var(--wlkr-space-2_5) - var(--wlkr-control-gap-md)); font-size: var(--wlkr-text-xl); line-height: 1; }
 .menuIcon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; overflow: visible; }
 .menuIcon path { transform-box: fill-box; transform-origin: center; transition: transform var(--wlkr-duration-instant) var(--wlkr-ease-out); }
 .menuIcon[data-open] path:first-child { transform: translateY(2.5px) rotate(45deg); }
@@ -18,30 +20,32 @@
 .menu::backdrop { background: transparent; }
 .menuBody { display: grid; gap: var(--wlkr-space-12); padding: var(--wlkr-space-6) var(--wlkr-space-6) calc(var(--wlkr-space-16) + env(safe-area-inset-bottom)); }
 .menuGroup[data-sub] { margin-top: calc(-1 * var(--wlkr-space-6)); }
-.menuGroup h2 { margin: 0 0 var(--wlkr-space-3); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-regular); }
+.menuGroup h2 { margin: 0 0 var(--wlkr-space-4); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-regular); }
 .menuGroup ul { display: grid; gap: var(--wlkr-space-3); margin: 0; padding: 0; list-style: none; }
 .menuGroup a { display: inline-flex; align-items: center; min-height: var(--wlkr-control-h-md); color: var(--wlkr-content-primary); font-size: var(--wlkr-text-2xl); font-weight: var(--wlkr-weight-medium); letter-spacing: -.02em; -webkit-tap-highlight-color: transparent; }
 .menuGroup[data-sub] a { font-size: var(--wlkr-text-xl); }
 .menuGroup a[aria-current=page]::after { content: ""; width: var(--wlkr-space-1_5); height: var(--wlkr-space-1_5); margin-inline-start: var(--wlkr-space-3); border-radius: var(--wlkr-radius-full); background: var(--wlkr-brand); }
 .menuGroup a:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); border-radius: var(--wlkr-radius-md); }
 
-.footer { display: grid; justify-items: center; gap: var(--wlkr-space-3); padding: var(--wlkr-space-16) var(--wlkr-space-6) var(--wlkr-space-10); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.5; text-align: center; }
+/* The footer is a band of its own height, as the reference's (56px, 96px from 1280), with the text centred in it. The page above sets the space before it. */
+.footer { display: grid; justify-items: center; align-content: center; gap: var(--wlkr-space-1); box-sizing: border-box; min-height: var(--site-footer-h); padding: var(--wlkr-space-2) calc(var(--site-gutter) + var(--wlkr-space-1)); color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.5; text-align: center; }
 .footer p { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--wlkr-space-1) var(--wlkr-space-5); margin: 0; }
 .footer p:first-child { display: block; }
 .footer a { transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out); }
 .footer p:first-child a { color: var(--wlkr-content-primary); }
 @media (hover: hover) and (pointer: fine) { .footer a:hover { color: var(--wlkr-content-primary); } }
 @media (prefers-reduced-motion: reduce) { .footer a, .menuIcon path { transition: none; } }
-@media (min-width: 1101px) and (max-width: 1279px) { .search { flex-basis: 192px; } }
-@media (max-width: 1100px) {
+@media (min-width: 768px) { .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--wlkr-space-5); } }
+@media (min-width: 1024px) and (max-width: 1279px) { .search { flex-basis: 192px; } }
+/* The row of words folds into Menu below 1024px, the reference's lg. */
+@media (max-width: 1023px) {
   .nav { display: none; }
   .menuSlot { display: contents; }
   .github > span { display: none; }
 }
 @media (max-width: 640px) {
-  .header { padding-inline: var(--wlkr-layout-gutter-sm); gap: var(--wlkr-space-1); }
+  .header { gap: var(--wlkr-space-1); }
   .search { display: none; }
   .tools { gap: var(--wlkr-space-1); }
-  .menuBody { padding-inline: var(--wlkr-layout-gutter-sm); }
   .footer { font-size: var(--wlkr-text-xs); }
 }

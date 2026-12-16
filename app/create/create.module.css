@@ -55,15 +55,17 @@
 .corner[data-radius=sharp] { border-top-right-radius: 0; }
 .corner[data-radius=round] { border-top-right-radius: var(--wlkr-space-2); }
 
-.steps { display: grid; gap: var(--wlkr-space-8); margin: 0; padding: 0; list-style: none; }
-.step { display: grid; gap: var(--wlkr-space-2); min-width: 0; }
+/* shadcn's Get Code steps: 24 apart, 10 between a step's title, note and code. */
+.steps { display: grid; gap: var(--wlkr-space-6); margin: 0; padding: 0; list-style: none; }
+.step { display: grid; gap: var(--wlkr-space-2_5); min-width: 0; }
 /* shadcn's steps: 14/20 titles over 14/22.8 text. */
 .stepTitle { display: flex; align-items: baseline; gap: var(--wlkr-space-2); margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: calc(20 / 14); }
 .stepNumber { color: var(--wlkr-content-tertiary); font-family: var(--wlkr-font-mono); font-weight: var(--wlkr-weight-regular); font-variant-numeric: tabular-nums; }
 .stepNote { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.625; }
 .step :global(pre) { max-height: 360px; }
 
-@media (max-width: 640px) {
+/* The workbench's phone layout starts under shadcn's md (768). */
+@media (max-width: 767.98px) {
   .stage { min-height: 50dvh; }
   .hex { width: 144px; scroll-snap-align: start; }
   .pager { right: var(--wlkr-space-2); bottom: var(--wlkr-space-2); }

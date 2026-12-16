@@ -1,5 +1,4 @@
-/* Stacked panels in docs prose; steps and other stacks set their own gap. */
-:global(.doc-prose) .panel + .panel { margin-top:12px; }
+/* Stacked panels in docs prose follow the prose flow (globals.css), as the reference's code blocks do; steps and other stacks set their own gap. */
 .panel { min-width:0; width:100%; padding:10px 20px 22px; border-radius:12px; background:var(--control-surface); backdrop-filter:blur(16px) saturate(110%); -webkit-backdrop-filter:blur(16px) saturate(110%); }
 .header { display:flex; align-items:center; gap:12px; min-height:44px; margin-bottom:10px; }
 .filename { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--foreground); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:var(--wlkr-text-sm); letter-spacing:-.2px; }

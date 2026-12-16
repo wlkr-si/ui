@@ -1,4 +1,6 @@
-/* The workbench skeleton. Proportions follow shadcn's designer shell (rail 192, gap 24, code panel 352);
+/* The workbench skeleton. Proportions and spacing follow shadcn's designer shell ([data-slot=designer]: gap 16, 24 from
+   768; top padding a quarter of the gap; rail 192, 224 from 1536 with a 12px inset; code panel 352 from 1280, 416 from
+   1536, its words 24 in from each side);
    the look is WLKR: the rail and panel are words on the page, the canvas is a sunken stage, nothing is outlined. */
 
 /* The page fills the window: header on top, the workbench takes the rest, no page scroll and no footer. */
@@ -9,19 +11,20 @@
 .workbench {
   --workbench-gap: var(--wlkr-space-6);
   --workbench-rail-w: var(--wlkr-layout-sidebar-w);
-  --workbench-panel-w: 352px;
+  --workbench-panel-w: 352px; /* shadcn's w-88 */
   box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 0;
   display: grid; grid-template-columns: var(--workbench-rail-w) minmax(0, 1fr); grid-template-areas: "rail canvas";
   gap: var(--workbench-gap); align-items: start;
-  padding: var(--wlkr-space-1_5) var(--workbench-gap) var(--workbench-gap);
+  padding: calc(var(--workbench-gap) * .25) var(--workbench-gap) var(--workbench-gap);
 }
 
 /* Rail: a menu on top, the settings in the middle (they scroll when the window is short), actions pinned at the foot. */
-.rail { grid-area: rail; display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
-.railHead { flex: none; padding-bottom: var(--wlkr-space-3); }
-/* The ghost trigger's wash lines its text up with the fields. The pull goes on the menu, not the button: the menu is
-   inline-flex and sizes to its trigger, so a negative margin on the button would shrink it and clip "Menu". */
-.menu { margin-inline-start: calc(-1 * var(--wlkr-space-2)); }
+/* The rail keeps shadcn's card inset (12) without the card, so its words start where shadcn's do: 46 from the edge. */
+.rail { grid-area: rail; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; max-height: 100%; padding: var(--wlkr-space-3); }
+.railHead { flex: none; padding-bottom: calc(var(--wlkr-space-6) + var(--wlkr-space-1)); }
+/* The menu's icon lines up with the fields' words: the fields' inset (2 + 8) less the button's lead padding. The nudge
+   goes on the menu, not the button: the menu is inline-flex and sizes to its trigger. */
+.menu { margin-inline-start: calc(var(--wlkr-space-0_5) + var(--wlkr-space-2) - var(--wlkr-control-px-md) * .75); }
 /* A row runs the width of the menu, so the shortcuts line up at its end. Menu sizes each label to its words, so the row
    asks for the room itself: the narrowest menu (208px) less its padding and the small row's padding. */
 .menuRow {
@@ -29,13 +32,15 @@
   min-width: calc(208px - 2 * var(--wlkr-space-1) - 2 * var(--wlkr-control-px-sm));
 }
 .controls {
-  display: flex; flex-direction: column; gap: var(--wlkr-space-0_5); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  margin-inline: calc(-1 * var(--wlkr-space-2)); padding: var(--wlkr-space-0_5) var(--wlkr-space-0_5);
+  /* Fields 16 apart: shadcn's 13 between its 52px boxes, the same 65px from one field's words to the next. */
+  display: flex; flex-direction: column; gap: var(--wlkr-space-4); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--wlkr-space-0_5);
   scrollbar-width: thin;
 }
 .field { flex: none; }
-.divider { flex: none; height: var(--wlkr-space-4); }
-.actions { flex: none; display: flex; flex-direction: column; gap: var(--wlkr-space-2); padding-top: var(--wlkr-space-5); }
+/* With the gaps either side, a group break adds what shadcn's separator adds (13 becomes 30). */
+.divider { flex: none; height: var(--wlkr-space-0_5); }
+.actions { flex: none; display: flex; flex-direction: column; gap: var(--wlkr-space-2); padding-top: var(--wlkr-space-6); }
 /* Widths and flex of the fields and actions come through xstyle in workbench.tsx: a registry component's own styles
    outweigh any class here. This wrapper only takes the Get Code button out of the row beside the panel. */
 .getCode { display: contents; }
@@ -51,39 +56,48 @@
 .canvas[data-ready=false] > * { opacity: 0; }
 
 /* Code panel: beside the canvas once there is room; under that, the Get Code button opens it in a sheet. */
-.panel { grid-area: panel; display: none; flex-direction: column; min-height: 0; max-height: 100%; }
+/* The panel's words sit 24 in from its sides and its head level with the rail's menu, as in shadcn's docs panel. */
+.panel { grid-area: panel; box-sizing: border-box; display: none; flex-direction: column; min-height: 0; max-height: 100%; padding: var(--wlkr-space-3) var(--wlkr-space-6); }
 .panelHead { flex: none; display: grid; gap: var(--wlkr-space-1); padding-bottom: var(--wlkr-space-4); }
 .panelTitle { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-sm); }
 .panelDescription { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-md); line-height: 1.625; }
 .panelBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 
-@media (min-width: 1101px) {
+/* shadcn's 2xl: the rail and the panel widen (w-56, w-104). */
+@media (min-width: 1536px) {
+  .workbench { --workbench-rail-w: 224px; --workbench-panel-w: 416px; }
+}
+
+/* shadcn's xl: the docs panel joins the row. */
+@media (min-width: 1280px) {
   .workbench[data-code=panel] { grid-template-columns: var(--workbench-rail-w) minmax(0, 1fr) var(--workbench-panel-w); grid-template-areas: "rail canvas panel"; }
   .workbench[data-code=panel] .panel { display: flex; }
   .workbench[data-code=panel] .getCode { display: none; }
 }
 
-/* Phone: the canvas comes first and fills the screen; the rail becomes a bottom strip of fields that scrolls sideways,
-   with Get Code and Shuffle side by side under it. */
-@media (max-width: 640px) {
+/* Under shadcn's md (768): the canvas comes first and fills the screen; the rail becomes a bottom strip of fields that
+   scrolls sideways, with Get Code and Shuffle side by side under it. The strip's first field and the buttons start 28
+   from the edge (gap 16 + inset 12). */
+@media (max-width: 767.98px) {
   .workbench {
-    --workbench-gap: var(--wlkr-space-2);
+    --workbench-gap: var(--wlkr-space-4);
     display: flex; flex-direction: column; align-items: stretch;
-    padding: 0 var(--workbench-gap) calc(var(--workbench-gap) + env(safe-area-inset-bottom));
+    padding: calc(var(--workbench-gap) * .25) var(--workbench-gap) calc(var(--workbench-gap) + env(safe-area-inset-bottom));
   }
   .canvas { order: 1; flex: 1 1 auto; height: auto; }
   .rail { order: 2; flex: none; max-height: none; }
   .railHead { display: none; }
   .controls {
-    flex-direction: row; gap: var(--wlkr-space-1); overflow-x: auto; overflow-y: hidden;
-    margin-inline: calc(-1 * var(--workbench-gap)); padding: var(--wlkr-space-1) var(--workbench-gap);
-    scroll-padding-inline: var(--workbench-gap); scroll-snap-type: x proximity; scrollbar-width: none;
+    --workbench-strip-inset: calc(var(--workbench-gap) + var(--wlkr-space-3));
+    flex-direction: row; gap: var(--wlkr-space-2_5); overflow-x: auto; overflow-y: hidden;
+    margin-inline: calc(-1 * var(--workbench-strip-inset)); padding: var(--wlkr-space-0_5) var(--workbench-strip-inset);
+    scroll-padding-inline: var(--workbench-strip-inset); scroll-snap-type: x proximity; scrollbar-width: none;
   }
   .controls::-webkit-scrollbar { display: none; }
   .controls > .field { scroll-snap-align: start; }
   .divider { display: none; }
-  .actions { flex-direction: row-reverse; padding-top: var(--wlkr-space-1); }
+  .actions { flex-direction: row-reverse; }
 }
-@media (max-width: 640px) and (pointer: coarse) {
+@media (max-width: 767.98px) and (pointer: coarse) {
   .action { min-height: 44px; }
 }

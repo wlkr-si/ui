@@ -110,6 +110,6 @@ function PixelPlaygroundContent({ shared, focused }: { shared: MaskLink; focused
     <RangeControl label="Seed" value={Number(settings.seed)} min={1} max={20} onChange={value=>update("seed",value)}/>
   </FieldGroup><p className="customize-note">Size and gap use pixels and determine density. Before either is adjusted, the original 36-cell grid is preserved. Steady does not flicker; choose another pattern to use the flicker controls. Reset also restarts the timeline.</p></Disclosure>}</>
   const usage = <><div className="playground-code"><CodePanel code={code} filename="pixel-object-preview.tsx" language="tsx" /></div>{!focused && <p className="customize-note">This example follows the current controls. Custom point clouds and masks are also supported; see the source types.</p>}</>
-  if (focused) return <div className="focused-pixels">{preview}<Disclosure title="React code">{usage}</Disclosure></div>
+  if (focused) return <div className="focused-pixels">{preview}<Disclosure title="React code" className="pixel-code">{usage}</Disclosure></div>
   return <Tabs defaultValue="preview" className="docs-tabs mt-6"><TabsList aria-label="Pixel object view"><TabsTrigger value="preview">Preview</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger></TabsList><TabsContent value="preview">{preview}</TabsContent><TabsContent value="usage">{usage}</TabsContent></Tabs>
 }

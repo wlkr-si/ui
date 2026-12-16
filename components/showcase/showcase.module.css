@@ -1,17 +1,23 @@
 /* The showcase skeleton (Blocks, Charts): a centred hero, a row of tabs with a link at its end, then the content.
-   Page layout only, on --wlkr-* tokens. Widths follow shadcn's container: 1400 wide, centred. */
+   Page layout only, on --wlkr-* tokens. Widths and insets follow ui.shadcn.com's container-wrapper (px-2) around its
+   container (max-w-[1400px] px-4 lg:px-8, 1536px from 1600): content starts 24px from the edge, 40px from 1024,
+   and centres once the screen is wider than 1416px (1552px from 1600).
+   Shared gutter: when app/globals.css has a page-gutter variable, it replaces --showcase-gutter below. */
 
 .page { display: flex; flex-direction: column; min-height: 100svh; }
 .main { flex: 1 0 auto; min-width: 0; }
 .main:focus { outline: none; }
 
 .container {
+  /* container-wrapper px-2 plus container px-4 (lg:px-8). */
+  --showcase-gutter: calc(var(--wlkr-space-2) + var(--wlkr-space-4));
+  /* container max-w-[1400px] (max-w-screen-2xl from 1600), inside the wrapper's px-2. */
+  --showcase-max: calc(1400px + 2 * var(--wlkr-space-2));
   box-sizing: border-box;
   width: 100%;
-  /* 1400px of content, so up to that the edges line up with the header's. */
-  max-width: calc(1400px + 2 * var(--wlkr-space-6));
+  max-width: var(--showcase-max);
   margin-inline: auto;
-  padding-inline: var(--wlkr-space-6);
+  padding-inline: var(--showcase-gutter);
 }
 
 /* Anchors land below the sticky header. */
@@ -26,6 +32,8 @@
   padding-block: var(--wlkr-space-8);
   text-align: center;
 }
+/* The page header's container swaps its gutter for px-6, so hero text sits 32px from the edge at every width. */
+.container.hero { padding-inline: calc(var(--wlkr-space-2) + var(--wlkr-space-6)); }
 .hero h1 {
   max-width: 768px;
   margin: 0;
@@ -36,7 +44,8 @@
   text-wrap: balance;
 }
 .lede {
-  max-width: 40rem;
+  /* PageHeaderDescription max-w-4xl. */
+  max-width: 56rem;
   margin: 0;
   color: var(--wlkr-content-secondary);
   font-size: var(--wlkr-text-lg);
@@ -48,7 +57,6 @@
   align-items: center;
   gap: var(--wlkr-space-1_5);
   max-width: 100%;
-  margin-bottom: var(--wlkr-space-2);
   color: var(--wlkr-content-secondary);
   font-size: var(--wlkr-text-xs);
   line-height: var(--wlkr-space-4);
@@ -85,7 +93,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  margin: calc(var(--wlkr-space-1) * -1) calc(var(--wlkr-space-3) * -1);
+  margin-block: calc(var(--wlkr-space-1) * -1);
   padding: var(--wlkr-space-1) 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -97,7 +105,8 @@
   flex: none;
   align-items: center;
   height: var(--wlkr-control-h-sm);
-  padding-inline: var(--wlkr-space-3);
+  /* BlocksNavLink / ChartsNav px-4: the tab box starts at the content edge, its label 16px in. */
+  padding-inline: var(--wlkr-space-4);
   border-radius: var(--wlkr-radius-md);
   color: var(--wlkr-content-secondary);
   font-size: var(--wlkr-text-lg);
@@ -109,15 +118,17 @@
 }
 .tab[aria-current] { color: var(--wlkr-content-primary); }
 .tab:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(var(--wlkr-focus-width) * -1); }
-.end { display: none; flex: none; }
+/* "Browse all blocks" carries mr-7 on the reference. */
+.end { display: none; flex: none; margin-inline-end: calc(var(--wlkr-space-6) + var(--wlkr-space-1)); }
 
-/* Content */
+/* Content. Blocks: flex-col gap-12 md:gap-24 inside a wrapper with md:py-12.
+   Charts (data-flow="charts"): pb-6 under the tab row's own py-4, parts gap-12 lg:gap-24. */
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--wlkr-space-12);
-  padding-block: var(--wlkr-space-6) var(--wlkr-space-12);
 }
+.body[data-flow="charts"] { padding-bottom: var(--wlkr-space-6); }
 
 @media (hover: hover) and (pointer: fine) {
   .announce:hover, .tab:hover { color: var(--wlkr-content-primary); }
@@ -130,10 +141,12 @@
 }
 @media (min-width: 768px) {
   .hero { padding-block: var(--wlkr-space-16); }
-  .body { gap: var(--wlkr-space-20); padding-block: var(--wlkr-space-12) var(--wlkr-space-16); }
+  .body:not([data-flow]) { gap: calc(var(--wlkr-space-20) + var(--wlkr-space-4)); padding-block: var(--wlkr-space-12); }
 }
 @media (min-width: 1024px) {
+  .container { --showcase-gutter: calc(var(--wlkr-space-2) + var(--wlkr-space-8)); }
   .hero { padding-block: var(--wlkr-space-20); }
+  .body[data-flow="charts"] { gap: calc(var(--wlkr-space-20) + var(--wlkr-space-4)); }
   .hero h1 { line-height: 1.1; }
   .end { display: flex; }
 }
@@ -141,6 +154,7 @@
   .hero { gap: var(--wlkr-space-4); }
   .hero h1 { font-size: var(--wlkr-text-4xl); }
 }
-@media (max-width: 640px) {
-  .container { padding-inline: var(--wlkr-space-4); }
+/* shadcn's 3xl: the container widens to max-w-screen-2xl. */
+@media (min-width: 1600px) {
+  .container { --showcase-max: calc(1536px + 2 * var(--wlkr-space-2)); }
 }

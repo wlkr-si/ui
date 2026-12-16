@@ -29,7 +29,7 @@ const WorkbenchContext = React.createContext({ phone: false, hover: true })
 
 /* Where the registry components sit. Their own styles win over this file's classes, so sizes they set themselves
    (a field's width, a button's flex) change through xstyle. The phone query matches the module's. */
-const PHONE = "@media (max-width: 640px)"
+const PHONE = "@media (max-width: 767.98px)"
 const layout = stylex.create({
   /** A field fills the rail; on a phone it is one stop in the sideways strip. */
   field: { width: { default: "100%", [PHONE]: "144px" } },
@@ -122,7 +122,7 @@ function RailMenu({ onShuffle, history }: Pick<WorkbenchProps, "onShuffle" | "hi
 }
 
 export function Workbench({ label, controls, onShuffle, history, canvasLabel, canvas, ready = true, code, codeMode = "panel" }: WorkbenchProps) {
-  const phone = useMedia("(max-width: 640px)")
+  const phone = useMedia("(max-width: 767.98px)")
   const hover = useMedia("(hover: hover) and (pointer: fine)", true)
   const [codeOpen, setCodeOpen] = React.useState(false)
   const context = React.useMemo(() => ({ phone, hover }), [phone, hover])

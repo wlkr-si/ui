@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.35.0 — 2026-12-16
+
+Space now follows ui.shadcn.com the way text sizes did in 0.34.0: how far text sits from the screen edges, where the columns are, and the gaps between things. Both sites were measured at 375, 768, 1024, 1440 and 1920 wide.
+
+On the site:
+
+- Text sits further from the screen edges. On phones the page gutter is 24px (it was 16px), and 32px on Home, Blocks and Charts. From 1024px the header's first word sits 34px in (it was 25px) and showcase content 52 to 68px in (it was 24px). On very wide screens the page stops at 1536px and stays centred, as shadcn's does; the home page used to run edge to edge.
+- The header is 64px tall from 1024px, and its links fold into Menu below 1024px (both used to change at 1100px). The footer is one quiet band, 56px tall and 96px from 1280px.
+- Docs pages: the title sits 112px from the top from 1024px, the intro 8px under it and the first block 24px under that. Sections, headings, paragraphs, lists, code blocks and tables use shadcn's reading rhythm. The sidebar gives way to Menu below 1024px.
+- Blocks and Charts: the tab row, the block viewer's toolbar and the gaps between blocks and chart cards follow shadcn's.
+- Typeset and Create: the control rail has a 12px inset and 16px between fields, the code panel a 24px inset, and the article more room above and below.
+- Pixels, Contrast and Animation use token spacing throughout and the same gaps as a docs page.
+- Fixed: /system no longer scrolls sideways on a phone.
+
+Changes that reach installed components:
+
+- The app frame's gutter (`layout-gutter`) is 24px, and 16px on narrow frames (`layout-gutter-sm`): the sides tighten below 1024px and the gaps between blocks below 768px, as in shadcn's dashboard. App shell, Page layout and Side panel follow it.
+- Sidebar: 8px padding, 8px inside rows so text sits 16px from the edge, 32px group labels, 4px between rows and 16px between groups.
+- Table: 8px cell padding and 40px header cells; the caption sits 16px below.
+- Dialog: 16px from the panel edge to its content (was 20px). Sheet: 32px between header, body and footer, and equal padding on both sides.
+- Card: 16px between blocks by default (was 12px). Field: 8px from label to control and from control to message (was 6px). Stats: 16px between tinted tiles.
+- Tooltip, Hint and the Footer controls tooltip: 6px by 12px padding. Toaster: 16px padding and 14px between toasts, as Sonner. Alert, Empty state, Accordion, Tabs, Crumbs, Pop menu, Text link, Picker, Dropzone, Pixel calendar, Compare and the chart tooltips each moved a few pixels to shadcn's values.
+- The typography item's `wlkr-prose` uses shadcn's rhythm: one flow between blocks, 1.4 flows above a section heading, 1em under any heading, and its list, table and code block spacing.
+- The login and signup blocks use 24px page padding and 24px between groups and fields.
+
+The control scale (heights and padding of buttons, inputs and selects) did not change: it already equalled shadcn's.
+
+Also: `pnpm release:check` now builds from nothing. The first 0.34.0 deploy was built in a checkout with earlier builds and a running dev server, and shipped a stale site stylesheet (the docs pages kept their old text sizes) although every checked file matched; it was redeployed from a clean checkout the same day.
+
 ## 0.34.0 — 2026-12-16
 
 Text is now the size it is on ui.shadcn.com. Every page of the site and every component was measured against its counterpart there, at desktop and phone widths, and set to the same size. Weights, letter spacing, colours and fonts are unchanged.
