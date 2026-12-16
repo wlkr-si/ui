@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
@@ -20,9 +18,6 @@ export type TimelineItemProps = Omit<React.ComponentProps<"li">, "title" | "styl
   tone?: TimelineTone
   current?: boolean
 }
-
-/** The timeline's size, read by each item so it can pick its own styles. */
-const TimelineSizeContext = React.createContext<TimelineSize>("default")
 
 /** Values only Timeline has. Everything else comes from the tokens. */
 const local = {
@@ -57,39 +52,43 @@ const styles = stylex.create({
     inlineSize: "100%",
     minInlineSize: 0,
     fontFamily: "inherit",
+    /** The timeline hands its size to its items through these, so it can stay a server component. */
+    "--wlkr-timeline-marker": markerMd,
+    "--wlkr-timeline-step": space[5],
+    "--wlkr-timeline-text": control.textMd,
+    "--wlkr-timeline-time": text.xs,
+    "--wlkr-timeline-icon": `calc(${space[3]} + ${space["0_5"]})`,
+  },
+  rootSm: {
+    "--wlkr-timeline-marker": markerSm,
+    "--wlkr-timeline-step": space[3],
+    "--wlkr-timeline-text": control.textSm,
+    "--wlkr-timeline-time": text["2xs"],
+    "--wlkr-timeline-icon": space[3],
   },
   item: {
     position: "relative",
     display: "grid",
-    gridTemplateColumns: `${markerMd} minmax(0, 1fr)`,
+    gridTemplateColumns: "var(--wlkr-timeline-marker) minmax(0, 1fr)",
     columnGap: space[3],
-    paddingBlockEnd: { default: space[5], ":last-child": 0 },
+    paddingBlockEnd: { default: "var(--wlkr-timeline-step)", ":last-child": 0 },
     /** The rail runs from under one marker to just above the next, so the last item ends the line. */
     "::before": {
       content: { default: "''", ":last-child": "none" },
       position: "absolute",
-      insetBlockStart: `calc(${markerMd} + ${space["0_5"]})`,
+      insetBlockStart: `calc(var(--wlkr-timeline-marker) + ${space["0_5"]})`,
       insetBlockEnd: space["0_5"],
-      insetInlineStart: `calc((${markerMd} - ${control.border}) / 2)`,
+      insetInlineStart: `calc((var(--wlkr-timeline-marker) - ${control.border}) / 2)`,
       inlineSize: control.border,
       backgroundColor: color.borderDefault,
-    },
-  },
-  itemSm: {
-    gridTemplateColumns: `${markerSm} minmax(0, 1fr)`,
-    paddingBlockEnd: { default: space[3], ":last-child": 0 },
-    "::before": {
-      insetBlockStart: `calc(${markerSm} + ${space["0_5"]})`,
-      insetInlineStart: `calc((${markerSm} - ${control.border}) / 2)`,
     },
   },
   marker: {
     display: "grid",
     placeItems: "center",
-    inlineSize: markerMd,
-    blockSize: markerMd,
+    inlineSize: "var(--wlkr-timeline-marker)",
+    blockSize: "var(--wlkr-timeline-marker)",
   },
-  markerSm: { inlineSize: markerSm, blockSize: markerSm },
   node: {
     position: "relative",
     boxSizing: "border-box",
@@ -109,7 +108,7 @@ const styles = stylex.create({
   brand: { "--wlkr-timeline-tone": color.brand },
   /** An icon replaces the dot with a small ringed circle the size of the marker. */
   icon: {
-    "--wlkr-icon-size": `calc(${space[3]} + ${space["0_5"]})`,
+    "--wlkr-icon-size": "var(--wlkr-timeline-icon)",
     inlineSize: "100%",
     blockSize: "100%",
     backgroundColor: color.surfaceRaised,
@@ -117,7 +116,6 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderColor: color.borderDefault,
   },
-  iconSm: { "--wlkr-icon-size": space[3] },
   /** A ring that pulses out from the current step, and stays still under reduced motion. */
   current: {
     "::after": {
@@ -145,13 +143,12 @@ const styles = stylex.create({
     alignItems: "baseline",
     justifyContent: "space-between",
     gap: space[3],
-    lineHeight: markerMd,
+    lineHeight: "var(--wlkr-timeline-marker)",
   },
-  headSm: { lineHeight: markerSm },
   title: {
     minInlineSize: 0,
     color: color.contentPrimary,
-    fontSize: control.textMd,
+    fontSize: "var(--wlkr-timeline-text)",
     fontWeight: weight.medium,
     overflowWrap: "anywhere",
   },
@@ -159,19 +156,17 @@ const styles = stylex.create({
     flex: "none",
     color: color.contentTertiary,
     fontFamily: font.mono,
-    fontSize: text.xs,
+    fontSize: "var(--wlkr-timeline-time)",
     fontVariantNumeric: "tabular-nums",
     whiteSpace: "nowrap",
   },
-  timeSm: { fontSize: text["2xs"] },
   body: {
     marginBlockStart: space["0_5"],
     color: color.contentSecondary,
-    fontSize: control.textMd,
+    fontSize: "var(--wlkr-timeline-text)",
     lineHeight: local.bodyLeading,
     overflowWrap: "anywhere",
   },
-  textSm: { fontSize: control.textSm },
 })
 
 function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
@@ -179,25 +174,24 @@ function withClass(sx: ReturnType<typeof stylex.props>, className: string | unde
 }
 
 export function Timeline({ size = "default", className, xstyle, children, ...props }: TimelineProps) {
-  return <ol {...props} {...withClass(stylex.props(styles.root, xstyle), className)} data-size={size}>
-    <TimelineSizeContext.Provider value={size}>{children}</TimelineSizeContext.Provider>
+  return <ol {...props} {...withClass(stylex.props(styles.root, size === "sm" && styles.rootSm, xstyle), className)} data-size={size}>
+    {children}
   </ol>
 }
 
 export function TimelineItem({ title, time, dateTime, icon, tone = "neutral", current, className, children, ...props }: TimelineItemProps) {
-  const sm = React.useContext(TimelineSizeContext) === "sm"
   const ink = tone === "neutral" && current ? styles.neutralCurrent : styles[tone]
   return (
-    <li {...props} {...withClass(stylex.props(styles.item, sm && styles.itemSm), className)} data-tone={tone} data-current={current || undefined} aria-current={current ? "step" : undefined}>
-      <span {...stylex.props(styles.marker, sm && styles.markerSm)} aria-hidden="true">
-        <span {...stylex.props(styles.node, ink, icon ? [styles.icon, sm && styles.iconSm] : null, current && [styles.current, icon ? styles.currentIcon : null])} data-wlkr-icons={icon ? "" : undefined}>{icon}</span>
+    <li {...props} {...withClass(stylex.props(styles.item), className)} data-tone={tone} data-current={current || undefined} aria-current={current ? "step" : undefined}>
+      <span {...stylex.props(styles.marker)} aria-hidden="true">
+        <span {...stylex.props(styles.node, ink, icon ? styles.icon : null, current && [styles.current, icon ? styles.currentIcon : null])} data-wlkr-icons={icon ? "" : undefined}>{icon}</span>
       </span>
       <div {...stylex.props(styles.content)}>
-        <div {...stylex.props(styles.head, sm && styles.headSm)}>
-          <div {...stylex.props(styles.title, sm && styles.textSm)}>{title}</div>
-          {time != null && <time {...stylex.props(styles.time, sm && styles.timeSm)} dateTime={dateTime}>{time}</time>}
+        <div {...stylex.props(styles.head)}>
+          <div {...stylex.props(styles.title)}>{title}</div>
+          {time != null && <time {...stylex.props(styles.time)} dateTime={dateTime}>{time}</time>}
         </div>
-        {children != null && children !== false && <div {...stylex.props(styles.body, sm && styles.textSm)}>{children}</div>}
+        {children != null && children !== false && <div {...stylex.props(styles.body)}>{children}</div>}
       </div>
     </li>
   )

@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
@@ -21,10 +19,6 @@ export type DataListItemProps = Omit<React.ComponentProps<"div">, "children" | "
   tabular?: boolean
 }
 
-type Layout = Required<Pick<DataListProps, "orientation" | "size" | "dividers">>
-/** The list's layout, read by each item so it can pick its own styles. */
-const DataListLayout = React.createContext<Layout>({ orientation: "horizontal", size: "default", dividers: false })
-
 /** Values only Data List has. Everything else comes from the tokens. */
 const local = {
   leading: 1.4,
@@ -45,27 +39,34 @@ const styles = stylex.create({
     fontSize: text.md,
     lineHeight: local.leading,
   },
-  rootSm: { gap: space[2], fontSize: text.sm },
+  /** The list hands its layout to its items through these, so it can stay a server component. */
+  layout: {
+    "--wlkr-data-list-columns": `${local.labelWidth} minmax(0, 1fr)`,
+    "--wlkr-data-list-label-size": "1em",
+    "--wlkr-data-list-rule": "0px",
+    "--wlkr-data-list-rule-color": color.borderDefault,
+    "--wlkr-data-list-rule-gap": "0px",
+  },
+  rootSm: { gap: space[2], fontSize: text.sm, "--wlkr-data-list-columns": `${local.labelWidthSm} minmax(0, 1fr)` },
+  stacked: { "--wlkr-data-list-columns": "minmax(0, 1fr)", "--wlkr-data-list-label-size": text.xs },
+  dividers: { "--wlkr-data-list-rule": control.border, "--wlkr-data-list-rule-color": color.borderSubtle, "--wlkr-data-list-rule-gap": space[3] },
+  dividersSm: { "--wlkr-data-list-rule-gap": space[2] },
   item: {
     display: "grid",
-    gridTemplateColumns: `${local.labelWidth} minmax(0, 1fr)`,
+    gridTemplateColumns: "var(--wlkr-data-list-columns)",
     alignItems: "baseline",
     rowGap: space["0_5"],
     columnGap: space[4],
     minInlineSize: 0,
   },
-  itemSm: { gridTemplateColumns: `${local.labelWidthSm} minmax(0, 1fr)` },
-  itemStacked: { gridTemplateColumns: "minmax(0, 1fr)" },
-  /** A hairline above every item but the first, with the list's gap beneath it. */
+  /** With dividers on, a hairline above every item but the first, with the list's gap beneath it. */
   divided: {
-    paddingBlockStart: { default: null, ":not(:first-child)": space[3] },
-    borderBlockStartWidth: { default: null, ":not(:first-child)": control.border },
+    paddingBlockStart: { default: null, ":not(:first-child)": "var(--wlkr-data-list-rule-gap)" },
+    borderBlockStartWidth: { default: null, ":not(:first-child)": "var(--wlkr-data-list-rule)" },
     borderBlockStartStyle: { default: null, ":not(:first-child)": "solid" },
-    borderBlockStartColor: { default: null, ":not(:first-child)": color.borderSubtle },
+    borderBlockStartColor: { default: null, ":not(:first-child)": "var(--wlkr-data-list-rule-color)" },
   },
-  dividedSm: { paddingBlockStart: { default: null, ":not(:first-child)": space[2] } },
-  label: { color: color.contentSecondary, overflowWrap: "anywhere" },
-  labelStacked: { fontSize: text.xs },
+  label: { color: color.contentSecondary, overflowWrap: "anywhere", fontSize: "var(--wlkr-data-list-label-size)" },
   value: { margin: 0, minInlineSize: 0, color: color.contentPrimary, overflowWrap: "anywhere" },
   tabular: { fontVariantNumeric: "tabular-nums" },
   mono: { fontFamily: font.mono, fontSize: text.sm, fontVariantNumeric: "tabular-nums" },
@@ -76,18 +77,15 @@ function withClass(sx: ReturnType<typeof stylex.props>, className: string | unde
 }
 
 export function DataList({ orientation = "horizontal", size = "default", dividers = false, className, xstyle, children, ...props }: DataListProps) {
-  const layout = React.useMemo(() => ({ orientation, size, dividers }), [orientation, size, dividers])
-  return <dl {...props} {...withClass(stylex.props(styles.root, size === "sm" && styles.rootSm, xstyle), className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined}>
-    <DataListLayout.Provider value={layout}>{children}</DataListLayout.Provider>
+  const sm = size === "sm"
+  return <dl {...props} {...withClass(stylex.props(styles.root, styles.layout, sm && styles.rootSm, orientation === "vertical" && styles.stacked, dividers && styles.dividers, dividers && sm && styles.dividersSm, xstyle), className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined}>
+    {children}
   </dl>
 }
 
 export function DataListItem({ label, mono, tabular, children, className, ...props }: DataListItemProps) {
-  const { orientation, size, dividers } = React.useContext(DataListLayout)
-  const stacked = orientation === "vertical"
-  const sm = size === "sm"
-  return <div {...props} {...withClass(stylex.props(styles.item, sm && styles.itemSm, stacked && styles.itemStacked, dividers && styles.divided, dividers && sm && styles.dividedSm), className)}>
-    <dt {...stylex.props(styles.label, stacked && styles.labelStacked)}>{label}</dt>
+  return <div {...props} {...withClass(stylex.props(styles.item, styles.divided), className)}>
+    <dt {...stylex.props(styles.label)}>{label}</dt>
     <dd {...stylex.props(styles.value, tabular && styles.tabular, mono && styles.mono)}>{children}</dd>
   </div>
 }
