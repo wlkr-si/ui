@@ -26,7 +26,8 @@ import { Dock } from "@/components/wlkr/dock"
       { name: "magnification", type: "number", default: "1.6", description: "Peak scale of the tile under the pointer, 1–2.5. 1 turns magnification off." },
       { name: "distance", type: "number", default: "120", description: "How far along the row the pointer's pull reaches, in pixels, 40–320." },
       { name: "label", type: "string", default: `"Dock"`, description: "Accessible name for the navigation landmark." },
-      { name: "className", type: "string", description: "Merged onto the root nav." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the dock sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Native nav props pass through, except `style`. `className` is added after the dock's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -37,4 +38,6 @@ import { Dock } from "@/components/wlkr/dock"
     "Reduced motion turns magnification off and keeps hover and focus styling.",
   ],
   related: ["liquid-tabs", "scroll-spy"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

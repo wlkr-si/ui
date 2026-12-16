@@ -24,8 +24,8 @@ export const meta: ComponentMeta = {
       { name: "title", type: "string", description: "The row’s main text." },
       { name: "description", type: "string", description: "A muted line under the title." },
       { name: "children", type: "React.ReactNode", description: "Small muted content at the end of the row, such as a status." },
-      { name: "className", type: "string", description: "Merged onto the anchor." },
-      { name: "...props", type: "Omit<React.ComponentProps<\"a\">, \"title\" | \"children\">", description: "Other anchor props, such as href, target and rel, are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the row sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "Omit<React.ComponentProps<\"a\">, \"title\" | \"children\" | \"style\">", description: "Other anchor props, such as href, target and rel, pass through, except `style`. `className` is added after the row's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -36,4 +36,6 @@ export const meta: ComponentMeta = {
     "There are no borders or trailing arrow; add dividers in your own layout if you want them.",
   ],
   related: ["text-link", "rolling-number"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

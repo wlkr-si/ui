@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, focus, media, space, text } from "./tokens.stylex"
 
-export type PixelCalendarProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> & {
+export type PixelCalendarProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "style"> & {
   value?: Date | null
   defaultValue?: Date | null
   onValueChange?: (value: Date | null) => void
@@ -18,6 +20,8 @@ export type PixelCalendarProps = Omit<React.ComponentPropsWithoutRef<"div">, "de
   locale?: string
   /** Marks this day as today. Without it, today is read on the client after mount. */
   today?: Date
+  /** Where the calendar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Day = { y: number; m: number; d: number }
@@ -38,31 +42,130 @@ const noop = () => () => {}
 const todayKey = () => key(toDay(new Date()))
 const serverToday = () => null
 
-const styles = `
-.wlkr-pixel-calendar{display:inline-flex;flex-direction:column;gap:12px;width:100%;max-width:320px;min-width:0;color:var(--foreground,currentColor)}
-.wlkr-pixel-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.wlkr-pixel-calendar-title{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-variant-numeric:tabular-nums}
-.wlkr-pixel-calendar-nav{display:flex;gap:4px}
-.wlkr-pixel-calendar-step{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--border,currentColor);border-radius:0;background:transparent;color:inherit;cursor:pointer}
-.wlkr-pixel-calendar-step:hover:not(:disabled){background:var(--foreground,currentColor);color:var(--background,#fff)}
-.wlkr-pixel-calendar-step:disabled{opacity:.35;cursor:default}
-.wlkr-pixel-calendar-step svg{width:10px;height:10px;shape-rendering:crispEdges}
-.wlkr-pixel-calendar-grid{display:flex;flex-direction:column;gap:2px}
-.wlkr-pixel-calendar-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.wlkr-pixel-calendar-wd{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;text-align:center;color:var(--muted-foreground,#6b6b6b);padding:4px 0}
-.wlkr-pixel-calendar-cell{display:flex}
-.wlkr-pixel-calendar-day{position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color 120ms steps(2,end),color 120ms steps(2,end)}
-.wlkr-pixel-calendar-day:hover:not([aria-disabled=true]){background:color-mix(in srgb,var(--foreground,currentColor) 10%,transparent)}
-.wlkr-pixel-calendar-day[data-outside]{color:var(--muted-foreground,#6b6b6b);opacity:.6}
-.wlkr-pixel-calendar-day[aria-disabled=true]{opacity:.3;cursor:default;text-decoration:line-through}
-.wlkr-pixel-calendar-day[data-selected],.wlkr-pixel-calendar-day[data-selected]:hover{background:var(--foreground,currentColor);color:var(--background,#fff);opacity:1}
-.wlkr-pixel-calendar-day[data-today]::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;background:var(--brand,#33f282)}
-.wlkr-pixel-calendar-day:focus-visible,.wlkr-pixel-calendar-step:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px;z-index:1}
-@media(prefers-reduced-motion:reduce){.wlkr-pixel-calendar-day{transition:none}}
-`
+/** Effects only PixelCalendar has. Everything else comes from the tokens. */
+const local = {
+  maxWidth: "320px",
+  /** The app's mono face when it sets one, else the system's. */
+  mono: "var(--font-mono, ui-monospace, monospace)",
+  tracking: ".12em",
+  step: "32px",
+  arrow: "10px",
+  stepFaded: 0.35,
+  /** Hovered days take a tenth of the ink. */
+  hover: "10%",
+  outsideFaded: 0.6,
+  blockedFaded: 0.3,
+  todayInset: "3px",
+  todayDot: "4px",
+  shift: "120ms",
+  shiftSteps: "steps(2, end)",
+}
+
+const styles = stylex.create({
+  root: {
+    display: "inline-flex",
+    flexDirection: "column",
+    gap: space[3],
+    width: "100%",
+    maxWidth: local.maxWidth,
+    minWidth: 0,
+    color: color.contentPrimary,
+  },
+  head: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: space[2] },
+  title: {
+    // valid-styles reads a font family only from a string or template literal.
+    fontFamily: `${local.mono}`,
+    fontSize: text.xs,
+    letterSpacing: local.tracking,
+    textTransform: "uppercase",
+    fontVariantNumeric: "tabular-nums",
+  },
+  nav: { display: "flex", gap: space[1] },
+  step: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: local.step,
+    height: local.step,
+    padding: 0,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    color: "inherit",
+    cursor: "pointer",
+  },
+  stepLive: {
+    backgroundColor: { default: "transparent", ":hover": color.contentPrimary },
+    color: { default: "inherit", ":hover": color.surfacePage },
+  },
+  stepBlocked: { opacity: local.stepFaded, cursor: "default" },
+  arrow: { width: local.arrow, height: local.arrow, shapeRendering: "crispEdges" },
+  flip: { transform: "scaleX(-1)" },
+  grid: { display: "flex", flexDirection: "column", gap: space["0_5"] },
+  row: { display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: space["0_5"] },
+  weekday: {
+    fontFamily: `${local.mono}`,
+    fontSize: text["2xs"],
+    textAlign: "center",
+    color: color.contentSecondary,
+    paddingBlock: space[1],
+    paddingInline: 0,
+  },
+  cell: { display: "flex" },
+  day: {
+    position: "relative",
+    width: "100%",
+    aspectRatio: 1,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    color: "inherit",
+    font: "inherit",
+    fontSize: text.sm,
+    fontVariantNumeric: "tabular-nums",
+    cursor: "pointer",
+    transitionProperty: { default: "background-color, color", [media.reducedMotion]: "none" },
+    transitionDuration: local.shift,
+    // valid-styles reads a timing function only from a string or template literal.
+    transitionTimingFunction: `${local.shiftSteps}`,
+  },
+  dayLive: { backgroundColor: { default: "transparent", ":hover": `color-mix(in srgb, ${color.contentPrimary} ${local.hover}, transparent)` } },
+  outside: { color: color.contentSecondary, opacity: local.outsideFaded },
+  blocked: { opacity: local.blockedFaded, cursor: "default", textDecorationLine: "line-through" },
+  selected: { backgroundColor: color.contentPrimary, color: color.surfacePage, opacity: 1 },
+  /** Today wears one green pixel in its top corner. */
+  today: {
+    "::after": {
+      content: "''",
+      position: "absolute",
+      top: local.todayInset,
+      right: local.todayInset,
+      width: local.todayDot,
+      height: local.todayDot,
+      backgroundColor: color.brand,
+    },
+  },
+  ring: {
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.brand },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    zIndex: { default: null, ":focus-visible": 1 },
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 const Arrow = ({ flip }: { flip?: boolean }) => (
-  <svg viewBox="0 0 5 5" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
+  <svg viewBox="0 0 5 5" aria-hidden="true" {...stylex.props(styles.arrow, flip && styles.flip)}>
     <path fill="currentColor" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM2 3h1v1H2zM3 4h1v1H3z" />
   </svg>
 )
@@ -70,7 +173,7 @@ const Arrow = ({ flip }: { flip?: boolean }) => (
 /** A one-month date picker on a square grid. The chosen day is a solid block; today wears a green pixel. */
 export function PixelCalendar({
   value, defaultValue = null, onValueChange, month, defaultMonth, onMonthChange, min, max,
-  weekStartsOn = 1, locale = "en-GB", today, className, ...props
+  weekStartsOn = 1, locale = "en-GB", today, className, xstyle, ...props
 }: PixelCalendarProps) {
   const id = React.useId()
   const [innerValue, setInnerValue] = React.useState<Date | null>(defaultValue)
@@ -144,47 +247,55 @@ export function PixelCalendar({
   const prevMonthEnd = make(shown.getFullYear(), shown.getMonth(), 0)
   const nextMonthStart = make(shown.getFullYear(), shown.getMonth() + 1, 1)
   const selectedK = keyOf(selected), activeK = keyOf(active)
+  const prevBlocked = minK !== null && keyOf(prevMonthEnd)! < minK
+  const nextBlocked = maxK !== null && keyOf(nextMonthStart)! > maxK
+  const stepStyle = (blocked: boolean) => stylex.props(styles.step, blocked ? styles.stepBlocked : styles.stepLive, styles.ring)
 
   return (
-    <div {...props} className={cn("wlkr-pixel-calendar", className)}>
-      <style>{styles}</style>
-      <div className="wlkr-pixel-calendar-head">
-        <span id={`${id}-title`} className="wlkr-pixel-calendar-title" aria-live="polite">{title}</span>
-        <div className="wlkr-pixel-calendar-nav">
-          <button type="button" className="wlkr-pixel-calendar-step" aria-label="Previous month"
-            disabled={minK !== null && keyOf(prevMonthEnd)! < minK} onClick={() => { setFocused(null); setMonth(addMonths(shown, -1)) }}>
+    <div {...props} {...withClass(stylex.props(styles.root, xstyle), className)}>
+      <div {...stylex.props(styles.head)}>
+        <span id={`${id}-title`} {...stylex.props(styles.title)} aria-live="polite">{title}</span>
+        <div {...stylex.props(styles.nav)}>
+          <button type="button" {...stepStyle(prevBlocked)} aria-label="Previous month"
+            disabled={prevBlocked} onClick={() => { setFocused(null); setMonth(addMonths(shown, -1)) }}>
             <Arrow />
           </button>
-          <button type="button" className="wlkr-pixel-calendar-step" aria-label="Next month"
-            disabled={maxK !== null && keyOf(nextMonthStart)! > maxK} onClick={() => { setFocused(null); setMonth(addMonths(shown, 1)) }}>
+          <button type="button" {...stepStyle(nextBlocked)} aria-label="Next month"
+            disabled={nextBlocked} onClick={() => { setFocused(null); setMonth(addMonths(shown, 1)) }}>
             <Arrow flip />
           </button>
         </div>
       </div>
-      <div ref={gridRef} role="grid" aria-labelledby={`${id}-title`} className="wlkr-pixel-calendar-grid">
-        <div role="row" className="wlkr-pixel-calendar-row">
+      <div ref={gridRef} role="grid" aria-labelledby={`${id}-title`} {...stylex.props(styles.grid)}>
+        <div role="row" {...stylex.props(styles.row)}>
           {weekdays.map(w => (
-            <span key={w.long} role="columnheader" aria-label={w.long} className="wlkr-pixel-calendar-wd">{w.short}</span>
+            <span key={w.long} role="columnheader" aria-label={w.long} {...stylex.props(styles.weekday)}>{w.short}</span>
           ))}
         </div>
         {rows.map(row => (
-          <div key={keyOf(row[0])} role="row" className="wlkr-pixel-calendar-row">
+          <div key={keyOf(row[0])} role="row" {...stylex.props(styles.row)}>
             {row.map(date => {
               const k = keyOf(date)!
               const disabled = isDisabled(date)
               const isSelected = k === selectedK
+              const isToday = k === todayK
               return (
-                <div key={k} role="gridcell" aria-selected={isSelected} className="wlkr-pixel-calendar-cell">
+                <div key={k} role="gridcell" aria-selected={isSelected} {...stylex.props(styles.cell)}>
                   <button
                     type="button"
-                    className="wlkr-pixel-calendar-day"
+                    {...stylex.props(
+                      styles.day,
+                      !disabled && styles.dayLive,
+                      !sameMonth(date, shown) && styles.outside,
+                      disabled && styles.blocked,
+                      isSelected && styles.selected,
+                      isToday && styles.today,
+                      styles.ring,
+                    )}
                     tabIndex={k === activeK ? 0 : -1}
                     aria-label={date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                     aria-disabled={disabled || undefined}
-                    aria-current={k === todayK ? "date" : undefined}
-                    data-selected={isSelected ? "" : undefined}
-                    data-today={k === todayK ? "" : undefined}
-                    data-outside={sameMonth(date, shown) ? undefined : ""}
+                    aria-current={isToday ? "date" : undefined}
                     onClick={() => select(date)}
                     onKeyDown={event => onKeyDown(event, date)}
                   >

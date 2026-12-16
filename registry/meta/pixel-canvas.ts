@@ -33,7 +33,8 @@ const [pixels, setPixels] = React.useState<number[]>([])
         { name: "rows", type: "number", default: "16", description: "Number of rows." },
         { name: "readOnly", type: "boolean", default: "false", description: "Shows the picture without the palette and actions, and ignores painting." },
         { name: "aria-label", type: "string", default: `"Pixel canvas"`, description: "Accessible name for the grid." },
-        { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the canvas sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Native div props pass through, except `style`." },
       ],
     },
     {
@@ -52,4 +53,6 @@ const [pixels, setPixels] = React.useState<number[]>([])
     "The stepped colour change is skipped under reduced motion.",
   ],
   related: ["pixel-avatar", "pixel-image", "heat-grid"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

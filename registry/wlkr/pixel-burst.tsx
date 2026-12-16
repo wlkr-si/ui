@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media } from "./tokens.stylex"
 
 export type PixelBurstHandle = {
   /** Fire a burst at x, y (px from the wrapper's top left). Centre by default. */
   burst: (x?: number, y?: number) => void
 }
 
-export type PixelBurstProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & {
+export type PixelBurstProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "style"> & {
   children?: React.ReactNode
   /** Pixels per burst. */
   count?: number
@@ -20,6 +22,8 @@ export type PixelBurstProps = Omit<React.ComponentPropsWithoutRef<"span">, "chil
   trigger?: "click" | "manual"
   disabled?: boolean
   ref?: React.Ref<PixelBurstHandle>
+  /** Where the wrapper sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Particle = { dx: number; dy: number; size: number; brand: boolean; delay: number }
@@ -55,16 +59,62 @@ function makeParticles(seed: number, count: number, spread: number, duration: nu
   })
 }
 
-const styles = `
-.wlkr-pixel-burst{display:inline-block;position:relative}
-.wlkr-pixel-burst-layer{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:1}
-.wlkr-pixel-burst-px{position:absolute;display:block;border-radius:0;background:var(--foreground,currentColor);translate:0 0;scale:1;
-animation:wlkr-pixel-burst-fly calc(var(--t) * .7) steps(6,end) var(--d) both,wlkr-pixel-burst-shrink calc(var(--t) * .4) steps(3,end) calc(var(--d) + var(--t) * .6) both}
-.wlkr-pixel-burst-px[data-tone=brand]{background:var(--brand,#33f282)}
-@keyframes wlkr-pixel-burst-fly{from{translate:0 0}to{translate:var(--dx) var(--dy)}}
-@keyframes wlkr-pixel-burst-shrink{from{scale:1}to{scale:0}}
-@media(prefers-reduced-motion:reduce){.wlkr-pixel-burst-layer{display:none}}
-`
+/** Effects only PixelBurst has. Everything else comes from the tokens. */
+const local = {
+  /** A pixel flies for 70% of the burst in six steps, then shrinks away over the last 40% in three. */
+  fly: "calc(var(--wlkr-pixel-burst-t) * .7)",
+  shrink: "calc(var(--wlkr-pixel-burst-t) * .4)",
+  shrinkAt: "calc(var(--wlkr-pixel-burst-d) + var(--wlkr-pixel-burst-t) * .6)",
+  flySteps: "steps(6, end)",
+  shrinkSteps: "steps(3, end)",
+}
+
+const fly = stylex.keyframes({ from: { translate: "0 0" }, to: { translate: "var(--wlkr-pixel-burst-dx) var(--wlkr-pixel-burst-dy)" } })
+const shrink = stylex.keyframes({ from: { scale: 1 }, to: { scale: 0 } })
+
+const styles = stylex.create({
+  root: { display: "inline-block", position: "relative" },
+  /** Reduced motion makes no bursts; hiding the layer is a second guard. */
+  layer: {
+    display: { default: null, [media.reducedMotion]: "none" },
+    position: "absolute",
+    inset: 0,
+    overflow: "visible",
+    pointerEvents: "none",
+    zIndex: 1,
+  },
+  pixel: {
+    position: "absolute",
+    display: "block",
+    borderRadius: 0,
+    backgroundColor: color.contentPrimary,
+    translate: "0 0",
+    scale: 1,
+    animationName: `${fly}, ${shrink}`,
+    animationDuration: `${local.fly}, ${local.shrink}`,
+    // valid-styles reads a timing function only from a string or template literal.
+    animationTimingFunction: `${local.flySteps}, ${local.shrinkSteps}`,
+    animationDelay: `var(--wlkr-pixel-burst-d), ${local.shrinkAt}`,
+    animationFillMode: "both",
+  },
+  brand: { backgroundColor: color.brand },
+  /** Where a pixel starts, its size, where it lands, when it leaves and how long the burst runs. */
+  place: (left: string, top: string, size: string, dx: string, dy: string, delay: string, duration: string) => ({
+    left,
+    top,
+    width: size,
+    height: size,
+    "--wlkr-pixel-burst-dx": dx,
+    "--wlkr-pixel-burst-dy": dy,
+    "--wlkr-pixel-burst-d": delay,
+    "--wlkr-pixel-burst-t": duration,
+  }),
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 /** Wrap anything. Click it and square pixels fly out from the point you hit. */
 export function PixelBurst({
@@ -75,6 +125,7 @@ export function PixelBurst({
   trigger = "click",
   disabled = false,
   className,
+  xstyle,
   onClick,
   ref,
   ...props
@@ -125,26 +176,18 @@ export function PixelBurst({
   }
 
   return (
-    <span {...props} ref={rootRef} className={cn("wlkr-pixel-burst", className)} onClick={handleClick}>
-      <style>{styles}</style>
+    <span {...props} ref={rootRef} {...withClass(stylex.props(styles.root, xstyle), className)} onClick={handleClick}>
       {children}
-      <span className="wlkr-pixel-burst-layer" aria-hidden="true">
+      <span {...stylex.props(styles.layer)} aria-hidden="true">
         {bursts.map(b =>
           b.particles.map((p, i) => (
             <span
               key={`${b.id}-${i}`}
-              className="wlkr-pixel-burst-px"
-              data-tone={p.brand ? "brand" : "ink"}
-              style={{
-                left: b.x - p.size / 2,
-                top: b.y - p.size / 2,
-                width: p.size,
-                height: p.size,
-                ["--dx" as string]: `${p.dx}px`,
-                ["--dy" as string]: `${p.dy}px`,
-                ["--d" as string]: `${p.delay}ms`,
-                ["--t" as string]: `${duration}ms`,
-              } as React.CSSProperties}
+              {...stylex.props(
+                styles.pixel,
+                p.brand && styles.brand,
+                styles.place(`${b.x - p.size / 2}px`, `${b.y - p.size / 2}px`, `${p.size}px`, `${p.dx}px`, `${p.dy}px`, `${p.delay}ms`, `${duration}ms`),
+              )}
             />
           )),
         )}

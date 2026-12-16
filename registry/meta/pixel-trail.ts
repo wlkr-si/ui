@@ -27,7 +27,8 @@ export const meta: ComponentMeta = {
       { name: "gap", type: "number", default: "1", description: "Pixels of space between cells, 0–8." },
       { name: "shape", type: `"square" | "round"`, default: `"square"`, description: "Cell shape." },
       { name: "idle", type: "boolean", default: "true", description: "Until a pointer first enters, a quiet sparkle lights a cell now and then while the element is on screen." },
-      { name: "className", type: "string", description: "Merged onto the root. Give the root its size." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the trail sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the root, except `style`. Give the root its height with `className`, which is added after the trail's own classes; those win any conflict." },
     ],
   }],
   notes: [
@@ -40,4 +41,6 @@ export const meta: ComponentMeta = {
   ],
   related: ["dot-field", "dither-field"],
   stage: "fill",
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

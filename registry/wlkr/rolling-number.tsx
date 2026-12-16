@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
-export type RollingNumberProps = Omit<React.ComponentProps<"span">, "children"> & {
+export type RollingNumberProps = Omit<React.ComponentProps<"span">, "children" | "style"> & {
   value: number
   /** Passed to Intl.NumberFormat, e.g. `{ style: "currency", currency: "USD" }`. */
   format?: Intl.NumberFormatOptions
@@ -11,22 +13,63 @@ export type RollingNumberProps = Omit<React.ComponentProps<"span">, "children"> 
   locale?: string
   /** Roll duration in milliseconds, clamped to 150–3000. */
   duration?: number
+  /** Where the number sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Token = { key: string; char: string; digit: boolean; present: boolean; entering: boolean }
 
-const styles = `
-.wlkr-rolling-number{display:inline-flex;align-items:flex-start;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.wlkr-rolling-number-strut{align-self:baseline;width:0}
-.wlkr-rolling-number-col{display:inline-grid;user-select:none;-webkit-user-select:none;grid-template-columns:1fr;opacity:1;transition:grid-template-columns var(--wlkr-rolling-number-duration) cubic-bezier(.2,.7,.2,1) var(--wlkr-rolling-number-delay,0ms),opacity var(--wlkr-rolling-number-duration) ease var(--wlkr-rolling-number-delay,0ms)}
-.wlkr-rolling-number-col[data-leaving]{grid-template-columns:0fr;opacity:0}
-.wlkr-rolling-number-cell{display:block;min-width:0;height:1em;overflow-x:clip;white-space:pre}
-.wlkr-rolling-number-wheel{overflow:hidden}
-.wlkr-rolling-number-strip{display:block}
-.wlkr-rolling-number-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@starting-style{.wlkr-rolling-number-col[data-entering]{grid-template-columns:0fr;opacity:0}}
-@media(prefers-reduced-motion:reduce){.wlkr-rolling-number-col{transition:none}}
-`
+/** Values only RollingNumber has. Everything else comes from the tokens. */
+const local = {
+  /** Columns open and close on the same settling curve the wheels use. */
+  soft: "cubic-bezier(.2,.7,.2,1)",
+}
+
+const styles = stylex.create({
+  root: {
+    display: "inline-flex",
+    alignItems: "flex-start",
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: '"tnum"',
+  },
+  /** A zero-width character on the baseline, so the number aligns with text beside it. */
+  strut: { alignSelf: "baseline", width: 0 },
+  column: {
+    display: "inline-grid",
+    userSelect: "none",
+    gridTemplateColumns: "1fr",
+    opacity: 1,
+    transitionProperty: { default: "grid-template-columns, opacity", [media.reducedMotion]: "none" },
+    transitionTimingFunction: `${local.soft}, ease`,
+  },
+  /** A new column grows in from nothing. */
+  entering: {
+    gridTemplateColumns: { default: "1fr", "@starting-style": "0fr" },
+    opacity: { default: 1, "@starting-style": 0 },
+  },
+  leaving: { gridTemplateColumns: "0fr", opacity: 0 },
+  timing: (duration: string, delay: string) => ({ transitionDuration: duration, transitionDelay: delay }),
+  cell: { display: "block", minWidth: 0, height: "1em", overflowX: "clip", whiteSpace: "pre" },
+  wheel: { overflow: "hidden" },
+  strip: { display: "block" },
+  /** Where a wheel rests on first render; the roll then writes the transform inline each frame. */
+  rest: (offset: string) => ({ transform: offset }),
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 const STRIP = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0"
 const STAGGER = 35
 const wrap = (position: number) => ((position % 10) + 10) % 10
@@ -96,11 +139,11 @@ function Wheel({ digit, direction, delay, duration }: { digit: number; direction
     state.frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(state.frame)
   }, [digit, direction, delay, duration])
-  return <span className="wlkr-rolling-number-cell wlkr-rolling-number-wheel"><span ref={strip} className="wlkr-rolling-number-strip" style={{ transform: `translateY(${-resting}em)` }}>{STRIP}</span></span>
+  return <span {...stylex.props(styles.cell, styles.wheel)}><span ref={strip} {...stylex.props(styles.strip, styles.rest(`translateY(${-resting}em)`))}>{STRIP}</span></span>
 }
 
 /** A formatted number whose digits roll like an odometer whenever `value` changes. */
-export function RollingNumber({ value, format, locale = "en-US", duration = 700, className, style, ...props }: RollingNumberProps) {
+export function RollingNumber({ value, format, locale = "en-US", duration = 700, className, xstyle, ...props }: RollingNumberProps) {
   const finite = typeof value === "number" && Number.isFinite(value)
   const parts = finite ? formatParts(Object.is(value, -0) ? 0 : value, locale, format) : null
   const text = parts ? parts.map(part => part.value).join("") : "–"
@@ -120,12 +163,11 @@ export function RollingNumber({ value, format, locale = "en-US", duration = 700,
   const settle = (key: string) => (event: React.TransitionEvent<HTMLSpanElement>) => {
     if (event.target === event.currentTarget && event.propertyName === "grid-template-columns") setView(current => ({ ...current, tokens: current.tokens.filter(token => token.present || token.key !== key) }))
   }
-  return <span {...props} className={cn("wlkr-rolling-number", className)} style={{ ...style, "--wlkr-rolling-number-duration": `${milliseconds}ms` } as React.CSSProperties}>
-    <style>{styles}</style>
-    <span className="wlkr-rolling-number-sr">{text}</span>
-    <span className="wlkr-rolling-number-strut" aria-hidden="true">{"​"}</span>
-    {view.tokens.map(token => <span key={token.key} aria-hidden="true" className="wlkr-rolling-number-col" data-leaving={token.present ? undefined : ""} data-entering={token.entering ? "" : undefined} onTransitionEnd={token.present ? undefined : settle(token.key)} style={{ "--wlkr-rolling-number-delay": `${delays.get(token.key) ?? 0}ms` } as React.CSSProperties}>
-      {token.digit ? <Wheel digit={Number(token.char)} direction={view.direction} delay={delays.get(token.key) ?? 0} duration={milliseconds} /> : <span className="wlkr-rolling-number-cell">{token.char}</span>}
+  return <span {...props} {...withClass(stylex.props(styles.root, xstyle), className)}>
+    <span {...stylex.props(styles.sr)}>{text}</span>
+    <span {...stylex.props(styles.strut)} aria-hidden="true">{"​"}</span>
+    {view.tokens.map(token => <span key={token.key} aria-hidden="true" {...stylex.props(styles.column, token.entering && styles.entering, !token.present && styles.leaving, styles.timing(`${milliseconds}ms`, `${delays.get(token.key) ?? 0}ms`))} onTransitionEnd={token.present ? undefined : settle(token.key)}>
+      {token.digit ? <Wheel digit={Number(token.char)} direction={view.direction} delay={delays.get(token.key) ?? 0} duration={milliseconds} /> : <span {...stylex.props(styles.cell)}>{token.char}</span>}
     </span>)}
   </span>
 }

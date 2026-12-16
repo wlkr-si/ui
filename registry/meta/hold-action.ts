@@ -26,10 +26,11 @@ export const meta: ComponentMeta = {
       { name: "confirmedLabel", type: "string", default: `"Done"`, description: "Shown and announced after confirming." },
       { name: "duration", type: "number", default: "1100", description: "Milliseconds to hold, 400–5000." },
       { name: "resetAfter", type: "number | null", default: "2200", description: "Milliseconds before returning to rest, 0–60000. Null stays confirmed." },
-      { name: "tone", type: `"ink" | "destructive"`, default: `"ink"`, description: "Destructive fills with the --destructive colour." },
+      { name: "tone", type: `"ink" | "destructive"`, default: `"ink"`, description: "Destructive fills with the danger colour." },
       { name: "disabled", type: "boolean", default: "false", description: "Native disabled." },
-      { name: "className", type: "string", description: "Merged onto the button." },
-      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Other button props are passed through, except onClick and type." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the control sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the wrapper around the button, after its own classes, which win any conflict." },
+      { name: "...props", type: "React.ComponentProps<\"button\">", description: "Other button props pass to the button, except `onClick`, `type` and `style`." },
     ],
   }],
   notes: [
@@ -39,6 +40,7 @@ export const meta: ComponentMeta = {
     "A bare activation with no hold, the kind screen readers and voice control send, arms a two-step confirm: “Press again to confirm”, then a second activation within four seconds.",
     "Reduced motion keeps the fill, because it is the feedback, with a straight edge and no settle.",
   ],
-  dependencies: ["lucide-react"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["async-action", "shortcut", "copy-command"],
 }

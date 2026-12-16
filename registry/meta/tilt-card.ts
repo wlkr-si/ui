@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["tilt", "3d", "card", "hover", "parallax", "glare", "perspective"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { TiltCard } from "@/components/wlkr/tilt-card"
 
 <TiltCard>
@@ -23,7 +24,8 @@ export const meta: ComponentMeta = {
   api: [{ props: [
     { name: "max", type: "number", default: "8", description: "Largest lean in degrees." },
     { name: "glare", type: "boolean", default: "true", description: "Adds a soft highlight that follows the pointer." },
-    { name: "Native props and ref", type: 'React.ComponentProps<"div">', description: "Pass through. className is merged on the root." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the card sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "Native props and ref", type: 'React.ComponentProps<"div">', description: "Native div props and ref pass through, except `style`. `className` is added after the card's own classes, which win any conflict." },
   ] }],
   notes: ["The lean is written straight to CSS variables, so moving the pointer never re-renders React.", "It only responds to a mouse. Touch, pen and reduced motion get a plain card."],
   related: ["card", "magnetic", "spotlight-card"],

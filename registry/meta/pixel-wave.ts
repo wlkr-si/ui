@@ -31,7 +31,8 @@ const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       { name: "mirror", type: "boolean", default: "true", description: "Bars grow up and down from a centre line; when off, they grow up from the bottom." },
       { name: "tone", type: `"ink" | "brand"`, default: `"ink"`, description: "Ink bars with the tallest bar's top cell in green, or every lit cell green." },
       { name: "label", type: "string", description: "Accessible name, e.g. \"Listening\". With it the wave is an image with that name; without it, decorative." },
-      { name: "className", type: "string", description: "Merged onto the root. Other native span props are spread onto it." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the wave sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props pass through to the root, except `style`. `className` is added after the wave's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -42,4 +43,6 @@ const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     "Reduced motion shows a static shape: a flat line when idle and a fixed wave when active.",
   ],
   related: ["pixel-progress", "status-dot", "dot-matrix"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

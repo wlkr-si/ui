@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, media, radius, shadow, space, z } from "./tokens.stylex"
 
 export type SplitPaneDirection = "horizontal" | "vertical"
-export type SplitPaneProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
+export type SplitPaneProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   first: React.ReactNode
   second: React.ReactNode
   direction?: SplitPaneDirection
@@ -14,92 +16,92 @@ export type SplitPaneProps = Omit<React.ComponentProps<"div">, "children" | "dan
   label?: string
   framed?: boolean
   onSizeChange?: (size: number) => void
+  /** Where the panes sit in their layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-split-pane {
-  --wlkr-split-pane-size: 50%;
-  box-sizing: border-box;
-  display: flex;
-  inline-size: 100%;
-  block-size: 100%;
-  min-inline-size: 0;
-  min-block-size: 0;
-  color: var(--wlkr-content-primary);
-  font-family: inherit;
-}
-.wlkr-split-pane[data-direction=vertical] { flex-direction: column; }
-.wlkr-split-pane[data-framed] {
-  overflow: hidden;
-  background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  border-radius: var(--wlkr-radius-xl);
-  box-shadow: var(--wlkr-shadow-raised);
-}
-.wlkr-split-pane[data-dragging] { user-select: none; }
-.wlkr-split-pane-panel {
-  box-sizing: border-box;
-  min-inline-size: 0;
-  min-block-size: 0;
-  overflow: auto;
-}
-.wlkr-split-pane-panel[data-panel=first] { flex: 0 0 var(--wlkr-split-pane-size); }
-.wlkr-split-pane-panel[data-panel=second] { flex: 1 1 0; }
-/* The divider is a hairline; ::before widens the grab area and ::after is the grip pill. */
-.wlkr-split-pane-divider {
-  position: relative;
-  z-index: var(--wlkr-z-raised);
-  flex: 0 0 var(--wlkr-control-border);
-  align-self: stretch;
-  background: var(--wlkr-border-default);
-  cursor: col-resize;
-  touch-action: none;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-split-pane[data-direction=vertical] > .wlkr-split-pane-divider { cursor: row-resize; }
-.wlkr-split-pane-divider::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline: calc(var(--wlkr-space-1_5) * -1);
-}
-.wlkr-split-pane[data-direction=vertical] > .wlkr-split-pane-divider::before {
-  inset-inline: 0;
-  inset-block: calc(var(--wlkr-space-1_5) * -1);
-}
-.wlkr-split-pane-divider::after {
-  content: "";
-  box-sizing: border-box;
-  position: absolute;
-  inset-inline: calc(var(--wlkr-space-0_5) * -1);
-  inset-block: calc(50% - var(--wlkr-space-4));
-  background: var(--wlkr-surface-raised);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-strong);
-  border-radius: var(--wlkr-radius-full);
-  opacity: 0;
-  transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out), border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-split-pane[data-direction=vertical] > .wlkr-split-pane-divider::after {
-  inset-block: calc(var(--wlkr-space-0_5) * -1);
-  inset-inline: calc(50% - var(--wlkr-space-4));
-}
-.wlkr-split-pane-divider:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-split-pane-divider:focus-visible::after,
-.wlkr-split-pane-divider[data-dragging]::after { opacity: 1; }
-.wlkr-split-pane-divider[data-dragging] { background: var(--wlkr-action-primary); }
-.wlkr-split-pane-divider[data-dragging]::after { border-color: var(--wlkr-action-primary); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-split-pane-divider:hover:not([data-dragging]) { background: var(--wlkr-border-strong); }
-  .wlkr-split-pane-divider:hover::after { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-split-pane-divider,
-  .wlkr-split-pane-divider::after { transition: none; }
-}
-`
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "flex",
+    width: "100%",
+    height: "100%",
+    minWidth: 0,
+    minHeight: 0,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+  vertical: { flexDirection: "column" },
+  framed: {
+    overflow: "hidden",
+    backgroundColor: color.surfaceRaised,
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+    borderRadius: radius.xl,
+    boxShadow: shadow.raised,
+  },
+  dragging: { userSelect: "none" },
+  panel: {
+    boxSizing: "border-box",
+    minWidth: 0,
+    minHeight: 0,
+    overflow: "auto",
+  },
+  /** The first panel takes the size the divider sets; the second takes what is left. */
+  first: (size: string) => ({ flexGrow: 0, flexShrink: 0, flexBasis: size }),
+  second: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  /** The divider is a hairline; ::before widens the grab area and ::after is the grip pill. */
+  divider: {
+    position: "relative",
+    zIndex: z.raised,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: control.border,
+    alignSelf: "stretch",
+    backgroundColor: { default: color.borderDefault, [media.hover]: { default: color.borderDefault, ":hover": color.borderStrong } },
+    cursor: "col-resize",
+    touchAction: "none",
+    transitionProperty: { default: "background-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    "::before": {
+      content: "''",
+      position: "absolute",
+      insetBlock: 0,
+      insetInline: `calc(${space["1_5"]} * -1)`,
+    },
+    "::after": {
+      content: "''",
+      boxSizing: "border-box",
+      position: "absolute",
+      insetInline: `calc(${space["0_5"]} * -1)`,
+      insetBlock: `calc(50% - ${space[4]})`,
+      backgroundColor: color.surfaceRaised,
+      borderWidth: control.border,
+      borderStyle: "solid",
+      borderColor: color.borderStrong,
+      borderRadius: radius.full,
+      opacity: { default: 0, ":focus-visible": 1, [media.hover]: { default: 0, ":hover": 1, ":focus-visible": 1 } },
+      transitionProperty: { default: "opacity, border-color", [media.reducedMotion]: "none" },
+      transitionDuration: duration.fast,
+      transitionTimingFunction: ease.out,
+    },
+  },
+  dividerVertical: {
+    cursor: "row-resize",
+    "::before": { insetInline: 0, insetBlock: `calc(${space["1_5"]} * -1)` },
+    "::after": { insetBlock: `calc(${space["0_5"]} * -1)`, insetInline: `calc(50% - ${space[4]})` },
+  },
+  dividerDragging: {
+    backgroundColor: color.actionPrimary,
+    "::after": { opacity: 1, borderColor: color.actionPrimary },
+  },
+})
 
 export function SplitPane({
   first,
@@ -112,7 +114,7 @@ export function SplitPane({
   framed,
   onSizeChange,
   className,
-  style,
+  xstyle,
   ...props
 }: SplitPaneProps) {
   const low = Math.max(0, Math.min(min, max))
@@ -170,19 +172,19 @@ export function SplitPane({
     event.preventDefault()
   }
 
-  return <>
-    <style href="wlkr-split-pane" precedence="default">{styles}</style>
+  const sx = stylex.props(styles.root, !horizontal && styles.vertical, framed && styles.framed, dragging && styles.dragging, xstyle)
+  return (
     <div
       {...props}
-      className={cn("wlkr-split-pane", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-direction={direction}
       data-framed={framed || undefined}
       data-dragging={dragging || undefined}
-      style={{ ...style, "--wlkr-split-pane-size": `${current}%` } as React.CSSProperties}
     >
-      <div id={panelId} className="wlkr-split-pane-panel" data-panel="first">{first}</div>
+      <div id={panelId} {...stylex.props(styles.panel, styles.first(`${current}%`))} data-panel="first">{first}</div>
       <div
-        className="wlkr-split-pane-divider"
+        {...stylex.props(styles.divider, !horizontal && styles.dividerVertical, dragging && styles.dividerDragging)}
         role="separator"
         tabIndex={0}
         aria-label={label}
@@ -200,7 +202,7 @@ export function SplitPane({
         onDoubleClick={() => resize(defaultSize)}
         onKeyDown={handleKeyDown}
       />
-      <div className="wlkr-split-pane-panel" data-panel="second">{second}</div>
+      <div {...stylex.props(styles.panel, styles.second)} data-panel="second">{second}</div>
     </div>
-  </>
+  )
 }

@@ -21,7 +21,8 @@ export const meta: ComponentMeta = {
       { name: "loading", type: "boolean", default: "false", description: "Hides the label behind three marching pixels, sets aria-busy and ignores clicks while keeping focus." },
       { name: "type", type: `"button" | "submit" | "reset"`, default: `"button"`, description: "Native button type. Defaults to button so it never submits a form by accident." },
       { name: "ref", type: "React.Ref<HTMLButtonElement>", description: "Forwarded to the native button." },
-      { name: "className", type: "string", description: "Merged onto the button. All native button props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the button sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the button after the component's own classes, which win any conflict. Other native button props pass through, except style." },
     ],
   }],
   notes: [
@@ -31,4 +32,6 @@ export const meta: ComponentMeta = {
     "Reduced motion fills all pixels at once, drops the press nudge and shows the loading pixels still.",
   ],
   related: ["hold-action", "pixel-progress", "shortcut"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

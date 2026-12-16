@@ -33,7 +33,8 @@ export const meta: ComponentMeta = {
       { name: "trigger", type: `"view" | "mount"`, default: `"view"`, description: "Start once 30% is visible, or straight away." },
       { name: "copyable", type: "boolean", default: "true", description: "Finished command rows get a button that copies just the command." },
       { name: "label", type: "string", default: `"Terminal session"`, description: "Accessible name for the terminal." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the terminal sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.HTMLAttributes<HTMLDivElement>", description: "Native div props pass through to the root, except `style`. `className` is added after the terminal's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -45,4 +46,6 @@ export const meta: ComponentMeta = {
     "Copy buttons appear on hover or focus, and stay faintly visible on touch screens. If the clipboard is unavailable the text stays selectable.",
   ],
   related: ["typewriter", "copy-command", "decode-text"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

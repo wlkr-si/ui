@@ -23,7 +23,8 @@ export const meta: ComponentMeta = {
       { name: "size", type: "number", default: "160", description: "Width and height in pixels. It never grows wider than its container." },
       { name: "quiet", type: "number", default: "0", description: "Clear modules left around the code." },
       { name: "label", type: "string", default: "\"QR code for\" and the value", description: "Read in place of the pattern." },
-      { name: "className", type: "string", description: "Merged onto the svg. Native svg props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the code sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"svg\">", description: "Native svg props pass through, except `style`. `className` is added after the code's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -32,7 +33,8 @@ export const meta: ComponentMeta = {
     "A QR code is not text. Put the link beside it as well, for anyone who cannot scan.",
     "It renders on the server and ships no client script.",
   ],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
   related: ["pixel-image", "copy-command", "secret-field"],
 }

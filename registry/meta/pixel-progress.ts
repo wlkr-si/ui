@@ -21,8 +21,8 @@ export const meta: ComponentMeta = {
       { name: "columns", type: "number", default: "48", description: "Grid width in cells, 8–160." },
       { name: "rows", type: "number", default: "4", description: "Grid height in cells, 1–8." },
       { name: "showValue", type: "boolean", default: "false", description: "A fixed-width percentage at the trailing edge." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except role and the ARIA value attributes." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the bar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except `style`, role and the ARIA value attributes. `className` is added after the bar's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -33,4 +33,6 @@ export const meta: ComponentMeta = {
     "Reduced motion draws exact values with no easing or wave, and a still checker for unknown length.",
   ],
   related: ["wlkr-loader", "async-action", "dot-matrix"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

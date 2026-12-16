@@ -30,7 +30,8 @@ export const meta: ComponentMeta = {
       { name: "cell", type: "number", default: "4", description: "Size of one dither pixel in CSS pixels, 1–24." },
       { name: "direction", type: `"none" | "up" | "down" | "left" | "right"`, default: `"none"`, description: "Dissolve everywhere at once, or sweep a dithered front across in that direction." },
       { name: "as", type: `"div" | "span" | "section" | "li"`, default: `"div"`, description: "The root element." },
-      { name: "className", type: "string", description: "Merged onto the root. Other native props are spread onto it." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the content sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Other native props are spread onto it, except style." },
     ],
   }],
   notes: [
@@ -41,4 +42,6 @@ export const meta: ComponentMeta = {
     "Several Dissolves are staggered by giving each a larger delay.",
   ],
   related: ["pixel-image", "decode-text", "pixel-progress"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

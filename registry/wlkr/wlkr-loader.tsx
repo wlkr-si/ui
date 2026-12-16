@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 import { lensArcAngle, lensBounceCurve, normalizeLensAngle, lensBounceSample, lensSquashMatrix, liquidDefaults, liquidLensFrame } from "@/lib/open-lens-motion"
 
 export type WlkrLoaderProps = {
@@ -14,6 +16,8 @@ export type WlkrLoaderProps = {
   decorative?: boolean
   paused?: boolean
   className?: string
+  /** Where the loader sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
   /** Liquid mode: the bowl parts around the arc, pinches off a drop and seals behind it. */
   cutThrough?: boolean
   openingDistance?: number
@@ -46,17 +50,65 @@ const clamp = (value: number, min: number, max: number, fallback: number) => Mat
 // Exact approved Open Lens paths.
 const arcPath = "M-87,-5 C-87,-53 -47,-92 1,-92 C49,-92 89,-53 89,-5 C89,3 83,9 75,9 C67,9 61,3 61,-5 C61,-38 34,-64 1,-64 C-32,-64 -59,-38 -59,-5 C-59,3 -65,9 -73,9 C-81,9 -87,3 -87,-5 Z"
 const bodyPath = "M-92,24 C-94,17 -89,12 -82,12 H68 C76,12 81,18 79,25 C70,65 35,91 -7,91 C-48,91 -82,64 -92,24 Z"
-const styles = `
-.wlkr-loader{display:inline-flex;position:relative;flex-shrink:0;vertical-align:middle;line-height:0}
-.wlkr-loader>svg{display:block;width:100%;height:100%;overflow:hidden}
-.wlkr-loader-arc{transform-box:view-box;transform-origin:center;animation-name:wlkr-lens-turn;animation-play-state:paused}
-.wlkr-loader[data-cut-through=true]>svg{overflow:visible}
-.wlkr-loader[data-motion=running] .wlkr-loader-arc{animation-play-state:running}
-@keyframes wlkr-lens-turn{from{transform:rotate(var(--wlkr-start))}to{transform:rotate(var(--wlkr-end))}}
-@media(prefers-reduced-motion:reduce){.wlkr-loader .wlkr-loader-arc{animation-play-state:paused!important}}
-`
+/** One full turn of the arc, from wherever it starts. Colour comes from currentColor throughout. */
+const turn = stylex.keyframes({
+  from: { transform: "rotate(var(--wlkr-loader-start))" },
+  to: { transform: "rotate(var(--wlkr-loader-end))" },
+})
 
-export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stagger = 120, label = "Loading", decorative = false, paused = false, className, cutThrough = false, openingDistance = liquidDefaults.openingDistance, splitRadius = liquidDefaults.splitRadius, goo = liquidDefaults.goo, squish = liquidDefaults.squish, ripple = liquidDefaults.ripple, arcScale = 1, tilt = -24, reverse = false, easing = "linear", frame, startAngle = 0, loop = true, bounce = false, restartKey = 0, onCycleComplete }: WlkrLoaderProps) {
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    flexShrink: 0,
+    verticalAlign: "middle",
+    lineHeight: 0,
+  },
+  box: (size: string) => ({ width: size, height: size }),
+  svg: { display: "block", width: "100%", height: "100%", overflow: "hidden" },
+  /** The liquid drop leaves the box as it pinches off. */
+  svgLiquid: { overflow: "visible" },
+  /** Without liquid mode a CSS animation turns the arc. It holds still until the loader is on screen and allowed to move. */
+  arc: {
+    transformBox: "view-box",
+    transformOrigin: "center",
+    animationName: turn,
+    animationFillMode: "both",
+    animationPlayState: "paused",
+  },
+  running: { animationPlayState: { default: "running", [media.reducedMotion]: "paused" } },
+  /** A held frame, or liquid mode, where the frame loop turns the arc instead. */
+  held: { animationName: "none" },
+  motion: (start: string, end: string, length: string, curve: string, count: string, angle: string) => ({
+    "--wlkr-loader-start": start,
+    "--wlkr-loader-end": end,
+    animationDuration: length,
+    animationTimingFunction: curve,
+    animationIterationCount: count,
+    transform: angle,
+  }),
+  srOnly: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+/** Adds the app's class after StyleX's, so StyleX wins any conflict. The plain `wlkr-loader` class stays as a hook for
+ *  pages that size the mark from outside, such as a header slot. */
+function rootClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return ["wlkr-loader", sx.className, className].filter(Boolean).join(" ")
+}
+
+export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stagger = 120, label = "Loading", decorative = false, paused = false, className, xstyle, cutThrough = false, openingDistance = liquidDefaults.openingDistance, splitRadius = liquidDefaults.splitRadius, goo = liquidDefaults.goo, squish = liquidDefaults.squish, ripple = liquidDefaults.ripple, arcScale = 1, tilt = -24, reverse = false, easing = "linear", frame, startAngle = 0, loop = true, bounce = false, restartKey = 0, onCycleComplete }: WlkrLoaderProps) {
   const root = React.useRef<HTMLSpanElement>(null)
   const innerRef = React.useRef<SVGPathElement>(null)
   const outerRef = React.useRef<SVGPathElement>(null)
@@ -82,12 +134,12 @@ export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stag
   const curve = React.useMemo(() => cutThrough && bounce && !loop ? lensBounceCurve(options) : null, [cutThrough, bounce, loop, options])
 
   const transform = `translate(128 128) rotate(${angle})`
-  const motionStyle = {
-    "--wlkr-start": `${start}deg`, "--wlkr-end": `${start + (reverse ? -360 : 360)}deg`,
-    animationDuration: `${beat}ms`, animationTimingFunction: easing === "smooth" ? "cubic-bezier(.77,0,.175,1)" : "linear",
-    animationIterationCount: loop ? "infinite" : 1, animationFillMode: "both",
-    transform: `rotate(${fixed ?? start}deg)`, ...(fixed === undefined && !cutThrough ? {} : { animationName: "none" }),
-  } as React.CSSProperties
+  const motionStyle = [
+    styles.arc,
+    styles.motion(`${start}deg`, `${start + (reverse ? -360 : 360)}deg`, `${beat}ms`, easing === "smooth" ? "cubic-bezier(.77,0,.175,1)" : "linear", loop ? "infinite" : "1", `rotate(${fixed ?? start}deg)`),
+    (fixed !== undefined || cutThrough) && styles.held,
+    motion && styles.running,
+  ]
   void variant; void stagger
   React.useEffect(() => { completed.current = onCycleComplete })
   React.useEffect(() => {
@@ -126,13 +178,13 @@ export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stag
     request = requestAnimationFrame(step)
     return () => cancelAnimationFrame(request)
   }, [cutThrough, fixed, motion, beat, loop, start, reverse, easing, restartKey, curve, draw])
-  const arc = () => <g ref={arcRef} className="wlkr-loader-arc" style={motionStyle} data-visible-arc="true" onAnimationEnd={event => { if (event.target === event.currentTarget && !loop && !cutThrough) onCycleComplete?.() }}>
+  const arc = () => <g ref={arcRef} {...stylex.props(motionStyle)} data-visible-arc="true" onAnimationEnd={event => { if (event.target === event.currentTarget && !loop && !cutThrough) onCycleComplete?.() }}>
     <g transform={`${transform} scale(${scale})`}><path transform="translate(0 -7)" d={arcPath} fill="currentColor" /></g>
   </g>
-  const body = () => <g className="wlkr-loader-body" transform={transform}><path transform="translate(0 8)" d={bodyPath} fill="currentColor" /></g>
-  return <span ref={root} className={cn("wlkr-loader", className)} style={{ width: dimension, height: dimension }} role={decorative ? undefined : "status"} aria-hidden={decorative ? true : undefined} data-motion={motion ? "running" : "paused"} data-variant="orbit" data-cut-through={cutThrough}>
-    <style>{styles}</style>
-    <svg key={`${restartKey}-${cutThrough}`} viewBox="0 0 256 256" aria-hidden="true" focusable="false" fill="currentColor">
+  const body = () => <g transform={transform}><path transform="translate(0 8)" d={bodyPath} fill="currentColor" /></g>
+  const sx = stylex.props(styles.root, styles.box(`${dimension}px`), xstyle)
+  return <span ref={root} {...sx} className={rootClass(sx, className)} role={decorative ? undefined : "status"} aria-hidden={decorative ? true : undefined} data-motion={motion ? "running" : "paused"} data-variant="orbit" data-cut-through={cutThrough}>
+    <svg key={`${restartKey}-${cutThrough}`} {...stylex.props(styles.svg, cutThrough && styles.svgLiquid)} viewBox="0 0 256 256" aria-hidden="true" focusable="false" fill="currentColor">
       <defs>
         <clipPath id={`${id}-cover`}><path d="M-128 -128 H128 V20 H-128Z" transform={transform} /></clipPath>
         {still && fluid && <filter id={`${id}-goo`} x="-64" y="-64" width="384" height="384" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
@@ -142,10 +194,10 @@ export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stag
         </filter>}
       </defs>
       {still ? <g filter={fluid ? `url(#${id}-goo)` : undefined}>
-        <g className="wlkr-loader-body" transform={transform}><g ref={jellyRef}><path ref={innerRef} data-piece="inner" d={still.inner} fill="currentColor" /><path ref={outerRef} data-piece="outer" d={still.outer} fill="currentColor" /></g></g>
+        <g transform={transform}><g ref={jellyRef}><path ref={innerRef} data-piece="inner" d={still.inner} fill="currentColor" /><path ref={outerRef} data-piece="outer" d={still.outer} fill="currentColor" /></g></g>
         {arc()}
       </g> : <><g clipPath={`url(#${id}-cover)`}>{arc()}</g>{body()}</>}
     </svg>
-    {!decorative && <span style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap", border: 0 }}>{label}</span>}
+    {!decorative && <span {...stylex.props(styles.srOnly)}>{label}</span>}
   </span>
 }

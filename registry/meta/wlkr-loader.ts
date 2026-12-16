@@ -50,7 +50,8 @@ export function HomeMark() {
       { name: "bounce", type: "boolean", default: "false", description: "With cutThrough and loop off: the arc kicks forward, strikes the bowl, rebounds and settles. duration is the whole bounce." },
       { name: "restartKey", type: "number", default: "0", description: "Change it to restart the turn." },
       { name: "onCycleComplete", type: "() => void", description: "Called after the final pose when loop is off." },
-      { name: "className", type: "string", description: "Merged onto the root. Colour comes from currentColor." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. Colour comes from currentColor." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the loader sits: margins, width, flex and grid placement. Nothing that changes its look." },
       { name: "variant", type: `"orbit" | "breathe" | "bars" | "dots"`, default: `"orbit"`, description: "Kept for compatibility. Every variant uses the same arc motion." },
       { name: "stagger", type: "number", default: "120", description: "Deprecated. No longer changes the motion." },
       { name: "cutGap, openingAngle, openAt, closeAt", type: "number", description: "Deprecated rigid-motion inputs. Ignored." },
@@ -64,5 +65,7 @@ export function HomeMark() {
     "The loader itself is not interactive. It renders as a status with one label, or hidden when decorative.",
   ],
   files: [{ path: "lib/open-lens-motion.ts", type: "registry:lib", target: "lib/open-lens-motion.ts" }],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
   related: ["pixel-object", "pixel-progress"],
 }

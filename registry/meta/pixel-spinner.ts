@@ -23,7 +23,8 @@ export const meta: ComponentMeta = {
       { name: "speed", type: "number", default: "900", description: "One full cycle in milliseconds." },
       { name: "accent", type: "boolean", default: "false", description: "Paints the lead pixel in WLKR green. The rest follow the text colour." },
       { name: "label", type: "string", default: `"Loading"`, description: "Visually hidden text announced by the status role." },
-      { name: "className", type: "string", description: "Merged onto the root span. Native span props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the spinner sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props pass through to the root, except `style`. `className` is added after the spinner's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -33,4 +34,6 @@ export const meta: ComponentMeta = {
     "It shows that work is happening, not how much. Use a progress bar when the amount is known.",
   ],
   related: ["wlkr-loader", "pixel-progress", "status-dot"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

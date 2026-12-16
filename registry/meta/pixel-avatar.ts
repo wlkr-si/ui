@@ -33,7 +33,9 @@ export const meta: ComponentMeta = {
         { name: "alt", type: "string", description: "Describes the image; used as the accessible name when label is not set." },
         { name: "label", type: "string", description: "Accessible name. Defaults to alt, then seed." },
         { name: "tone", type: `"auto" | "ink" | "brand"`, default: `"auto"`, description: "Ink cells, brand cells, or chosen from the seed between those and ink with one brand cell." },
-        { name: "className", type: "string", description: "Merged onto the root." },
+        { name: "ring", type: "boolean", default: "false", description: "A 2px ring in the page colour, so overlapping avatars stand apart. PixelAvatarGroup turns it on for the pixel avatars it holds, and for any child with a seed." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the avatar sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other span props pass through, except style." },
       ],
     },
     {
@@ -43,7 +45,8 @@ export const meta: ComponentMeta = {
         { name: "max", type: "number", default: "4", description: "Avatars shown before the rest collapse into a +N tile, 1–99." },
         { name: "size", type: "number", description: "Size given to avatars that do not set their own. Also sizes the +N tile and the overlap." },
         { name: "label", type: "string", description: "Accessible name for the group." },
-        { name: "className", type: "string", description: "Merged onto the root." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the group sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other div props pass through, except style." },
       ],
     },
   ],
@@ -54,4 +57,6 @@ export const meta: ComponentMeta = {
     "In a group, fine pointers spread the stack apart slightly on hover or focus within; touch and reduced motion keep it still.",
   ],
   related: ["pixel-image", "pixel-progress"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

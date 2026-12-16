@@ -31,7 +31,8 @@ const rows = diffLines(a, b) // [{ type: "add", text: "...", newLine: 4 }, ...]`
         { name: "context", type: "number", default: "3", description: "Unchanged lines kept around each change. Longer runs than twice this collapse into a button." },
         { name: "lineNumbers", type: "boolean", default: "true", description: "Shows the old and new line number columns." },
         { name: "wrap", type: "boolean", default: "false", description: "Wraps long lines instead of scrolling sideways." },
-        { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the diff sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the root, except `style`. `className` is added after the root's own classes, which win any conflict." },
       ],
     },
     {
@@ -52,4 +53,6 @@ const rows = diffLines(a, b) // [{ type: "add", text: "...", newLine: 4 }, ...]`
     "The expand fade is stepped and is turned off under reduced motion.",
   ],
   related: ["terminal", "file-tree", "compare"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

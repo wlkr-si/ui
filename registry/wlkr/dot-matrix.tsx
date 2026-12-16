@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color } from "./tokens.stylex"
 
-export type DotMatrixProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children"> & {
+export type DotMatrixProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "style"> & {
   text: string
   /** Visible dot columns. Defaults to the exact width of the text. */
   columns?: number
@@ -17,13 +19,27 @@ export type DotMatrixProps = Omit<React.HTMLAttributes<HTMLDivElement>, "childre
   speed?: number
   /** Accessible name. Defaults to `text`. */
   label?: string
+  /** Where the board sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-dot-matrix{display:block;max-width:100%;line-height:0}
-.wlkr-dot-matrix svg{display:block;max-width:100%;height:auto;overflow:hidden}
-.wlkr-dot-matrix-unlit{fill:var(--muted-foreground,#696969);opacity:.22}
-`
+/** Values only DotMatrix has. Everything else comes from the tokens. */
+const local = {
+  /** Unlit dots stay faintly visible, like a board that is switched on. */
+  unlit: 0.22,
+}
+
+const styles = stylex.create({
+  root: { display: "block", maxWidth: "100%", lineHeight: 0 },
+  /** The board scales down to fit, never up. */
+  board: { display: "block", maxWidth: "100%", height: "auto", overflow: "hidden" },
+  unlit: { fill: color.contentSecondary, opacity: local.unlit },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 /** 5×7 glyphs, one base-32 digit per row (bit 4 is the left column). */
 const CHARS = [..."0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ .,:;!?-+/'\"%&()#@=*<>_·"]
@@ -58,7 +74,7 @@ function subscribeMotion(onChange: () => void) {
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** A train-platform dot-matrix display with a built-in 5×7 font. Scrolls a whole column at a time when the text does not fit. */
-export function DotMatrix({ text, columns, dotSize = 4, gap = 2, shape = "square", scroll = "auto", speed = 14, label, className, ...props }: DotMatrixProps) {
+export function DotMatrix({ text, columns, dotSize = 4, gap = 2, shape = "square", scroll = "auto", speed = 14, label, className, xstyle, ...props }: DotMatrixProps) {
   const root = React.useRef<HTMLDivElement>(null)
   const id = `wlkr-dot-matrix-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
   const message = typeof text === "string" ? text : ""
@@ -128,12 +144,11 @@ export function DotMatrix({ text, columns, dotSize = 4, gap = 2, shape = "square
   const svgWidth = width * pitch - spacing
   const svgHeight = 7 * pitch - spacing
   return (
-    <div ref={root} className={cn("wlkr-dot-matrix", className)} data-motion={moving ? "scroll" : "static"} {...props}>
-      <style>{styles}</style>
-      <svg width={svgWidth} height={svgHeight} viewBox={`0 0 ${svgWidth} ${svgHeight}`} role="img" aria-label={label ?? (message.trim() || "Dot matrix display")}>
+    <div ref={root} {...withClass(stylex.props(styles.root, xstyle), className)} data-motion={moving ? "scroll" : "static"} {...props}>
+      <svg {...stylex.props(styles.board)} width={svgWidth} height={svgHeight} viewBox={`0 0 ${svgWidth} ${svgHeight}`} role="img" aria-label={label ?? (message.trim() || "Dot matrix display")}>
         <defs>
           <pattern id={id} width={pitch} height={pitch} patternUnits="userSpaceOnUse">
-            {shape === "round" ? <circle className="wlkr-dot-matrix-unlit" cx={dot / 2} cy={dot / 2} r={dot / 2} /> : <rect className="wlkr-dot-matrix-unlit" width={dot} height={dot} />}
+            {shape === "round" ? <circle {...stylex.props(styles.unlit)} cx={dot / 2} cy={dot / 2} r={dot / 2} /> : <rect {...stylex.props(styles.unlit)} width={dot} height={dot} />}
           </pattern>
         </defs>
         <rect width={svgWidth} height={svgHeight} fill={`url(#${id})`} />

@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type DiffLine = { type: "same" | "add" | "remove"; text: string; oldLine?: number; newLine?: number }
 
-export type DiffViewProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "title"> & {
+export type DiffViewProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "title" | "style"> & {
   before: string
   after: string
   /** File name shown in the header. */
@@ -15,6 +17,8 @@ export type DiffViewProps = Omit<React.ComponentPropsWithoutRef<"div">, "childre
   lineNumbers?: boolean
   /** Wrap long lines instead of scrolling sideways. */
   wrap?: boolean
+  /** Where the diff sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 function toLines(text: string): string[] {
@@ -82,40 +86,199 @@ function segment(lines: DiffLine[], context: number): Segment[] {
   return out
 }
 
-const styles = `
-.wlkr-diff-view{--wlkr-diff-view-fg:var(--foreground,currentColor);display:block;min-width:0;max-width:100%;border:1px solid var(--border,currentColor);border-radius:0;background:var(--background,#fff);color:var(--wlkr-diff-view-fg);font-size:13px}
-.wlkr-diff-view-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border,currentColor);min-width:0}
-.wlkr-diff-view-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono,ui-monospace,monospace);font-weight:500}
-.wlkr-diff-view-counts{flex:none;margin-left:auto;font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;display:flex;gap:10px}
-.wlkr-diff-view-counts [data-k=add]{display:inline-flex;align-items:center;gap:5px}
-.wlkr-diff-view-counts [data-k=add]::before{content:"";width:6px;height:6px;background:var(--brand,#33f282)}
-.wlkr-diff-view-counts [data-k=remove]{color:var(--muted-foreground,#6b6b6b)}
-.wlkr-diff-view-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.wlkr-diff-view-table{border-collapse:collapse;min-width:100%;font-family:var(--font-mono,ui-monospace,monospace);line-height:1.6;tab-size:2;-moz-tab-size:2}
-.wlkr-diff-view-table td{padding:0;vertical-align:top}
-.wlkr-diff-view-row>td:first-child{border-left:3px solid transparent}
-.wlkr-diff-view-num{width:1%;min-width:3ch;padding:0 6px!important;text-align:right;color:var(--muted-foreground,#6b6b6b);user-select:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wlkr-diff-view-sign{width:1%;padding:0 6px 0 4px!important;user-select:none;text-align:center;white-space:pre}
-.wlkr-diff-view-text{width:100%;padding-right:12px!important;white-space:pre}
-.wlkr-diff-view[data-wrap] .wlkr-diff-view-text{white-space:pre-wrap;overflow-wrap:anywhere}
-.wlkr-diff-view-row[data-type=add]{background:color-mix(in srgb,var(--brand,#33f282) 14%,transparent)}
-.wlkr-diff-view-row[data-type=add]>td:first-child{border-left-color:var(--brand,#33f282)}
-.wlkr-diff-view-row[data-type=remove]{color:var(--muted-foreground,#6b6b6b);background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--wlkr-diff-view-fg) 9%,transparent) 0 1px,transparent 1px 4px)}
-.wlkr-diff-view-row[data-type=remove]>td:first-child{border-left-color:var(--wlkr-diff-view-fg)}
-.wlkr-diff-view-fold td{padding:0;border-left:3px solid transparent}
-.wlkr-diff-view-more{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:2px 12px;border:0;border-block:1px dashed color-mix(in srgb,var(--wlkr-diff-view-fg) 25%,transparent);border-radius:0;background:color-mix(in srgb,var(--wlkr-diff-view-fg) 4%,transparent);color:var(--muted-foreground,#6b6b6b);font:inherit;text-align:left;cursor:pointer}
-.wlkr-diff-view-more:hover{color:var(--wlkr-diff-view-fg);background:color-mix(in srgb,var(--wlkr-diff-view-fg) 8%,transparent)}
-.wlkr-diff-view-more:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:-2px}
-.wlkr-diff-view-scroll:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-diff-view-empty{padding:12px;color:var(--muted-foreground,#6b6b6b);font-family:var(--font-mono,ui-monospace,monospace)}
-.wlkr-diff-view-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-diff-view-in{from{opacity:0}to{opacity:1}}
-.wlkr-diff-view-row[data-opened]{animation:wlkr-diff-view-in .24s steps(4,end)}
-@media(prefers-reduced-motion:reduce){.wlkr-diff-view-row[data-opened]{animation:none}}
-`
+/** Values only DiffView has. DiffView keeps its own fallbacks, so it renders without the WLKR theme. Its colours and
+ *  fonts are written in place in the styles, because StyleX's lint wants literals there: ink is
+ *  var(--foreground, currentColor), muted text var(--muted-foreground, #6b6b6b), lines var(--border, currentColor),
+ *  paper var(--background, #fff), green var(--brand, #33f282) and code var(--font-mono, ui-monospace, monospace). */
+const local = {
+  size: "13px",
+  hairline: "1px",
+  headGap: "12px",
+  headPadBlock: "8px",
+  headPadInline: "12px",
+  countsGap: "10px",
+  addGap: "5px",
+  addMark: "6px",
+  leading: 1.6,
+  tab: 2,
+  bar: "3px",
+  numMin: "3ch",
+  numPad: "6px",
+  signPadStart: "4px",
+  textPadEnd: "12px",
+  moreGap: "8px",
+  moreHeight: "28px",
+  morePadBlock: "2px",
+  morePadInline: "12px",
+  ring: "2px",
+  ringInset: "-2px",
+  empty: "12px",
+  open: ".24s",
+}
+
+const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+
+const styles = stylex.create({
+  root: {
+    display: "block",
+    minWidth: 0,
+    maxWidth: "100%",
+    borderWidth: local.hairline,
+    borderStyle: "solid",
+    borderColor: "var(--border, currentColor)",
+    borderRadius: 0,
+    backgroundColor: "var(--background, #fff)",
+    color: "var(--foreground, currentColor)",
+    fontSize: local.size,
+  },
+  head: {
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: local.headGap,
+    paddingBlock: local.headPadBlock,
+    paddingInline: local.headPadInline,
+    borderBottomWidth: local.hairline,
+    borderBottomStyle: "solid",
+    borderBottomColor: "var(--border, currentColor)",
+    minWidth: 0,
+  },
+  title: {
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontWeight: 500,
+  },
+  counts: {
+    flex: "none",
+    marginLeft: "auto",
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontVariantNumeric: "tabular-nums",
+    display: "flex",
+    gap: local.countsGap,
+  },
+  added: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: local.addGap,
+    "::before": {
+      content: "''",
+      width: local.addMark,
+      height: local.addMark,
+      backgroundColor: "var(--brand, #33f282)",
+    },
+  },
+  removed: { color: "var(--muted-foreground, #6b6b6b)" },
+  scroll: {
+    overflowX: "auto",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: null, ":focus-visible": local.ring },
+  },
+  table: {
+    borderCollapse: "collapse",
+    minWidth: "100%",
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    lineHeight: local.leading,
+    tabSize: local.tab,
+  },
+  cell: { padding: 0, verticalAlign: "top" },
+  /** The first cell of every row carries the change bar. */
+  bar: { borderLeftWidth: local.bar, borderLeftStyle: "solid", borderLeftColor: "transparent" },
+  barAdd: { borderLeftColor: "var(--brand, #33f282)" },
+  barRemove: { borderLeftColor: "var(--foreground, currentColor)" },
+  num: {
+    width: "1%",
+    minWidth: local.numMin,
+    paddingBlock: 0,
+    paddingInline: local.numPad,
+    textAlign: "right",
+    color: "var(--muted-foreground, #6b6b6b)",
+    userSelect: "none",
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+  },
+  sign: {
+    width: "1%",
+    paddingTop: 0,
+    paddingRight: local.numPad,
+    paddingBottom: 0,
+    paddingLeft: local.signPadStart,
+    userSelect: "none",
+    textAlign: "center",
+    whiteSpace: "pre",
+  },
+  text: { width: "100%", paddingRight: local.textPadEnd, whiteSpace: "pre" },
+  wrap: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" },
+  add: { backgroundColor: "color-mix(in srgb, var(--brand, #33f282) 14%, transparent)" },
+  remove: {
+    color: "var(--muted-foreground, #6b6b6b)",
+    backgroundImage: "repeating-linear-gradient(135deg, color-mix(in srgb, var(--foreground, currentColor) 9%, transparent) 0 1px, transparent 1px 4px)",
+  },
+  opened: {
+    animationName: { default: fadeIn, [media.reducedMotion]: "none" },
+    animationDuration: local.open,
+    animationTimingFunction: "steps(4, end)",
+  },
+  more: {
+    display: "flex",
+    alignItems: "center",
+    gap: local.moreGap,
+    width: "100%",
+    minHeight: local.moreHeight,
+    paddingBlock: local.morePadBlock,
+    paddingInline: local.morePadInline,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderTopWidth: local.hairline,
+    borderTopStyle: "dashed",
+    borderTopColor: "color-mix(in srgb, var(--foreground, currentColor) 25%, transparent)",
+    borderBottomWidth: local.hairline,
+    borderBottomStyle: "dashed",
+    borderBottomColor: "color-mix(in srgb, var(--foreground, currentColor) 25%, transparent)",
+    borderRadius: 0,
+    backgroundColor: {
+      default: "color-mix(in srgb, var(--foreground, currentColor) 4%, transparent)",
+      ":hover": "color-mix(in srgb, var(--foreground, currentColor) 8%, transparent)",
+    },
+    color: { default: "var(--muted-foreground, #6b6b6b)", ":hover": "var(--foreground, currentColor)" },
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    textAlign: "left",
+    cursor: "pointer",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringInset },
+  },
+  empty: {
+    padding: local.empty,
+    color: "var(--muted-foreground, #6b6b6b)",
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+  },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+  },
+})
 
 /** A unified line diff: green bars for added lines, hatched ink for removed ones. */
-export function DiffView({ before, after, title, context = 3, lineNumbers = true, wrap = false, className, ...props }: DiffViewProps) {
+export function DiffView({ before, after, title, context = 3, lineNumbers = true, wrap = false, className, xstyle, ...props }: DiffViewProps) {
   const id = React.useId()
   const ctx = Math.max(0, Math.floor(context))
   const lines = React.useMemo(() => diffLines(before, after), [before, after])
@@ -131,36 +294,39 @@ export function DiffView({ before, after, title, context = 3, lineNumbers = true
   }
   const cols = lineNumbers ? 4 : 2
 
-  const row = (line: DiffLine, k: string, fresh?: boolean) => (
-    <tr key={k} className="wlkr-diff-view-row" data-type={line.type} data-opened={fresh ? "" : undefined}>
-      {lineNumbers && <td className="wlkr-diff-view-num">{line.oldLine ?? ""}</td>}
-      {lineNumbers && <td className="wlkr-diff-view-num">{line.newLine ?? ""}</td>}
-      <td className="wlkr-diff-view-sign">
-        <span aria-hidden="true">{line.type === "add" ? "+" : line.type === "remove" ? "−" : " "}</span>
-        {line.type !== "same" && <span className="wlkr-diff-view-sr">{line.type === "add" ? "added" : "removed"}</span>}
-      </td>
-      <td className="wlkr-diff-view-text">{line.text === "" ? "​" : line.text}</td>
-    </tr>
-  )
+  const row = (line: DiffLine, k: string, fresh?: boolean) => {
+    const bar = [styles.bar, line.type === "add" && styles.barAdd, line.type === "remove" && styles.barRemove]
+    return (
+      <tr key={k} {...stylex.props(line.type === "add" && styles.add, line.type === "remove" && styles.remove, fresh && styles.opened)} data-type={line.type} data-opened={fresh ? "" : undefined}>
+        {lineNumbers && <td {...stylex.props(styles.cell, styles.num, bar)}>{line.oldLine ?? ""}</td>}
+        {lineNumbers && <td {...stylex.props(styles.cell, styles.num)}>{line.newLine ?? ""}</td>}
+        <td {...stylex.props(styles.cell, styles.sign, !lineNumbers && bar)}>
+          <span aria-hidden="true">{line.type === "add" ? "+" : line.type === "remove" ? "−" : " "}</span>
+          {line.type !== "same" && <span {...stylex.props(styles.sr)}>{line.type === "add" ? "added" : "removed"}</span>}
+        </td>
+        <td {...stylex.props(styles.cell, styles.text, wrap && styles.wrap)}>{line.text === "" ? "​" : line.text}</td>
+      </tr>
+    )
+  }
+  const sx = stylex.props(styles.root, xstyle)
 
   return (
-    <div {...props} className={cn("wlkr-diff-view", className)} data-wrap={wrap ? "" : undefined}>
-      <style>{styles}</style>
-      <div className="wlkr-diff-view-head">
-        {title ? <span className="wlkr-diff-view-title" id={`${id}-title`}>{title}</span> : null}
-        <span className="wlkr-diff-view-counts">
-          <span data-k="add" aria-hidden="true">+{added}</span>
-          <span data-k="remove" aria-hidden="true">{"−"}{removed}</span>
-          <span className="wlkr-diff-view-sr">{added} added, {removed} removed</span>
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-wrap={wrap ? "" : undefined}>
+      <div {...stylex.props(styles.head)}>
+        {title ? <span {...stylex.props(styles.title)} id={`${id}-title`}>{title}</span> : null}
+        <span {...stylex.props(styles.counts)}>
+          <span {...stylex.props(styles.added)} data-k="add" aria-hidden="true">+{added}</span>
+          <span {...stylex.props(styles.removed)} data-k="remove" aria-hidden="true">{"−"}{removed}</span>
+          <span {...stylex.props(styles.sr)}>{added} added, {removed} removed</span>
         </span>
       </div>
       {lines.length === 0 ? (
-        <div className="wlkr-diff-view-empty">No lines</div>
+        <div {...stylex.props(styles.empty)}>No lines</div>
       ) : (
-        <div className="wlkr-diff-view-scroll" tabIndex={0} role="region" aria-labelledby={title ? `${id}-title` : `${id}-cap`}>
-          <table className="wlkr-diff-view-table">
-            <caption className="wlkr-diff-view-sr" id={`${id}-cap`}>{title ? "Changes" : "Line diff"}: {added} added, {removed} removed</caption>
-            <thead className="wlkr-diff-view-sr">
+        <div {...stylex.props(styles.scroll)} tabIndex={0} role="region" aria-labelledby={title ? `${id}-title` : `${id}-cap`}>
+          <table {...stylex.props(styles.table)}>
+            <caption {...stylex.props(styles.sr)} id={`${id}-cap`}>{title ? "Changes" : "Line diff"}: {added} added, {removed} removed</caption>
+            <thead {...stylex.props(styles.sr)}>
               <tr>
                 {lineNumbers && <th scope="col">Old line</th>}
                 {lineNumbers && <th scope="col">New line</th>}
@@ -174,11 +340,11 @@ export function DiffView({ before, after, title, context = 3, lineNumbers = true
                 if (openIds.includes(seg.id)) return seg.lines.map(line => row(line, `${line.oldLine}-${line.newLine}`, true))
                 const count = seg.lines.length
                 return (
-                  <tr key={`fold-${seg.id}`} className="wlkr-diff-view-fold">
-                    <td colSpan={cols}>
+                  <tr key={`fold-${seg.id}`}>
+                    <td colSpan={cols} {...stylex.props(styles.cell, styles.bar)}>
                       <button
                         type="button"
-                        className="wlkr-diff-view-more"
+                        {...stylex.props(styles.more)}
                         aria-label={`Show ${count} unchanged line${count === 1 ? "" : "s"}, ${seg.lines[0].newLine} to ${seg.lines[count - 1].newLine}`}
                         onClick={() => setOpened({ key, ids: [...openIds, seg.id] })}
                       >

@@ -36,7 +36,8 @@ const [open, setOpen] = React.useState(false)
       { name: "actions", type: "React.ReactNode", description: "Footer slot, right-aligned. Usually buttons." },
       { name: "dismissible", type: "boolean", default: "true", description: "Close on a backdrop click. Escape and the close button always work." },
       { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "Max width of 360px or 480px; always 32px narrower than the viewport." },
-      { name: "className", type: "string", description: "Merged onto the dialog element. Native dialog props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the dialog sits: margins, width and placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the dialog element after its own classes, which win any conflict. Native dialog props pass through, except style." },
     ],
   }],
   notes: [
@@ -47,4 +48,6 @@ const [open, setOpen] = React.useState(false)
     "There is no exit animation: the native element closes in a single frame.",
   ],
   related: ["toaster", "hold-action", "dither-field"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

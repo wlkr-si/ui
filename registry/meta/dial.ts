@@ -34,7 +34,8 @@ const [value, setValue] = useState(20)
       { name: "label", type: "string", description: "Visible label under the knob and its accessible name." },
       { name: "format", type: "(n: number) => string", description: "Formats the centre readout and the value read to assistive technology." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the knob and ignores input." },
-      { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the dial sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass to the root, except `style`. `className` is added after the dial's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -45,4 +46,6 @@ const [value, setValue] = useState(20)
     "Give it a label or an aria-label so the slider has a name.",
   ],
   related: ["pixel-slider", "pixel-progress", "rolling-number"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

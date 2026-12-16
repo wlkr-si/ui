@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, space, text, weight } from "./tokens.stylex"
 
 type Unit = "days" | "hours" | "minutes" | "seconds"
 
-export type CountdownProps = Omit<React.ComponentProps<"div">, "children" | "role"> & {
+export type CountdownProps = Omit<React.ComponentProps<"div">, "children" | "role" | "style"> & {
   /** Target time: a Date, epoch milliseconds, or any string `Date.parse` accepts. */
   to: Date | number | string
   /** Units to show, largest first. The largest shown unit absorbs overflow. */
@@ -17,23 +19,61 @@ export type CountdownProps = Omit<React.ComponentProps<"div">, "children" | "rol
   completed?: React.ReactNode
   /** A quiet two-square colon between units. */
   separator?: boolean
+  /** Where the countdown sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-countdown{display:inline-flex;align-items:flex-start;gap:.2em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.wlkr-countdown[data-separator=false]{gap:.45em}
-.wlkr-countdown-unit{display:inline-flex;flex-direction:column;align-items:flex-start}
-.wlkr-countdown-digits{display:inline-flex;height:1em}
-.wlkr-countdown-cell{display:grid;height:1em;overflow:hidden;user-select:none;-webkit-user-select:none}
-.wlkr-countdown-cell>*{grid-area:1/1}
-.wlkr-countdown-strip>span,.wlkr-countdown-ghost{display:block;height:1em;line-height:1em}
-.wlkr-countdown-ghost{visibility:hidden}
-.wlkr-countdown-dash{justify-self:center;line-height:1em;color:var(--muted-foreground,#696969)}
-.wlkr-countdown-label{display:block;margin-top:8px;font-size:12px;line-height:1.3;font-weight:400;letter-spacing:0;color:var(--muted-foreground,#696969)}
-.wlkr-countdown-colon{display:inline-flex;flex-direction:column;justify-content:center;gap:.2em;height:1em}
-.wlkr-countdown-colon>span{display:block;width:max(2px,.09em);height:max(2px,.09em);background:var(--muted-foreground,#696969)}
-.wlkr-countdown-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-`
+/** Values only Countdown has. Everything else comes from the tokens. Digits are sized in em, so they follow the root's font size. */
+const local = {
+  unitGap: ".2em",
+  /** Without the colon, units sit further apart. */
+  wideGap: ".45em",
+  face: "1em",
+  dot: "max(2px, .09em)",
+  labelLeading: 1.3,
+}
+
+const styles = stylex.create({
+  root: {
+    display: "inline-flex",
+    alignItems: "flex-start",
+    gap: local.unitGap,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+  },
+  wide: { gap: local.wideGap },
+  unit: { display: "inline-flex", flexDirection: "column", alignItems: "flex-start" },
+  digits: { display: "inline-flex", height: local.face },
+  /** One digit's window; its strip, or the placeholder's ghost and dash, share the one grid cell. */
+  cell: {
+    display: "grid",
+    height: local.face,
+    overflow: "hidden",
+    userSelect: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+  },
+  strip: { gridArea: "1 / 1" },
+  /** The strip rests on its digit; the roll animates from here. */
+  stripAt: (offset: string) => ({ transform: `translateY(${offset})` }),
+  face: { display: "block", height: local.face, lineHeight: local.face },
+  ghost: { gridArea: "1 / 1", display: "block", height: local.face, lineHeight: local.face, visibility: "hidden" },
+  dash: { gridArea: "1 / 1", justifySelf: "center", lineHeight: local.face, color: color.contentSecondary },
+  label: {
+    display: "block",
+    marginTop: space[2],
+    fontSize: text.xs,
+    lineHeight: local.labelLeading,
+    fontWeight: weight.regular,
+    letterSpacing: 0,
+    color: color.contentSecondary,
+  },
+  colon: { display: "inline-flex", flexDirection: "column", justifyContent: "center", gap: local.unitGap, height: local.face },
+  dot: { display: "block", width: local.dot, height: local.dot, backgroundColor: color.contentSecondary },
+  sr: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" },
+})
 const UNITS: Unit[] = ["days", "hours", "minutes", "seconds"]
 const SECONDS: Record<Unit, number> = { days: 86400, hours: 3600, minutes: 60, seconds: 1 }
 const LABELS: Record<Unit, string> = { days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds" }
@@ -115,11 +155,11 @@ function Wheel({ digit, faces, roll }: { digit: number; faces: number; roll: boo
     const animation = element.animate([{ transform: `translateY(${-(digit + distance)}em)` }, { transform: `translateY(${-digit}em)` }], { duration: ROLL, easing: "cubic-bezier(.2,.7,.2,1)" })
     return () => animation.cancel()
   }, [digit, faces, roll])
-  return <span className="wlkr-countdown-cell"><span ref={strip} className="wlkr-countdown-strip" style={{ transform: `translateY(${-digit}em)` }}>{Array.from({ length: faces * 2 }, (_, index) => <span key={index}>{index % faces}</span>)}</span></span>
+  return <span {...stylex.props(styles.cell)}><span ref={strip} {...stylex.props(styles.strip, styles.stripAt(`${-digit}em`))}>{Array.from({ length: faces * 2 }, (_, index) => <span key={index} {...stylex.props(styles.face)}>{index % faces}</span>)}</span></span>
 }
 
 /** Time left, on rolling digit wheels. Renders en dashes until mounted, then ticks once a second on the wall clock. */
-export function Countdown({ to, units, labels, onComplete, completed, separator = true, className, "aria-label": ariaLabel = "Time remaining", ...props }: CountdownProps) {
+export function Countdown({ to, units, labels, onComplete, completed, separator = true, className, xstyle, "aria-label": ariaLabel = "Time remaining", ...props }: CountdownProps) {
   const time = toTime(to)
   const clock = React.useSyncExternalStore(time === null ? subscribeNothing : subscribeClock, time === null ? readNothing : readClock, readNothing)
   const total = time === null || clock === null ? null : Math.max(0, Math.ceil((time - clock) / 1000))
@@ -148,27 +188,27 @@ export function Countdown({ to, units, labels, onComplete, completed, separator 
   }, [done, time])
 
   const finished = done && completed != null
+  const sx = stylex.props(styles.root, !separator && styles.wide, xstyle)
   return (
-    <div {...props} role="timer" aria-label={ariaLabel} aria-live="off" className={cn("wlkr-countdown", className)} data-separator={separator}>
-      <style>{styles}</style>
+    <div {...props} {...sx} role="timer" aria-label={ariaLabel} aria-live="off" className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-separator={separator}>
       {finished ? completed : <>
-        <span className="wlkr-countdown-sr">{total === null ? "" : speak(total, shown, labels)}</span>
+        <span {...stylex.props(styles.sr)}>{total === null ? "" : speak(total, shown, labels)}</span>
         {shown.map((unit, index) => {
           const max = index === 0 ? Infinity : SECONDS[shown[index - 1]] / SECONDS[unit] - 1
           const digits = index === 0 ? widest : Math.max(2, String(max).length)
           const text = values ? String(values[index]).padStart(digits, "0") : null
           return <React.Fragment key={unit}>
-            {separator && index > 0 && <span className="wlkr-countdown-colon" aria-hidden="true"><span /><span /></span>}
-            <span className="wlkr-countdown-unit" aria-hidden="true">
-              <span className="wlkr-countdown-digits">
+            {separator && index > 0 && <span {...stylex.props(styles.colon)} aria-hidden="true"><span {...stylex.props(styles.dot)} /><span {...stylex.props(styles.dot)} /></span>}
+            <span {...stylex.props(styles.unit)} aria-hidden="true">
+              <span {...stylex.props(styles.digits)}>
                 {Array.from({ length: digits }, (_, place) => {
                   const fromRight = digits - 1 - place
-                  if (!text) return <span key={fromRight} className="wlkr-countdown-cell"><span className="wlkr-countdown-ghost">0</span><span className="wlkr-countdown-dash">–</span></span>
+                  if (!text) return <span key={fromRight} {...stylex.props(styles.cell)}><span {...stylex.props(styles.ghost)}>0</span><span {...stylex.props(styles.dash)}>–</span></span>
                   const faces = fromRight === digits - 1 && max !== Infinity ? Math.floor(max / 10 ** fromRight) + 1 : 10
                   return <Wheel key={fromRight} digit={Number(text[place])} faces={faces} roll={seen.roll} />
                 })}
               </span>
-              <span className="wlkr-countdown-label">{labels?.[unit] ?? LABELS[unit]}</span>
+              <span {...stylex.props(styles.label)}>{labels?.[unit] ?? LABELS[unit]}</span>
             </span>
           </React.Fragment>
         })}

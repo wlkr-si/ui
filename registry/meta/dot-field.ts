@@ -26,8 +26,9 @@ export const meta: ComponentMeta = {
       { name: "strength", type: "number", default: "0.5", description: "How far dots are pushed away, 0–1. At 0 they swell and tint without moving." },
       { name: "shape", type: `"square" | "round"`, default: `"square"`, description: "The dot shape." },
       { name: "ambient", type: "boolean", default: "true", description: "A slow wave of brightness and size, about seven seconds per cycle." },
-      { name: "className", type: "string", description: "Merged onto the root. The root has no height of its own; size it here or let content do it." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict. The root has no height of its own; size it here or let content do it." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except style." },
     ],
   }],
   notes: [
@@ -37,4 +38,6 @@ export const meta: ComponentMeta = {
     "Reduced motion removes the wave and the springs; nearby dots still brighten and tint.",
   ],
   related: ["pixel-image", "pixel-object", "page-intro"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

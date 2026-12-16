@@ -25,8 +25,8 @@ export const meta: ComponentMeta = {
       { name: "draggable", type: "boolean", default: "true", description: "Grab the row and fling it with momentum." },
       { name: "fade", type: "boolean", default: "true", description: "Dissolves both edges in stepped bands." },
       { name: "label", type: "string", description: "Accessible name; when given, the root is a labelled group." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except role." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the row sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props pass through, except `role` and `style`. `className` is added after the component's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -37,4 +37,6 @@ export const meta: ComponentMeta = {
     "Reduced motion turns it into a plain, horizontally scrollable row with no repeats.",
   ],
   related: ["dot-matrix", "decode-text"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

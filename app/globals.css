@@ -338,9 +338,7 @@
 .doc-preview-stage { display:grid; grid-template-columns:minmax(0,1fr); min-height:320px; }
 .doc-preview-stage[hidden],.doc-preview-code[hidden] { display:none; }
 .doc-preview-content { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; min-width:0; padding:56px 32px; }
-/* StyleX boosts its atomic classes with :not(#\#), so this page rule borrows the same boost to keep winning over
-   component styles, while a demo's inline style still wins over it. */
-.doc-preview:not([data-fit]) .doc-preview-content>*:not(#\#):not(#\#):not(#\#):not(#\#) { width:100%; min-width:0; max-width:560px; margin-inline:auto; }
+.doc-preview:not([data-fit]) .doc-preview-content>* { width:100%; min-width:0; max-width:560px; margin-inline:auto; }
 .doc-preview[data-fit] .doc-preview-stage { min-height:280px; }
 .doc-preview[data-fit] .doc-preview-content { display:flex; justify-content:center; }
 .doc-preview[data-fit] .doc-preview-content>* { max-width:100%; }
@@ -397,7 +395,7 @@
  .doc-toc { display:block; position:sticky; top:28px; font-size:13px; }
  .doc-toc p { margin-bottom:12px; color:var(--muted-foreground); font-size:12px; }
  .doc-toc ul { margin:0; padding:0; list-style:none; }
- .doc-toc a { display:flex; align-items:center; min-height:30px; color:var(--muted-foreground); }
+ .doc-toc a { display:flex; align-items:center; color:var(--muted-foreground); }
  .doc-toc a:hover { color:var(--foreground); }
 }
 

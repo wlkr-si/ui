@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type DockItem = {
   label: string
@@ -14,7 +16,7 @@ export type DockItem = {
   disabled?: boolean
 }
 
-export type DockProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
+export type DockProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "style"> & {
   items: DockItem[]
   /** Resting tile size in pixels, 32–72. */
   size?: number
@@ -24,33 +26,164 @@ export type DockProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
   distance?: number
   /** Accessible name for the navigation landmark. */
   label?: string
+  /** Where the dock sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-dock{--wlkr-dock-lift:calc(var(--wlkr-dock-size) * (var(--wlkr-dock-mag) - 1));position:relative;display:flex;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:calc(32px + var(--wlkr-dock-lift)) 8px 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.wlkr-dock::-webkit-scrollbar{display:none}
-@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.wlkr-dock{--wlkr-dock-lift:0px}}
-.wlkr-dock-list{display:flex;gap:8px;flex:none;margin:0 auto;padding:0;list-style:none}
-.wlkr-dock-slot{position:relative;flex:none;width:var(--wlkr-dock-size);height:var(--wlkr-dock-size)}
-.wlkr-dock-tile{--wlkr-dock-x:0px;--wlkr-dock-s:1;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:2px;background:var(--muted,#f3f3f3);color:var(--foreground,currentColor);font:inherit;text-decoration:none;cursor:pointer;transform-origin:50% 100%;transform:translate3d(var(--wlkr-dock-x),0,0) scale(var(--wlkr-dock-s));transition:background-color 120ms ease,color 120ms ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.wlkr-dock-tile::before{content:"";position:absolute;inset:min(0px,calc((var(--wlkr-dock-size) - 44px) / 2))}
-.wlkr-dock-icon{display:flex;width:45%;height:45%;pointer-events:none}
-.wlkr-dock-icon>svg{width:100%;height:100%}
-@media (hover:hover){.wlkr-dock-tile:not(:disabled):not([aria-disabled=true]):hover{background:var(--foreground,currentColor);color:var(--background,#fff)}}
-.wlkr-dock-tile:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:4px;background:var(--foreground,currentColor);color:var(--background,#fff)}
-.wlkr-dock-tile:disabled,.wlkr-dock-tile[aria-disabled=true]{opacity:.4;cursor:default}
-.wlkr-dock-tile[data-active=true]::after{content:"";position:absolute;top:100%;left:50%;width:calc(4px / var(--wlkr-dock-s));height:calc(4px / var(--wlkr-dock-s));margin-top:calc(4px / var(--wlkr-dock-s));transform:translateX(-50%);background:var(--brand,#33f282)}
-.wlkr-dock-label{position:absolute;left:0;bottom:0;pointer-events:none;white-space:nowrap}
-.wlkr-dock-label>span{display:block;padding:4px 6px;background:var(--foreground,currentColor);color:var(--background,#fff);font-size:11px;font-weight:500;line-height:14px;animation:wlkr-dock-label 140ms cubic-bezier(.2,.7,.2,1)}
-@keyframes wlkr-dock-label{from{opacity:0;transform:translateY(4px)}}
-@media (prefers-reduced-motion:reduce){.wlkr-dock-tile{transition:none}.wlkr-dock-label>span{animation:none}}
-`
+/** Values only Dock has. It keeps its own fallbacks, so it renders without the WLKR theme. Its colours are written in
+ *  place in the styles: tiles are var(--muted, #f3f3f3), ink var(--foreground, currentColor), the inverse
+ *  var(--background, #fff), the focus ring var(--ring, currentColor) and the active dot var(--brand, #33f282). */
+const local = {
+  /** Room above the row for the name tag, on top of the room the magnified tiles need. */
+  headroom: "32px",
+  sidePad: "8px",
+  footPad: "12px",
+  gap: "8px",
+  corner: "2px",
+  /** Small tiles still get a 44px hit area. */
+  hit: "44px",
+  fade: "120ms",
+  ring: "2px",
+  ringGap: "4px",
+  dimmed: 0.4,
+  dot: "4px",
+  tagPad: "4px 6px",
+  tagSize: "11px",
+  tagLeading: "14px",
+  tagRise: "4px",
+  tagIn: "140ms",
+  tagEase: "cubic-bezier(.2,.7,.2,1)",
+}
+
+const tagIn = stylex.keyframes({ from: { opacity: 0, transform: `translateY(${local.tagRise})` } })
+
+const styles = stylex.create({
+  root: {
+    /** Magnified tiles rise this far above the row; nothing rises on touch screens, coarse pointers or with reduced motion. */
+    "--wlkr-dock-lift": {
+      default: "calc(var(--wlkr-dock-size) * (var(--wlkr-dock-mag) - 1))",
+      "@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)": "0px",
+    },
+    position: "relative",
+    display: "flex",
+    boxSizing: "border-box",
+    width: "100%",
+    minWidth: 0,
+    maxWidth: "100%",
+    paddingTop: `calc(${local.headroom} + var(--wlkr-dock-lift))`,
+    paddingInline: local.sidePad,
+    paddingBottom: local.footPad,
+    overflowX: "auto",
+    overflowY: "hidden",
+    scrollbarWidth: "none",
+    "::-webkit-scrollbar": { display: "none" },
+  },
+  /** The resting tile size and the peak scale, from props. */
+  geometry: (size: string, magnification: number) => ({ "--wlkr-dock-size": size, "--wlkr-dock-mag": magnification }),
+  list: {
+    display: "flex",
+    gap: local.gap,
+    flex: "none",
+    marginBlock: 0,
+    marginInline: "auto",
+    padding: 0,
+    listStyle: "none",
+  },
+  slot: { position: "relative", flex: "none", width: "var(--wlkr-dock-size)", height: "var(--wlkr-dock-size)" },
+  /** The frame loop writes --wlkr-dock-x and --wlkr-dock-s on each tile. */
+  tile: {
+    "--wlkr-dock-x": "0px",
+    "--wlkr-dock-s": 1,
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxSizing: "border-box",
+    margin: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: local.corner,
+    backgroundColor: { default: "var(--muted, #f3f3f3)", ":focus-visible": "var(--foreground, currentColor)" },
+    backgroundImage: "none",
+    color: { default: "var(--foreground, currentColor)", ":focus-visible": "var(--background, #fff)" },
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    textDecoration: "none",
+    cursor: "pointer",
+    transformOrigin: "50% 100%",
+    transform: "translate3d(var(--wlkr-dock-x), 0, 0) scale(var(--wlkr-dock-s))",
+    transitionProperty: { default: "background-color, color", [media.reducedMotion]: "none" },
+    transitionDuration: local.fade,
+    transitionTimingFunction: "ease",
+    touchAction: "manipulation",
+    WebkitTapHighlightColor: "transparent",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--ring, currentColor)" },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+    "::before": {
+      content: "''",
+      position: "absolute",
+      inset: `min(0px, calc((var(--wlkr-dock-size) - ${local.hit}) / 2))`,
+    },
+  },
+  hover: {
+    backgroundColor: {
+      default: "var(--muted, #f3f3f3)",
+      ":focus-visible": "var(--foreground, currentColor)",
+      "@media (hover: hover)": { default: "var(--muted, #f3f3f3)", ":focus-visible": "var(--foreground, currentColor)", ":hover": "var(--foreground, currentColor)" },
+    },
+    color: {
+      default: "var(--foreground, currentColor)",
+      ":focus-visible": "var(--background, #fff)",
+      "@media (hover: hover)": { default: "var(--foreground, currentColor)", ":focus-visible": "var(--background, #fff)", ":hover": "var(--background, #fff)" },
+    },
+  },
+  disabled: { opacity: local.dimmed, cursor: "default" },
+  /** A small brand square under the current tile, kept the same size however far the tile grows. */
+  active: {
+    "::after": {
+      content: "''",
+      position: "absolute",
+      top: "100%",
+      left: "50%",
+      width: `calc(${local.dot} / var(--wlkr-dock-s))`,
+      height: `calc(${local.dot} / var(--wlkr-dock-s))`,
+      marginTop: `calc(${local.dot} / var(--wlkr-dock-s))`,
+      transform: "translateX(-50%)",
+      backgroundColor: "var(--brand, #33f282)",
+    },
+  },
+  icon: { "--wlkr-icon-size": "100%", display: "flex", width: "45%", height: "45%", pointerEvents: "none" },
+  /** The frame loop places the name tag with a transform. */
+  label: { position: "absolute", left: 0, bottom: 0, pointerEvents: "none", whiteSpace: "nowrap" },
+  tag: {
+    display: "block",
+    padding: local.tagPad,
+    backgroundColor: "var(--foreground, currentColor)",
+    color: "var(--background, #fff)",
+    fontSize: local.tagSize,
+    fontWeight: 500,
+    lineHeight: local.tagLeading,
+    animationName: { default: tagIn, [media.reducedMotion]: "none" },
+    animationDuration: local.tagIn,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a curve from local
+    animationTimingFunction: local.tagEase,
+  },
+})
+
 
 const clamp = (value: number | undefined, min: number, max: number, fallback: number) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
 
 /** A row of square tools that leans toward the pointer: the nearest tiles grow from a fixed baseline and their neighbours follow. */
-export function Dock({ items, size, magnification, distance, label = "Dock", className, style, onKeyDown, ...props }: DockProps) {
+export function Dock({ items, size, magnification, distance, label = "Dock", className, xstyle, onKeyDown, ...props }: DockProps) {
   const rootRef = React.useRef<HTMLElement>(null)
   const labelRef = React.useRef<HTMLSpanElement>(null)
   const slots = React.useRef<(HTMLLIElement | null)[]>([])
@@ -207,21 +340,19 @@ export function Dock({ items, size, magnification, distance, label = "Dock", cla
     tiles.current[target]?.focus()
   }
 
-  const vars = { ...style, "--wlkr-dock-size": `${tile}px`, "--wlkr-dock-mag": peak } as React.CSSProperties
+  const sx = stylex.props(styles.root, styles.geometry(`${tile}px`, peak), xstyle)
   return (
-    <nav {...props} ref={rootRef} aria-label={label} className={cn("wlkr-dock", className)} style={vars} onKeyDown={handleKeyDown}>
-      <style>{styles}</style>
-      <ul className="wlkr-dock-list">
+    <nav {...props} ref={rootRef} aria-label={label} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} onKeyDown={handleKeyDown}>
+      <ul {...stylex.props(styles.list)}>
         {items.map((item, index) => {
           const shared = {
             ref: (node: HTMLElement | null) => { tiles.current[index] = node },
-            className: "wlkr-dock-tile",
+            ...stylex.props(styles.tile, item.disabled ? styles.disabled : styles.hover, item.active && styles.active),
             "aria-label": item.label,
-            "data-active": item.active || undefined,
           }
-          const icon = <span className="wlkr-dock-icon" aria-hidden="true">{item.icon}</span>
+          const icon = <span {...stylex.props(styles.icon)} data-wlkr-icons="" aria-hidden="true">{item.icon}</span>
           return (
-            <li key={`${item.label}-${index}`} ref={node => { slots.current[index] = node }} className="wlkr-dock-slot">
+            <li key={`${item.label}-${index}`} ref={node => { slots.current[index] = node }} {...stylex.props(styles.slot)}>
               {item.href !== undefined && item.disabled ? <a {...shared} role="link" aria-disabled="true">{icon}</a>
                 : item.href !== undefined ? <a {...shared} href={item.href} aria-current={item.active ? "page" : undefined} onClick={item.onSelect}>{icon}</a>
                 : <button {...shared} type="button" disabled={item.disabled} aria-current={item.active ? "true" : undefined} onClick={item.onSelect}>{icon}</button>}
@@ -229,8 +360,8 @@ export function Dock({ items, size, magnification, distance, label = "Dock", cla
           )
         })}
       </ul>
-      <span ref={labelRef} className="wlkr-dock-label" aria-hidden="true">
-        {hot !== null && items[hot] ? <span key={hot}>{items[hot].label}</span> : null}
+      <span ref={labelRef} {...stylex.props(styles.label)} aria-hidden="true">
+        {hot !== null && items[hot] ? <span key={hot} {...stylex.props(styles.tag)}>{items[hot].label}</span> : null}
       </span>
     </nav>
   )

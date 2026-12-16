@@ -26,7 +26,8 @@ const [checked, setChecked] = useState(false)
       { name: "indeterminate", type: "boolean", default: "false", description: "Shows a single middle row of pixels and is announced as mixed." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the control and blocks input." },
       { name: "children", type: "React.ReactNode", description: "The visible label. Clicking it toggles the box." },
-      { name: "className", type: "string", description: "Merged onto the label wrapper. Other input props (name, value, required) go to the native input." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the checkbox sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the label wrapper after its own classes, which win any conflict. Other input props (name, value, required) go to the native input, except `style`." },
     ],
   }],
   notes: [
@@ -36,4 +37,6 @@ const [checked, setChecked] = useState(false)
     "Reduced motion fills and clears the box at once.",
   ],
   related: ["liquid-switch", "pixel-slider", "hold-action"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

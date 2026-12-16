@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type PixelCheckboxProps = Omit<
   React.ComponentPropsWithoutRef<"input">,
-  "type" | "checked" | "defaultChecked" | "onChange" | "children" | "size"
+  "type" | "checked" | "defaultChecked" | "onChange" | "children" | "size" | "style"
 > & {
   /** Controlled checked state. */
   checked?: boolean
@@ -19,30 +21,113 @@ export type PixelCheckboxProps = Omit<
   children?: React.ReactNode
   /** Passed to the native input change event as well. */
   onChange?: React.ChangeEventHandler<HTMLInputElement>
+  /** Where the checkbox sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** 4x4 Bayer matrix: the order each pixel lights in. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const BAR = [1, 3, 0, 2]
 
-const styles = `
-.wlkr-pixel-checkbox{position:relative;display:inline-flex;align-items:center;gap:.6em;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;color:var(--foreground,currentColor);line-height:1.3}
-.wlkr-pixel-checkbox[data-disabled]{cursor:not-allowed;opacity:.5}
-.wlkr-pixel-checkbox-input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0}
-.wlkr-pixel-checkbox-box{position:relative;box-sizing:border-box;flex:none;width:18px;height:18px;padding:2px;border:1px solid var(--border,currentColor);border-radius:0;background:var(--background,#fff);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);transition:border-color 0s steps(1,end) 120ms}
-.wlkr-pixel-checkbox:hover .wlkr-pixel-checkbox-box{border-color:var(--foreground,currentColor)}
-.wlkr-pixel-checkbox[data-disabled]:hover .wlkr-pixel-checkbox-box{border-color:var(--border,currentColor)}
-.wlkr-pixel-checkbox[data-state=checked] .wlkr-pixel-checkbox-box,.wlkr-pixel-checkbox[data-state=indeterminate] .wlkr-pixel-checkbox-box{border-color:var(--brand,#33f282);transition-delay:0s}
-.wlkr-pixel-checkbox-input:focus-visible+.wlkr-pixel-checkbox-box{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-pixel-checkbox-px,.wlkr-pixel-checkbox-bar span{border-radius:0;background:var(--brand,#33f282);opacity:0;transition:opacity 1ms steps(1,end);transition-delay:calc(var(--wlkr-pixel-checkbox-out) * 16ms)}
-.wlkr-pixel-checkbox[data-state=checked] .wlkr-pixel-checkbox-px{opacity:1;transition-delay:calc(var(--wlkr-pixel-checkbox-in) * 16ms)}
-.wlkr-pixel-checkbox-bar{position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;display:grid;grid-template-columns:repeat(4,1fr)}
-.wlkr-pixel-checkbox[data-state=indeterminate] .wlkr-pixel-checkbox-bar span{opacity:1;transition-delay:calc(var(--wlkr-pixel-checkbox-in) * 40ms)}
-.wlkr-pixel-checkbox-label{min-width:0}
-@media(prefers-reduced-motion:reduce){
-.wlkr-pixel-checkbox-box,.wlkr-pixel-checkbox-px,.wlkr-pixel-checkbox-bar span{transition:none!important}
+/** Values only Pixel checkbox has. Its colours follow the app's shadcn names (ink is var(--foreground), rules var(--border),
+ *  the box var(--background) and the pixels var(--brand)), with plain fallbacks so it works without a theme. */
+const local = {
+  gap: ".6em",
+  leading: 1.3,
+  faded: 0.5,
+  box: "18px",
+  inset: "2px",
+  line: "1px",
+  ring: "2px",
+  bar: "3px",
+  barLift: "-1.5px",
+  /** The border turns back to grey only after the last pixel has gone. */
+  borderDelay: "120ms",
+  /** Each pixel switches in one hard step; its delay sets the dither order. */
+  flip: "1ms",
+  pixelStep: 16,
+  barStep: 40,
 }
-`
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: local.gap,
+    cursor: "pointer",
+    userSelect: "none",
+    WebkitTapHighlightColor: "transparent",
+    color: "var(--foreground, currentColor)",
+    lineHeight: local.leading,
+  },
+  rootDisabled: { cursor: "not-allowed", opacity: local.faded },
+  /** Visually hidden but still the real, focusable control. */
+  input: {
+    position: "absolute",
+    width: local.line,
+    height: local.line,
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    opacity: 0,
+  },
+  box: {
+    position: "relative",
+    boxSizing: "border-box",
+    flex: "none",
+    width: local.box,
+    height: local.box,
+    padding: local.inset,
+    borderWidth: local.line,
+    borderStyle: "solid",
+    borderColor: { default: "var(--border, currentColor)", [stylex.when.ancestor(":hover")]: "var(--foreground, currentColor)" },
+    borderRadius: 0,
+    backgroundColor: "var(--background, #fff)",
+    display: "grid",
+    gridTemplateColumns: "repeat(4, 1fr)",
+    gridTemplateRows: "repeat(4, 1fr)",
+    transitionProperty: { default: "border-color", [media.reducedMotion]: "none" },
+    transitionDuration: "0s",
+    transitionTimingFunction: "steps(1, end)",
+    transitionDelay: local.borderDelay,
+    outlineWidth: { default: null, [stylex.when.siblingBefore(":focus-visible")]: local.ring },
+    outlineStyle: { default: null, [stylex.when.siblingBefore(":focus-visible")]: "solid" },
+    outlineColor: { default: null, [stylex.when.siblingBefore(":focus-visible")]: "var(--brand, #33f282)" },
+    outlineOffset: { default: null, [stylex.when.siblingBefore(":focus-visible")]: local.ring },
+  },
+  /** Checked and mixed boxes turn green at once. */
+  boxOn: { borderColor: "var(--brand, #33f282)", transitionDelay: "0s" },
+  /** A disabled box ignores hover, and even a checked one greys while the pointer is over it, as before. */
+  boxDisabled: { borderColor: "var(--border, currentColor)" },
+  boxOnDisabled: { borderColor: { default: "var(--brand, #33f282)", [stylex.when.ancestor(":hover")]: "var(--border, currentColor)" } },
+  pixel: {
+    borderRadius: 0,
+    backgroundColor: "var(--brand, #33f282)",
+    opacity: 0,
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.flip,
+    transitionTimingFunction: "steps(1, end)",
+  },
+  pixelOn: { opacity: 1 },
+  delay: (delay: string) => ({ transitionDelay: delay }),
+  bar: {
+    position: "absolute",
+    left: local.inset,
+    right: local.inset,
+    top: "50%",
+    height: local.bar,
+    marginTop: local.barLift,
+    display: "grid",
+    gridTemplateColumns: "repeat(4, 1fr)",
+  },
+  label: { minWidth: 0 },
+})
 
 /** A checkbox whose box fills with dithered pixels. Built on a real native input. */
 export function PixelCheckbox({
@@ -53,7 +138,7 @@ export function PixelCheckbox({
   disabled,
   children,
   className,
-  style,
+  xstyle,
   id,
   onChange,
   ...props
@@ -76,44 +161,40 @@ export function PixelCheckbox({
   }
 
   const state = indeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"
+  const on = state !== "unchecked"
+  const sx = stylex.props(styles.root, stylex.defaultMarker(), disabled && styles.rootDisabled, xstyle)
 
   return (
     <label
       htmlFor={inputId}
-      className={cn("wlkr-pixel-checkbox", className)}
-      style={style}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-state={state}
       data-disabled={disabled ? "" : undefined}
     >
-      <style>{styles}</style>
       <input
         {...props}
         ref={inputRef}
         id={inputId}
         type="checkbox"
-        className="wlkr-pixel-checkbox-input"
+        {...stylex.props(styles.input, stylex.defaultMarker())}
         checked={isChecked}
         disabled={disabled}
         onChange={handleChange}
       />
-      <span className="wlkr-pixel-checkbox-box" aria-hidden="true">
-        {BAYER.map((order, index) => (
-          <span
-            key={index}
-            className="wlkr-pixel-checkbox-px"
-            style={{ "--wlkr-pixel-checkbox-in": order, "--wlkr-pixel-checkbox-out": 15 - order } as React.CSSProperties}
-          />
-        ))}
-        <span className="wlkr-pixel-checkbox-bar">
-          {BAR.map((order, index) => (
-            <span
-              key={index}
-              style={{ "--wlkr-pixel-checkbox-in": order, "--wlkr-pixel-checkbox-out": 3 - order } as React.CSSProperties}
-            />
-          ))}
+      <span {...stylex.props(styles.box, on && styles.boxOn, disabled && (on ? styles.boxOnDisabled : styles.boxDisabled))} aria-hidden="true">
+        {BAYER.map((order, index) => {
+          const lit = state === "checked"
+          return <span key={index} {...stylex.props(styles.pixel, lit && styles.pixelOn, styles.delay(`${(lit ? order : 15 - order) * local.pixelStep}ms`))} />
+        })}
+        <span {...stylex.props(styles.bar)}>
+          {BAR.map((order, index) => {
+            const lit = state === "indeterminate"
+            return <span key={index} {...stylex.props(styles.pixel, lit && styles.pixelOn, styles.delay(lit ? `${order * local.barStep}ms` : `${(3 - order) * local.pixelStep}ms`))} />
+          })}
         </span>
       </span>
-      {children !== undefined && children !== null && <span className="wlkr-pixel-checkbox-label">{children}</span>}
+      {children !== undefined && children !== null && <span {...stylex.props(styles.label)}>{children}</span>}
     </label>
   )
 }

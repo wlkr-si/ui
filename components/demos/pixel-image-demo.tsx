@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/components/ui/button"
 import { PixelImage } from "@/registry/wlkr/pixel-image"
 
@@ -23,11 +24,12 @@ const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" 
 <ellipse cx="420" cy="215" rx="70" ry="48" fill="url(#glint)"/>
 </svg>`
 const picture = `data:image/svg+xml,${encodeURIComponent(scene)}`
+const styles = stylex.create({ image: { width: "100%" } })
 
 export function PixelImageDemo() {
   const [run, setRun] = React.useState(0)
   return <div className="flex w-full flex-col items-start gap-5">
-    <PixelImage key={run} src={picture} alt="A dark sphere on a black field, lit from behind by a green rim light" width={960} height={600} trigger="both" className="w-full" />
+    <PixelImage key={run} src={picture} alt="A dark sphere on a black field, lit from behind by a green rim light" width={960} height={600} trigger="both" xstyle={styles.image} />
     <Button variant="ghost" onClick={() => setRun(value => value + 1)}>Replay</Button>
   </div>
 }

@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["spotlight", "card", "hover", "glow", "pointer", "feature"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { SpotlightCard, SpotlightCardDescription, SpotlightCardTitle } from "@/components/wlkr/spotlight-card"
 
 <SpotlightCard>
@@ -24,13 +25,16 @@ export const meta: ComponentMeta = {
     { title: "SpotlightCard", props: [
       { name: "tone", type: '"brand" | "neutral"', default: '"brand"', description: "Colour of the border glow." },
       { name: "children", type: "React.ReactNode", description: "Card content." },
-      { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the card." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the card sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the card, except `style`. `className` is added after the card's own classes, which win any conflict." },
     ] },
     { title: "SpotlightCardTitle", props: [
-      { name: "...props", type: 'React.ComponentProps<"h3">', description: "Renders an h3 in the card title style." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the title sits: margins, width, flex and grid placement." },
+      { name: "...props", type: 'React.ComponentProps<"h3">', description: "Renders an h3 in the card title style. Native props pass through, except `style`." },
     ] },
     { title: "SpotlightCardDescription", props: [
-      { name: "...props", type: 'React.ComponentProps<"p">', description: "Renders a paragraph in the secondary text style." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the description sits: margins, width, flex and grid placement." },
+      { name: "...props", type: 'React.ComponentProps<"p">', description: "Renders a paragraph in the secondary text style. Native props pass through, except `style`." },
     ] },
   ],
   notes: [

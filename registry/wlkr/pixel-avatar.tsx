@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media, radius, text } from "./tokens.stylex"
 
-export type PixelAvatarProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "role"> & {
+export type PixelAvatarProps = Omit<React.ComponentPropsWithoutRef<"span">, "children" | "role" | "style"> & {
   /** Any string: a name, an email, an id. The same seed always draws the same face. */
   seed: string
   /** Width and height in pixels, 16–256. */
@@ -18,9 +20,13 @@ export type PixelAvatarProps = Omit<React.ComponentPropsWithoutRef<"span">, "chi
   label?: string
   /** `auto` picks ink, brand or ink with one brand cell from the seed. */
   tone?: "auto" | "ink" | "brand"
+  /** A 2px ring in the page colour, so overlapping avatars stand apart. `PixelAvatarGroup` turns it on. */
+  ring?: boolean
+  /** Where the avatar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-export type PixelAvatarGroupProps = Omit<React.ComponentPropsWithoutRef<"div">, "role"> & {
+export type PixelAvatarGroupProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" | "style"> & {
   /** Avatars to stack, usually `PixelAvatar` elements. */
   children: React.ReactNode
   /** Avatars shown before the rest collapse into a "+N" tile, 1–99. */
@@ -29,26 +35,112 @@ export type PixelAvatarGroupProps = Omit<React.ComponentPropsWithoutRef<"div">, 
   size?: number
   /** Accessible name for the group. */
   label?: string
+  /** Where the group sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-pixel-avatar{position:relative;display:inline-block;flex:none;overflow:hidden;border-radius:2px;background:var(--muted,#f3f3f3);vertical-align:middle;line-height:0}
-.wlkr-pixel-avatar[data-shape=round]{border-radius:50%}
-.wlkr-pixel-avatar-face{display:block;width:100%;height:100%}
-.wlkr-pixel-avatar-ink{fill:var(--foreground,currentColor)}
-.wlkr-pixel-avatar-brand{fill:var(--brand,#33f282)}
-.wlkr-pixel-avatar-cover{fill:var(--muted,#f3f3f3);animation:wlkr-pixel-avatar-on steps(1,end) forwards}
-@keyframes wlkr-pixel-avatar-on{from{opacity:1}to{opacity:0}}
-.wlkr-pixel-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-pixel-avatar-image[data-loaded=true]{opacity:1}
-.wlkr-pixel-avatar-group{display:inline-flex;align-items:center;max-width:100%;padding-inline-end:calc(var(--wlkr-pixel-avatar-count) * 4px)}
-.wlkr-pixel-avatar-group-item{display:inline-flex;transition:transform 180ms cubic-bezier(.2,.7,.2,1) calc(var(--wlkr-pixel-avatar-index) * 24ms)}
-.wlkr-pixel-avatar-group-item+.wlkr-pixel-avatar-group-item{margin-inline-start:calc(var(--wlkr-pixel-avatar-size) * -.28)}
-.wlkr-pixel-avatar-group-item>*{outline:2px solid var(--background,#fff)}
-.wlkr-pixel-avatar-more{display:inline-grid;place-items:center;border-radius:2px;background:var(--muted,#f3f3f3);color:var(--muted-foreground,#696969);font-size:12px;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-@media(hover:hover) and (pointer:fine){.wlkr-pixel-avatar-group:is(:hover,:focus-within) .wlkr-pixel-avatar-group-item{transform:translateX(calc(var(--wlkr-pixel-avatar-index) * 4px))}}
-@media(prefers-reduced-motion:reduce){.wlkr-pixel-avatar-cover{display:none}.wlkr-pixel-avatar-image,.wlkr-pixel-avatar-group-item{transition:none}.wlkr-pixel-avatar-group:is(:hover,:focus-within) .wlkr-pixel-avatar-group-item{transform:none}}
-`
+/** Effects only PixelAvatar has. Everything else comes from the tokens. */
+const local = {
+  round: "50%",
+  /** The ring that separates avatars in a group. */
+  ring: "2px",
+  fade: "220ms",
+  soft: "cubic-bezier(.2,.7,.2,1)",
+  /** How far each avatar in a group slides apart on hover, and how long after its neighbour. */
+  spread: "4px",
+  spreadTime: "180ms",
+  stagger: "24ms",
+  /** Each avatar in a group overlaps the one before by this share of its size. */
+  overlap: "-.28",
+}
+
+const on = stylex.keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-block",
+    flex: "none",
+    overflow: "hidden",
+    borderRadius: radius.xs,
+    backgroundColor: color.fillSecondary,
+    verticalAlign: "middle",
+    lineHeight: 0,
+  },
+  round: { borderRadius: local.round },
+  ring: { outlineWidth: local.ring, outlineStyle: "solid", outlineColor: color.surfacePage },
+  box: (size: string) => ({ width: size, height: size }),
+  face: { display: "block", width: "100%", height: "100%" },
+  ink: { fill: color.contentPrimary },
+  brand: { fill: color.brand },
+  /** Four covers in the page fill switch off in ordered-dither order, so the face appears cell by cell. */
+  cover: {
+    display: { default: null, [media.reducedMotion]: "none" },
+    fill: color.fillSecondary,
+    animationName: on,
+    animationTimingFunction: "steps(1, end)",
+    animationFillMode: "forwards",
+  },
+  coverFor: (duration: string) => ({ animationDuration: duration }),
+  image: {
+    position: "absolute",
+    inset: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    opacity: 0,
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.fade,
+    // valid-styles reads a timing function only from a string or template literal.
+    transitionTimingFunction: `${local.soft}`,
+  },
+  loaded: { opacity: 1 },
+
+  group: {
+    display: "inline-flex",
+    alignItems: "center",
+    maxWidth: "100%",
+    paddingInlineEnd: `calc(var(--wlkr-pixel-avatar-count) * ${local.spread})`,
+  },
+  /** The group's size and item count travel to its items as custom properties. */
+  groupVars: (size: string, count: string) => ({ "--wlkr-pixel-avatar-size": size, "--wlkr-pixel-avatar-count": count }),
+  item: {
+    display: "inline-flex",
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: local.spreadTime,
+    transitionTimingFunction: `${local.soft}`,
+    transitionDelay: `calc(var(--wlkr-pixel-avatar-index) * ${local.stagger})`,
+    /** Fine pointers spread the stack while the group is hovered or holds focus; reduced motion keeps it still. */
+    transform: {
+      default: null,
+      [media.hover]: {
+        default: null,
+        [stylex.when.ancestor(":is(:hover, :focus-within)")]: {
+          default: `translateX(calc(var(--wlkr-pixel-avatar-index) * ${local.spread}))`,
+          [media.reducedMotion]: "none",
+        },
+      },
+    },
+  },
+  itemAt: (index: string) => ({ "--wlkr-pixel-avatar-index": index }),
+  overlap: { marginInlineStart: `calc(var(--wlkr-pixel-avatar-size) * ${local.overlap})` },
+  more: {
+    display: "inline-grid",
+    placeItems: "center",
+    borderRadius: radius.xs,
+    backgroundColor: color.fillSecondary,
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 /** 4×4 ordered-dither thresholds: the order cells switch on in. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -111,7 +203,7 @@ function covers(grid: number) {
 }
 
 /** A symmetric pixel face drawn from any string, the same every time. An image covers it once loaded. */
-export function PixelAvatar({ seed, size = 40, grid = 5, shape = "square", src, alt, label, tone = "auto", className, style, ...props }: PixelAvatarProps) {
+export function PixelAvatar({ seed, size = 40, grid = 5, shape = "square", src, alt, label, tone = "auto", ring = false, className, xstyle, ...props }: PixelAvatarProps) {
   const text = typeof seed === "string" ? seed : ""
   const cells = grid === 7 ? 7 : 5
   const pixels = Math.round(clamp(size, 16, 256, 40))
@@ -125,34 +217,38 @@ export function PixelAvatar({ seed, size = 40, grid = 5, shape = "square", src, 
   const pad = shape === "round" ? 1.5 : 1
   const name = label ?? alt ?? (text || "Avatar")
   return (
-    <span {...props} role="img" aria-label={name} data-shape={shape === "round" ? "round" : "square"} className={cn("wlkr-pixel-avatar", className)} style={{ width: pixels, height: pixels, ...style }}>
-      <style>{styles}</style>
-      <svg className="wlkr-pixel-avatar-face" viewBox={`${-pad} ${-pad} ${cells + pad * 2} ${cells + pad * 2}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        <path className={face.tone === "brand" ? "wlkr-pixel-avatar-brand" : "wlkr-pixel-avatar-ink"} d={face.path} />
-        {face.accent && <path className="wlkr-pixel-avatar-brand" d={face.accent} />}
-        {cover.map((d, step) => <path key={step} className="wlkr-pixel-avatar-cover" d={d} style={{ animationDuration: `${((step + 1) * ENTRANCE_MS) / 4}ms` }} />)}
+    <span {...props} role="img" aria-label={name} {...withClass(stylex.props(styles.root, shape === "round" && styles.round, ring && styles.ring, styles.box(`${pixels}px`), xstyle), className)}>
+      <svg {...stylex.props(styles.face)} viewBox={`${-pad} ${-pad} ${cells + pad * 2} ${cells + pad * 2}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path {...stylex.props(face.tone === "brand" ? styles.brand : styles.ink)} d={face.path} />
+        {face.accent && <path {...stylex.props(styles.brand)} d={face.accent} />}
+        {cover.map((d, step) => <path key={step} {...stylex.props(styles.cover, styles.coverFor(`${((step + 1) * ENTRANCE_MS) / 4}ms`))} d={d} />)}
       </svg>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} ref={markCached} className="wlkr-pixel-avatar-image" src={src} alt="" data-loaded={loaded} onLoad={() => setLoadedSrc(src)} />
+        <img key={src} ref={markCached} {...stylex.props(styles.image, loaded && styles.loaded)} src={src} alt="" onLoad={() => setLoadedSrc(src)} />
       )}
     </span>
   )
 }
 
 /** Overlapping avatars; the ones past `max` collapse into a "+N" tile. */
-export function PixelAvatarGroup({ children, max = 4, size, label, className, style, ...props }: PixelAvatarGroupProps) {
+export function PixelAvatarGroup({ children, max = 4, size, label, className, xstyle, ...props }: PixelAvatarGroupProps) {
   const avatars = React.Children.toArray(children).filter((child): child is React.ReactElement<PixelAvatarProps> => React.isValidElement(child))
   const limit = Math.round(clamp(max, 1, 99, 4))
   const pixels = Math.round(clamp(size, 16, 256, 40))
   const shown = avatars.slice(0, limit)
   const extra = avatars.length - shown.length
-  const items = [...shown.map(avatar => size === undefined || avatar.props.size !== undefined ? avatar : React.cloneElement(avatar, { size: pixels })), ...(extra > 0 ? [<span key="more" role="img" aria-label={`${extra} more`} className="wlkr-pixel-avatar-more" style={{ width: pixels, height: pixels }}>+{extra}</span>] : [])]
-  const vars = { "--wlkr-pixel-avatar-size": `${pixels}px`, "--wlkr-pixel-avatar-count": Math.max(0, items.length - 1) } as React.CSSProperties
+  /** Avatars get the group's size unless they set their own. Pixel avatars also get the ring that separates them; anything
+   *  with a seed counts, so wrappers and server-rendered references, whose type is not PixelAvatar itself, get it too. */
+  const fit = (avatar: React.ReactElement<PixelAvatarProps>) => {
+    const sized = size !== undefined && avatar.props.size === undefined
+    const ringed = "seed" in avatar.props && avatar.props.ring === undefined
+    return sized || ringed ? React.cloneElement(avatar, { ...(sized && { size: pixels }), ...(ringed && { ring: true }) }) : avatar
+  }
+  const items = [...shown.map(fit), ...(extra > 0 ? [<span key="more" role="img" aria-label={`${extra} more`} {...stylex.props(styles.more, styles.ring, styles.box(`${pixels}px`))}>+{extra}</span>] : [])]
   return (
-    <div {...props} role="group" aria-label={label} className={cn("wlkr-pixel-avatar-group", className)} style={{ ...vars, ...style }}>
-      <style>{styles}</style>
-      {items.map((item, index) => <span key={item.key ?? index} className="wlkr-pixel-avatar-group-item" style={{ "--wlkr-pixel-avatar-index": index } as React.CSSProperties}>{item}</span>)}
+    <div {...props} role="group" aria-label={label} {...withClass(stylex.props(stylex.defaultMarker(), styles.group, styles.groupVars(`${pixels}px`, String(Math.max(0, items.length - 1))), xstyle), className)}>
+      {items.map((item, index) => <span key={item.key ?? index} {...stylex.props(styles.item, styles.itemAt(String(index)), index > 0 && styles.overlap)}>{item}</span>)}
     </div>
   )
 }

@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["split", "pane", "resizable", "panels", "divider", "splitter", "layout"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { SplitPane } from "@/components/wlkr/split-pane"
 
 <SplitPane
@@ -35,6 +36,8 @@ export const meta: ComponentMeta = {
     { name: "label", type: "string", default: '"Resize panels"', description: "Accessible name of the divider." },
     { name: "framed", type: "boolean", description: "Wraps the panes in the raised surface with a hairline border." },
     { name: "onSizeChange", type: "(size: number) => void", description: "Called with the new percent whenever the first panel is resized." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the panes sit: margins, width, flex and grid placement. Nothing that changes their look." },
+    { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through to the root, except `style`. `className` is added after the pane's own classes, which win any conflict." },
   ] }],
   notes: [
     "The divider is a focusable separator. Arrow keys resize by 2 percent, or 10 with Shift; Home and End jump to the limits.",

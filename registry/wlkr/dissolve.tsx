@@ -1,11 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import { flushSync } from "react-dom"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
 
 type Direction = "none" | "up" | "down" | "left" | "right"
+type Phase = "shown" | "hidden" | "dissolving"
 
-export type DissolveProps = Omit<React.ComponentPropsWithoutRef<"div">, "children"> & {
+export type DissolveProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "style"> & {
   children: React.ReactNode
   /** Controlled visibility: `true` dissolves in, `false` dissolves out. When omitted, `trigger` decides. */
   show?: boolean
@@ -22,14 +25,25 @@ export type DissolveProps = Omit<React.ComponentPropsWithoutRef<"div">, "childre
   /** "none" dissolves everywhere at once; a side sweeps a dithered front across in that direction. */
   direction?: Direction
   as?: "div" | "span" | "section" | "li"
+  /** Where the content sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-dissolve[data-state=hidden]{opacity:0;pointer-events:none}
-.wlkr-dissolve[data-state=hidden]:focus-within{opacity:1}
-.wlkr-dissolve[data-state=dissolving]{mask-repeat:repeat;-webkit-mask-repeat:repeat;mask-position:0 0;-webkit-mask-position:0 0;mask-size:calc(var(--wlkr-dissolve-cell,4px)*4);-webkit-mask-size:calc(var(--wlkr-dissolve-cell,4px)*4)}
-.wlkr-dissolve[data-state=dissolving]:not([data-direction=none]){mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-size:100% 100%;-webkit-mask-size:100% 100%}
-`
+/** The mask image itself is drawn while it plays and set inline; these place it. */
+const styles = stylex.create({
+  /** Hidden content still shows the moment keyboard focus lands inside it. */
+  hidden: { opacity: { default: 0, ":focus-within": 1 }, pointerEvents: "none" },
+  /** Everywhere at once: one 4×4 Bayer tile, repeated. */
+  dissolving: { maskRepeat: "repeat", maskPosition: "0 0" },
+  tile: (size: string) => ({ maskSize: size }),
+  /** A sweep: one image the size of the element. */
+  sweep: { maskRepeat: "no-repeat", maskSize: "100% 100%" },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 /** 4×4 ordered-dither thresholds: level k keeps the k cells with the lowest values. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -78,12 +92,14 @@ function sweepMask(width: number, height: number, progress: number, direction: E
 }
 
 /** Content that materialises through an ordered-dither mask, and can leave the same way. Visual only: the content stays in the accessibility tree throughout. */
-export function Dissolve({ children, show, trigger = "view", once = true, duration = 700, delay = 0, cell = 4, direction = "none", as = "div", className, style, ...props }: DissolveProps) {
+export function Dissolve({ children, show, trigger = "view", once = true, duration = 700, delay = 0, cell = 4, direction = "none", as = "div", className, xstyle, ...props }: DissolveProps) {
   const Tag = (["div", "span", "section", "li"].includes(as) ? as : "div") as "div"
   const root = React.useRef<HTMLDivElement>(null)
   const progress = React.useRef(1)
   const started = React.useRef(false)
   const fromServer = React.useRef<boolean | null>(null)
+  const [phase, setPhase] = React.useState<Phase>("shown")
+  const phaseRef = React.useRef<Phase>("shown")
   const hydrated = React.useSyncExternalStore(noop, () => true, () => false)
   const reduced = React.useSyncExternalStore(subscribeMotion, () => window.matchMedia(reduceQuery).matches, () => false)
   const time = clamp(duration, 150, 4000, 700)
@@ -102,13 +118,20 @@ export function Dissolve({ children, show, trigger = "view", once = true, durati
     let timer = 0
     let raf = 0
     let painted = ""
+    // Paints from this effect commit with it, before the browser paints. Later ones come from timers and frames,
+    // so they flush at once to land in the same frame as their mask.
+    let later = false
     const paint = (value: number) => {
       progress.current = value
-      const state = value >= 1 ? "shown" : value <= 0 ? "hidden" : "dissolving"
+      const state: Phase = value >= 1 ? "shown" : value <= 0 ? "hidden" : "dissolving"
       const mask = state !== "dissolving" ? "" : sweep === "none" ? TILES[Math.min(15, Math.max(1, Math.round(value * 16)))] : sweepMask(element.offsetWidth, element.offsetHeight, value, sweep, size)
-      if (mask === painted && element.dataset.state === state) return
+      if (mask === painted && phaseRef.current === state) return
       painted = mask
-      element.dataset.state = state
+      if (phaseRef.current !== state) {
+        phaseRef.current = state
+        if (later) flushSync(() => setPhase(state))
+        else setPhase(state)
+      }
       if (mask) { element.style.setProperty("mask-image", mask); element.style.setProperty("-webkit-mask-image", mask) }
       else { element.style.removeProperty("mask-image"); element.style.removeProperty("-webkit-mask-image") }
     }
@@ -160,6 +183,7 @@ export function Dissolve({ children, show, trigger = "view", once = true, durati
         observer.observe(element)
       }
     }
+    later = true
     return () => {
       window.clearTimeout(timer)
       cancelAnimationFrame(raf)
@@ -171,11 +195,14 @@ export function Dissolve({ children, show, trigger = "view", once = true, durati
     <Tag
       {...props}
       ref={root}
-      className={cn("wlkr-dissolve", className)}
+      {...withClass(stylex.props(
+        phase === "hidden" && styles.hidden,
+        phase === "dissolving" && [styles.dissolving, sweep === "none" ? styles.tile(`${size * 4}px`) : styles.sweep],
+        xstyle,
+      ), className)}
+      data-state={phase}
       data-direction={sweep}
-      style={{ "--wlkr-dissolve-cell": `${size}px`, ...style } as React.CSSProperties}
     >
-      <style>{styles}</style>
       {children}
     </Tag>
   )

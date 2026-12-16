@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 type Pixel = 0 | 1 | 2
 
-export type PixelCanvasProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> & {
+export type PixelCanvasProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "style"> & {
   /** Controlled pixels, row by row: 0 empty, 1 ink, 2 brand. Length cols * rows. */
   value?: number[]
   defaultValue?: number[]
@@ -14,6 +16,8 @@ export type PixelCanvasProps = Omit<React.ComponentPropsWithoutRef<"div">, "defa
   rows?: number
   readOnly?: boolean
   "aria-label"?: string
+  /** Where the canvas sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** Turns rows of text into pixels: "." empty, "#" ink, "+" brand. */
@@ -30,27 +34,138 @@ const INKS: { value: Pixel; name: string }[] = [
 ]
 const NAMES = ["empty", "ink", "green"]
 
-const styles = `
-.wlkr-pixel-canvas{display:inline-flex;flex-direction:column;gap:12px;width:min(100%,320px);color:var(--foreground,currentColor)}
-.wlkr-pixel-canvas-grid{display:grid;gap:1px;width:100%;background:var(--border,currentColor);border:1px solid var(--border,currentColor);touch-action:none;user-select:none;-webkit-user-select:none}
-.wlkr-pixel-canvas-cell{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;aspect-ratio:1;background:var(--background,#fff);cursor:crosshair;transition:background-color 120ms steps(2,end)}
-.wlkr-pixel-canvas-cell[data-v="1"]{background:var(--foreground,currentColor)}
-.wlkr-pixel-canvas-cell[data-v="2"]{background:var(--brand,#33f282)}
-.wlkr-pixel-canvas[data-readonly] .wlkr-pixel-canvas-cell{cursor:default}
-.wlkr-pixel-canvas-cell:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px;position:relative;z-index:1}
-.wlkr-pixel-canvas-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.wlkr-pixel-canvas-inks,.wlkr-pixel-canvas-actions{display:flex;gap:6px}
-.wlkr-pixel-canvas-ink{all:unset;box-sizing:border-box;width:24px;height:24px;border:1px solid var(--border,currentColor);border-radius:0;cursor:pointer;display:grid;place-items:center}
-.wlkr-pixel-canvas-ink::after{content:"";width:12px;height:12px;background:var(--wlkr-pixel-canvas-swatch)}
-.wlkr-pixel-canvas-ink[data-v="1"]{--wlkr-pixel-canvas-swatch:var(--foreground,currentColor)}
-.wlkr-pixel-canvas-ink[data-v="2"]{--wlkr-pixel-canvas-swatch:var(--brand,#33f282)}
-.wlkr-pixel-canvas-ink[data-v="0"]{--wlkr-pixel-canvas-swatch:repeating-conic-gradient(var(--muted-foreground,#6b6b6b) 0 25%,transparent 0 50%) 0 0/4px 4px}
-.wlkr-pixel-canvas-ink[aria-pressed=true]{border:2px solid var(--brand,#33f282)}
-.wlkr-pixel-canvas-btn{all:unset;box-sizing:border-box;height:28px;padding:0 10px;border:1px solid var(--border,currentColor);border-radius:0;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;line-height:26px;cursor:pointer}
-.wlkr-pixel-canvas-btn:hover{background:var(--foreground,currentColor);color:var(--background,#fff)}
-.wlkr-pixel-canvas-ink:focus-visible,.wlkr-pixel-canvas-btn:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.wlkr-pixel-canvas-cell{transition:none}}
-`
+/** Values only Pixel canvas has. Its colours follow the app's shadcn names (ink is var(--foreground), paper var(--background),
+ *  rules var(--border) and the accent var(--brand)), with plain fallbacks so it works without a theme. */
+const local = {
+  /** The erase swatch's checker colour. */
+  muted: "var(--muted-foreground, #6b6b6b)",
+  maxWidth: "min(100%, 320px)",
+  gap: "12px",
+  barGap: "8px",
+  toolGap: "6px",
+  line: "1px",
+  ring: "2px",
+  swatch: "24px",
+  chip: "12px",
+  buttonH: "28px",
+  buttonPx: "10px",
+  buttonText: "12px",
+  buttonLine: "26px",
+  /** Cells change colour in two hard steps. */
+  step: "120ms",
+}
+
+const styles = stylex.create({
+  /** Cells, inks and actions start from nothing, as `all: unset` did: no native button look, inherited text. */
+  reset: {
+    appearance: "none",
+    margin: 0,
+    padding: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+    color: "inherit",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    letterSpacing: "inherit",
+    textAlign: "inherit",
+    textTransform: "inherit",
+    touchAction: "auto",
+    transitionProperty: "all",
+    transitionDuration: "0s",
+  },
+  root: { display: "inline-flex", flexDirection: "column", gap: local.gap, width: local.maxWidth, color: "var(--foreground, currentColor)" },
+  grid: {
+    display: "grid",
+    gap: local.line,
+    width: "100%",
+    backgroundColor: "var(--border, currentColor)",
+    borderWidth: local.line,
+    borderStyle: "solid",
+    borderColor: "var(--border, currentColor)",
+    touchAction: "none",
+    userSelect: "none",
+  },
+  columns: (columns: string) => ({ gridTemplateColumns: columns }),
+  cell: {
+    boxSizing: "border-box",
+    display: "block",
+    width: "100%",
+    height: "100%",
+    aspectRatio: 1,
+    backgroundColor: "var(--background, #fff)",
+    cursor: "crosshair",
+    transitionProperty: { default: "background-color", [media.reducedMotion]: "none" },
+    transitionDuration: local.step,
+    transitionTimingFunction: "steps(2, end)",
+    position: { default: null, ":focus-visible": "relative" },
+    zIndex: { default: null, ":focus-visible": 1 },
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: 0, ":focus-visible": local.ring },
+  },
+  cellInk: { backgroundColor: "var(--foreground, currentColor)" },
+  cellBrand: { backgroundColor: "var(--brand, #33f282)" },
+  cellReadOnly: { cursor: "default" },
+  bar: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: local.barGap, flexWrap: "wrap" },
+  tools: { display: "flex", gap: local.toolGap },
+  ink: {
+    boxSizing: "border-box",
+    width: local.swatch,
+    height: local.swatch,
+    borderWidth: local.line,
+    borderStyle: "solid",
+    borderColor: "var(--border, currentColor)",
+    borderRadius: 0,
+    cursor: "pointer",
+    display: "grid",
+    placeItems: "center",
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: 0, ":focus-visible": local.ring },
+    "::after": { content: "''", width: local.chip, height: local.chip },
+  },
+  inkPressed: { borderWidth: local.ring, borderColor: "var(--brand, #33f282)" },
+  /** The swatch inside each ink button: ink, green, or a checker for erase. */
+  swatchInk: { "::after": { backgroundColor: "var(--foreground, currentColor)" } },
+  swatchBrand: { "::after": { backgroundColor: "var(--brand, #33f282)" } },
+  swatchErase: {
+    "::after": {
+      backgroundImage: `repeating-conic-gradient(${local.muted} 0 25%, transparent 0 50%)`,
+      backgroundPosition: "0 0",
+      backgroundSize: "4px 4px",
+    },
+  },
+  button: {
+    boxSizing: "border-box",
+    height: local.buttonH,
+    paddingBlock: 0,
+    paddingInline: local.buttonPx,
+    borderWidth: local.line,
+    borderStyle: "solid",
+    borderColor: "var(--border, currentColor)",
+    borderRadius: 0,
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontSize: local.buttonText,
+    lineHeight: local.buttonLine,
+    cursor: "pointer",
+    backgroundColor: { default: null, ":hover": "var(--foreground, currentColor)" },
+    color: { default: null, ":hover": "var(--background, #fff)" },
+    outlineWidth: { default: null, ":focus-visible": local.ring },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+    outlineOffset: { default: 0, ":focus-visible": local.ring },
+  },
+})
+
+const cellStyle = [null, styles.cellInk, styles.cellBrand] as const
+const swatchStyle = { 0: styles.swatchErase, 1: styles.swatchInk, 2: styles.swatchBrand } as const
 
 /** A tiny pixel-art pad. Drag to paint; the first cell touched decides paint or erase. */
 export function PixelCanvas({
@@ -62,6 +177,7 @@ export function PixelCanvas({
   readOnly = false,
   "aria-label": ariaLabel = "Pixel canvas",
   className,
+  xstyle,
   ...props
 }: PixelCanvasProps) {
   const id = React.useId()
@@ -144,16 +260,15 @@ export function PixelCanvas({
     commit(next)
   }
 
+  const sx = stylex.props(styles.root, xstyle)
   return (
-    <div {...props} className={cn("wlkr-pixel-canvas", className)} data-readonly={readOnly ? "" : undefined}>
-      <style>{styles}</style>
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <div
         ref={gridRef}
         role="group"
         aria-label={ariaLabel}
         aria-describedby={readOnly ? undefined : `${id}-ink`}
-        className="wlkr-pixel-canvas-grid"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+        {...stylex.props(styles.grid, styles.columns(`repeat(${cols}, minmax(0, 1fr))`))}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endStroke}
@@ -164,9 +279,8 @@ export function PixelCanvas({
           <button
             key={i}
             type="button"
-            className="wlkr-pixel-canvas-cell"
+            {...stylex.props(styles.reset, styles.cell, cellStyle[v], readOnly && styles.cellReadOnly)}
             data-index={i}
-            data-v={v}
             tabIndex={i === focusIndex ? 0 : -1}
             aria-label={`Row ${Math.floor(i / cols) + 1}, column ${(i % cols) + 1}, ${NAMES[v]}`}
             aria-disabled={readOnly || undefined}
@@ -177,14 +291,13 @@ export function PixelCanvas({
         ))}
       </div>
       {!readOnly && (
-        <div className="wlkr-pixel-canvas-bar">
-          <div className="wlkr-pixel-canvas-inks" role="group" aria-label="Ink">
+        <div {...stylex.props(styles.bar)}>
+          <div {...stylex.props(styles.tools)} role="group" aria-label="Ink">
             {INKS.map(option => (
               <button
                 key={option.value}
                 type="button"
-                className="wlkr-pixel-canvas-ink"
-                data-v={option.value}
+                {...stylex.props(styles.reset, styles.ink, swatchStyle[option.value], ink === option.value && styles.inkPressed)}
                 aria-pressed={ink === option.value}
                 aria-label={option.name}
                 title={option.name}
@@ -193,9 +306,9 @@ export function PixelCanvas({
             ))}
             <span id={`${id}-ink`} hidden>{`${INKS.find(o => o.value === ink)?.name} selected`}</span>
           </div>
-          <div className="wlkr-pixel-canvas-actions">
-            <button type="button" className="wlkr-pixel-canvas-btn" onClick={() => commit(new Array(size).fill(0))}>Clear</button>
-            <button type="button" className="wlkr-pixel-canvas-btn" onClick={() => commit(pixels.map(v => (v ? 0 : 1)))}>Invert</button>
+          <div {...stylex.props(styles.tools)}>
+            <button type="button" {...stylex.props(styles.reset, styles.button)} onClick={() => commit(new Array(size).fill(0))}>Clear</button>
+            <button type="button" {...stylex.props(styles.reset, styles.button)} onClick={() => commit(pixels.map(v => (v ? 0 : 1)))}>Invert</button>
           </div>
         </div>
       )}

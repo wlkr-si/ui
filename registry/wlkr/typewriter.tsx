@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media } from "./tokens.stylex"
 
-export type TypewriterProps = Omit<React.HTMLAttributes<HTMLElement>, "children"> & {
+export type TypewriterProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "style"> & {
   /** Phrases to cycle through. The first is in server HTML; a single phrase stays put. */
   phrases: string[]
   /** Milliseconds per character typed, 10–300. */
@@ -24,23 +26,69 @@ export type TypewriterProps = Omit<React.HTMLAttributes<HTMLElement>, "children"
   as?: "span" | "p" | "div" | "h1" | "h2" | "h3"
   /** What assistive tech reads. Defaults to the first phrase. */
   label?: string
+  /** Where the line sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Position = { index: number; shown: number; phase: "type" | "delete" | "hold" }
 
-const styles = `
-.wlkr-typewriter{position:relative}
-.wlkr-typewriter[data-reserve=true]{display:inline-grid;max-width:100%;vertical-align:baseline}
-.wlkr-typewriter[data-reserve=true][data-block=true]{display:grid}
-.wlkr-typewriter-layer{grid-area:1/1;min-width:0}
-.wlkr-typewriter-sizer{visibility:hidden}
-.wlkr-typewriter-caret{display:inline-block;width:.55em;height:1em;margin-left:.06em;vertical-align:-.12em;background:var(--foreground,currentColor)}
-.wlkr-typewriter-caret[data-shape=line]{width:2px;height:1.15em;vertical-align:-.2em;margin-left:.08em}
-.wlkr-typewriter-caret[data-solid=false]{animation:wlkr-typewriter-blink 1.06s steps(1) infinite}
-@keyframes wlkr-typewriter-blink{50%{opacity:0}}
-.wlkr-typewriter-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-@media(prefers-reduced-motion:reduce){.wlkr-typewriter-caret{animation:none!important}}
-`
+/** Values only Typewriter has. Everything else comes from the tokens. */
+const local = {
+  blockWidth: ".55em",
+  blockHeight: "1em",
+  blockGap: ".06em",
+  blockDrop: "-.12em",
+  lineWidth: "2px",
+  lineHeight: "1.15em",
+  lineGap: ".08em",
+  lineDrop: "-.2em",
+  blink: "1.06s",
+}
+
+const blink = stylex.keyframes({ "50%": { opacity: 0 } })
+
+const styles = stylex.create({
+  root: { position: "relative" },
+  /** Every phrase shares one grid cell, so the box is as big as the longest. */
+  reserve: { display: "inline-grid", maxWidth: "100%", verticalAlign: "baseline" },
+  reserveBlock: { display: "grid" },
+  layer: { gridArea: "1 / 1", minWidth: 0 },
+  sizer: { visibility: "hidden" },
+  caret: {
+    display: "inline-block",
+    width: local.blockWidth,
+    height: local.blockHeight,
+    marginLeft: local.blockGap,
+    verticalAlign: local.blockDrop,
+    backgroundColor: color.contentPrimary,
+  },
+  line: { width: local.lineWidth, height: local.lineHeight, verticalAlign: local.lineDrop, marginLeft: local.lineGap },
+  /** The caret blinks while it waits and holds solid while it types or deletes. */
+  blinking: {
+    animationName: { default: blink, [media.reducedMotion]: "none" },
+    animationDuration: local.blink,
+    animationTimingFunction: "steps(1)",
+    animationIterationCount: "infinite",
+  },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null
 const graphemes = (text: string) => segmenter ? Array.from(segmenter.segment(text), part => part.segment) : Array.from(text)
@@ -53,7 +101,7 @@ function sharedPrefix(a: string[], b: string[]) {
 }
 
 /** One line that keeps rewriting itself: it types a phrase, holds, deletes back to the shared beginning and types the next, behind a block caret. */
-export function Typewriter({ phrases, typeSpeed = 55, deleteSpeed = 28, hold = 1600, loop = true, smart = true, caret = "block", reserve = true, trigger = "view", as: Tag = "span", label, className, ...props }: TypewriterProps) {
+export function Typewriter({ phrases, typeSpeed = 55, deleteSpeed = 28, hold = 1600, loop = true, smart = true, caret = "block", reserve = true, trigger = "view", as: Tag = "span", label, className, xstyle, ...props }: TypewriterProps) {
   const root = React.useRef<HTMLElement | null>(null)
   const list = Array.isArray(phrases) ? phrases.filter((phrase): phrase is string => typeof phrase === "string") : []
   const source = JSON.stringify(list)
@@ -119,19 +167,19 @@ export function Typewriter({ phrases, typeSpeed = 55, deleteSpeed = 28, hold = 1
   }, [source, key, typeMs, deleteMs, holdMs, loop, smart, trigger])
 
   const setRoot = React.useCallback((node: HTMLElement | null) => { root.current = node }, [])
-  const shape = caret === "line" ? "line" : "block"
+  const line = caret === "line"
   const text = (split[position.index] ?? []).slice(0, position.shown).join("")
+  const caretStyle = [styles.caret, line && styles.line]
   return (
-    <Tag ref={setRoot} {...props} className={cn("wlkr-typewriter", className)} data-reserve={reserve} data-block={Tag !== "span"}>
-      <style>{styles}</style>
-      <span className="wlkr-typewriter-sr">{label ?? list[0] ?? ""}</span>
+    <Tag ref={setRoot} {...props} {...withClass(stylex.props(styles.root, reserve && styles.reserve, reserve && Tag !== "span" && styles.reserveBlock, xstyle), className)}>
+      <span {...stylex.props(styles.sr)}>{label ?? list[0] ?? ""}</span>
       {reserve && list.map((phrase, index) => (
-        <span key={index} className="wlkr-typewriter-layer wlkr-typewriter-sizer" aria-hidden="true">
-          {phrase}{caret !== "none" && <span className="wlkr-typewriter-caret" data-shape={shape} data-solid="true" />}
+        <span key={index} {...stylex.props(styles.layer, styles.sizer)} aria-hidden="true">
+          {phrase}{caret !== "none" && <span {...stylex.props(caretStyle)} />}
         </span>
       ))}
-      <span className="wlkr-typewriter-layer" aria-hidden="true">
-        {text}{caret !== "none" && <span className="wlkr-typewriter-caret" data-shape={shape} data-solid={position.phase !== "hold"} />}
+      <span {...stylex.props(styles.layer)} aria-hidden="true">
+        {text}{caret !== "none" && <span {...stylex.props(caretStyle, position.phase === "hold" && styles.blinking)} />}
       </span>
     </Tag>
   )

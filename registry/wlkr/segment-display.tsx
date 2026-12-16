@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, media } from "./tokens.stylex"
 
 type Tone = "ink" | "brand"
 
-export type SegmentDisplayProps = Omit<React.ComponentPropsWithoutRef<"svg">, "children"> & {
+export type SegmentDisplayProps = Omit<React.ComponentPropsWithoutRef<"svg">, "children" | "style"> & {
   value: string | number
   /** Glyph height in px. Width follows. */
   height?: number
@@ -17,6 +20,8 @@ export type SegmentDisplayProps = Omit<React.ComponentPropsWithoutRef<"svg">, "c
   label?: string
   /** Blink ":" cells once a second. */
   blink?: boolean
+  /** Where the readout sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 export type SegmentClockProps = Omit<SegmentDisplayProps, "value" | "blink" | "pad"> & {
@@ -52,43 +57,80 @@ function segmentsFor(char: string): string {
   return GLYPHS[lower] ?? ""
 }
 
-const styles = `
-.wlkr-segment-display{display:inline-block;max-width:100%;height:auto;vertical-align:middle;color:var(--foreground,currentColor);overflow:visible}
-.wlkr-segment-display[data-tone=brand]{color:var(--brand,#33f282)}
-.wlkr-segment-display-seg{fill:currentColor;opacity:0;transition:opacity 80ms steps(2,end)}
-.wlkr-segment-display[data-ghost] .wlkr-segment-display-seg{fill:var(--foreground,currentColor);opacity:.1}
-.wlkr-segment-display .wlkr-segment-display-seg[data-on]{fill:currentColor;opacity:1}
-@keyframes wlkr-segment-display-blink{0%,49.9%{opacity:1}50%,100%{opacity:.1}}
-.wlkr-segment-display[data-blink] .wlkr-segment-display-colon{animation:wlkr-segment-display-blink 1s steps(1,end) infinite}
-@media(prefers-reduced-motion:reduce){
-.wlkr-segment-display-seg{transition:none}
-.wlkr-segment-display[data-blink] .wlkr-segment-display-colon{animation:none}
+/** Values only SegmentDisplay has. Everything else comes from the tokens. */
+const local = {
+  ghost: 0.1,
+  /** Segments switch in two hard steps rather than fading. */
+  switch: "80ms",
+  blink: "1s",
 }
-`
+
+/** On for the first half of each second, ghosted for the second. */
+const blink = stylex.keyframes({
+  "0%": { opacity: 1 },
+  "49.9%": { opacity: 1 },
+  "50%": { opacity: local.ghost },
+  "100%": { opacity: local.ghost },
+})
+
+const styles = stylex.create({
+  root: {
+    display: "inline-block",
+    maxWidth: "100%",
+    height: "auto",
+    verticalAlign: "middle",
+    color: color.contentPrimary,
+    overflow: "visible",
+  },
+  brand: { color: color.brand },
+  segment: {
+    fill: "currentColor",
+    opacity: 0,
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.switch,
+    transitionTimingFunction: "steps(2, end)",
+  },
+  /** Unlit segments stay faintly there, in the text colour whatever the tone. */
+  ghost: { fill: color.contentPrimary, opacity: local.ghost },
+  lit: { fill: "currentColor", opacity: 1 },
+  blink: {
+    animationName: { default: blink, [media.reducedMotion]: "none" },
+    animationDuration: local.blink,
+    animationTimingFunction: "steps(1, end)",
+    animationIterationCount: "infinite",
+  },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 
 /** A seven-segment readout. One square-ended glyph per character. */
-export function SegmentDisplay({ value, height = 48, tone = "ink", ghost = true, pad, label, blink = false, className, ...props }: SegmentDisplayProps) {
+export function SegmentDisplay({ value, height = 48, tone = "ink", ghost = true, pad, label, blink = false, className, xstyle, ...props }: SegmentDisplayProps) {
   const raw = String(value)
   const text = pad && pad > raw.length ? raw.padStart(pad, " ") : raw
   const chars = Array.from(text)
+  const lit = [styles.segment, styles.lit]
+  const unlit = [styles.segment, ghost && styles.ghost]
   const cells: React.ReactNode[] = []
   let x = 0
   chars.forEach((char, i) => {
     if (char === ":" || char === ".") {
       const dots = char === ":" ? [12, 24] : [36]
       cells.push(
-        <g key={i} className={char === ":" ? "wlkr-segment-display-colon" : undefined}>
-          {dots.map(y => <rect key={y} className="wlkr-segment-display-seg" data-on="" x={x} y={y} width={NARROW} height={NARROW} />)}
+        <g key={i} {...stylex.props(blink && char === ":" && styles.blink)}>
+          {dots.map(y => <rect key={y} {...stylex.props(lit)} x={x} y={y} width={NARROW} height={NARROW} />)}
         </g>,
       )
       x += NARROW + GAP
       return
     }
-    const lit = segmentsFor(char)
+    const on = segmentsFor(char)
     cells.push(
       <g key={i}>
         {SEGMENTS.map(([sx, sy, w, h], s) => (
-          <rect key={s} className="wlkr-segment-display-seg" data-on={lit.includes("abcdefg"[s]) ? "" : undefined} x={x + sx} y={sy} width={w} height={h} />
+          <rect key={s} {...stylex.props(on.includes("abcdefg"[s]) ? lit : unlit)} x={x + sx} y={sy} width={w} height={h} />
         ))}
       </g>,
     )
@@ -102,16 +144,12 @@ export function SegmentDisplay({ value, height = 48, tone = "ink", ghost = true,
       {...props}
       role="img"
       aria-label={label ?? raw}
-      className={className ? `wlkr-segment-display ${className}` : "wlkr-segment-display"}
-      data-tone={tone === "brand" ? "brand" : "ink"}
-      data-ghost={ghost ? "" : undefined}
-      data-blink={blink ? "" : undefined}
+      {...withClass(stylex.props(styles.root, tone === "brand" && styles.brand, xstyle), className)}
       viewBox={`0 0 ${units} ${GH}`}
       width={width}
       height={h}
       shapeRendering="crispEdges"
     >
-      <style>{styles}</style>
       {cells}
     </svg>
   )

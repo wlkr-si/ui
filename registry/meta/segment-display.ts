@@ -26,7 +26,8 @@ export const meta: ComponentMeta = {
         { name: "pad", type: "number", description: "Left-pads with blank glyphs to this many characters, so the width holds still." },
         { name: "label", type: "string", description: "Accessible name. Defaults to the value as text." },
         { name: "blink", type: "boolean", default: "false", description: "Blinks \":\" cells once a second in steps." },
-        { name: "className", type: "string", description: "Merged onto the svg. Native svg props pass through." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the readout sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "className", type: "string", description: "Added to the svg after the component's own classes, which win any conflict. Native svg props pass through, except `style`." },
       ],
     },
     {
@@ -34,7 +35,7 @@ export const meta: ComponentMeta = {
       props: [
         { name: "seconds", type: "boolean", default: "true", description: "Shows HH:MM:SS, or HH:MM when false." },
         { name: "hour12", type: "boolean", default: "false", description: "Twelve-hour time without a leading zero." },
-        { name: "height, tone, ghost, label", type: "—", description: "As on SegmentDisplay." },
+        { name: "height, tone, ghost, label, xstyle", type: "—", description: "As on SegmentDisplay." },
       ],
     },
   ],
@@ -45,4 +46,6 @@ export const meta: ComponentMeta = {
     "Seven segments cannot draw every letter; unsupported characters render as a blank glyph.",
   ],
   related: ["dot-matrix", "rolling-number", "countdown"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

@@ -8,7 +8,10 @@ export const meta: ComponentMeta = {
   keywords: ["image", "photo", "reveal", "pixelate", "blocks", "load", "mosaic", "media"],
   since: "0.22.0",
   order: 20,
-  usage: `import { PixelImage } from "@/components/wlkr/pixel-image"
+  usage: `import * as stylex from "@stylexjs/stylex"
+import { PixelImage } from "@/components/wlkr/pixel-image"
+
+const styles = stylex.create({ full: { width: "100%" } })
 
 <PixelImage
   src="/work/weathergoblin.jpg"
@@ -16,7 +19,7 @@ export const meta: ComponentMeta = {
   width={1600}
   height={1000}
   trigger="both"
-  className="w-full"
+  xstyle={styles.full}
 />
 // width and height reserve the space, so nothing shifts.`,
   api: [{
@@ -30,8 +33,9 @@ export const meta: ComponentMeta = {
       { name: "trigger", type: `"view" | "hover" | "both"`, default: `"view"`, description: "Play once at 25% visible, replay on pointer enter or focus, or both." },
       { name: "fit", type: `"cover" | "contain"`, default: `"cover"`, description: "How the image fills its frame; the blocks use the same maths." },
       { name: "tabIndex", type: "number", description: "Makes the frame focusable, so focus can replay the reveal. Not set by default." },
-      { name: "className", type: "string", description: "Merged onto the root frame, along with style." },
-      { name: "...props", type: "React.ComponentProps<\"img\">", description: "Other image props (loading, sizes, srcSet, crossOrigin) go to the <img>." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the frame sits: margins, width, flex and grid placement. Width defaults to `width` in pixels, capped at 100%. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root frame after its own classes, which win any conflict." },
+      { name: "...props", type: "React.ComponentProps<\"img\">", description: "Other image props (loading, sizes, srcSet, crossOrigin) go to the <img>, except `style`." },
     ],
   }],
   notes: [
@@ -42,4 +46,6 @@ export const meta: ComponentMeta = {
     "Reduced motion shows the plain image with no effect.",
   ],
   related: ["dot-field", "pixel-object"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

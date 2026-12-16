@@ -26,8 +26,9 @@ export const meta: ComponentMeta = {
       { name: "scroll", type: `boolean | "auto"`, default: `"auto"`, description: "Auto scrolls only when the text is wider than columns. True always scrolls; false never does." },
       { name: "speed", type: "number", default: "14", description: "Columns per second, 1–60." },
       { name: "label", type: "string", default: "text", description: "Accessible name." },
-      { name: "className", type: "string", description: "Merged onto the root." },
-      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the board sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Other div props are passed through, except style." },
     ],
   }],
   notes: [
@@ -38,4 +39,6 @@ export const meta: ComponentMeta = {
     "Reduced motion shows the start of the text, still. Screen readers get the text once, as an image label.",
   ],
   related: ["ticker", "rolling-number", "pixel-progress"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

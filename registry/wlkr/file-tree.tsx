@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type FileTreeNode = {
   name: string
@@ -11,7 +13,7 @@ export type FileTreeNode = {
   id?: string
 }
 
-export type FileTreeProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" | "children" | "onSelect" | "aria-label"> & {
+export type FileTreeProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" | "children" | "onSelect" | "aria-label" | "style"> & {
   items: FileTreeNode[]
   /** Controlled selected id. Pair with `onSelect`. */
   selected?: string
@@ -24,35 +26,98 @@ export type FileTreeProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" |
   defaultExpanded?: string[] | "all"
   /** Accessible name of the tree. */
   label: string
+  /** Where the tree sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 type Row = { id: string; node: FileTreeNode; level: number; parent: string | null; folder: boolean; size: number; index: number; visible: boolean }
 
-const styles = `
-.wlkr-file-tree{min-width:0;font-size:13px;line-height:1;color:var(--foreground,currentColor)}
-.wlkr-file-tree-group,.wlkr-file-tree-list{margin:0;padding:0;list-style:none}
-.wlkr-file-tree-item{outline:none}
-.wlkr-file-tree-row{position:relative;display:flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 calc(8px + var(--wlkr-file-tree-level) * 16px);border-radius:0;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-@media(pointer:coarse){.wlkr-file-tree-row{height:44px}}
-@media(hover:hover){.wlkr-file-tree-row:hover{background:var(--muted,#f3f3f3)}}
-.wlkr-file-tree-item:focus-visible>.wlkr-file-tree-row{outline:2px solid var(--ring,currentColor);outline-offset:3px}
-.wlkr-file-tree-item[aria-selected=true]>.wlkr-file-tree-row{background:var(--foreground,#010101);color:var(--background,#fff)}
-.wlkr-file-tree-guide{position:absolute;top:0;bottom:0;width:1px;background:var(--border,#dedede)}
-.wlkr-file-tree-item[aria-selected=true]>.wlkr-file-tree-row .wlkr-file-tree-guide{opacity:0}
-.wlkr-file-tree-icon{flex:none;display:block;width:12px;height:12px}
-.wlkr-file-tree-chevron{transition:transform 180ms steps(3,end)}
-.wlkr-file-tree-item[aria-expanded=true]>.wlkr-file-tree-row .wlkr-file-tree-chevron{transform:rotate(90deg)}
-.wlkr-file-tree-dot{fill:var(--brand,#33f282);opacity:0}
-.wlkr-file-tree-item[aria-selected=true]>.wlkr-file-tree-row .wlkr-file-tree-dot{opacity:1}
-.wlkr-file-tree-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.wlkr-file-tree-item[aria-expanded] >.wlkr-file-tree-row .wlkr-file-tree-name{font-weight:500}
-.wlkr-file-tree-group{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;transition:grid-template-rows 200ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-file-tree-item[aria-expanded=true]>.wlkr-file-tree-group{grid-template-rows:1fr}
-.wlkr-file-tree-group>div{min-height:0;overflow:hidden}
-.wlkr-file-tree-item[aria-expanded=true]>.wlkr-file-tree-group>div{overflow:visible;animation:wlkr-file-tree-reveal 200ms}
-@keyframes wlkr-file-tree-reveal{from,to{overflow:hidden}}
-@media(prefers-reduced-motion:reduce){.wlkr-file-tree-chevron,.wlkr-file-tree-group{transition:none}.wlkr-file-tree-item[aria-expanded=true]>.wlkr-file-tree-group>div{animation:none}}
-`
+/** Values only FileTree has. FileTree keeps its own fallbacks, so it renders without the WLKR theme. Its colours are
+ *  written in place in the styles, because StyleX's lint wants literals there: ink is var(--foreground, currentColor),
+ *  the hover wash var(--muted, #f3f3f3), guides var(--border, #dedede), the selected row paper var(--background, #fff)
+ *  on var(--foreground, #010101), the dot var(--brand, #33f282) and the focus ring var(--ring, currentColor). */
+const local = {
+  size: "13px",
+  gap: "8px",
+  row: "32px",
+  rowTouch: "44px",
+  padEnd: "8px",
+  /** Left padding is 8px plus 16px per level; guides sit 13px in, then every 16px. */
+  indent: 8,
+  step: 16,
+  guideAt: 13,
+  hairline: "1px",
+  icon: "12px",
+  turn: "180ms",
+  open: "200ms",
+  openEase: "cubic-bezier(.2,.7,.2,1)",
+}
+
+/** Keeps a folder's contents clipped while it slides open, then lets focus rings show. */
+const reveal = stylex.keyframes({ from: { overflow: "hidden" }, to: { overflow: "hidden" } })
+
+const styles = stylex.create({
+  root: { minWidth: 0, fontSize: local.size, lineHeight: 1, color: "var(--foreground, currentColor)" },
+  list: { margin: 0, padding: 0, listStyle: "none" },
+  /** The item takes focus, its own row shows the ring. Each item sets the ring for its row only, so nested rows
+   *  inside a focused folder stay plain. */
+  item: {
+    outlineStyle: "none",
+    "--wlkr-file-tree-ring": { default: "none", ":focus-visible": "2px solid var(--ring, currentColor)" },
+    "--wlkr-file-tree-ring-gap": { default: "0px", ":focus-visible": "3px" },
+  },
+  row: {
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+    gap: local.gap,
+    height: { default: local.row, [media.coarse]: local.rowTouch },
+    paddingTop: 0,
+    paddingRight: local.padEnd,
+    paddingBottom: 0,
+    borderRadius: 0,
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+    WebkitTapHighlightColor: "transparent",
+    backgroundColor: { default: null, "@media (hover: hover)": { default: null, ":hover": "var(--muted, #f3f3f3)" } },
+    /** Set by the item, so only its own row shows the ring. */
+    outline: "var(--wlkr-file-tree-ring)",
+    // eslint-disable-next-line @stylexjs/valid-styles -- a length the item sets: valid CSS the rule's list does not cover
+    outlineOffset: "var(--wlkr-file-tree-ring-gap)",
+  },
+  indent: (padding: string) => ({ paddingLeft: padding }),
+  selected: { backgroundColor: "var(--foreground, #010101)", color: "var(--background, #fff)" },
+  guide: { position: "absolute", top: 0, bottom: 0, width: local.hairline, backgroundColor: "var(--border, #dedede)" },
+  guideAt: (left: string) => ({ left }),
+  hidden: { opacity: 0 },
+  icon: { flex: "none", display: "block", width: local.icon, height: local.icon },
+  chevron: {
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: local.turn,
+    transitionTimingFunction: "steps(3, end)",
+  },
+  turned: { transform: "rotate(90deg)" },
+  dot: { fill: "var(--brand, #33f282)", opacity: 0 },
+  shown: { opacity: 1 },
+  name: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
+  folderName: { fontWeight: 500 },
+  group: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gridTemplateRows: "0fr",
+    transitionProperty: { default: "grid-template-rows", [media.reducedMotion]: "none" },
+    transitionDuration: local.open,
+    // valid-styles reads a timing function only from a string or template literal.
+    transitionTimingFunction: `${local.openEase}`,
+  },
+  groupOpen: { gridTemplateRows: "1fr" },
+  clip: { minHeight: 0, overflow: "hidden" },
+  clipOpen: {
+    overflow: "visible",
+    animationName: { default: reveal, [media.reducedMotion]: "none" },
+    animationDuration: local.open,
+  },
+})
 
 /** Flattens the tree into rows, in display order, with path ids and visibility. */
 function flatten(items: FileTreeNode[], open: Set<string>) {
@@ -70,7 +135,7 @@ function flatten(items: FileTreeNode[], open: Set<string>) {
 }
 
 /** A file tree with stepped pixel chevrons, sliding folders and the full WAI-ARIA tree keyboard. */
-export function FileTree({ items, selected, onSelect, defaultSelected, expanded, onExpandedChange, defaultExpanded, label, className, onKeyDown, ...props }: FileTreeProps) {
+export function FileTree({ items, selected, onSelect, defaultSelected, expanded, onExpandedChange, defaultExpanded, label, className, xstyle, onKeyDown, ...props }: FileTreeProps) {
   const [internalOpen, setInternalOpen] = React.useState<string[]>(() => {
     const all = flatten(items, new Set()).filter(row => row.folder)
     return defaultExpanded === "all" ? all.map(row => row.id) : Array.isArray(defaultExpanded) ? defaultExpanded : all.filter(row => row.level === 1).map(row => row.id)
@@ -135,39 +200,40 @@ export function FileTree({ items, selected, onSelect, defaultSelected, expanded,
   function renderLevel(parent: string | null): React.ReactNode {
     return (children.get(parent) ?? []).map(row => {
       const isOpen = row.folder && open.has(row.id)
+      const isSelected = row.id === current
       const kids = children.get(row.id) ?? []
       return (
         <li
           key={row.id}
           ref={node => { if (node) rowRefs.current.set(row.id, node); else rowRefs.current.delete(row.id) }}
           role="treeitem"
-          className="wlkr-file-tree-item"
+          {...stylex.props(styles.item)}
           aria-label={row.node.name}
           aria-level={row.level}
           aria-setsize={row.size}
           aria-posinset={row.index + 1}
-          aria-selected={row.id === current}
+          aria-selected={isSelected}
           aria-expanded={row.folder ? isOpen : undefined}
           tabIndex={row.id === tabbable?.id ? 0 : -1}
           onFocus={event => { if (event.target === event.currentTarget) setFocusId(row.id) }}
         >
-          <div className="wlkr-file-tree-row" style={{ "--wlkr-file-tree-level": row.level - 1 } as React.CSSProperties} title={row.node.name} onClick={() => { if (row.folder) toggle(row); choose(row) }}>
-            {Array.from({ length: row.level - 1 }, (_, depth) => <span key={depth} className="wlkr-file-tree-guide" aria-hidden="true" style={{ left: 13 + depth * 16 }} />)}
+          <div {...stylex.props(styles.row, styles.indent(`${local.indent + (row.level - 1) * local.step}px`), isSelected && styles.selected)} title={row.node.name} onClick={() => { if (row.folder) toggle(row); choose(row) }}>
+            {Array.from({ length: row.level - 1 }, (_, depth) => <span key={depth} {...stylex.props(styles.guide, styles.guideAt(`${local.guideAt + depth * local.step}px`), isSelected && styles.hidden)} aria-hidden="true" />)}
             {row.folder ? (
-              <svg className="wlkr-file-tree-icon wlkr-file-tree-chevron" viewBox="0 0 12 12" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+              <svg {...stylex.props(styles.icon, styles.chevron, isOpen && styles.turned)} viewBox="0 0 12 12" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
                 <path d="M4 3h2v6H4zM6 5h2v2H6z" />
               </svg>
             ) : (
-              <svg className="wlkr-file-tree-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+              <svg {...stylex.props(styles.icon)} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
                 <rect x="2.5" y="1.5" width="7" height="9" fill="none" stroke="currentColor" />
-                <rect className="wlkr-file-tree-dot" x="4" y="4" width="4" height="4" />
+                <rect {...stylex.props(styles.dot, isSelected && styles.shown)} x="4" y="4" width="4" height="4" />
               </svg>
             )}
-            <span className="wlkr-file-tree-name">{row.node.name}</span>
+            <span {...stylex.props(styles.name, row.folder && styles.folderName)}>{row.node.name}</span>
           </div>
           {row.folder && (
-            <div className="wlkr-file-tree-group" inert={!isOpen}>
-              <div>{kids.length > 0 && <ul role="group" className="wlkr-file-tree-list">{renderLevel(row.id)}</ul>}</div>
+            <div {...stylex.props(styles.group, isOpen && styles.groupOpen)} inert={!isOpen}>
+              <div {...stylex.props(styles.clip, isOpen && styles.clipOpen)}>{kids.length > 0 && <ul role="group" {...stylex.props(styles.list)}>{renderLevel(row.id)}</ul>}</div>
             </div>
           )}
         </li>
@@ -175,10 +241,10 @@ export function FileTree({ items, selected, onSelect, defaultSelected, expanded,
     })
   }
 
+  const sx = stylex.props(styles.root, xstyle)
   return (
-    <div {...props} role="tree" aria-label={label} className={cn("wlkr-file-tree", className)} onKeyDown={handleKeyDown}>
-      <style>{styles}</style>
-      <ul className="wlkr-file-tree-list" role="none">{renderLevel(null)}</ul>
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} role="tree" aria-label={label} onKeyDown={handleKeyDown}>
+      <ul {...stylex.props(styles.list)} role="none">{renderLevel(null)}</ul>
     </div>
   )
 }

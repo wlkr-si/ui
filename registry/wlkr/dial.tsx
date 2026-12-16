@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, duration, focus, media } from "./tokens.stylex"
 
-export type DialProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "children"> & {
+export type DialProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange" | "children" | "style"> & {
   value?: number
   defaultValue?: number
   onValueChange?: (value: number) => void
@@ -17,26 +19,91 @@ export type DialProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValu
   /** Formats the centre readout and aria-valuetext. */
   format?: (n: number) => string
   disabled?: boolean
+  /** Where the dial sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 const TICKS = 32
 const SWEEP = 270
 
-const styles = `
-.wlkr-dial{display:inline-flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--foreground,currentColor);user-select:none;-webkit-user-select:none}
-.wlkr-dial-knob{position:relative;flex:none;touch-action:none;cursor:ns-resize;border-radius:0;outline:none}
-.wlkr-dial-knob:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-dial[data-disabled] .wlkr-dial-knob{cursor:not-allowed;opacity:.45}
-.wlkr-dial[data-dragging] .wlkr-dial-knob{cursor:grabbing}
-.wlkr-dial-svg{display:block;width:100%;height:100%;overflow:visible}
-.wlkr-dial-tick{stroke:var(--border,currentColor);stroke-width:2;stroke-linecap:butt;opacity:.55;transition:stroke 90ms steps(2,end),opacity 90ms steps(2,end)}
-.wlkr-dial-tick[data-on]{stroke:var(--foreground,currentColor);opacity:1}
-.wlkr-dial-tick[data-current]{stroke:var(--brand,#33f282);stroke-width:3;opacity:1}
-.wlkr-dial-hub{fill:none;stroke:var(--border,currentColor);stroke-width:1;opacity:.6}
-.wlkr-dial-readout{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;font-size:var(--wlkr-dial-font);line-height:1;letter-spacing:-.02em;pointer-events:none}
-.wlkr-dial-label{font-size:.75rem;line-height:1;color:var(--muted-foreground,#6b6b6b);font-family:var(--font-mono,ui-monospace,monospace);text-transform:uppercase;letter-spacing:.08em}
-@media (prefers-reduced-motion:reduce){.wlkr-dial-tick{transition:none}}
-`
+/** Values only Dial has. Everything else comes from the tokens. */
+const local = {
+  gap: ".5rem",
+  dim: 0.45,
+  /** Ticks change colour in two hard steps, like a segment display. */
+  steps: "steps(2, end)",
+  tickLine: 2,
+  currentLine: 3,
+  tickFade: 0.55,
+  hubFade: 0.6,
+  readoutTracking: "-.02em",
+  labelSize: ".75rem",
+  labelTracking: ".08em",
+}
+
+const styles = stylex.create({
+  root: {
+    display: "inline-flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: local.gap,
+    color: color.contentPrimary,
+    userSelect: "none",
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+  },
+  knob: {
+    position: "relative",
+    flex: "none",
+    touchAction: "none",
+    cursor: "ns-resize",
+    borderRadius: 0,
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineColor: { default: null, ":focus-visible": color.brand },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  knobSize: (size: string) => ({ width: size, height: size }),
+  knobDisabled: { cursor: "not-allowed", opacity: local.dim },
+  knobDragging: { cursor: "grabbing" },
+  svg: { display: "block", width: "100%", height: "100%", overflow: "visible" },
+  tick: {
+    stroke: color.borderDefault,
+    strokeWidth: local.tickLine,
+    strokeLinecap: "butt",
+    opacity: local.tickFade,
+    transitionProperty: { default: "stroke, opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.instant,
+    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a timing function from local
+    transitionTimingFunction: local.steps,
+  },
+  tickOn: { stroke: color.contentPrimary, opacity: 1 },
+  tickCurrent: { stroke: color.brand, strokeWidth: local.currentLine, opacity: 1 },
+  hub: { fill: "none", stroke: color.borderDefault, strokeWidth: 1, opacity: local.hubFade },
+  readout: {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    // The app's own mono stack, which the dial has always used, rather than the WLKR one.
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontVariantNumeric: "tabular-nums",
+    lineHeight: 1,
+    letterSpacing: local.readoutTracking,
+    pointerEvents: "none",
+  },
+  /** The readout grows with the knob: a fifth of its size, never under 12px. */
+  readoutSize: (fontSize: string) => ({ fontSize }),
+  label: {
+    fontSize: local.labelSize,
+    lineHeight: 1,
+    color: color.contentSecondary,
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    textTransform: "uppercase",
+    letterSpacing: local.labelTracking,
+  },
+})
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 
@@ -59,7 +126,7 @@ export function Dial({
   format,
   disabled = false,
   className,
-  style,
+  xstyle,
   "aria-label": ariaLabel,
   ...props
 }: DialProps) {
@@ -170,18 +237,17 @@ export function Dial({
     commit(next)
   }
 
+  const sx = stylex.props(styles.root, xstyle)
   return (
     <div
       {...props}
-      className={cn("wlkr-dial", className)}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       data-disabled={disabled || undefined}
       data-dragging={dragging || undefined}
-      style={{ ...style, ["--wlkr-dial-font" as string]: `${r2(Math.max(12, size * 0.2))}px` }}
     >
-      <style>{styles}</style>
       <div
-        className="wlkr-dial-knob"
-        style={{ width: size, height: size }}
+        {...stylex.props(styles.knob, styles.knobSize(`${size}px`), disabled && styles.knobDisabled, dragging && styles.knobDragging)}
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={ariaLabel}
@@ -197,21 +263,21 @@ export function Dial({
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
       >
-        <svg className="wlkr-dial-svg" viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
-          <rect className="wlkr-dial-hub" x={r2(c - size * 0.28)} y={r2(c - size * 0.28)} width={r2(size * 0.56)} height={r2(size * 0.56)} />
+        <svg {...stylex.props(styles.svg)} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+          <rect {...stylex.props(styles.hub)} x={r2(c - size * 0.28)} y={r2(c - size * 0.28)} width={r2(size * 0.56)} height={r2(size * 0.56)} />
           {ticks.map(t => (
             <line
               key={t.i}
-              className="wlkr-dial-tick"
+              {...stylex.props(styles.tick, t.on && styles.tickOn, t.isCurrent && styles.tickCurrent)}
               x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
               data-on={t.on || undefined}
               data-current={t.isCurrent || undefined}
             />
           ))}
         </svg>
-        <span className="wlkr-dial-readout" aria-hidden="true">{text}</span>
+        <span {...stylex.props(styles.readout, styles.readoutSize(`${r2(Math.max(12, size * 0.2))}px`))} aria-hidden="true">{text}</span>
       </div>
-      {label && <span id={labelId} className="wlkr-dial-label">{label}</span>}
+      {label && <span id={labelId} {...stylex.props(styles.label)}>{label}</span>}
     </div>
   )
 }

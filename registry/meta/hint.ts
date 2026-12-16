@@ -26,6 +26,8 @@ export const meta: ComponentMeta = {
       { name: "open", type: "boolean", description: "Controlled open state. Leave unset to let hover and focus drive it." },
       { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when hover, focus or Escape would open or close it." },
       { name: "disabled", type: "boolean", default: "false", description: "Never shows the hint." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the trigger and its hint sit: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props pass to the wrapper around the trigger, except `style`. `className` is added after the wrapper's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -36,4 +38,6 @@ export const meta: ComponentMeta = {
     "Touch does not open it; give icon-only controls an aria-label as well.",
   ],
   related: ["shortcut", "toaster", "status-dot"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

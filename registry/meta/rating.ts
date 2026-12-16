@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["rating", "stars", "review", "score", "feedback", "radio"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Rating } from "@/components/wlkr/rating"
 
 <Rating label="Rate this release" defaultValue={4} onValueChange={(value) => console.log(value)} />`,
@@ -32,6 +32,8 @@ export const meta: ComponentMeta = {
     { name: "clearable", type: "boolean", description: "Lets a press on the selected score clear it back to zero." },
     { name: "showValue", type: "boolean", description: "Adds a mono readout of the score beside the stars." },
     { name: "name", type: "string", description: "Submits the score with a form through a hidden input." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the rating sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: 'React.ComponentProps<"div">', description: "Native div props pass through, except `style`, `defaultValue` and `onChange`. `className` is added after the rating's own classes, which win any conflict." },
   ] }],
   notes: [
     "A radio group: Tab reaches the selected score, arrow keys move and select, Home and End jump to the lowest and highest.",

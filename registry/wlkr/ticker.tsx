@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, space } from "./tokens.stylex"
 
-export type TickerProps = Omit<React.ComponentProps<"div">, "children" | "role" | "draggable"> & {
+export type TickerProps = Omit<React.ComponentProps<"div">, "children" | "role" | "draggable" | "style"> & {
   /** The items, laid out in one row. Avoid `id`s inside: the row is repeated to fill the loop. */
   children: React.ReactNode
   /** Cruising speed in px per second, 5–400. */
@@ -19,19 +21,40 @@ export type TickerProps = Omit<React.ComponentProps<"div">, "children" | "role" 
   fade?: boolean
   /** Accessible name; when given the root is a labelled group. */
   label?: string
+  /** Where the row sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const edges = "linear-gradient(to right,transparent 10px,rgb(0 0 0/.3) 10px 20px,rgb(0 0 0/.6) 20px 30px,rgb(0 0 0/.85) 30px 40px,#000 40px calc(100% - 40px),rgb(0 0 0/.85) calc(100% - 40px) calc(100% - 30px),rgb(0 0 0/.6) calc(100% - 30px) calc(100% - 20px),rgb(0 0 0/.3) calc(100% - 20px) calc(100% - 10px),transparent calc(100% - 10px))"
-const styles = `
-.wlkr-ticker{position:relative;overflow:hidden;padding-block:8px;touch-action:pan-y;color:var(--foreground,currentColor)}
-.wlkr-ticker-grab{cursor:grab;-webkit-user-select:none;user-select:none}
-.wlkr-ticker[data-dragging]{cursor:grabbing}
-.wlkr-ticker-fade{-webkit-mask-image:${edges};mask-image:${edges}}
-.wlkr-ticker-track{display:flex;width:max-content;will-change:transform}
-.wlkr-ticker-set{display:flex;flex:none;align-items:center;gap:var(--wlkr-ticker-gap);padding-inline-end:var(--wlkr-ticker-gap)}
-.wlkr-ticker-static{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
-.wlkr-ticker-static .wlkr-ticker-track{will-change:auto;transform:none!important}
-`
+/** Values only Ticker has. Everything else comes from the tokens. */
+const local = {
+  /** Both edges dissolve in four 10px bands, from clear to solid. */
+  edges: "linear-gradient(to right,transparent 10px,rgb(0 0 0/.3) 10px 20px,rgb(0 0 0/.6) 20px 30px,rgb(0 0 0/.85) 30px 40px,#000 40px calc(100% - 40px),rgb(0 0 0/.85) calc(100% - 40px) calc(100% - 30px),rgb(0 0 0/.6) calc(100% - 30px) calc(100% - 20px),rgb(0 0 0/.3) calc(100% - 20px) calc(100% - 10px),transparent calc(100% - 10px))",
+}
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    overflowX: "hidden",
+    overflowY: "hidden",
+    paddingBlock: space[2],
+    touchAction: "pan-y",
+    color: color.contentPrimary,
+  },
+  grab: { cursor: "grab", userSelect: "none" },
+  dragging: { cursor: "grabbing" },
+  fade: { maskImage: `${local.edges}` },
+  /** Reduced motion: a plain row that scrolls sideways, with no repeats and no fade. */
+  still: { overflowX: "auto", maskImage: "none" },
+  track: { display: "flex", width: "max-content", willChange: "transform" },
+  trackStill: { willChange: "auto", transform: "none" },
+  set: { display: "flex", flex: "none", alignItems: "center" },
+  gap: (gap: string) => ({ gap, paddingInlineEnd: gap }),
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
 const reducedQuery = "(prefers-reduced-motion: reduce)"
 const subscribeReduced = (onChange: () => void) => {
   const media = window.matchMedia(reducedQuery)
@@ -46,14 +69,15 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 const wrap = (x: number, width: number) => width > 0 ? x - width * (Math.floor(x / width) + 1) : x
 
 /** A single row of items that drifts endlessly, eases to rest on hover or focus, and can be flung. */
-export function Ticker({ children, speed = 40, direction = "left", gap = 40, pauseOnHover = true, draggable = true, fade = true, label, className, style, ...props }: TickerProps) {
+export function Ticker({ children, speed = 40, direction = "left", gap = 40, pauseOnHover = true, draggable = true, fade = true, label, className, xstyle, ...props }: TickerProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const trackRef = React.useRef<HTMLDivElement>(null)
   const setRef = React.useRef<HTMLDivElement>(null)
   const reduced = React.useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => false)
   const [copies, setCopies] = React.useState(1)
+  const [dragging, setDragging] = React.useState(false)
   const cruise = clamp(speed, 5, 400, 40) * (direction === "right" ? 1 : -1)
-  const space = clamp(gap, 0, 200, 40)
+  const between = `${clamp(gap, 0, 200, 40)}px`
   const motion = React.useRef({
     x: 0, velocity: 0, width: 0, cruise, pauseOnHover,
     hover: false, focus: false, pressed: false, dragging: false, suppressClick: false,
@@ -132,7 +156,7 @@ export function Ticker({ children, speed = 40, direction = "left", gap = 40, pau
     state.pointer = null
     state.pressed = false
     state.dragging = false
-    event.currentTarget.removeAttribute("data-dragging")
+    setDragging(false)
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -154,7 +178,7 @@ export function Ticker({ children, speed = 40, direction = "left", gap = 40, pau
       state.suppressClick = true
       state.focusTarget = null
       event.currentTarget.setPointerCapture(event.pointerId)
-      event.currentTarget.setAttribute("data-dragging", "")
+      setDragging(true)
     }
     state.x = wrap(state.x + event.clientX - pointer.lastX, state.width)
     pointer.lastX = event.clientX
@@ -188,8 +212,7 @@ export function Ticker({ children, speed = 40, direction = "left", gap = 40, pau
   }
 
   return <div {...props} ref={rootRef} role={label ? "group" : undefined} aria-label={label}
-    className={cn("wlkr-ticker", reduced ? "wlkr-ticker-static" : draggable && "wlkr-ticker-grab", fade && !reduced && "wlkr-ticker-fade", className)}
-    style={{ ...style, "--wlkr-ticker-gap": `${space}px` } as React.CSSProperties}
+    {...withClass(stylex.props(styles.root, reduced ? styles.still : draggable && styles.grab, dragging && styles.dragging, fade && !reduced && styles.fade, xstyle), className)}
     onPointerEnter={event => setHover(event, true)} onPointerLeave={event => setHover(event, false)}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove}
     onPointerUp={event => release(event, true)} onPointerCancel={event => release(event, false)} onLostPointerCapture={event => release(event, false)}
@@ -197,10 +220,9 @@ export function Ticker({ children, speed = 40, direction = "left", gap = 40, pau
     onClickCapture={event => { if (motion.current.suppressClick) { event.preventDefault(); event.stopPropagation(); motion.current.suppressClick = false } }}
     onKeyDownCapture={() => { motion.current.suppressClick = false }}
     onFocus={onFocus} onBlur={onBlur} onScroll={event => { if (!reduced) event.currentTarget.scrollLeft = 0 }}>
-    <style>{styles}</style>
-    <div ref={trackRef} className="wlkr-ticker-track">
-      <div ref={setRef} className="wlkr-ticker-set">{children}</div>
-      {Array.from({ length: reduced ? 0 : copies }, (_, index) => <div key={index} className="wlkr-ticker-set" aria-hidden="true" inert>{children}</div>)}
+    <div ref={trackRef} {...stylex.props(styles.track, reduced && styles.trackStill)}>
+      <div ref={setRef} {...stylex.props(styles.set, styles.gap(between))}>{children}</div>
+      {Array.from({ length: reduced ? 0 : copies }, (_, index) => <div key={index} {...stylex.props(styles.set, styles.gap(between))} aria-hidden="true" inert>{children}</div>)}
     </div>
   </div>
 }
