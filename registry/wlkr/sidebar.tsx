@@ -1,9 +1,12 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
+import { useAppShell } from "@/registry/wlkr/app-shell"
 import { Badge } from "@/registry/wlkr/badge"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, layout, media, press, radius, space, text, weight } from "./tokens.stylex"
 
 export type SidebarItem = {
   id: string
@@ -24,99 +27,205 @@ export type SidebarGroup = {
   defaultOpen?: boolean
 }
 
-export type SidebarProps = Omit<React.ComponentProps<"nav">, "children" | "title" | "onSelect"> & {
+export type SidebarProps = Omit<React.ComponentProps<"nav">, "children" | "title" | "onSelect" | "style"> & {
   /** Names the section, shown above the pages and used as the landmark name. */
   title: string
   groups: readonly SidebarGroup[]
   /** The id of the page being shown. */
   current?: string
   onSelect?: (id: string, event: React.MouseEvent<HTMLElement>) => void
+  /** Drops the column's width, padding and surface and quietens the title, for a list of pages set inside a card or a
+   *  page. The rows keep their hit area and hang outside the column, so their icons line up with the text around them. */
+  bare?: boolean
+  /** Where the sidebar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-sidebar {
-  box-sizing: border-box; display: flex; flex-direction: column; gap: var(--wlkr-space-3);
-  width: var(--wlkr-layout-sidebar-w); height: 100%; min-height: 0; padding: var(--wlkr-space-3) var(--wlkr-space-2); overflow: hidden auto; overscroll-behavior: contain;
-    background: var(--wlkr-surface-page); color: var(--wlkr-content-primary); font-family: inherit; text-align: start;
+/** Values only Sidebar has. Everything else comes from the tokens. */
+const local = {
+  headingLeading: 1.4,
+  itemLeading: 1.25,
 }
-.wlkr-sidebar-title {
-  flex: none; margin: 0; padding: 0 var(--wlkr-control-px-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-lg);
-}
-.wlkr-sidebar-group { display: flex; flex: none; flex-direction: column; gap: var(--wlkr-space-0_5); min-width: 0; }
-.wlkr-sidebar-list { display: flex; flex-direction: column; gap: var(--wlkr-space-0_5); margin: 0; padding: 0; list-style: none; }
-.wlkr-sidebar-list[hidden] { display: none; }
-.wlkr-sidebar-heading { margin: 0; font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); line-height: 1.4; color: var(--wlkr-content-secondary); }
-.wlkr-sidebar-label, .wlkr-sidebar-toggle {
-  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--wlkr-control-gap-sm);
-  width: 100%; height: var(--wlkr-control-h-sm); padding: 0 var(--wlkr-control-px-sm);
-}
-.wlkr-sidebar-toggle {
-  border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: inherit; font: inherit; text-align: start;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-sidebar-toggle svg { flex: none; width: var(--wlkr-control-icon-sm); height: var(--wlkr-control-icon-sm); transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out); }
-.wlkr-sidebar-toggle[aria-expanded=false] svg { transform: rotate(-90deg); }
 
-.wlkr-sidebar-item {
-  box-sizing: border-box; display: flex; align-items: center; gap: var(--wlkr-control-gap-lg);
-  width: 100%; height: var(--wlkr-control-h-md); padding: 0 var(--wlkr-control-px-sm);
-  border: 0; border-radius: var(--wlkr-radius-md); background: transparent; color: var(--wlkr-content-secondary);
-  font-family: inherit; font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-sidebar-icon { display: inline-grid; flex: none; place-items: center; }
-.wlkr-sidebar-icon svg { width: var(--wlkr-control-icon-md); height: var(--wlkr-control-icon-md); }
-.wlkr-sidebar-text { flex: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wlkr-sidebar-item > .wlkr-badge { margin-inline-end: calc(-1 * var(--wlkr-space-1)); }
-.wlkr-sidebar-item[aria-current] { background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
-:is(.wlkr-sidebar-item, .wlkr-sidebar-toggle):focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: calc(-1 * var(--wlkr-focus-width)); }
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "flex",
+    flexDirection: "column",
+    gap: space[3],
+    width: layout.sidebarW,
+    height: "100%",
+    minHeight: 0,
+    paddingBlock: space[3],
+    paddingInline: space[2],
+    overflowX: "hidden",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    backgroundColor: color.surfacePage,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    textAlign: "start",
+  },
+  /** In AppShell's drawer the sheet supplies the surface and edges. */
+  rootDrawer: {
+    width: "auto",
+    height: "auto",
+    paddingBlock: 0,
+    paddingInline: 0,
+    overflowX: "visible",
+    overflowY: "visible",
+    backgroundColor: "transparent",
+  },
+  rootBare: {
+    width: "auto",
+    height: "auto",
+    marginInline: `calc(-1 * ${control.pxSm})`,
+    paddingBlock: 0,
+    paddingInline: 0,
+    gap: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    backgroundColor: "transparent",
+  },
+  title: {
+    flex: "none",
+    margin: 0,
+    paddingBlock: 0,
+    paddingInline: control.pxSm,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    fontSize: text.md,
+    fontWeight: weight.semibold,
+    lineHeight: control.hLg,
+  },
+  titleBare: { color: color.contentTertiary, fontSize: text.xs, fontWeight: weight.medium },
+  group: { display: "flex", flex: "none", flexDirection: "column", gap: space["0_5"], minWidth: 0 },
+  list: { display: "flex", flexDirection: "column", gap: space["0_5"], margin: 0, padding: 0, listStyle: "none" },
+  hidden: { display: "none" },
+  heading: { margin: 0, color: color.contentSecondary, fontSize: text.xs, fontWeight: weight.medium, lineHeight: local.headingLeading },
+  /** The heading row, plain or as the toggle of a collapsible group. */
+  label: {
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: control.gapSm,
+    width: "100%",
+    height: control.hSm,
+    paddingBlock: 0,
+    paddingInline: control.pxSm,
+  },
+  /** Every control answers a press the same way; touch has no hover, so the press also shows a fill. */
+  toggle: {
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    color: { default: "inherit", [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontStyle: "inherit",
+    fontWeight: "inherit",
+    lineHeight: "inherit",
+    textAlign: "start",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  chevron: {
+    flex: "none",
+    width: control.iconSm,
+    height: control.iconSm,
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.base,
+    transitionTimingFunction: ease.out,
+  },
+  /** A closed group's chevron points at its heading. */
+  chevronClosed: { transform: "rotate(-90deg)" },
+  item: {
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    gap: control.gapLg,
+    width: "100%",
+    height: control.hMd,
+    paddingBlock: 0,
+    paddingInline: control.pxSm,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    fontFamily: "inherit",
+    fontSize: control.textMd,
+    fontWeight: weight.medium,
+    lineHeight: local.itemLeading,
+    textAlign: "start",
+    textDecoration: "none",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  /** The page being shown. Hover and press no longer change its fill. */
+  itemCurrent: { backgroundColor: color.fillActive, color: color.contentPrimary },
+  /** Rows grow for fingers in the drawer. */
+  itemDrawer: { height: control.hLg },
+  icon: { "--wlkr-icon-size": control.iconMd, display: "inline-grid", flex: "none", placeItems: "center" },
+  text: { flex: "auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  /** The badge's own padding hangs into the row's, so its number sits nearer the edge. */
+  count: { marginInlineEnd: `calc(-1 * ${space[1]})` },
+})
 
-/* In the frame's drawer the sheet supplies the surface and edges, and rows grow for fingers. */
-.wlkr-app-shell-drawer .wlkr-sidebar { width: auto; height: auto; padding: 0; overflow: visible; border-right: 0; background: transparent; }
-.wlkr-app-shell-drawer .wlkr-sidebar-item { height: var(--wlkr-control-h-lg); }
-
-/* Every control answers a press the same way; touch has no hover, so the press also shows a fill. */
-.wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-sidebar-item:not([aria-current]):active, .wlkr-sidebar-toggle:active { background: var(--wlkr-fill-active); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-sidebar-item:not([aria-current]):hover, .wlkr-sidebar-toggle:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-sidebar-item, .wlkr-sidebar-toggle, .wlkr-sidebar-toggle svg { transition: none; }
-  .wlkr-sidebar-item:active, .wlkr-sidebar-toggle:active { transform: none; }
-}
-`
-
-function Group({ group, current, onSelect }: { group: SidebarGroup } & Pick<SidebarProps, "current" | "onSelect">) {
+function Group({ group, current, onSelect, inDrawer }: { group: SidebarGroup; inDrawer: boolean } & Pick<SidebarProps, "current" | "onSelect">) {
   const id = React.useId()
   const collapsible = Boolean(group.collapsible && group.label)
   const [open, setOpen] = React.useState(group.defaultOpen ?? true)
 
-  return <div className="wlkr-sidebar-group">
-    {group.label && <h3 className="wlkr-sidebar-heading" id={`${id}-label`}>
+  return <div {...stylex.props(styles.group)}>
+    {group.label && <h3 {...stylex.props(styles.heading)} id={`${id}-label`}>
       {collapsible
-        ? <button type="button" className="wlkr-sidebar-toggle" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen(!open)}>
+        ? <button type="button" {...stylex.props(styles.label, styles.toggle)} aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen(!open)}>
             {group.label}
-            <ChevronDown aria-hidden="true" />
+            <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron, !open && styles.chevronClosed)} />
           </button>
-        : <span className="wlkr-sidebar-label">{group.label}</span>}
+        : <span {...stylex.props(styles.label)}>{group.label}</span>}
     </h3>}
-    <ul className="wlkr-sidebar-list" id={`${id}-list`} aria-labelledby={group.label ? `${id}-label` : undefined} hidden={collapsible && !open}>
+    <ul {...stylex.props(styles.list, collapsible && !open && styles.hidden)} id={`${id}-list`} aria-labelledby={group.label ? `${id}-label` : undefined} hidden={collapsible && !open}>
       {group.items.map(item => {
+        const isCurrent = item.id === current
         const shared = {
-          className: "wlkr-sidebar-item",
+          ...stylex.props(styles.item, isCurrent && styles.itemCurrent, inDrawer && styles.itemDrawer),
           title: item.label,
-          "aria-current": item.id === current ? "page" as const : undefined,
+          "aria-current": isCurrent ? "page" as const : undefined,
           "data-app-shell-close": true,
           onClick: (event: React.MouseEvent<HTMLElement>) => onSelect?.(item.id, event),
         }
         const content = <>
-          {item.icon && <span className="wlkr-sidebar-icon" aria-hidden="true">{item.icon}</span>}
-          <span className="wlkr-sidebar-text">{item.label}</span>
-          {Boolean(item.count) && <Badge variant="count">{item.count!}</Badge>}
+          {item.icon && <span {...stylex.props(styles.icon)} data-wlkr-icons="" aria-hidden="true">{item.icon}</span>}
+          <span {...stylex.props(styles.text)}>{item.label}</span>
+          {Boolean(item.count) && <Badge variant="count" xstyle={styles.count}>{item.count!}</Badge>}
         </>
         return <li key={item.id}>
           {item.href !== undefined
@@ -128,13 +237,12 @@ function Group({ group, current, onSelect }: { group: SidebarGroup } & Pick<Side
   </div>
 }
 
-/** A titled list of pages in labelled groups, with icons, a current page and count badges. Groups can collapse. */
-export function Sidebar({ title, groups, current, onSelect, className, ...props }: SidebarProps) {
-  return <>
-    <style href="wlkr-sidebar" precedence="default">{styles}</style>
-    <nav aria-label={title} {...props} className={cn("wlkr-sidebar", className)}>
-      <h2 className="wlkr-sidebar-title">{title}</h2>
-      {groups.filter(group => group.items.length > 0).map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} />)}
-    </nav>
-  </>
+/** A titled list of pages in labelled groups, with icons, a current page and count badges. Groups can collapse. Inside AppShell's drawer its rows grow for fingers. */
+export function Sidebar({ title, groups, current, onSelect, bare = false, className, xstyle, ...props }: SidebarProps) {
+  const inDrawer = Boolean(useAppShell()?.inDrawer)
+  const sx = stylex.props(styles.root, inDrawer && styles.rootDrawer, bare && styles.rootBare, xstyle)
+  return <nav aria-label={title} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <h2 {...stylex.props(styles.title, bare && styles.titleBare)}>{title}</h2>
+    {groups.filter(group => group.items.length > 0).map(group => <Group key={group.id} group={group} current={current} onSelect={onSelect} inDrawer={inDrawer} />)}
+  </nav>
 }

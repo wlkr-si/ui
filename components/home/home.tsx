@@ -67,7 +67,7 @@ const navCards: { title: string; current?: string; groups: SidebarGroup[] }[] = 
 
 function NavCard({ title, current: initial, groups }: (typeof navCards)[number]) {
   const [current, setCurrent] = React.useState(initial)
-  return <Card className={s.navCard}><Sidebar title={title} groups={groups} current={current} onSelect={setCurrent} /></Card>
+  return <Card><Sidebar bare title={title} groups={groups} current={current} onSelect={setCurrent} /></Card>
 }
 
 const sessions = [

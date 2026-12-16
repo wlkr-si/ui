@@ -116,9 +116,17 @@ const styles = stylex.create({
   grid: {
     "--wlkr-stats-tile": "inline-size",
     display: "grid",
-    gridTemplateColumns: { default: "repeat(2, minmax(0, 1fr))", [media.sidebarUp]: "repeat(4, minmax(0, 1fr))" },
+    // On a page, Stats follow the window; inside a PageLayout they follow the layout's own width, with its gutter.
+    "--wlkr-stats-auto": { default: "repeat(2, minmax(0, 1fr))", [media.sidebarUp]: "repeat(4, minmax(0, 1fr))" },
+    "--wlkr-stats-columns": {
+      default: null,
+      "@container wlkr-page-layout (width <= 320px)": "minmax(0, 1fr)",
+      "@container wlkr-page-layout (320px < width < 720px)": "repeat(2, minmax(0, 1fr))",
+      "@container wlkr-page-layout (width >= 720px)": "repeat(4, minmax(0, 1fr))",
+    },
+    gridTemplateColumns: "var(--wlkr-stats-columns, var(--wlkr-stats-auto))",
     minWidth: 0,
-    gap: { default: space[6], [stylex.when.descendant("[data-tint]")]: space[2] },
+    gap: { default: `var(--wlkr-page-layout-gap, ${space[6]})`, [stylex.when.descendant("[data-tint]")]: space[2] },
     margin: 0,
     outlineWidth: { default: null, ":focus-visible": focus.width },
     outlineStyle: { default: null, ":focus-visible": "solid" },

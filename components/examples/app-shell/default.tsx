@@ -10,7 +10,7 @@ import { StatusBar } from "@/registry/wlkr/status-bar"
 export default function AppShellDefault() {
   return <AppShell
     mainAs="div"
-    style={{ height: 440 }}
+    height={440}
     header={<AppHeader home={{ label: "Northline", href: "#", icon: <LayoutGrid /> }} />}
     rail={<NavRail current="home" items={[
       { id: "home", label: "Home", icon: <House />, href: "#" },

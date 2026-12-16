@@ -7,7 +7,7 @@ import { StatusBar } from "@/registry/wlkr/status-bar"
 export default function AppShellMinimal() {
   return <AppShell
     mainAs="div"
-    style={{ height: 280 }}
+    height={280}
     header={<AppHeader home={{ label: "Northline", href: "#", icon: <LayoutGrid /> }} />}
     statusBar={<StatusBar status="Sample data" />}
   >

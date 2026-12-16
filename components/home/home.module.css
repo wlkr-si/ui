@@ -34,9 +34,6 @@
 .split > :last-child :global(.wlkr-button) { border-start-start-radius: 0; border-end-start-radius: 0; }
 
 .navGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wlkr-space-10) var(--wlkr-space-8); }
-/* The rows keep their hit area and hang outside the column, so their icons sit on the same left edge as every title. */
-.navCard :global(.wlkr-sidebar) { width: auto; height: auto; margin-inline: calc(-1 * var(--wlkr-control-px-sm)); padding: 0; gap: 0; border: 0; background: transparent; }
-.navCard :global(.wlkr-sidebar-title) { color: var(--wlkr-content-tertiary); font-size: var(--wlkr-text-xs); font-weight: var(--wlkr-weight-medium); }
 
 .figure { margin: 0; font-size: var(--wlkr-text-3xl); font-weight: var(--wlkr-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -0.03em; }
 

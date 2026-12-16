@@ -1,5 +1,6 @@
 "use client"
 
+import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import { CircleHelp, LayoutGrid, LogOut, Plus, Settings, Sparkles, Users } from "lucide-react"
 import { AppHeader, AppHeaderAccount, AppHeaderTool } from "@/registry/wlkr/app-header"
@@ -18,6 +19,9 @@ import { sampleData, type DashboardData, type View } from "./data"
 import { ListView } from "./list-view"
 import { Overview } from "./overview"
 import { ShortcutList } from "./shortcuts"
+
+/** The header search fills its slot. */
+const fill = stylex.create({ search: { width: "100%" } })
 
 function sidebarItem({ id, label, icon: Icon, count }: View): SidebarItem {
   return { id, label, icon: <Icon />, count }
@@ -44,6 +48,7 @@ export function Dashboard({ data = sampleData }: { data?: DashboardData }) {
     header={<AppHeader
       home={{ label: workspace.name, href: "#overview", icon: <LayoutGrid />, onSelect: event => { event.preventDefault(); show("overview") } }}
       search={<CommandMenu
+        xstyle={fill.search}
         variant="inline"
         label="Search workspace"
         placeholder="Search workspace…"
