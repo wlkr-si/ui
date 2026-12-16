@@ -39,6 +39,7 @@ export async function ChartsPage({ tab }: { tab: Tab }) {
 
   return <Showcase>
     <ShowcaseHero
+      announcement={{ href: "/installation", label: "Set up the registry once, then add any chart" }}
       title="Charts that read at a glance"
       lede="Bars, lines, rings and grids drawn as marks and nothing else. Every chart answers the pointer and the keyboard, and copies into your project as source."
       actions={<>

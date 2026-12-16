@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 }
 
 export default function TypesetPage() {
-  return <WorkbenchPage header={<SiteHeader />} id="typeset">
+  return <WorkbenchPage header={<SiteHeader newButton={false} />} id="typeset">
     <h1 className="sr-only">Typeset</h1>
     <Typeset />
   </WorkbenchPage>

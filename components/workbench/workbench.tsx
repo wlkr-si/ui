@@ -96,7 +96,7 @@ function RailMenu({ onShuffle, history }: Pick<WorkbenchProps, "onShuffle" | "hi
     size="sm"
     label="Workbench actions"
     className={s.menu}
-    trigger={<Button variant="ghost" size="sm" className={s.menuTrigger}><MenuIcon aria-hidden="true" />Menu</Button>}
+    trigger={<Button variant="ghost" size="sm"><MenuIcon aria-hidden="true" />Menu</Button>}
     items={[
       { id: "shuffle", label: item("Shuffle", "r", onShuffle), onSelect: onShuffle },
       { id: "theme", label: item(dark ? "Light mode" : "Dark mode", "d", toggleTheme), onSelect: toggleTheme },

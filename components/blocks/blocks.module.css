@@ -47,6 +47,16 @@
   font-size: var(--wlkr-text-xs);
   font-weight: var(--wlkr-weight-regular);
 }
+/* The same mark as .docs-new in the Components sidebar. */
+.fresh {
+  flex: none;
+  margin-right: auto;
+  color: var(--wlkr-success);
+  font-size: var(--wlkr-text-2xs);
+  font-weight: var(--wlkr-weight-medium);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
 .tools { display: flex; flex: none; align-items: center; gap: var(--wlkr-space-1); }
 .install { flex: none; max-width: 100%; }
 .install code { min-width: 0; overflow: hidden; font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-xs); text-overflow: ellipsis; white-space: nowrap; }

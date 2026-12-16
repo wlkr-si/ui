@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises"
-import { installTarget } from "@/lib/catalog"
+import { installTarget, latestVersion } from "@/lib/catalog"
 import type { BlockEntry } from "@/lib/component-meta"
 import { highlightCode } from "@/lib/highlight-code"
 
@@ -9,6 +9,8 @@ export type BlockView = {
   name: string
   description: string
   height: number
+  /** Added in the latest release: the viewer marks it New, as the Components sidebar does. */
+  fresh: boolean
   installTarget: string
   files: BlockFile[]
 }
@@ -26,6 +28,7 @@ export async function loadBlock(block: BlockEntry): Promise<BlockView> {
     name: block.name,
     description: block.description.replace(/\.$/, ""),
     height: block.height ?? 930,
+    fresh: block.since === await latestVersion(),
     installTarget: installTarget(block),
     files,
   }

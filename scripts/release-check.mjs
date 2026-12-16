@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process"
 import { access, readdir, readFile } from "node:fs/promises"
+import { chartTabs } from "../lib/charts.ts"
 
 function requireClean() {
   const status = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" })
@@ -23,6 +24,8 @@ const pages = (await readdir("registry/meta")).filter(file => file.endsWith(".ts
 for (const path of ["out/build-info.json", "out/llms.txt", "out/index.html", "out/animation.html", "out/pixels.html", "out/contrast.html", "out/opengraph-image", "out/pixels/opengraph-image", "out/contrast/opengraph-image", "out/404.html", "out/registry.json", "out/r/registry.json", "out/components.html", "out/installation.html", "out/sitemap.xml", ...catalog.items.map(item => `out/r/${item.name}.json`), ...pages.flatMap(slug => [`out/components/${slug}.html`, `out/og/${slug}.png`])]) await access(path)
 await access("out/blocks.html")
 await access("out/og/blocks.png")
+// The site's pages: Docs, Blocks, Charts (one page per tab), Typeset and Create.
+for (const path of ["docs", "docs/changelog", "docs/agents", "system", "charts", ...chartTabs.map(tab => `charts/${tab.id}`), "typeset", "create", "create/preview"]) await access(`out/${path}.html`)
 // Blocks live in registry/templates and keep the registry category "templates"; their pages are /blocks/<kind>.
 const templates = (await readdir("registry/templates", { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name)
 const [sitemap, llms] = await Promise.all(["out/sitemap.xml", "out/llms.txt"].map(path => readFile(path, "utf8")))

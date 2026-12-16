@@ -17,8 +17,8 @@ export function browseAllHref() {
 export async function BlocksPage({ kind, blocks }: { kind?: BlockKind; blocks: BlockEntry[] }) {
   const views = await Promise.all(blocks.map(loadBlock))
   const links = [
-    { href: "/blocks", label: "Featured", current: !kind },
-    ...getBlockKinds().map(item => ({ href: `/blocks/${item.id}`, label: item.name, current: item.id === kind })),
+    { href: "/blocks#blocks", label: "Featured", current: !kind },
+    ...getBlockKinds().map(item => ({ href: `/blocks/${item.id}#blocks`, label: item.name, current: item.id === kind })),
   ]
   const browseAll = browseAllHref()
   return <Showcase>

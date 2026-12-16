@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/registry/wlkr/theme-toggle"
 import s from "./site-chrome.module.css"
 
 /** The site header: seven places in words, then search, GitHub, the theme and New. Nothing is drawn around any of it.
- *  Pass `searchHotkey={false}` on pages that already bind Cmd K to something else, and `newButton={false}` on Create itself. */
+ *  Pass `searchHotkey={false}` on pages that already bind Cmd K to something else, and `newButton={false}` on the workbench pages, Create and Typeset. */
 export async function SiteHeader({ searchHotkey = true, newButton = true }: { searchHotkey?: boolean; newButton?: boolean }) {
   const [searchItems, groups] = await Promise.all([getSearchItems(), getDocsGroups()])
   return <header className={s.header}>

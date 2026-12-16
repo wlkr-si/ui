@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { SITE, getCatalog } from "@/lib/catalog"
+import { chartHref } from "@/lib/charts"
 import { chartColour, chartSize, colour, control, elevation, layout, layoutSize, motion, radius, ramps, space, type, type Group, type Token } from "@/lib/tokens"
 import { Board } from "./board"
 import { BreakSpecimen, ChartSpecimen, FrameSpecimen } from "./specimens"
@@ -184,7 +185,7 @@ export default async function SystemPage() {
           {sizes.map(size => <div role="row" key={size}>{[size, `control-h-${size}`, `control-px-${size}`, `control-text-${size}`, `control-icon-${size}`, `control-gap-${size}`].map((cell, index) => <span role="cell" key={cell}>{index === 0 ? <strong>{cell}</strong> : <code>{control.find(token => token.name === cell)?.value as string}</code>}</span>)}</div>)}
         </div>
         {onSystem.filter(entry => boards[entry.slug]).map(entry => <div key={entry.slug}>
-          <h3 className="sys-sub"><Link href={`/components/${entry.slug}`} prefetch={false}>{entry.name}</Link></h3>
+          <h3 className="sys-sub"><Link href={chartHref(entry.slug)} prefetch={false}>{entry.name}</Link></h3>
           <Both className="sys-board"><Board slug={entry.slug} /></Both>
         </div>)}
       </section>
@@ -193,7 +194,7 @@ export default async function SystemPage() {
         <h2 id="coverage-title">Coverage</h2>
         <p className="sys-note">{onSystem.length} of {catalog.length} components are built on the tokens and checked by the token lint. The rest still carry their own values and move over one by one.</p>
         <ul className="sys-coverage">{basics.map(entry => <li key={entry.slug}>
-          <Link href={`/components/${entry.slug}`} prefetch={false}>{entry.name}<ArrowUpRight aria-hidden="true" /></Link>
+          <Link href={chartHref(entry.slug)} prefetch={false}>{entry.name}<ArrowUpRight aria-hidden="true" /></Link>
           <span data-on={entry.system ? "true" : undefined}>{entry.system ? "On the system" : "Not yet"}</span>
         </li>)}</ul>
       </section>

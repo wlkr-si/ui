@@ -48,6 +48,7 @@ export function BlockViewer({ block }: { block: BlockView }) {
         <Separator orientation="vertical" className={s.separator} />
         <p className={s.title}>
           <a className={s.description} href={`#${block.slug}`} title={block.description}>{block.description}</a>
+          {block.fresh && <span className={s.fresh}>New</span>}
           <span className={s.slug}>{block.slug}</span>
         </p>
         <div className={s.tools}>

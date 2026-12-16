@@ -26,9 +26,9 @@ export async function getGroups(): Promise<CatalogGroup[]> {
   return categories.map(category => ({ ...category, items: components.filter(entry => entry.category === category.id) })).filter(group => group.items.length > 0)
 }
 
-/** The newest `since` in the catalog marks what is new. */
+/** The newest `since` across components and blocks marks what is new. */
 export async function latestVersion() {
-  return catalog.map(entry => entry.since).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1) ?? ""
+  return [...catalog, ...templates].map(entry => entry.since).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1) ?? ""
 }
 
 /** Every block, in folder order. Read from registry/templates, the folder name the registry keeps. */

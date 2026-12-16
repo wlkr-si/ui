@@ -348,11 +348,11 @@ html { scroll-padding-top: var(--site-header-h); }
 .doc-preview-bar { display:flex; align-items:center; justify-content:space-between; height:44px; padding:0; }
 .doc-preview-tabs { display:flex; align-self:stretch; }
 .doc-preview-tabs button { position:relative; padding:0 20px 0 0; border:0; background:none; color:var(--muted-foreground); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
-.doc-preview-tabs button:hover,.doc-preview-tabs button[aria-selected=true] { color:var(--foreground); }
+.doc-preview-tabs button[aria-selected=true] { color:var(--foreground); }
 
 .doc-preview-tabs button:focus-visible,.doc-preview-actions button:focus-visible { outline:2px solid var(--ring); outline-offset:-4px; border-radius:6px; }
 .doc-preview-actions button { display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:6px; background:none; color:var(--muted-foreground); cursor:pointer; }
-.doc-preview-actions button:hover { color:var(--foreground); background:var(--accent); }
+@media (hover:hover) and (pointer:fine) { .doc-preview-tabs button:hover { color:var(--foreground); } .doc-preview-actions button:hover { color:var(--foreground); background:var(--accent); } }
 .doc-preview-actions button[data-copied=true] { color:var(--success); }
 .doc-preview-actions svg { width:15px; height:15px; }
 .doc-preview-stage { display:grid; grid-template-columns:minmax(0,1fr); min-height:320px; }
@@ -379,7 +379,8 @@ html { scroll-padding-top: var(--site-header-h); }
 .doc-install { overflow:hidden; }
 .doc-install-tabs { display:flex; height:40px; padding:0; }
 .doc-install-tabs button { position:relative; padding:0 20px 0 0; border:0; background:none; color:var(--muted-foreground); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
-.doc-install-tabs button:hover,.doc-install-tabs button[aria-checked=true] { color:var(--foreground); }
+.doc-install-tabs button[aria-checked=true] { color:var(--foreground); }
+@media (hover:hover) and (pointer:fine) { .doc-install-tabs button:hover { color:var(--foreground); } }
 
 .doc-install-tabs button:focus-visible { outline:2px solid var(--ring); outline-offset:-4px; border-radius:6px; }
 .doc-install>:last-child { padding:4px 8px 4px 16px; border-radius:var(--wlkr-radius-xl); background:var(--wlkr-surface-raised); }
@@ -402,7 +403,7 @@ html { scroll-padding-top: var(--site-header-h); }
 .doc-related a { display:grid; gap:4px; padding:10px 0; }
 .doc-related a span:first-child { font-size:15px; font-weight:550; letter-spacing:-.3px; }
 .doc-related a span:last-child { color:var(--muted-foreground); font-size:13px; line-height:1.55; }
-.doc-related a:hover span:first-child { color:var(--muted-foreground); }
+@media (hover:hover) and (pointer:fine) { .doc-related a:hover span:first-child { color:var(--muted-foreground); } }
 .doc-pager { display:flex; align-items:center; gap:var(--wlkr-space-4); min-height:var(--wlkr-space-16); margin-top:var(--wlkr-space-16); }
 .doc-pager-next { margin-left:auto; }
 .doc-prose p { max-width:600px; margin-bottom:14px; color:var(--muted-foreground); font-size:14px; line-height:1.7; }
@@ -434,7 +435,7 @@ html { scroll-padding-top: var(--site-header-h); }
 .catalog-card { display:flex; flex-direction:column; gap:7px; height:100%; padding:18px 0 20px; outline-offset:4px; }
 .catalog-name { display:flex; align-items:baseline; font-size:19px; line-height:1.2; font-weight:550; letter-spacing:-.6px; }
 .catalog-copy { color:var(--muted-foreground); font-size:13px; line-height:1.6; }
-.catalog-card:hover .catalog-copy { color:var(--foreground); }
+@media (hover:hover) and (pointer:fine) { .catalog-card:hover .catalog-copy { color:var(--foreground); } }
 
 .home-hero { margin-bottom:28px; }
 .home-hero-inner { display:flex; flex-direction:column; justify-content:flex-end; gap:48px; min-height:min(640px,78dvh); padding:72px 0 64px; }

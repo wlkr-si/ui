@@ -38,3 +38,4 @@ On 2026-12-03 Shane decided wlkr/ui gets page templates: whole pages assembled f
 - "Component reference" in the sketch's footer is a drafting aid, so that footer link points to the component library instead.
 - The templates index shows each template as a live, scaled-down page, so thumbnails never go stale.
 
+- 2026-12-15: Templates became Blocks (#117, wlkr-si/ui@abb2098). The page is `/blocks`, `/templates` addresses redirect, and registry names and the `registry/templates` folder stay. The rules on this page bind every block. See [site-shape.md](site-shape.md).
