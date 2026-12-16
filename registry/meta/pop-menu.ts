@@ -30,7 +30,8 @@ export const meta: ComponentMeta = {
       { name: "open", type: "boolean", description: "Controlled open state." },
       { name: "defaultOpen", type: "boolean", default: "false", description: "Initial open state when uncontrolled." },
       { name: "onOpenChange", type: "(open: boolean) => void", description: "Called whenever the menu opens or closes." },
-      { name: "className", type: "string", description: "Merged onto the root div. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the menu sits: margins, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added to the root div after its own classes, which win any conflict. Native div props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -41,4 +42,6 @@ export const meta: ComponentMeta = {
     "Reduced motion shows the rows at once.",
   ],
   related: ["shortcut", "dock", "filter-list"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

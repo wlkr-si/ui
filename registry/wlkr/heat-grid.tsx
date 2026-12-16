@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, focus, media, space, text } from "./tokens.stylex"
 
-export type HeatGridProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children"> & {
+export type HeatGridProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "style"> & {
   /** One entry per day, ISO `YYYY-MM-DD`. Missing days count as 0; repeated days add up. */
   data: { date: string; count: number }[]
   /** ISO date of the last day shown. Required so server and client agree. */
@@ -22,39 +24,174 @@ export type HeatGridProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children
   /** Accessible name of the grid. */
   label: string
   showMonths?: boolean
+  /** Where the grid sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-heat-grid{display:block;width:100%;max-width:100%;color:var(--foreground,currentColor);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.wlkr-heat-grid-scroll{display:block;box-sizing:border-box;contain:inline-size;padding:3px;overflow-x:auto;overflow-y:hidden;direction:rtl;scrollbar-width:thin;outline:none}
-.wlkr-heat-grid-scroll:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:3px}
-.wlkr-heat-grid-plane{direction:ltr;display:flex;flex-direction:column;gap:var(--wlkr-heat-grid-gap);width:max-content}
-.wlkr-heat-grid-months{position:relative;height:13px;overflow:hidden;font-size:11px;line-height:11px;color:var(--muted-foreground,#696969)}
-.wlkr-heat-grid-months>span{position:absolute;top:0}
-.wlkr-heat-grid-row{display:flex;gap:var(--wlkr-heat-grid-gap)}
-.wlkr-heat-grid-cell,.wlkr-heat-grid-swatch{position:relative;flex:none;width:var(--wlkr-heat-grid-cell);height:var(--wlkr-heat-grid-cell);border-radius:1px}
-.wlkr-heat-grid-swatch{width:10px;height:10px}
-.wlkr-heat-grid-cell::before,.wlkr-heat-grid-swatch::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--foreground,currentColor)}
-.wlkr-heat-grid [data-level="0"]::before{background:var(--muted,#f3f3f3)}
-.dark .wlkr-heat-grid [data-level="0"]::before{background:var(--border,#343434);opacity:.6}
-.wlkr-heat-grid [data-level="1"]::before{opacity:.25}
-.wlkr-heat-grid [data-level="2"]::before{opacity:.5}
-.wlkr-heat-grid [data-level="3"]::before{opacity:.8}
-.wlkr-heat-grid [data-level="4"]::before{background:var(--brand,#33f282)}
-.wlkr-heat-grid-cell[data-hover]{outline:1px solid var(--foreground,currentColor);outline-offset:1px;z-index:1}
-.wlkr-heat-grid-scroll:focus-visible .wlkr-heat-grid-cell[data-active]{outline:2px solid var(--ring,currentColor);outline-offset:1px;z-index:1}
-.wlkr-heat-grid-foot{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;margin-top:6px;padding:0 3px}
-.wlkr-heat-grid-readout{flex:1 1 200px;min-width:0;height:20px;font-size:12px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted-foreground,#696969)}
-.wlkr-heat-grid-readout>b{font-weight:inherit;color:var(--foreground,currentColor)}
-.wlkr-heat-grid-legend{display:flex;align-items:center;gap:3px;height:20px;margin-left:auto;font-size:11px;color:var(--muted-foreground,#696969)}
-.wlkr-heat-grid-legend>span:first-child{margin-right:4px}
-.wlkr-heat-grid-legend>span:last-child{margin-left:4px}
-@keyframes wlkr-heat-grid-in{from{opacity:0;transform:scale(.3)}}
-@media (prefers-reduced-motion:no-preference){
-.wlkr-heat-grid[data-state=waiting] .wlkr-heat-grid-cell{opacity:0}
-.wlkr-heat-grid[data-state=entering] .wlkr-heat-grid-cell{animation:wlkr-heat-grid-in 280ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--wlkr-heat-grid-delay)}
+/** Effects only HeatGrid has. Everything else comes from the tokens. */
+const local = {
+  /** Room around the grid for the hover and focus outlines. */
+  inset: "3px",
+  ringGap: "3px",
+  cellGap: "1px",
+  cellRadius: "1px",
+  hoverRing: "1px",
+  legendGap: "3px",
+  monthsHeight: "13px",
+  monthsLeading: "11px",
+  readoutMin: "200px",
+  /** Ink steps for intensity 1 to 3; 4 is brand green. */
+  level1: 0.25,
+  level2: 0.5,
+  level3: 0.8,
+  /** Empty days in dark mode: the border colour, faded. */
+  emptyDark: 0.6,
+  enter: "280ms",
+  enterEase: "cubic-bezier(.2,.7,.2,1)",
+  enterFrom: "scale(.3)",
 }
-`
+
+const enter = stylex.keyframes({ from: { opacity: 0, transform: local.enterFrom } })
+
+const styles = stylex.create({
+  root: {
+    display: "block",
+    width: "100%",
+    color: color.contentPrimary,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+  },
+  /** Cell size and gap come from props, so they travel as custom properties to every cell and row. */
+  geometry: (cell: string, gap: string, maxWidth: string) => ({
+    "--wlkr-heat-grid-cell": cell,
+    "--wlkr-heat-grid-gap": gap,
+    maxWidth,
+  }),
+  scroll: {
+    display: "block",
+    boxSizing: "border-box",
+    contain: "inline-size",
+    padding: local.inset,
+    overflowX: "auto",
+    overflowY: "hidden",
+    direction: "rtl",
+    scrollbarWidth: "thin",
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": local.ringGap },
+  },
+  plane: {
+    direction: "ltr",
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--wlkr-heat-grid-gap)",
+    width: "max-content",
+  },
+  months: {
+    position: "relative",
+    height: local.monthsHeight,
+    overflow: "hidden",
+    fontSize: text["2xs"],
+    lineHeight: local.monthsLeading,
+    color: color.contentSecondary,
+  },
+  month: { position: "absolute", top: 0 },
+  monthAt: (left: string) => ({ left }),
+  row: { display: "flex", gap: "var(--wlkr-heat-grid-gap)" },
+  cell: {
+    position: "relative",
+    flex: "none",
+    width: "var(--wlkr-heat-grid-cell)",
+    height: "var(--wlkr-heat-grid-cell)",
+    borderRadius: local.cellRadius,
+    "::before": {
+      content: "''",
+      position: "absolute",
+      inset: 0,
+      borderRadius: "inherit",
+      backgroundColor: color.contentPrimary,
+    },
+  },
+  swatch: { width: space["2_5"], height: space["2_5"] },
+  /** Empty days use a different colour in dark mode, read from the `.dark` class on the page root. */
+  level0: {
+    "::before": {
+      backgroundColor: { default: color.fillSecondary, [stylex.when.ancestor(":is(.dark *)")]: color.borderDefault },
+      opacity: { default: null, [stylex.when.ancestor(":is(.dark *)")]: local.emptyDark },
+    },
+  },
+  level1: { "::before": { opacity: local.level1 } },
+  level2: { "::before": { opacity: local.level2 } },
+  level3: { "::before": { opacity: local.level3 } },
+  level4: { "::before": { backgroundColor: color.brand } },
+  /** Cells wait unseen until the grid scrolls into view, then ripple in from the left. */
+  waiting: { opacity: { default: 0, [media.reducedMotion]: 1 } },
+  entering: {
+    animationName: { default: enter, [media.reducedMotion]: "none" },
+    animationDuration: local.enter,
+    // valid-styles reads a timing function only from a string or template literal.
+    animationTimingFunction: `${local.enterEase}`,
+    animationFillMode: "both",
+  },
+  delay: (delay: string) => ({ animationDelay: delay }),
+  hover: {
+    outlineWidth: local.hoverRing,
+    outlineStyle: "solid",
+    outlineColor: color.contentPrimary,
+    outlineOffset: local.cellGap,
+    zIndex: 1,
+  },
+  /** The current day shows a focus ring while the grid itself has keyboard focus. */
+  active: {
+    outlineWidth: { default: null, [stylex.when.ancestor(":focus-visible")]: focus.width },
+    outlineStyle: { default: null, [stylex.when.ancestor(":focus-visible")]: "solid" },
+    outlineColor: { default: null, [stylex.when.ancestor(":focus-visible")]: color.focusRing },
+    outlineOffset: { default: null, [stylex.when.ancestor(":focus-visible")]: local.cellGap },
+    zIndex: { default: null, [stylex.when.ancestor(":focus-visible")]: 1 },
+  },
+  activeHover: {
+    outlineWidth: { default: local.hoverRing, [stylex.when.ancestor(":focus-visible")]: focus.width },
+    outlineStyle: "solid",
+    outlineColor: { default: color.contentPrimary, [stylex.when.ancestor(":focus-visible")]: color.focusRing },
+    outlineOffset: local.cellGap,
+    zIndex: 1,
+  },
+  foot: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: space[4],
+    marginTop: space["1_5"],
+    paddingBlock: 0,
+    paddingInline: local.inset,
+  },
+  readout: {
+    flex: `1 1 ${local.readoutMin}`,
+    minWidth: 0,
+    height: space[5],
+    fontSize: text.xs,
+    lineHeight: space[5],
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    color: color.contentSecondary,
+  },
+  count: { fontWeight: "inherit", color: color.contentPrimary },
+  legend: {
+    display: "flex",
+    alignItems: "center",
+    gap: local.legendGap,
+    height: space[5],
+    marginLeft: "auto",
+    fontSize: text["2xs"],
+    color: color.contentSecondary,
+  },
+  less: { marginRight: space[1] },
+  more: { marginLeft: space[1] },
+})
+
+const levelStyle = [styles.level0, styles.level1, styles.level2, styles.level3, styles.level4] as const
 
 const DAY = 86400000
 const SWEEP = 520
@@ -78,7 +215,7 @@ const parseDay = (value: unknown) => {
 const weekday = (day: number) => (((day + 4) % 7) + 7) % 7
 
 /** An activity grid: seven rows of days, one column per week, with the busiest days in brand green. */
-export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 11, gap = 3, formatDate, unit, label, showMonths = true, className, style, ...props }: HeatGridProps) {
+export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 11, gap = 3, formatDate, unit, label, showMonths = true, className, xstyle, ...props }: HeatGridProps) {
   const weekCount = Math.round(clamp(weeks, 4, 53, 26))
   const size = Math.round(clamp(cell, 6, 24, 11))
   const spacing = Math.round(clamp(gap, 1, 8, 3))
@@ -167,17 +304,16 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
 
   const reading = shownHover ?? (focused ? current : null)
   const pitch = size + spacing
+  const sx = stylex.props(styles.root, stylex.defaultMarker(), styles.geometry(`${size}px`, `${spacing}px`, `${weekCount * pitch - spacing + 6}px`), xstyle)
+  const level = (index: number) => levelStyle[Math.min(4, Math.max(0, model.days[index].level))]
+  const ring = (index: number) => {
+    const isActive = index === current, isHover = index === shownHover
+    return isActive && isHover ? styles.activeHover : isActive ? styles.active : isHover ? styles.hover : null
+  }
   return (
-    <div
-      {...props}
-      ref={root}
-      className={cn("wlkr-heat-grid", className)}
-      data-state={entered ? "entering" : "waiting"}
-      style={{ "--wlkr-heat-grid-cell": `${size}px`, "--wlkr-heat-grid-gap": `${spacing}px`, maxWidth: weekCount * pitch - spacing + 6, ...style } as React.CSSProperties}
-    >
-      <style>{styles}</style>
+    <div {...props} ref={root} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <div
-        className="wlkr-heat-grid-scroll"
+        {...stylex.props(styles.scroll, stylex.defaultMarker())}
         role="grid"
         aria-label={label}
         aria-activedescendant={`${id}-${current}`}
@@ -189,42 +325,44 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
         onPointerDown={event => { const index = dayAt(event); if (index !== null) { setActive(index); setHover(index) } }}
         onPointerLeave={event => { if (event.pointerType !== "touch") setHover(null) }}
       >
-        <div className="wlkr-heat-grid-plane">
+        <div {...stylex.props(styles.plane)}>
           {showMonths && (
-            <div className="wlkr-heat-grid-months" aria-hidden="true">
-              {model.months.map(month => <span key={month.week} style={{ left: month.week * pitch }}>{month.text}</span>)}
+            <div {...stylex.props(styles.months)} aria-hidden="true">
+              {model.months.map(month => <span key={month.week} {...stylex.props(styles.month, styles.monthAt(`${month.week * pitch}px`))}>{month.text}</span>)}
             </div>
           )}
           {Array.from({ length: 7 }, (_, row) => (
-            <div key={row} className="wlkr-heat-grid-row" role="row">
+            <div key={row} {...stylex.props(styles.row)} role="row">
               {Array.from({ length: weekCount }, (_, week) => week * 7 + row).filter(index => index <= lastIndex).map(index => (
                 <div
                   key={index}
                   id={`${id}-${index}`}
                   role="gridcell"
                   aria-label={`${amount(model.days[index].count)} on ${model.days[index].text}`}
-                  className="wlkr-heat-grid-cell"
+                  {...stylex.props(
+                    styles.cell,
+                    level(index),
+                    entered ? styles.entering : styles.waiting,
+                    entered && styles.delay(`${Math.round(((Math.floor(index / 7) + row) / (weekCount + 5)) * SWEEP)}ms`),
+                    ring(index),
+                  )}
                   data-day={index}
-                  data-level={model.days[index].level}
-                  data-active={index === current ? "" : undefined}
-                  data-hover={index === shownHover ? "" : undefined}
-                  style={{ "--wlkr-heat-grid-delay": `${Math.round(((Math.floor(index / 7) + row) / (weekCount + 5)) * SWEEP)}ms` } as React.CSSProperties}
                 />
               ))}
             </div>
           ))}
         </div>
       </div>
-      <div className="wlkr-heat-grid-foot" aria-hidden="true">
-        <div className="wlkr-heat-grid-readout">
+      <div {...stylex.props(styles.foot)} aria-hidden="true">
+        <div {...stylex.props(styles.readout)}>
           {reading === null
-            ? <><b>{numberFormat.format(model.total)}</b> {model.total === 1 ? singular : plural} in the last {weekCount} weeks</>
-            : <><b>{numberFormat.format(model.days[reading].count)}</b> {model.days[reading].count === 1 ? singular : plural} on {model.days[reading].text}</>}
+            ? <><b {...stylex.props(styles.count)}>{numberFormat.format(model.total)}</b> {model.total === 1 ? singular : plural} in the last {weekCount} weeks</>
+            : <><b {...stylex.props(styles.count)}>{numberFormat.format(model.days[reading].count)}</b> {model.days[reading].count === 1 ? singular : plural} on {model.days[reading].text}</>}
         </div>
-        <div className="wlkr-heat-grid-legend">
-          <span>Less</span>
-          {[0, 1, 2, 3, 4].map(level => <span key={level} className="wlkr-heat-grid-swatch" data-level={level} />)}
-          <span>More</span>
+        <div {...stylex.props(styles.legend)}>
+          <span {...stylex.props(styles.less)}>Less</span>
+          {[0, 1, 2, 3, 4].map(step => <span key={step} {...stylex.props(styles.cell, styles.swatch, levelStyle[step])} />)}
+          <span {...stylex.props(styles.more)}>More</span>
         </div>
       </div>
     </div>

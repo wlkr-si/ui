@@ -24,7 +24,8 @@ const [tags, setTags] = React.useState<string[]>([])
       { name: "max", type: "number", description: "Most tags allowed. Extra adds, including pasted ones, are dropped." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the field and blocks adding and removing." },
       { name: "aria-label", type: "string", default: `"Tags"`, description: "Names the group, the list and the field." },
-      { name: "className", type: "string", description: "Merged onto the root. Native div props pass through." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the tag input sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added after the root's own classes, which win any conflict. Native div props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -34,4 +35,6 @@ const [tags, setTags] = React.useState<string[]>([])
     "Pasting text with commas or newlines splits it into several tags. Adds, removals and refusals are read out through a polite live region.",
   ],
   related: ["shortcut", "pixel-slider", "liquid-switch"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

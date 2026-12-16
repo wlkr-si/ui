@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Check, Search, X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, shadow, space, weight, z } from "./tokens.stylex"
 
 export type ComboboxOption = { value: string; label: string; disabled?: boolean }
 export type ComboboxSize = "xs" | "sm" | "default" | "lg"
-export type ComboboxProps = Omit<React.ComponentProps<"input">, "size" | "value" | "defaultValue" | "children" | "dangerouslySetInnerHTML"> & {
+export type ComboboxProps = Omit<React.ComponentProps<"input">, "size" | "value" | "defaultValue" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   options: readonly ComboboxOption[]
   value?: string
   defaultValue?: string
@@ -14,185 +16,187 @@ export type ComboboxProps = Omit<React.ComponentProps<"input">, "size" | "value"
   size?: ComboboxSize
   emptyMessage?: string
   clearLabel?: string
+  /** Where the combobox sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-combobox {
-  --wlkr-combobox-width: 208px;
-  --wlkr-combobox-list-height: 288px;
-  --wlkr-combobox-h: var(--wlkr-control-h-md);
-  --wlkr-combobox-px: var(--wlkr-control-px-md);
-  --wlkr-combobox-text: var(--wlkr-control-text-md);
-  --wlkr-combobox-icon: var(--wlkr-control-icon-md);
-  --wlkr-combobox-gap: var(--wlkr-control-gap-md);
-  --wlkr-combobox-radius: var(--wlkr-radius-md);
-  position: relative;
-  display: inline-flex;
-  width: var(--wlkr-combobox-width);
-  max-width: 100%;
-}
-.wlkr-combobox[data-size=xs] {
-  --wlkr-combobox-h: var(--wlkr-control-h-xs);
-  --wlkr-combobox-px: var(--wlkr-control-px-xs);
-  --wlkr-combobox-text: var(--wlkr-control-text-xs);
-  --wlkr-combobox-icon: var(--wlkr-control-icon-xs);
-  --wlkr-combobox-gap: var(--wlkr-control-gap-xs);
-  --wlkr-combobox-radius: var(--wlkr-radius-sm);
-}
-.wlkr-combobox[data-size=sm] {
-  --wlkr-combobox-h: var(--wlkr-control-h-sm);
-  --wlkr-combobox-px: var(--wlkr-control-px-sm);
-  --wlkr-combobox-text: var(--wlkr-control-text-sm);
-  --wlkr-combobox-icon: var(--wlkr-control-icon-sm);
-  --wlkr-combobox-gap: var(--wlkr-control-gap-sm);
-}
-.wlkr-combobox[data-size=lg] {
-  --wlkr-combobox-h: var(--wlkr-control-h-lg);
-  --wlkr-combobox-px: var(--wlkr-control-px-lg);
-  --wlkr-combobox-text: var(--wlkr-control-text-lg);
-  --wlkr-combobox-icon: var(--wlkr-control-icon-lg);
-  --wlkr-combobox-gap: var(--wlkr-control-gap-lg);
+/** Sizes only Combobox has. Everything else comes from the tokens. */
+const local = {
+  width: "208px",
+  listHeight: "288px",
 }
 
-.wlkr-combobox-field {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wlkr-combobox-gap);
-  width: 100%;
-  height: var(--wlkr-combobox-h);
-  padding: 0 var(--wlkr-combobox-px);
-  border: var(--wlkr-control-border) solid var(--wlkr-border-default);
-  border-radius: var(--wlkr-combobox-radius);
-  color: var(--wlkr-content-primary);
-  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-combobox-field > svg {
-  flex: none;
-  width: var(--wlkr-combobox-icon);
-  height: var(--wlkr-combobox-icon);
-  color: var(--wlkr-content-secondary);
-}
-.wlkr-combobox-input {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: inherit;
-  font-family: inherit;
-  font-weight: var(--wlkr-weight-medium);
-  font-size: var(--wlkr-combobox-text);
-  line-height: 1;
-}
-.wlkr-combobox-input::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
-.wlkr-combobox-input::-webkit-search-cancel-button { appearance: none; }
-.wlkr-combobox-field:has(> .wlkr-combobox-input:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling])) {
-  border-color: var(--wlkr-danger);
-}
-.wlkr-combobox-field:has(> .wlkr-combobox-input:disabled) { opacity: var(--wlkr-disabled-opacity); }
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    width: local.width,
+    maxWidth: "100%",
+  },
 
-.wlkr-combobox-clear {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: calc(var(--wlkr-combobox-icon) + var(--wlkr-combobox-gap));
-  height: calc(var(--wlkr-combobox-icon) + var(--wlkr-combobox-gap));
-  padding: 0;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: var(--wlkr-content-secondary);
-  cursor: pointer;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-combobox-clear svg { width: var(--wlkr-combobox-icon); height: var(--wlkr-combobox-icon); }
-.wlkr-combobox-field:has(> .wlkr-combobox-input:focus), .wlkr-combobox-clear:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-combobox-clear:disabled { visibility: hidden; }
-.wlkr-combobox-clear:not(:disabled):active, .wlkr-combobox-option:not([aria-disabled=true]):active {
-  transform: scale(var(--wlkr-press-scale));
-}
+  field: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    width: "100%",
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderDefault,
+    color: color.contentPrimary,
+    transitionProperty: { default: "border-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, [stylex.when.descendant(":focus")]: focus.width },
+    outlineStyle: { default: null, [stylex.when.descendant(":focus")]: "solid" },
+    outlineColor: { default: null, [stylex.when.descendant(":focus")]: color.focusRing },
+    outlineOffset: { default: null, [stylex.when.descendant(":focus")]: focus.offset },
+  },
+  /** Enabled and valid: the border firms up under the pointer. */
+  fieldLive: {
+    borderColor: { default: color.borderDefault, [media.hover]: { default: color.borderDefault, ":hover": color.borderStrong } },
+  },
+  fieldInvalid: { borderColor: color.danger },
+  fieldDisabled: { opacity: faded.opacity },
+  fieldXs: { height: control.hXs, paddingInline: control.pxXs, gap: control.gapXs, borderRadius: radius.sm },
+  fieldSm: { height: control.hSm, paddingInline: control.pxSm, gap: control.gapSm, borderRadius: radius.md },
+  fieldMd: { height: control.hMd, paddingInline: control.pxMd, gap: control.gapMd, borderRadius: radius.md },
+  fieldLg: { height: control.hLg, paddingInline: control.pxLg, gap: control.gapLg, borderRadius: radius.md },
 
-.wlkr-combobox-list {
-  box-sizing: border-box;
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% + var(--wlkr-space-1_5));
-  z-index: var(--wlkr-z-overlay);
-  max-height: var(--wlkr-combobox-list-height);
-  overflow: auto;
-  margin: 0;
-  padding: var(--wlkr-space-1);
-  list-style: none;
-  background: var(--wlkr-surface-overlay);
-  border: 0;
-  border-radius: var(--wlkr-radius-lg);
-  box-shadow: var(--wlkr-shadow-overlay);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(calc(-1 * var(--wlkr-space-0_5)));
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-base) var(--wlkr-ease-out), visibility var(--wlkr-duration-base) var(--wlkr-ease-out);
-}
-.wlkr-combobox[data-open=true] .wlkr-combobox-list {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  pointer-events: auto;
-}
-.wlkr-combobox-option, .wlkr-combobox-empty {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--wlkr-combobox-gap);
-  min-height: var(--wlkr-combobox-h);
-  padding: var(--wlkr-space-0_5) var(--wlkr-combobox-px);
-  border-radius: var(--wlkr-radius-md);
-  color: var(--wlkr-content-secondary);
-  font-family: inherit;
-  font-weight: var(--wlkr-weight-medium);
-  font-size: var(--wlkr-combobox-text);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.wlkr-combobox-option {
-  cursor: pointer;
-  transition: transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-combobox-option svg {
-  flex: none;
-  width: var(--wlkr-combobox-icon);
-  height: var(--wlkr-combobox-icon);
-  margin-inline-start: auto;
-}
-.wlkr-combobox-option[aria-selected=true] { color: var(--wlkr-content-primary); }
-.wlkr-combobox-option[data-active=true] { background: var(--wlkr-fill-hover); }
-.wlkr-combobox-option[aria-disabled=true] { opacity: var(--wlkr-disabled-opacity); cursor: default; }
+  searchIcon: { flex: "none", color: color.contentSecondary },
+  iconXs: { width: control.iconXs, height: control.iconXs },
+  iconSm: { width: control.iconSm, height: control.iconSm },
+  iconMd: { width: control.iconMd, height: control.iconMd },
+  iconLg: { width: control.iconLg, height: control.iconLg },
 
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-combobox-field:hover:has(> .wlkr-combobox-input:enabled:not([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling])) {
-    border-color: var(--wlkr-border-strong);
-  }
-  .wlkr-combobox-clear:not(:disabled):hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-  .wlkr-combobox-list:not(:has([data-active=true])) .wlkr-combobox-option:not([aria-disabled=true]):hover { background: var(--wlkr-fill-hover); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-combobox-field, .wlkr-combobox-clear, .wlkr-combobox-option, .wlkr-combobox-list { transition: none; }
-  .wlkr-combobox-list, .wlkr-combobox-clear:not(:disabled):active, .wlkr-combobox-option:not([aria-disabled=true]):active { transform: none; }
-}
-`
+  input: {
+    flex: "1",
+    minWidth: 0,
+    width: "100%",
+    height: "100%",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    backgroundColor: "transparent",
+    outlineWidth: "medium",
+    outlineStyle: "none",
+    outlineColor: "currentColor",
+    color: "inherit",
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    "::placeholder": { color: color.contentTertiary, opacity: 1 },
+    "::-webkit-search-cancel-button": { appearance: "none" },
+  },
+  textXs: { fontSize: control.textXs },
+  textSm: { fontSize: control.textSm },
+  textMd: { fontSize: control.textMd },
+  textLg: { fontSize: control.textLg },
+
+  clear: {
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: "inherit",
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
+    cursor: "pointer",
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  clearHidden: { visibility: "hidden" },
+  clearXs: { width: `calc(${control.iconXs} + ${control.gapXs})`, height: `calc(${control.iconXs} + ${control.gapXs})` },
+  clearSm: { width: `calc(${control.iconSm} + ${control.gapSm})`, height: `calc(${control.iconSm} + ${control.gapSm})` },
+  clearMd: { width: `calc(${control.iconMd} + ${control.gapMd})`, height: `calc(${control.iconMd} + ${control.gapMd})` },
+  clearLg: { width: `calc(${control.iconLg} + ${control.gapLg})`, height: `calc(${control.iconLg} + ${control.gapLg})` },
+
+  list: {
+    boxSizing: "border-box",
+    position: "absolute",
+    insetInline: 0,
+    top: `calc(100% + ${space["1_5"]})`,
+    zIndex: z.overlay,
+    maxHeight: local.listHeight,
+    overflow: "auto",
+    margin: 0,
+    padding: space[1],
+    listStyleType: "none",
+    backgroundColor: color.surfaceOverlay,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    boxShadow: shadow.overlay,
+    opacity: 0,
+    visibility: "hidden",
+    pointerEvents: "none",
+    transform: { default: `translateY(calc(-1 * ${space["0_5"]}))`, [media.reducedMotion]: "none" },
+    transitionProperty: { default: "opacity, transform, visibility", [media.reducedMotion]: "none" },
+    transitionDuration: duration.base,
+    transitionTimingFunction: ease.out,
+  },
+  listOpen: { opacity: 1, visibility: "visible", transform: "none", pointerEvents: "auto" },
+
+  /** An option row, and the empty message that takes its place. */
+  row: {
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    paddingBlock: space["0_5"],
+    borderRadius: radius.md,
+    color: color.contentSecondary,
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1.25,
+    overflowWrap: "anywhere",
+  },
+  rowXs: { gap: control.gapXs, minHeight: control.hXs, paddingInline: control.pxXs, fontSize: control.textXs },
+  rowSm: { gap: control.gapSm, minHeight: control.hSm, paddingInline: control.pxSm, fontSize: control.textSm },
+  rowMd: { gap: control.gapMd, minHeight: control.hMd, paddingInline: control.pxMd, fontSize: control.textMd },
+  rowLg: { gap: control.gapLg, minHeight: control.hLg, paddingInline: control.pxLg, fontSize: control.textLg },
+  option: {
+    cursor: "pointer",
+    transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  optionLive: {
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  /** The pointer highlights a row only while the keyboard has not picked one. */
+  optionHover: {
+    backgroundColor: { default: null, [media.hover]: { default: null, ":hover": color.fillHover } },
+  },
+  selected: { color: color.contentPrimary },
+  active: { backgroundColor: color.fillHover },
+  optionDisabled: { opacity: faded.opacity, cursor: "default" },
+  check: { flex: "none", marginInlineStart: "auto" },
+})
+
+const sizeStyle = {
+  xs: { field: styles.fieldXs, icon: styles.iconXs, text: styles.textXs, clear: styles.clearXs, row: styles.rowXs },
+  sm: { field: styles.fieldSm, icon: styles.iconSm, text: styles.textSm, clear: styles.clearSm, row: styles.rowSm },
+  default: { field: styles.fieldMd, icon: styles.iconMd, text: styles.textMd, clear: styles.clearMd, row: styles.rowMd },
+  lg: { field: styles.fieldLg, icon: styles.iconLg, text: styles.textLg, clear: styles.clearLg, row: styles.rowLg },
+} as const
+
+const invalidValues = new Set<unknown>([true, "true", "grammar", "spelling"])
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase()
 
 export function Combobox({
   options, value, defaultValue = "", onValueChange, size = "default", emptyMessage = "No results",
-  clearLabel = "Clear selection", className, disabled, readOnly, onKeyDown, onChange, onFocus, ref, ...props
+  clearLabel = "Clear selection", className, xstyle, disabled, readOnly, onKeyDown, onChange, onFocus, ref, ...props
 }: ComboboxProps) {
   const id = React.useId()
   const [inner, setInner] = React.useState(defaultValue)
@@ -209,6 +213,8 @@ export function Combobox({
   const activeValue = enabled.some(option => option.value === active) ? active : null
   const expanded = open && !disabled && !readOnly
   const activeIndex = filtered.findIndex(option => option.value === activeValue)
+  const invalid = invalidValues.has(props["aria-invalid"])
+  const sized = sizeStyle[size]
 
   React.useEffect(() => {
     if (expanded && activeIndex >= 0) list.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" })
@@ -267,13 +273,13 @@ export function Combobox({
     }
   }
 
-  return <>
-    <style href="wlkr-combobox" precedence="default">{styles}</style>
-    <div data-size={size} data-open={expanded} className={cn("wlkr-combobox", className)} onBlur={event => {
+  const sx = stylex.props(styles.root, xstyle)
+  return (
+    <div {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-size={size} data-open={expanded} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) close()
     }}>
-      <span className="wlkr-combobox-field">
-        <Search aria-hidden="true" />
+      <span {...stylex.props(styles.field, sized.field, !disabled && !invalid && styles.fieldLive, invalid && styles.fieldInvalid, disabled && styles.fieldDisabled)}>
+        <Search aria-hidden="true" {...stylex.props(styles.searchIcon, sized.icon)} />
         <input
           {...props}
           ref={node => {
@@ -283,7 +289,7 @@ export function Combobox({
           }}
           disabled={disabled}
           readOnly={readOnly}
-          className="wlkr-combobox-input"
+          {...stylex.props(styles.input, sized.text, stylex.defaultMarker())}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={expanded}
@@ -305,7 +311,7 @@ export function Combobox({
         />
         {text && !readOnly && <button
           type="button"
-          className="wlkr-combobox-clear"
+          {...stylex.props(styles.clear, sized.clear, disabled && styles.clearHidden)}
           aria-label={clearLabel}
           disabled={disabled}
           onPointerDown={event => event.preventDefault()}
@@ -313,14 +319,14 @@ export function Combobox({
             input.current?.focus()
             commit("")
           }}
-        ><X aria-hidden="true" /></button>}
+        ><X aria-hidden="true" {...stylex.props(sized.icon)} /></button>}
       </span>
       <ul
         ref={list}
         id={`${id}-list`}
         role="listbox"
         aria-label={props["aria-label"] ? `${props["aria-label"]} options` : "Options"}
-        className="wlkr-combobox-list"
+        {...stylex.props(styles.list, expanded && styles.listOpen)}
         inert={!expanded}
       >
         {filtered.map((option, index) => <li
@@ -329,18 +335,25 @@ export function Combobox({
           role="option"
           aria-selected={current === option.value}
           aria-disabled={option.disabled || undefined}
-          data-active={activeValue === option.value}
-          className="wlkr-combobox-option"
+          {...stylex.props(
+            styles.row,
+            sized.row,
+            styles.option,
+            current === option.value && styles.selected,
+            option.disabled ? styles.optionDisabled : styles.optionLive,
+            !option.disabled && activeValue === null && styles.optionHover,
+            activeValue === option.value && styles.active,
+          )}
           onPointerDown={event => event.preventDefault()}
           onClick={() => {
             if (!option.disabled) commit(option.value)
           }}
         >
           <span>{option.label}</span>
-          {current === option.value && <Check aria-hidden="true" />}
+          {current === option.value && <Check aria-hidden="true" {...stylex.props(styles.check, sized.icon)} />}
         </li>)}
-        {!filtered.length && <li role="presentation" className="wlkr-combobox-empty"><span role="status">{emptyMessage}</span></li>}
+        {!filtered.length && <li role="presentation" {...stylex.props(styles.row, sized.row)}><span role="status">{emptyMessage}</span></li>}
       </ul>
     </div>
-  </>
+  )
 }

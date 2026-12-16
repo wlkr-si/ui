@@ -27,7 +27,8 @@ import { Input } from "@/components/wlkr/input"
         { name: "hint", type: "ReactNode", description: "Optional guidance linked to the control." },
         { name: "error", type: "ReactNode", description: "Optional validation message linked to the control, which is also marked invalid." },
         { name: "children", type: "ReactElement", description: "Single control that accepts and forwards its id and ARIA attributes." },
-        { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native attributes for the field wrapper." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native attributes for the field wrapper, except `style`. `className` is added after the field's own classes, which win any conflict." },
       ],
     },
   ],
@@ -36,6 +37,7 @@ import { Input } from "@/components/wlkr/input"
     "Place links and actions beside the label so clicking the label can focus its control.",
   ],
   related: ["input", "select", "textarea", "checkbox", "radio-group", "switch"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

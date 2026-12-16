@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight, z } from "./tokens.stylex"
 
 export type SegmentedOption = { value: string; label: React.ReactNode; disabled?: boolean }
 type GroupName = { label: string } | { "aria-label": string } | { "aria-labelledby": string }
 
-export type SegmentedProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "role"> & GroupName & {
+export type SegmentedProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "role" | "style"> & GroupName & {
   options: SegmentedOption[]
   value?: string
   defaultValue?: string
@@ -14,90 +16,82 @@ export type SegmentedProps = Omit<React.ComponentProps<"div">, "defaultValue" | 
   label?: string
   size?: "sm" | "default"
   disabled?: boolean
+  /** Where the control sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-segmented {
-  --wlkr-segmented-h: var(--wlkr-control-h-md);
-  --wlkr-segmented-px: var(--wlkr-control-px-md);
-  --wlkr-segmented-text: var(--wlkr-control-text-md);
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wlkr-space-0_5);
-  max-width: 100%;
-  height: var(--wlkr-segmented-h);
-  padding: var(--wlkr-space-0_5);
-  border: 0;
-  border-radius: var(--wlkr-radius-md);
-  background: var(--wlkr-fill-subtle);
-  font-family: inherit;
-  font-size: var(--wlkr-segmented-text);
-  font-weight: var(--wlkr-weight-medium);
-  line-height: 1;
-  transition: border-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-segmented[data-size=sm] {
-  --wlkr-segmented-h: var(--wlkr-control-h-sm);
-  --wlkr-segmented-px: var(--wlkr-control-px-sm);
-  --wlkr-segmented-text: var(--wlkr-control-text-sm);
-}
-.wlkr-segmented-label {
-  padding-inline: var(--wlkr-space-1);
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-2xs);
-}
-.wlkr-segmented-option {
-  box-sizing: border-box;
-  height: 100%;
-  padding-inline: var(--wlkr-segmented-px);
-  border: 0;
-  border-radius: var(--wlkr-radius-sm);
-  background: transparent;
-  color: var(--wlkr-content-secondary);
-  font: inherit;
-  cursor: pointer;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out),
-    color var(--wlkr-duration-fast) var(--wlkr-ease-out),
-    transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-segmented-label, .wlkr-segmented-option {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wlkr-segmented-option[aria-checked=true] {
-  background: var(--wlkr-fill-active);
-  color: var(--wlkr-content-primary);
-}
-.wlkr-segmented-option:focus-visible {
-  z-index: var(--wlkr-z-raised);
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-segmented-option:enabled:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-segmented-option:disabled { cursor: default; }
-.wlkr-segmented[aria-disabled=true],
-.wlkr-segmented:not([aria-disabled=true]) .wlkr-segmented-option:disabled {
-  opacity: var(--wlkr-disabled-opacity);
-}
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-segmented:has(.wlkr-segmented-option:enabled:hover) { border-color: var(--wlkr-border-strong); }
-  .wlkr-segmented-option[aria-checked=false]:enabled:hover {
-    background: var(--wlkr-fill-hover);
-    color: var(--wlkr-content-primary);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-segmented, .wlkr-segmented-option { transition: none; }
-  .wlkr-segmented-option:enabled:active { transform: none; }
-}
-`
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: space["0_5"],
+    maxWidth: "100%",
+    padding: space["0_5"],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: { default: "currentColor", [media.hover]: { default: "currentColor", [stylex.when.descendant(":enabled:hover")]: color.borderStrong } },
+    borderRadius: radius.md,
+    backgroundColor: color.fillSubtle,
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    transitionProperty: { default: "border-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  rootSm: { height: control.hSm, fontSize: control.textSm },
+  rootMd: { height: control.hMd, fontSize: control.textMd },
+  faded: { opacity: faded.opacity },
+
+  label: {
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    paddingInline: space[1],
+    color: color.contentSecondary,
+    fontSize: text["2xs"],
+  },
+
+  option: {
+    boxSizing: "border-box",
+    height: "100%",
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.sm,
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": { default: color.fillHover, ":disabled": "transparent" } } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": { default: color.contentPrimary, ":disabled": color.contentSecondary } } },
+    font: "inherit",
+    cursor: { default: "pointer", ":disabled": "default" },
+    transitionProperty: { default: "background-color, color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    zIndex: { default: null, ":focus-visible": z.raised },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, ":disabled": "none", [media.reducedMotion]: "none" } },
+  },
+  optionSm: { paddingInline: control.pxSm },
+  optionMd: { paddingInline: control.pxMd },
+  checked: { backgroundColor: color.fillActive, color: color.contentPrimary },
+  /** Disabled options leave the press to the page, as the CSS version did. */
+  still: { transform: null },
+})
+
+const rootSize = { sm: styles.rootSm, default: styles.rootMd } as const
+const optionSize = { sm: styles.optionSm, default: styles.optionMd } as const
 
 export function Segmented({
   options, value, defaultValue, onValueChange, label, size = "default", disabled = false,
-  className, onKeyDown, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...props
+  className, xstyle, onKeyDown, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...props
 }: SegmentedProps) {
   const labelId = React.useId()
   const [inner, setInner] = React.useState(defaultValue ?? options.find(option => !option.disabled)?.value)
@@ -131,19 +125,21 @@ export function Segmented({
     buttons.current[next]?.focus()
   }
 
-  return <>
-    <style href="wlkr-segmented" precedence="default">{styles}</style>
+  const sx = stylex.props(styles.root, rootSize[size], disabled && styles.faded, xstyle)
+
+  return (
     <div
       {...props}
+      {...sx}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={labelledBy ?? (label && !ariaLabel ? labelId : undefined)}
       aria-disabled={disabled || undefined}
       data-size={size}
-      className={cn("wlkr-segmented", className)}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
       onKeyDown={handleKeyDown}
     >
-      {label && <span id={labelId} className="wlkr-segmented-label">{label}</span>}
+      {label && <span id={labelId} {...stylex.props(styles.label)}>{label}</span>}
       {options.map((option, index) => <button
         key={option.value}
         ref={node => { buttons.current[index] = node }}
@@ -152,11 +148,11 @@ export function Segmented({
         aria-checked={current === option.value}
         disabled={disabled || option.disabled}
         tabIndex={index === tabStop ? 0 : -1}
-        className="wlkr-segmented-option"
+        {...stylex.props(stylex.defaultMarker(), styles.option, optionSize[size], current === option.value && styles.checked, !disabled && option.disabled && styles.faded, (disabled || option.disabled) && styles.still)}
         onClick={() => choose(option.value)}
       >
         {option.label}
       </button>)}
     </div>
-  </>
+  )
 }

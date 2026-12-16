@@ -28,7 +28,8 @@ export const meta: ComponentMeta = {
       { name: "revealFor", type: "number | null", default: "10000", description: "Milliseconds before it masks itself again, 1000–600000. null stays revealed until toggled." },
       { name: "onCopy", type: "() => void", description: "Runs after the value reaches the clipboard." },
       { name: "onReveal", type: "() => void", description: "Runs each time the value is revealed." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "className", type: "string", description: "Added after the root's own classes, which win any conflict. Native div props pass through, except `style`." },
     ],
   }],
   notes: [
@@ -38,6 +39,7 @@ export const meta: ComponentMeta = {
     "The value masks itself again when its timer runs out or the tab is hidden. Copy works while masked and never reveals it.",
     "Reduced motion swaps the decode for an instant change; the timer line still shortens, in one linear pass.",
   ],
-  dependencies: ["lucide-react"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   related: ["copy-command", "decode-text"],
 }

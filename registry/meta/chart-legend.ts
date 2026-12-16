@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "legend", "series", "shape", "highlight"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { ChartLegend } from "@/components/wlkr/chart-legend"
 
 <ChartLegend series={[
@@ -22,6 +23,8 @@ export const meta: ComponentMeta = {
   api: [{ props: [
     { name: "series", type: "readonly ChartLegendSeries[]", description: "Each series has an id, label and optional colour from 1 to 8." },
     { name: "aria-label", type: "string", default: '"Series"', description: "Accessible name for the legend." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the legend sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"ul\">", description: "Native list props pass through, except `style` and `children`. `className` is added after the legend's own classes, which win any conflict." },
   ] }],
   notes: ["Use a legend with two or more series. Group excess series before assigning the eight chart colours."],
   related: ["chart-card", "line-chart"],

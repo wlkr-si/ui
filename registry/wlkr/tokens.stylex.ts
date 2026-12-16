@@ -182,7 +182,9 @@ export const layout = stylex.defineConsts({
 
 export const media = stylex.defineConsts({
   hover: "@media (hover: hover) and (pointer: fine)",
+  coarse: "@media (pointer: coarse)",
   reducedMotion: "@media (prefers-reduced-motion: reduce)",
+  forcedColors: "@media (forced-colors: active)",
   panelDown: "@media (max-width: 1100px)",
   panelUp: "@media (min-width: 1101px)",
   sidebarDown: "@media (max-width: 900px)",

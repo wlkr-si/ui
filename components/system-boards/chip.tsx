@@ -8,14 +8,14 @@ export default function ChipBoard() {
     <div className="sys-board-row"><code>toggle</code><div>
       {sizes.map(size => <span className="sys-board-pair" key={size}>
         <Chip size={size}>Filter</Chip>
-        <Chip size={size} swatch style={{ "--wlkr-chip-color": "#6279d4" }}>Piano</Chip>
+        <Chip size={size} swatch="#6279d4">Piano</Chip>
         <Chip size={size} icon={<Star />}>Starred</Chip>
       </span>)}
     </div></div>
     <div className="sys-board-row"><code>static</code><div>
       {sizes.map(size => <span className="sys-board-pair" key={size}>
         <Chip as="span" size={size}>Legend</Chip>
-        <Chip as="span" size={size} swatch style={{ "--wlkr-chip-color": "#6279d4" }}>Piano</Chip>
+        <Chip as="span" size={size} swatch="#6279d4">Piano</Chip>
         <Chip as="span" size={size} icon={<Star />}>Starred</Chip>
       </span>)}
     </div></div>

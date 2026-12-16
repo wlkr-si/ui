@@ -50,5 +50,11 @@
     "wrangler": "4.145.0"
   },
   "packageManager": "pnpm@11.15.0",
-  "type": "module"
+  "type": "module",
+  "browserslist": [
+    "chrome 125",
+    "edge 125",
+    "firefox 128",
+    "safari 17.5"
+  ]
 }

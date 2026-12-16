@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["dropzone", "upload", "file", "drag and drop", "attachment", "input"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Dropzone } from "@/components/wlkr/dropzone"
 
 <Dropzone accept=".png,.jpg,.pdf" maxSize={10 * 1024 * 1024} multiple onFiles={(files) => upload(files)} />`,
@@ -30,6 +30,8 @@ export const meta: ComponentMeta = {
     { name: "label", type: "string", default: '"Drop files here or"', description: "The primary line, before the browse text." },
     { name: "browseLabel", type: "string", default: '"browse"', description: "The underlined text that reads as the picker button." },
     { name: "hint", type: "string", description: "Replaces the accepted-types line built from accept and maxSize." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the dropzone sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through to the root, except `style`. `className` is added after the dropzone's own classes, which win any conflict." },
   ] }],
   notes: [
     "The whole target is a label around a visually hidden file input, so a click anywhere opens the picker and the input takes keyboard focus in the normal tab order.",

@@ -81,7 +81,7 @@ export function Dashboard({ data = sampleData }: { data?: DashboardData }) {
       ]}
     />}
     panel={<ContextPanel data={data} draftRef={draft} onViewTeam={() => show("team")} />}
-    statusBar={<StatusBar status={<StatusDot status="idle" size="sm">{workspace.status}</StatusDot>} meta={workspace.version}>
+    statusBar={<StatusBar status={<StatusDot status="idle" size="sm" truncate>{workspace.status}</StatusDot>} meta={workspace.version}>
       {links.map(link => <StatusBarLink key={link.href} href={link.href}>{link.label}</StatusBarLink>)}
       <Popover side="top" align="end" title="Keyboard shortcuts" trigger={<StatusBarLink>Keyboard shortcuts</StatusBarLink>}>
         <ShortcutList />
@@ -89,6 +89,7 @@ export function Dashboard({ data = sampleData }: { data?: DashboardData }) {
     </StatusBar>}
   >
     <Tabs
+      flush
       variant="views"
       aria-label="Open views"
       value={current}

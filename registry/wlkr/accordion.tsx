@@ -1,13 +1,17 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
 
 export type AccordionVariant = "plain" | "contained"
-type AccordionBaseProps = Omit<React.ComponentProps<"div">, "defaultValue" | "dangerouslySetInnerHTML"> & {
+type AccordionBaseProps = Omit<React.ComponentProps<"div">, "defaultValue" | "dangerouslySetInnerHTML" | "style"> & {
   variant?: AccordionVariant
   collapsible?: boolean
+  /** Where the accordion sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 export type AccordionSingleProps = AccordionBaseProps & {
   type?: "single"
@@ -22,116 +26,117 @@ export type AccordionMultipleProps = AccordionBaseProps & {
   onValueChange?: (value: string[]) => void
 }
 export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
-export type AccordionItemProps = Omit<React.ComponentProps<"div">, "title" | "dangerouslySetInnerHTML"> & {
+export type AccordionItemProps = Omit<React.ComponentProps<"div">, "title" | "dangerouslySetInnerHTML" | "style"> & {
   value: string
   title: React.ReactNode
   meta?: React.ReactNode
   disabled?: boolean
   headingLevel?: 2 | 3 | 4 | 5 | 6
+  /** Where the section sits in its layout. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-accordion {
-  --wlkr-accordion-turn: 180deg;
-  box-sizing: border-box;
-  display: grid;
-  inline-size: 100%;
-  min-inline-size: 0;
-  font-family: inherit;
-  color: var(--wlkr-content-primary);
+const styles = stylex.create({
+  root: { boxSizing: "border-box", display: "grid", inlineSize: "100%", minInlineSize: 0, fontFamily: "inherit", color: color.contentPrimary },
+  contained: {
+    paddingInline: space[4],
+    backgroundColor: color.surfaceRaised,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.xl,
+  },
+  item: {
+    minInlineSize: 0,
+    borderBlockEndWidth: { default: control.border, ":last-child": 0 },
+    borderBlockEndStyle: { default: "solid", ":last-child": "none" },
+    borderBlockEndColor: { default: color.borderSubtle, ":last-child": "currentColor" },
+  },
+  heading: { margin: 0, fontFamily: "inherit", fontSize: "inherit", fontStyle: "inherit", fontWeight: "inherit", lineHeight: "inherit" },
+  trigger: {
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    gap: space[3],
+    inlineSize: "100%",
+    minBlockSize: control.hLg,
+    margin: 0,
+    paddingBlock: space[3],
+    paddingInline: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.sm,
+    backgroundColor: "transparent",
+    color: "inherit",
+    fontFamily: "inherit",
+    fontSize: text.sm,
+    fontWeight: weight.medium,
+    lineHeight: 1.4,
+    textAlign: "start",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  blocked: { opacity: faded.opacity, cursor: "not-allowed" },
+  title: { flex: "1", minInlineSize: 0, overflowWrap: "anywhere" },
+  meta: { flex: "none", color: color.contentTertiary, fontSize: text.xs, fontWeight: weight.regular, fontVariantNumeric: "tabular-nums" },
+  chevron: {
+    flex: "none",
+    inlineSize: control.iconMd,
+    blockSize: control.iconMd,
+    color: color.contentTertiary,
+    transitionProperty: { default: "rotate, transform, color", [media.reducedMotion]: "none" },
+    transitionDuration: `${duration.base}, ${duration.fast}, ${duration.fast}`,
+    transitionTimingFunction: ease.out,
+  },
+  /** Hovering and pressing the header reach the chevron, unless the section is disabled. */
+  chevronLive: {
+    color: { default: color.contentTertiary, [media.hover]: { default: color.contentTertiary, [stylex.when.ancestor(":hover")]: color.contentPrimary } },
+    // The reduced-motion rule outranks the ancestor condition, so it turns the press off.
+    transform: { default: null, [stylex.when.ancestor(":active")]: `scale(${press.scale})`, [media.reducedMotion]: "none" },
+  },
+  /** Open turns the chevron over. */
+  chevronOpen: { rotate: "180deg", color: color.contentPrimary },
+  /** The panel is a one-row grid, so the row can animate between nothing and the height of its content. */
+  panel: {
+    display: "grid",
+    gridTemplateRows: "0fr",
+    transitionProperty: { default: "grid-template-rows", [media.reducedMotion]: "none" },
+    transitionDuration: duration.base,
+    transitionTimingFunction: ease.out,
+  },
+  panelOpen: { gridTemplateRows: "1fr" },
+  clip: { minBlockSize: 0, overflow: "hidden" },
+  content: {
+    paddingBlockEnd: space[4],
+    color: color.contentSecondary,
+    fontSize: text.sm,
+    lineHeight: 1.5,
+    opacity: 0,
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.base,
+    transitionTimingFunction: ease.out,
+  },
+  contentOpen: { opacity: 1 },
+})
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
-.wlkr-accordion[data-variant=contained] {
-  padding-inline: var(--wlkr-space-4);
-  background: var(--wlkr-surface-raised);
-  border: 0;
-  border-radius: var(--wlkr-radius-xl);
-}
-.wlkr-accordion-item {
-  min-inline-size: 0;
-  border-block-end: var(--wlkr-control-border) solid var(--wlkr-border-subtle);
-}
-.wlkr-accordion-item:last-child { border-block-end: 0; }
-.wlkr-accordion-heading { margin: 0; font: inherit; }
-.wlkr-accordion-trigger {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--wlkr-space-3);
-  inline-size: 100%;
-  min-block-size: var(--wlkr-control-h-lg);
-  margin: 0;
-  padding-block: var(--wlkr-space-3);
-  padding-inline: 0;
-  border: 0;
-  border-radius: var(--wlkr-radius-sm);
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  font-size: var(--wlkr-text-sm);
-  font-weight: var(--wlkr-weight-medium);
-  line-height: 1.4;
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.wlkr-accordion-trigger:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-accordion-trigger:disabled { opacity: var(--wlkr-disabled-opacity); cursor: not-allowed; }
-.wlkr-accordion-title { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
-.wlkr-accordion-meta {
-  flex: none;
-  color: var(--wlkr-content-tertiary);
-  font-size: var(--wlkr-text-xs);
-  font-weight: var(--wlkr-weight-regular);
-  font-variant-numeric: tabular-nums;
-}
-.wlkr-accordion-chevron {
-  flex: none;
-  inline-size: var(--wlkr-control-icon-md);
-  block-size: var(--wlkr-control-icon-md);
-  color: var(--wlkr-content-tertiary);
-  transition: rotate var(--wlkr-duration-base) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-accordion-item[data-state=open] > .wlkr-accordion-heading .wlkr-accordion-chevron {
-  rotate: var(--wlkr-accordion-turn);
-  color: var(--wlkr-content-primary);
-}
-.wlkr-accordion-trigger:active:not(:disabled) .wlkr-accordion-chevron { transform: scale(var(--wlkr-press-scale)); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-accordion-trigger:hover:not(:disabled) .wlkr-accordion-chevron { color: var(--wlkr-content-primary); }
-}
-/* The panel is a one-row grid, so the row can animate between nothing and the content's own height. */
-.wlkr-accordion-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--wlkr-duration-base) var(--wlkr-ease-out);
-}
-.wlkr-accordion-item[data-state=open] > .wlkr-accordion-panel { grid-template-rows: 1fr; }
-.wlkr-accordion-clip { min-block-size: 0; overflow: hidden; }
-.wlkr-accordion-content {
-  padding-block-end: var(--wlkr-space-4);
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-sm);
-  line-height: 1.5;
-  opacity: 0;
-  transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out);
-}
-.wlkr-accordion-item[data-state=open] > .wlkr-accordion-panel > .wlkr-accordion-clip > .wlkr-accordion-content { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-accordion-panel, .wlkr-accordion-content, .wlkr-accordion-chevron { transition: none; }
-  .wlkr-accordion-trigger:active:not(:disabled) .wlkr-accordion-chevron { transform: none; }
-}
-`
 
 type AccordionContextValue = { open: readonly string[]; toggle: (value: string) => void }
 const AccordionContext = React.createContext<AccordionContextValue | null>(null)
 
+const rootSelector = "[data-wlkr-accordion]"
 const triggerSelector = "[data-wlkr-accordion-trigger]"
 const toList = (value: string | string[] | undefined): string[] => value === undefined || value === "" ? [] : Array.isArray(value) ? value : [value]
 
-export function Accordion({ type = "single", value, defaultValue, onValueChange, collapsible = true, variant = "plain", className, children, onKeyDown, ...props }: AccordionProps) {
+export function Accordion({ type = "single", value, defaultValue, onValueChange, collapsible = true, variant = "plain", className, xstyle, children, onKeyDown, ...props }: AccordionProps) {
   const [internal, setInternal] = React.useState<string[]>(() => toList(defaultValue))
   const controlled = value !== undefined
   const open = controlled ? toList(value) : internal
@@ -153,8 +158,8 @@ export function Accordion({ type = "single", value, defaultValue, onValueChange,
     if (event.defaultPrevented) return
     const root = event.currentTarget
     const target = event.target
-    if (!(target instanceof HTMLButtonElement) || !target.matches(triggerSelector) || target.closest(".wlkr-accordion") !== root) return
-    const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(triggerSelector)).filter((trigger) => !trigger.disabled && trigger.closest(".wlkr-accordion") === root)
+    if (!(target instanceof HTMLButtonElement) || !target.matches(triggerSelector) || target.closest(rootSelector) !== root) return
+    const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(triggerSelector)).filter((trigger) => !trigger.disabled && trigger.closest(rootSelector) === root)
     const index = triggers.indexOf(target)
     const last = triggers.length - 1
     let next: number
@@ -167,15 +172,12 @@ export function Accordion({ type = "single", value, defaultValue, onValueChange,
     triggers[next]?.focus()
   }
 
-  return <>
-    <style href="wlkr-accordion" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-accordion", className)} data-variant={variant} onKeyDown={handleKeyDown}>
-      <AccordionContext value={{ open, toggle }}>{children}</AccordionContext>
-    </div>
-  </>
+  return <div {...props} {...withClass(stylex.props(styles.root, variant === "contained" && styles.contained, xstyle), className)} data-wlkr-accordion="" data-variant={variant} onKeyDown={handleKeyDown}>
+    <AccordionContext value={{ open, toggle }}>{children}</AccordionContext>
+  </div>
 }
 
-export function AccordionItem({ value, title, meta, disabled, headingLevel = 3, className, children, ...props }: AccordionItemProps) {
+export function AccordionItem({ value, title, meta, disabled, headingLevel = 3, className, xstyle, children, ...props }: AccordionItemProps) {
   const id = React.useId()
   const context = React.useContext(AccordionContext)
   if (!context) throw new Error("AccordionItem must be rendered inside Accordion.")
@@ -184,26 +186,26 @@ export function AccordionItem({ value, title, meta, disabled, headingLevel = 3, 
   const panelId = id + "-panel"
   const Heading = ("h" + headingLevel) as "h2" | "h3" | "h4" | "h5" | "h6"
 
-  return <div {...props} className={cn("wlkr-accordion-item", className)} data-state={open ? "open" : "closed"} data-disabled={disabled || undefined}>
-    <Heading className="wlkr-accordion-heading">
+  return <div {...props} {...withClass(stylex.props(styles.item, xstyle), className)} data-state={open ? "open" : "closed"} data-disabled={disabled || undefined}>
+    <Heading {...stylex.props(styles.heading)}>
       <button
         type="button"
         id={triggerId}
-        className="wlkr-accordion-trigger"
+        {...stylex.props(stylex.defaultMarker(), styles.trigger, disabled && styles.blocked)}
         data-wlkr-accordion-trigger=""
         aria-expanded={open}
         aria-controls={panelId}
         disabled={disabled}
         onClick={() => context.toggle(value)}
       >
-        <span className="wlkr-accordion-title">{title}</span>
-        {meta != null && <span className="wlkr-accordion-meta">{meta}</span>}
-        <ChevronDown className="wlkr-accordion-chevron" aria-hidden="true" />
+        <span {...stylex.props(styles.title)}>{title}</span>
+        {meta != null && <span {...stylex.props(styles.meta)}>{meta}</span>}
+        <ChevronDown {...stylex.props(styles.chevron, !disabled && styles.chevronLive, open && styles.chevronOpen)} aria-hidden="true" />
       </button>
     </Heading>
-    <div id={panelId} className="wlkr-accordion-panel" role="region" aria-labelledby={triggerId} inert={!open}>
-      <div className="wlkr-accordion-clip">
-        <div className="wlkr-accordion-content">{children}</div>
+    <div id={panelId} {...stylex.props(styles.panel, open && styles.panelOpen)} role="region" aria-labelledby={triggerId} inert={!open}>
+      <div {...stylex.props(styles.clip)}>
+        <div {...stylex.props(styles.content, open && styles.contentOpen)}>{children}</div>
       </div>
     </div>
   </div>

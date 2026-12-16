@@ -35,7 +35,8 @@ import { Input } from "@/components/wlkr/input"
       { name: "disabled", type: "boolean", default: "false", description: "Dims the field and prevents editing and clearing." },
       { name: "value / defaultValue", type: "string | number | readonly string[]", description: "Native controlled or uncontrolled value." },
       { name: "onChange", type: "ChangeEventHandler<HTMLInputElement>", description: "Receives typing and clear events." },
-      { name: "...props", type: "React.ComponentProps<\"input\">", description: "Native input attributes and ref pass through. className styles the wrapper." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the field sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"input\">", description: "Native input attributes and ref pass to the input, except `style`. `className` is added to the wrapper after its own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -44,7 +45,7 @@ import { Input } from "@/components/wlkr/input"
     "The clear button is hidden when the field is empty or disabled and omitted when it is read-only.",
   ],
   related: ["select", "combobox"],
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

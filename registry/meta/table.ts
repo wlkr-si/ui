@@ -25,12 +25,13 @@ export const meta: ComponentMeta = {
   api: [
     { title: "Table", props: [
       { name: "scrollLabel", type: "string", description: "Names the horizontal scroll region and adds it to the keyboard tab order." },
-      { name: "...props", type: 'React.ComponentProps<"table">', description: "Native table props and ref pass through to the table element." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the table's scroll container sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"table">', description: "Native table props and ref pass through to the table element, except `style`. `className` is added after the table's own classes, which win any conflict." },
     ] },
     { title: "TableEmpty", props: [
       { name: "colSpan", type: "number", description: "The number of columns the row spans. Match the header." },
       { name: "children", type: "ReactNode", description: "What the empty table says, such as No items." },
-      { name: "Native props and ref", type: 'React.ComponentProps<"td">', description: "Native td props and ref pass through to the cell." },
+      { name: "Native props and ref", type: 'React.ComponentProps<"td">', description: "Native td props and ref pass through to the cell, except `style`." },
     ] },
     { title: "TableHead and TableCell", props: [
       { name: "numeric", type: "boolean", default: "false", description: "End-aligns tabular figures. Set it on both the numeric heading and its cells." },
@@ -38,12 +39,13 @@ export const meta: ComponentMeta = {
     ] },
   ],
   notes: [
-    "TableHeader, TableBody, TableFooter, TableRow and TableCaption pass native props through to their corresponding HTML elements.",
+    "TableHeader, TableBody, TableFooter, TableRow and TableCaption pass native props, except `style`, through to their corresponding HTML elements. `className` is added after each part's own classes.",
     "Put TableCaption first inside Table. It renders as a note below the rows.",
     "TableEmpty is one full-width row with muted text. Put it in a TableBody in place of the rows when there is nothing to show.",
     "Words in non-numeric cells keep a minimum width, so a wide table scrolls sideways instead of squeezing its text.",
   ],
   related: ["stat", "badge"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

@@ -21,13 +21,15 @@ export const meta: ComponentMeta = {
   api: [{ props: [
     { name: "variant", type: '"block" | "text" | "circle"', default: '"block"', description: "Shape of the placeholder." },
     { name: "animate", type: "boolean", default: "true", description: "Plays a gentle pulse when the user allows motion." },
-    { name: "style", type: "React.CSSProperties", description: "Set a width or height to match the content that will replace the placeholder." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the placeholder sits and how wide it is, to match the content that will replace it: margins, width, flex and grid placement." },
+    { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through, except `style`. `className` is added after the placeholder's own classes; use it for a height the variants don't cover." },
   ] }],
   notes: [
     "Skeletons are hidden from assistive technology. Set aria-busy on the content region while it loads.",
     "The pulse turns off when reduced motion is requested.",
   ],
   related: ["pixel-skeleton"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

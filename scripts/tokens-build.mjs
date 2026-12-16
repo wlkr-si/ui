@@ -57,7 +57,7 @@ for (const token of flat) {
   groups.get(group)[key] = `var(--wlkr-${token.name})`
 }
 const { breakpoints } = await import("../lib/tokens.ts")
-const media = { hover: "@media (hover: hover) and (pointer: fine)", reducedMotion: "@media (prefers-reduced-motion: reduce)" }
+const media = { hover: "@media (hover: hover) and (pointer: fine)", coarse: "@media (pointer: coarse)", reducedMotion: "@media (prefers-reduced-motion: reduce)", forcedColors: "@media (forced-colors: active)" }
 for (const [name, width] of Object.entries(breakpoints)) {
   media[`${name}Down`] = `@media (max-width: ${width}px)`
   media[`${name}Up`] = `@media (min-width: ${width + 1}px)`

@@ -1,146 +1,171 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { chart, color, duration, ease, focus, font, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type BarChartDatum = { label: string; value: number }
 export type BarChartSeries = { name: string; values: number[] }
-type BarChartBase = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
+type BarChartBase = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   label: string
   height?: number
   formatValue?: (value: number) => string
   formatTick?: (value: number) => string
   hideLegend?: boolean
+  /** Where the chart sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 export type BarChartProps = BarChartBase & (
   | { data: BarChartDatum[]; series?: undefined; labels?: undefined }
   | { series: BarChartSeries[]; labels: string[]; data?: undefined }
 )
 
-const styles = `
-.wlkr-bar-chart {
-  --wlkr-bar-chart-i: 0;
-  --wlkr-bar-chart-dim: 0.4;
-  --wlkr-bar-chart-stagger: calc(var(--wlkr-duration-fast) / 6);
-  --wlkr-bar-chart-color: var(--wlkr-chart-1);
-  box-sizing: border-box;
-  display: grid;
-  gap: var(--wlkr-space-3);
-  inline-size: 100%;
-  min-inline-size: 0;
-  color: var(--wlkr-content-primary);
-  font-family: inherit;
+/** Effects only BarChart has. Everything else comes from the tokens. */
+const local = {
+  /** Bars outside the hovered group fade to this. */
+  dim: 0.4,
+  /** Each group starts growing this long after the one before it. */
+  stagger: `calc(${duration.fast} / 6)`,
+  leading: 1.3,
 }
-/* One series needs no colour to tell it apart, so it is drawn in ink. */
-.wlkr-bar-chart[data-single] { --wlkr-chart-1: var(--wlkr-content-primary); }
-.wlkr-bar-chart [data-series="1"] { --wlkr-bar-chart-color: var(--wlkr-chart-1); }
-.wlkr-bar-chart [data-series="2"] { --wlkr-bar-chart-color: var(--wlkr-chart-2); }
-.wlkr-bar-chart [data-series="3"] { --wlkr-bar-chart-color: var(--wlkr-chart-3); }
-.wlkr-bar-chart [data-series="4"] { --wlkr-bar-chart-color: var(--wlkr-chart-4); }
-.wlkr-bar-chart [data-series="5"] { --wlkr-bar-chart-color: var(--wlkr-chart-5); }
-.wlkr-bar-chart [data-series="6"] { --wlkr-bar-chart-color: var(--wlkr-chart-6); }
-.wlkr-bar-chart [data-series="7"] { --wlkr-bar-chart-color: var(--wlkr-chart-7); }
-.wlkr-bar-chart [data-series="8"] { --wlkr-bar-chart-color: var(--wlkr-chart-8); }
-.wlkr-bar-chart-plot {
-  position: relative;
-  min-inline-size: 0;
-  border-radius: var(--wlkr-radius-sm);
-}
-.wlkr-bar-chart-plot:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-bar-chart-svg { display: block; inline-size: 100%; overflow: visible; direction: ltr; }
-.wlkr-bar-chart-grid { stroke: var(--wlkr-chart-grid); stroke-width: var(--wlkr-chart-rule-width); shape-rendering: crispEdges; }
-.wlkr-bar-chart-axis { stroke: var(--wlkr-chart-axis); stroke-width: var(--wlkr-chart-rule-width); shape-rendering: crispEdges; }
-.wlkr-bar-chart-tick,
-.wlkr-bar-chart-x { fill: var(--wlkr-chart-axis-text); font-size: var(--wlkr-text-2xs); }
-.wlkr-bar-chart-tick { font-family: var(--wlkr-font-mono); font-variant-numeric: tabular-nums; }
-.wlkr-bar-chart-x[data-active] { fill: var(--wlkr-content-primary); }
-.wlkr-bar-chart-band { fill: var(--wlkr-fill-subtle); }
-.wlkr-bar-chart-hit { fill: none; pointer-events: all; }
-/* Only the data end is rounded; the clip scales with the bar while it grows from the baseline. */
-.wlkr-bar-chart-bar {
-  fill: var(--wlkr-bar-chart-color);
-  clip-path: inset(0 round var(--wlkr-chart-bar-radius) var(--wlkr-chart-bar-radius) 0 0);
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out);
-  animation: wlkr-bar-chart-grow var(--wlkr-duration-slow) var(--wlkr-ease-out) backwards;
-  animation-delay: calc(var(--wlkr-bar-chart-i) * var(--wlkr-bar-chart-stagger));
-}
-.wlkr-bar-chart-bar[data-dim] { opacity: var(--wlkr-bar-chart-dim); }
-@keyframes wlkr-bar-chart-grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-.wlkr-bar-chart-tip {
-  position: absolute;
-  z-index: var(--wlkr-z-overlay);
-  display: grid;
-  gap: var(--wlkr-space-1);
-  padding: var(--wlkr-space-1_5) var(--wlkr-space-2);
-  background: var(--wlkr-surface-overlay);
-  border: 0;
-  border-radius: var(--wlkr-radius-md);
-  box-shadow: var(--wlkr-shadow-overlay);
-  color: var(--wlkr-content-primary);
-  font-size: var(--wlkr-text-xs);
-  line-height: 1.3;
-  white-space: nowrap;
-  pointer-events: none;
-  translate: -50% calc(-100% - var(--wlkr-space-2));
-  animation: wlkr-bar-chart-tip-in var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-bar-chart-tip[data-align=start] { translate: 0 calc(-100% - var(--wlkr-space-2)); }
-.wlkr-bar-chart-tip[data-align=end] { translate: -100% calc(-100% - var(--wlkr-space-2)); }
-@keyframes wlkr-bar-chart-tip-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.wlkr-bar-chart-tip-label { color: var(--wlkr-content-secondary); }
-.wlkr-bar-chart-tip-row { display: flex; align-items: center; gap: var(--wlkr-space-1_5); }
-.wlkr-bar-chart-tip-name { color: var(--wlkr-content-secondary); }
-.wlkr-bar-chart-tip-row[data-current] .wlkr-bar-chart-tip-name { color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
-.wlkr-bar-chart-tip-value {
-  margin-inline-start: auto;
-  font-family: var(--wlkr-font-mono);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--wlkr-weight-medium);
-}
-.wlkr-bar-chart-tip-name + .wlkr-bar-chart-tip-value { padding-inline-start: var(--wlkr-space-3); }
-.wlkr-bar-chart-swatch {
-  flex: none;
-  inline-size: var(--wlkr-space-2);
-  block-size: var(--wlkr-space-2);
-  background: var(--wlkr-bar-chart-color);
-  border-radius: var(--wlkr-radius-xs);
-}
-.wlkr-bar-chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wlkr-space-1) var(--wlkr-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--wlkr-content-secondary);
-  font-size: var(--wlkr-text-xs);
-  line-height: 1.3;
-}
-.wlkr-bar-chart-legend li { display: inline-flex; align-items: center; gap: var(--wlkr-space-1_5); }
-.wlkr-bar-chart-sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-bar-chart-bar { animation: none; transition: none; }
-  .wlkr-bar-chart-tip { animation: none; }
-}
-`
+
+const grow = stylex.keyframes({
+  from: { transform: "scaleY(0)" },
+  to: { transform: "scaleY(1)" },
+})
+const tipIn = stylex.keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+})
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "grid",
+    gap: space[3],
+    inlineSize: "100%",
+    minInlineSize: 0,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+  plot: {
+    position: "relative",
+    minInlineSize: 0,
+    borderRadius: radius.sm,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  svg: { display: "block", inlineSize: "100%", overflow: "visible", direction: "ltr" },
+  grid: { stroke: color.chartGrid, strokeWidth: chart.ruleWidth, shapeRendering: "crispEdges" },
+  axis: { stroke: color.chartAxis, strokeWidth: chart.ruleWidth, shapeRendering: "crispEdges" },
+  tick: { fill: color.chartAxisText, fontSize: text["2xs"], fontFamily: font.mono, fontVariantNumeric: "tabular-nums" },
+  x: { fill: color.chartAxisText, fontSize: text["2xs"] },
+  xActive: { fill: color.contentPrimary },
+  band: { fill: color.fillSubtle },
+  hit: { fill: "none", pointerEvents: "all" },
+  /** Only the data end is rounded; the clip scales with the bar while it grows from the baseline. */
+  bar: {
+    clipPath: `inset(0 round ${chart.barRadius} ${chart.barRadius} 0 0)`,
+    transformBox: "fill-box",
+    transformOrigin: "center bottom",
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    animationName: { default: grow, [media.reducedMotion]: "none" },
+    animationDuration: duration.slow,
+    animationTimingFunction: ease.out,
+    animationFillMode: "backwards",
+  },
+  delay: (group: number) => ({ animationDelay: `calc(${group} * ${local.stagger})` }),
+  dim: { opacity: local.dim },
+  /** One series needs no colour to tell it apart, so it is drawn in ink. */
+  barInk: { fill: color.contentPrimary },
+  bar1: { fill: color.chart1 },
+  bar2: { fill: color.chart2 },
+  bar3: { fill: color.chart3 },
+  bar4: { fill: color.chart4 },
+  bar5: { fill: color.chart5 },
+  bar6: { fill: color.chart6 },
+  bar7: { fill: color.chart7 },
+  bar8: { fill: color.chart8 },
+  tip: {
+    position: "absolute",
+    zIndex: z.overlay,
+    display: "grid",
+    gap: space[1],
+    paddingBlock: space["1_5"],
+    paddingInline: space[2],
+    backgroundColor: color.surfaceOverlay,
+    borderRadius: radius.md,
+    boxShadow: shadow.overlay,
+    color: color.contentPrimary,
+    fontSize: text.xs,
+    lineHeight: local.leading,
+    whiteSpace: "nowrap",
+    pointerEvents: "none",
+    translate: `-50% calc(-100% - ${space[2]})`,
+    animationName: { default: tipIn, [media.reducedMotion]: "none" },
+    animationDuration: duration.fast,
+    animationTimingFunction: ease.out,
+  },
+  tipStart: { translate: `0 calc(-100% - ${space[2]})` },
+  tipEnd: { translate: `-100% calc(-100% - ${space[2]})` },
+  tipAt: (left: string, top: string) => ({ left, top }),
+  tipLabel: { color: color.contentSecondary },
+  tipRow: { display: "flex", alignItems: "center", gap: space["1_5"] },
+  tipName: { color: color.contentSecondary },
+  tipNameCurrent: { color: color.contentPrimary, fontWeight: weight.medium },
+  /** The value always follows a name, so it always keeps its distance. */
+  tipValue: {
+    marginInlineStart: "auto",
+    paddingInlineStart: space[3],
+    fontFamily: font.mono,
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: weight.medium,
+  },
+  swatch: {
+    flex: "none",
+    inlineSize: space[2],
+    blockSize: space[2],
+    borderRadius: radius.xs,
+  },
+  swatchInk: { backgroundColor: color.contentPrimary },
+  swatch1: { backgroundColor: color.chart1 },
+  swatch2: { backgroundColor: color.chart2 },
+  swatch3: { backgroundColor: color.chart3 },
+  swatch4: { backgroundColor: color.chart4 },
+  swatch5: { backgroundColor: color.chart5 },
+  swatch6: { backgroundColor: color.chart6 },
+  swatch7: { backgroundColor: color.chart7 },
+  swatch8: { backgroundColor: color.chart8 },
+  legend: {
+    display: "flex",
+    flexWrap: "wrap",
+    rowGap: space[1],
+    columnGap: space[4],
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+    color: color.contentSecondary,
+    fontSize: text.xs,
+    lineHeight: local.leading,
+  },
+  legendItem: { display: "inline-flex", alignItems: "center", gap: space["1_5"] },
+  sr: {
+    position: "absolute",
+    inlineSize: "1px",
+    blockSize: "1px",
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+  },
+})
+
+const barFill = [styles.bar1, styles.bar2, styles.bar3, styles.bar4, styles.bar5, styles.bar6, styles.bar7, styles.bar8] as const
+const swatchFill = [styles.swatch1, styles.swatch2, styles.swatch3, styles.swatch4, styles.swatch5, styles.swatch6, styles.swatch7, styles.swatch8] as const
 
 const valueFormat = new Intl.NumberFormat("en-US")
 const tickFormat = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 })
@@ -165,7 +190,7 @@ const PAD_END = 2
 const BAR_GAP = 2
 const BAR_MAX = 44
 
-export function BarChart({ label, data, series, labels, height = 220, formatValue = defaultValue, formatTick = defaultTick, hideLegend, className, ...props }: BarChartProps) {
+export function BarChart({ label, data, series, labels, height = 220, formatValue = defaultValue, formatTick = defaultTick, hideLegend, className, xstyle, ...props }: BarChartProps) {
   const plotRef = React.useRef<HTMLDivElement>(null)
   const [width, setWidth] = React.useState(480)
   const [active, setActive] = React.useState<number | null>(null)
@@ -229,12 +254,16 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
     setActive(next)
   }
 
-  return <>
-    <style href="wlkr-bar-chart" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-bar-chart", className)} data-single={rows.length === 1 || undefined}>
+  const single = rows.length === 1
+  const barTone = (row: number) => single ? styles.barInk : barFill[row % 8]
+  const swatchTone = (row: number) => single ? styles.swatchInk : swatchFill[row % 8]
+  const sx = stylex.props(styles.root, xstyle)
+
+  return (
+    <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       <div
         ref={plotRef}
-        className="wlkr-bar-chart-plot"
+        {...stylex.props(styles.plot)}
         role="img"
         aria-label={label}
         tabIndex={0}
@@ -243,19 +272,19 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
         onBlur={() => setActive(null)}
       >
         <svg
-          className="wlkr-bar-chart-svg"
+          {...stylex.props(styles.svg)}
           viewBox={"0 0 " + width + " " + height}
           height={height}
           aria-hidden="true"
           focusable="false"
           onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}
         >
-          {activeGroup !== null && <rect className="wlkr-bar-chart-band" x={padStart + band * activeGroup} y={PAD_TOP} width={band} height={plotHeight} />}
+          {activeGroup !== null && <rect {...stylex.props(styles.band)} x={padStart + band * activeGroup} y={PAD_TOP} width={band} height={plotHeight} />}
           {ticks.map((tick, i) => {
             const y = baseline - tick / top * plotHeight
             return <g key={tick}>
-              {i > 0 && <line className="wlkr-bar-chart-grid" x1={padStart} x2={width - PAD_END} y1={y} y2={y} />}
-              <text className="wlkr-bar-chart-tick" x={padStart - 8} y={y} dy="0.32em" textAnchor="end">{tickLabels[i]}</text>
+              {i > 0 && <line {...stylex.props(styles.grid)} x1={padStart} x2={width - PAD_END} y1={y} y2={y} />}
+              <text {...stylex.props(styles.tick)} x={padStart - 8} y={y} dy="0.32em" textAnchor="end">{tickLabels[i]}</text>
             </g>
           })}
           {groups.map((group, g) => rows.map((row, s) => {
@@ -263,54 +292,51 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
             if (!bar.tall) return null
             return <rect
               key={g + "-" + s}
-              className="wlkr-bar-chart-bar"
-              data-series={s % 8 + 1}
-              data-dim={activeGroup !== null && activeGroup !== g || undefined}
+              {...stylex.props(styles.bar, styles.delay(g), barTone(s), activeGroup !== null && activeGroup !== g && styles.dim)}
               x={bar.x}
               y={bar.y}
               width={barWidth}
               height={bar.tall}
-              style={{ "--wlkr-bar-chart-i": g } as React.CSSProperties}
             />
           }))}
-          <line className="wlkr-bar-chart-axis" x1={padStart} x2={width - PAD_END} y1={baseline} y2={baseline} />
+          <line {...stylex.props(styles.axis)} x1={padStart} x2={width - PAD_END} y1={baseline} y2={baseline} />
           {groups.map((group, g) => g % labelEvery === 0 && (
-            <text key={g} className="wlkr-bar-chart-x" data-active={activeGroup === g || undefined} x={padStart + band * g + band / 2} y={height - 6} textAnchor="middle">{group}</text>
+            <text key={g} {...stylex.props(styles.x, activeGroup === g && styles.xActive)} x={padStart + band * g + band / 2} y={height - 6} textAnchor="middle">{group}</text>
           ))}
           {groups.map((group, g) => rows.map((row, s) => {
             const bar = barAt(g, s)
             const start = s === 0 ? padStart + band * g : bar.x - gap / 2
             const end = s === rows.length - 1 ? padStart + band * (g + 1) : bar.x + barWidth + gap / 2
-            return <rect key={g + "-" + s} className="wlkr-bar-chart-hit" x={start} y={PAD_TOP} width={Math.max(end - start, 0)} height={plotHeight} onPointerEnter={() => setActive(g * perGroup + s)} />
+            return <rect key={g + "-" + s} {...stylex.props(styles.hit)} x={start} y={PAD_TOP} width={Math.max(end - start, 0)} height={plotHeight} onPointerEnter={() => setActive(g * perGroup + s)} />
           }))}
         </svg>
         {tip && activeGroup !== null && (
-          <div className="wlkr-bar-chart-tip" aria-hidden="true" data-align={align} style={{ left: tipX, top: tipY }}>
+          <div {...stylex.props(styles.tip, align === "start" && styles.tipStart, align === "end" && styles.tipEnd, styles.tipAt(tipX + "px", tipY + "px"))} aria-hidden="true">
             {multi
               ? <>
-                <span className="wlkr-bar-chart-tip-label">{groups[activeGroup]}</span>
+                <span {...stylex.props(styles.tipLabel)}>{groups[activeGroup]}</span>
                 {rows.map((row, s) => (
-                  <span key={s} className="wlkr-bar-chart-tip-row" data-series={s % 8 + 1} data-current={s === activeRow || undefined}>
-                    <span className="wlkr-bar-chart-swatch" />
-                    <span className="wlkr-bar-chart-tip-name">{row.name}</span>
-                    <span className="wlkr-bar-chart-tip-value">{formatValue(valueAt(activeGroup, s))}</span>
+                  <span key={s} {...stylex.props(styles.tipRow)}>
+                    <span {...stylex.props(styles.swatch, swatchTone(s))} />
+                    <span {...stylex.props(styles.tipName, s === activeRow && styles.tipNameCurrent)}>{row.name}</span>
+                    <span {...stylex.props(styles.tipValue)}>{formatValue(valueAt(activeGroup, s))}</span>
                   </span>
                 ))}
               </>
-              : <span className="wlkr-bar-chart-tip-row">
-                <span className="wlkr-bar-chart-tip-name">{groups[activeGroup]}</span>
-                <span className="wlkr-bar-chart-tip-value">{formatValue(tip.value)}</span>
+              : <span {...stylex.props(styles.tipRow)}>
+                <span {...stylex.props(styles.tipName)}>{groups[activeGroup]}</span>
+                <span {...stylex.props(styles.tipValue)}>{formatValue(tip.value)}</span>
               </span>}
           </div>
         )}
       </div>
       {multi && !hideLegend && rows.length > 0 && (
-        <ul className="wlkr-bar-chart-legend">
-          {rows.map((row, s) => <li key={s} data-series={s % 8 + 1}><span className="wlkr-bar-chart-swatch" aria-hidden="true" />{row.name}</li>)}
+        <ul {...stylex.props(styles.legend)}>
+          {rows.map((row, s) => <li key={s} {...stylex.props(styles.legendItem)}><span {...stylex.props(styles.swatch, swatchTone(s))} aria-hidden="true" />{row.name}</li>)}
         </ul>
       )}
-      <span className="wlkr-bar-chart-sr" aria-live="polite">{announcement}</span>
-      <table className="wlkr-bar-chart-sr">
+      <span {...stylex.props(styles.sr)} aria-live="polite">{announcement}</span>
+      <table {...stylex.props(styles.sr)}>
         <caption>{label}</caption>
         <thead>
           <tr>
@@ -328,5 +354,5 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
         </tbody>
       </table>
     </div>
-  </>
+  )
 }

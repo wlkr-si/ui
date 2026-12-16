@@ -20,9 +20,12 @@ export const meta: ComponentMeta = {
     { name: "tone", type: '"neutral" | "brand" | "success" | "warning" | "danger"', default: '"neutral"', description: "Selects the semantic colour." },
     { name: "children", type: "React.ReactNode", description: "Text for a status or a number for a count. Dots have no children." },
     { name: "aria-label", type: "string", description: "Names a dot that has a meaning of its own, such as Unread." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the badge sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through, except `style` and `role`. `className` is added after the badge's own classes, which win any conflict." },
   ] }],
   notes: ["Unlabeled dots are hidden from assistive technology. A status with visible text communicates its meaning without colour."],
   related: ["chip"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

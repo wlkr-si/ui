@@ -1,42 +1,86 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { UserRound } from "lucide-react"
 import { Avatar as AvatarPrimitive } from "radix-ui"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, radius, space, weight } from "./tokens.stylex"
 
 export type AvatarSize = "xs" | "sm" | "default" | "lg"
 
-export type AvatarProps = Omit<React.ComponentProps<"span">, "children" | "role"> & {
+export type AvatarProps = Omit<React.ComponentProps<"span">, "children" | "role" | "style"> & {
   name: string
   src?: string
   initials?: string
   size?: AvatarSize
+  /** The fill behind the image or initials. `brand` suits a logo mark drawn for the brand green. */
+  tone?: "neutral" | "brand"
+  /** Where the avatar sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-export type AvatarGroupProps = React.ComponentProps<"div"> & { max?: number }
-
-const styles = `
-.wlkr-avatar {
-  --wlkr-avatar-size: var(--wlkr-control-h-md);
-  --wlkr-avatar-text: var(--wlkr-control-text-md);
-  box-sizing: border-box; display: inline-grid; flex: none; place-items: center;
-  inline-size: var(--wlkr-avatar-size); block-size: var(--wlkr-avatar-size); overflow: hidden;
-  border: var(--wlkr-control-border) solid var(--wlkr-border-subtle); border-radius: var(--wlkr-radius-full);
-  background: var(--wlkr-fill-secondary); color: var(--wlkr-content-primary); vertical-align: middle;
-  font-family: inherit; font-size: var(--wlkr-avatar-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
+export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "style"> & {
+  max?: number
+  /** Where the group sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
-.wlkr-avatar[data-size=xs] { --wlkr-avatar-size: var(--wlkr-control-h-xs); --wlkr-avatar-text: var(--wlkr-control-text-xs); }
-.wlkr-avatar[data-size=sm] { --wlkr-avatar-size: var(--wlkr-control-h-sm); --wlkr-avatar-text: var(--wlkr-control-text-sm); }
-.wlkr-avatar[data-size=lg] { --wlkr-avatar-size: var(--wlkr-control-h-lg); --wlkr-avatar-text: var(--wlkr-control-text-lg); }
-.wlkr-avatar-image { display: block; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; object-fit: cover; }
-.wlkr-avatar-person { display: block; inline-size: var(--wlkr-avatar-text); block-size: var(--wlkr-avatar-text); }
-.wlkr-avatar-more { min-inline-size: var(--wlkr-avatar-size); inline-size: auto; padding-inline: var(--wlkr-space-0_5); }
-.wlkr-avatar-group { display: inline-flex; flex-wrap: wrap; align-items: center; isolation: isolate; }
-.wlkr-avatar-group > .wlkr-avatar { box-shadow: 0 0 0 var(--wlkr-space-0_5) var(--wlkr-surface-raised); }
-.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar { margin-inline-start: calc(var(--wlkr-space-1) * -1); }
-.wlkr-avatar-group > .wlkr-avatar + .wlkr-avatar:is([data-size=xs], [data-size=sm]) { margin-inline-start: calc(var(--wlkr-space-0_5) * -1); }
-`
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "inline-grid",
+    flex: "none",
+    placeItems: "center",
+    overflow: "hidden",
+    borderWidth: control.border,
+    borderStyle: "solid",
+    borderColor: color.borderSubtle,
+    borderRadius: radius.full,
+    backgroundColor: color.fillSecondary,
+    color: color.contentPrimary,
+    verticalAlign: "middle",
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+  },
+  brand: { backgroundColor: color.brand, color: color.brandInk },
+  xs: { inlineSize: control.hXs, blockSize: control.hXs, fontSize: control.textXs },
+  sm: { inlineSize: control.hSm, blockSize: control.hSm, fontSize: control.textSm },
+  md: { inlineSize: control.hMd, blockSize: control.hMd, fontSize: control.textMd },
+  lg: { inlineSize: control.hLg, blockSize: control.hLg, fontSize: control.textLg },
+
+  image: { display: "block", inlineSize: "100%", blockSize: "100%", minInlineSize: 0, minBlockSize: 0, objectFit: "cover" },
+  person: { display: "block" },
+  personXs: { inlineSize: control.textXs, blockSize: control.textXs },
+  personSm: { inlineSize: control.textSm, blockSize: control.textSm },
+  personMd: { inlineSize: control.textMd, blockSize: control.textMd },
+  personLg: { inlineSize: control.textLg, blockSize: control.textLg },
+
+  /** The +N count at the end of a group grows past a circle when the number is long. */
+  more: { inlineSize: "auto", paddingInline: space["0_5"] },
+  moreXs: { minInlineSize: control.hXs },
+  moreSm: { minInlineSize: control.hSm },
+  moreMd: { minInlineSize: control.hMd },
+  moreLg: { minInlineSize: control.hLg },
+
+  group: { display: "inline-flex", flexWrap: "wrap", alignItems: "center", isolation: "isolate" },
+  /** Avatars in a group overlap and wear a ring of the surface, so each edge reads. Small ones overlap less. */
+  grouped: {
+    boxShadow: `0 0 0 ${space["0_5"]} ${color.surfaceRaised}`,
+    marginInlineStart: { default: `calc(${space[1]} * -1)`, ":first-child": 0 },
+  },
+  groupedSmall: {
+    marginInlineStart: { default: `calc(${space["0_5"]} * -1)`, ":first-child": 0 },
+  },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+const personStyle = { xs: styles.personXs, sm: styles.personSm, default: styles.personMd, lg: styles.personLg } as const
+const moreStyle = { xs: styles.moreXs, sm: styles.moreSm, default: styles.moreMd, lg: styles.moreLg } as const
+
+/** Avatars inside an AvatarGroup overlap; the group says so through context. */
+const InGroup = React.createContext(false)
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
 const nameSuffix = /^(?:jr|sr|ii|iii|iv)\.?$/i
@@ -57,22 +101,36 @@ function initialsFor(name: string) {
     : firstInitial
 }
 
-export function Avatar({ name, src, initials = initialsFor(name), size = "default", className, ...props }: AvatarProps) {
+function AvatarRoot({ name, src, initials = initialsFor(name), size = "default", tone = "neutral", more = false, className, xstyle, ...props }: AvatarProps & { more?: boolean }) {
+  const grouped = React.useContext(InGroup)
   const decorative = name.trim() === ""
-  return <>
-    <style href="wlkr-avatar" precedence="default">{styles}</style>
-    <AvatarPrimitive.Root
-      {...props}
-      className={cn("wlkr-avatar", className)}
-      data-size={size}
-      role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : name}
-      aria-hidden={decorative || props["aria-hidden"]}
-    >
-      {src && <AvatarPrimitive.Image className="wlkr-avatar-image" src={src} alt="" />}
-      <AvatarPrimitive.Fallback aria-hidden="true">{initials || <UserRound className="wlkr-avatar-person" />}</AvatarPrimitive.Fallback>
-    </AvatarPrimitive.Root>
-  </>
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[size],
+    tone === "brand" && styles.brand,
+    more && styles.more,
+    more && moreStyle[size],
+    grouped && styles.grouped,
+    grouped && (size === "xs" || size === "sm") && styles.groupedSmall,
+    xstyle,
+  )
+  return <AvatarPrimitive.Root
+    {...props}
+    {...sx}
+    className={className ? `${sx.className ?? ""} ${className}` : sx.className}
+    data-size={size}
+    role={decorative ? undefined : "img"}
+    aria-label={decorative ? undefined : name}
+    aria-hidden={decorative || props["aria-hidden"]}
+  >
+    {src && <AvatarPrimitive.Image {...stylex.props(styles.image)} src={src} alt="" />}
+    <AvatarPrimitive.Fallback aria-hidden="true">{initials || <UserRound {...stylex.props(styles.person, personStyle[size])} />}</AvatarPrimitive.Fallback>
+  </AvatarPrimitive.Root>
+}
+
+/** A circular image or initials for a person or team, on the shared control sizes. */
+export function Avatar(props: AvatarProps) {
+  return <AvatarRoot {...props} />
 }
 
 /** The avatars in order, with fragments opened up so each one counts. */
@@ -81,17 +139,21 @@ function flatten(children: React.ReactNode): React.ReactNode[] {
     React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment ? flatten(child.props.children) : [child])
 }
 
-export function AvatarGroup({ children, className, max, ...props }: AvatarGroupProps) {
+/** Overlapping avatars, with an optional limit that folds the rest into a +N count. */
+export function AvatarGroup({ children, className, xstyle, max, ...props }: AvatarGroupProps) {
   const avatars = max != null && Number.isFinite(max) ? flatten(children) : undefined
   const visible = avatars?.slice(0, Math.max(0, max ?? 0))
   const extra = avatars && visible ? avatars.length - visible.length : 0
   const sibling = visible?.[visible.length - 1] ?? avatars?.[0]
   const size = React.isValidElement<AvatarProps>(sibling) ? sibling.props.size : undefined
+  const sx = stylex.props(styles.group, xstyle)
 
-  return <div {...props} role="group" className={cn("wlkr-avatar-group", className)}>
-    {extra > 0 ? <>
-      {visible}
-      <Avatar name={`${extra} more`} initials={`+${extra}`} size={size} className="wlkr-avatar-more" />
-    </> : children}
+  return <div {...props} {...sx} role="group" className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <InGroup.Provider value>
+      {extra > 0 ? <>
+        {visible}
+        <AvatarRoot name={`${extra} more`} initials={`+${extra}`} size={size} more />
+      </> : children}
+    </InGroup.Provider>
   </div>
 }

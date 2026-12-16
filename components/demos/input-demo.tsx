@@ -1,8 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Search } from "lucide-react"
 import { Input } from "@/registry/wlkr/input"
+
+const styles = stylex.create({ input: { maxWidth: 560 } })
 
 export function InputDemo() {
   const [query, setQuery] = useState("Ambient")
@@ -16,5 +19,6 @@ export function InputDemo() {
     clearLabel="Clear search"
     value={query}
     onChange={event => setQuery(event.target.value)}
+    xstyle={styles.input}
   />
 }

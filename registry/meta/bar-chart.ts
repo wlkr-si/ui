@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "bar", "column", "grouped", "svg", "data", "comparison"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { BarChart } from "@/components/wlkr/bar-chart"
 
 <BarChart
@@ -34,6 +35,8 @@ export const meta: ComponentMeta = {
     { name: "formatValue", type: "(value: number) => string", description: "Formats values in the readout and the hidden table." },
     { name: "formatTick", type: "(value: number) => string", description: "Formats the axis ticks. Compact numbers by default." },
     { name: "hideLegend", type: "boolean", description: "Hides the series legend under a grouped chart." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the chart sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the root, except `style` and `children`. `className` is added after the chart's own classes, which win any conflict." },
   ] }],
   notes: [
     "Focus the chart and use the left and right arrow keys to step through the bars; Home and End jump to the ends and Escape clears the readout.",

@@ -113,7 +113,7 @@ Components are written with [StyleX](https://stylexjs.com). It compiles `stylex.
 5. Effects unique to the component (a glow's blur, a spinner's speed) go in one `const local = { ... }` object above the styles, named for what they are. That is the only place a literal value may appear.
 6. Shared behaviour comes from tokens:
    - Focus: `outlineWidth: { default: null, ":focus-visible": focus.width }` with `outlineStyle`, `outlineColor: color.focusRing` and `outlineOffset: focus.offset`.
-   - Press: ``transform: { default: null, ":active": `scale(${press.scale})` }``.
+   - Press: ``transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } }``. Turn things off with `"none"`, never `null`: a `null` inside a condition writes no CSS, so the outer rule still applies.
    - Disabled: `opacity: disabled.opacity`.
    - Hover: only under `media.hover`: `{ default: x, [media.hover]: { default: x, ":hover": y } }`.
    - Reduced motion: `[media.reducedMotion]: "none"` on transitions and animations.

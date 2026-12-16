@@ -1,12 +1,18 @@
-import type * as React from "react"
-import { cn } from "@/lib/utils"
+"use client"
 
-export type DataListProps = React.ComponentProps<"dl"> & {
+import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, font, space, text } from "./tokens.stylex"
+
+export type DataListProps = Omit<React.ComponentProps<"dl">, "style"> & {
   orientation?: "horizontal" | "vertical"
   size?: "sm" | "default"
   dividers?: boolean
+  /** Where the list sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
-export type DataListItemProps = Omit<React.ComponentProps<"div">, "children"> & {
+export type DataListItemProps = Omit<React.ComponentProps<"div">, "children" | "style"> & {
   label: React.ReactNode
   children: React.ReactNode
   /** Sets the value in mono, for ids, hashes and code. */
@@ -15,42 +21,73 @@ export type DataListItemProps = Omit<React.ComponentProps<"div">, "children"> & 
   tabular?: boolean
 }
 
-const styles = `
-.wlkr-data-list {
-  --wlkr-data-list-label-w: 9rem;
-  --wlkr-data-list-text: var(--wlkr-text-md);
-  --wlkr-data-list-gap: var(--wlkr-space-3);
-  box-sizing: border-box;
-  display: grid;
-  gap: var(--wlkr-data-list-gap);
-  inline-size: 100%;
-  min-inline-size: 0;
-  margin: 0;
-  font-family: inherit;
-  font-size: var(--wlkr-data-list-text);
-  line-height: 1.4;
-}
-.wlkr-data-list[data-size=sm] { --wlkr-data-list-text: var(--wlkr-text-sm); --wlkr-data-list-gap: var(--wlkr-space-2); --wlkr-data-list-label-w: 7.5rem; }
-.wlkr-data-list-item { display: grid; grid-template-columns: var(--wlkr-data-list-label-w) minmax(0, 1fr); align-items: baseline; gap: var(--wlkr-space-0_5) var(--wlkr-space-4); min-inline-size: 0; }
-.wlkr-data-list[data-orientation=vertical] .wlkr-data-list-item { grid-template-columns: minmax(0, 1fr); }
-.wlkr-data-list[data-dividers] .wlkr-data-list-item + .wlkr-data-list-item { padding-block-start: var(--wlkr-data-list-gap); border-block-start: var(--wlkr-control-border) solid var(--wlkr-border-subtle); }
-.wlkr-data-list-label { color: var(--wlkr-content-secondary); overflow-wrap: anywhere; }
-.wlkr-data-list[data-orientation=vertical] .wlkr-data-list-label { font-size: var(--wlkr-text-xs); }
-.wlkr-data-list-value { margin: 0; min-inline-size: 0; color: var(--wlkr-content-primary); overflow-wrap: anywhere; }
-.wlkr-data-list-value[data-tabular] { font-variant-numeric: tabular-nums; }
-.wlkr-data-list-value[data-mono] { font-family: var(--wlkr-font-mono); font-size: var(--wlkr-text-sm); font-variant-numeric: tabular-nums; }
-`
+type Layout = Required<Pick<DataListProps, "orientation" | "size" | "dividers">>
+/** The list's layout, read by each item so it can pick its own styles. */
+const DataListLayout = React.createContext<Layout>({ orientation: "horizontal", size: "default", dividers: false })
 
-export function DataList({ orientation = "horizontal", size = "default", dividers, className, ...props }: DataListProps) {
-  return <>
-    <style href="wlkr-data-list" precedence="default">{styles}</style>
-    <dl {...props} className={cn("wlkr-data-list", className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined} />
-  </>
+/** Values only Data List has. Everything else comes from the tokens. */
+const local = {
+  leading: 1.4,
+  /** The label column beside the values. */
+  labelWidth: "9rem",
+  labelWidthSm: "7.5rem",
+}
+
+const styles = stylex.create({
+  root: {
+    boxSizing: "border-box",
+    display: "grid",
+    gap: space[3],
+    inlineSize: "100%",
+    minInlineSize: 0,
+    margin: 0,
+    fontFamily: "inherit",
+    fontSize: text.md,
+    lineHeight: local.leading,
+  },
+  rootSm: { gap: space[2], fontSize: text.sm },
+  item: {
+    display: "grid",
+    gridTemplateColumns: `${local.labelWidth} minmax(0, 1fr)`,
+    alignItems: "baseline",
+    rowGap: space["0_5"],
+    columnGap: space[4],
+    minInlineSize: 0,
+  },
+  itemSm: { gridTemplateColumns: `${local.labelWidthSm} minmax(0, 1fr)` },
+  itemStacked: { gridTemplateColumns: "minmax(0, 1fr)" },
+  /** A hairline above every item but the first, with the list's gap beneath it. */
+  divided: {
+    paddingBlockStart: { default: null, ":not(:first-child)": space[3] },
+    borderBlockStartWidth: { default: null, ":not(:first-child)": control.border },
+    borderBlockStartStyle: { default: null, ":not(:first-child)": "solid" },
+    borderBlockStartColor: { default: null, ":not(:first-child)": color.borderSubtle },
+  },
+  dividedSm: { paddingBlockStart: { default: null, ":not(:first-child)": space[2] } },
+  label: { color: color.contentSecondary, overflowWrap: "anywhere" },
+  labelStacked: { fontSize: text.xs },
+  value: { margin: 0, minInlineSize: 0, color: color.contentPrimary, overflowWrap: "anywhere" },
+  tabular: { fontVariantNumeric: "tabular-nums" },
+  mono: { fontFamily: font.mono, fontSize: text.sm, fontVariantNumeric: "tabular-nums" },
+})
+
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
+}
+
+export function DataList({ orientation = "horizontal", size = "default", dividers = false, className, xstyle, children, ...props }: DataListProps) {
+  const layout = React.useMemo(() => ({ orientation, size, dividers }), [orientation, size, dividers])
+  return <dl {...props} {...withClass(stylex.props(styles.root, size === "sm" && styles.rootSm, xstyle), className)} data-orientation={orientation} data-size={size} data-dividers={dividers || undefined}>
+    <DataListLayout.Provider value={layout}>{children}</DataListLayout.Provider>
+  </dl>
 }
 
 export function DataListItem({ label, mono, tabular, children, className, ...props }: DataListItemProps) {
-  return <div {...props} className={cn("wlkr-data-list-item", className)}>
-    <dt className="wlkr-data-list-label">{label}</dt>
-    <dd className="wlkr-data-list-value" data-mono={mono || undefined} data-tabular={tabular || undefined}>{children}</dd>
+  const { orientation, size, dividers } = React.useContext(DataListLayout)
+  const stacked = orientation === "vertical"
+  const sm = size === "sm"
+  return <div {...props} {...withClass(stylex.props(styles.item, sm && styles.itemSm, stacked && styles.itemStacked, dividers && styles.divided, dividers && sm && styles.dividedSm), className)}>
+    <dt {...stylex.props(styles.label, stacked && styles.labelStacked)}>{label}</dt>
+    <dd {...stylex.props(styles.value, tabular && styles.tabular, mono && styles.mono)}>{children}</dd>
   </div>
 }

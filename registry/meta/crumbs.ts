@@ -28,8 +28,9 @@ import Link from "next/link"
       { name: "max", type: "number", default: "4", description: "Most items shown before the middle collapses into a … button. Keeps the first item and the last max − 1." },
       { name: "separator", type: "React.ReactNode", default: `"/"`, description: "Drawn between items and hidden from assistive technology." },
       { name: "caret", type: "boolean", default: "true", description: "Blinking block caret after the current page." },
-      { name: "renderLink", type: "(item, props: { href, className, children }) => React.ReactNode", description: "Render a router link. Spread the props onto it to keep the styling." },
-      { name: "className", type: "string", description: "Merged onto the nav. Native nav props pass through." },
+      { name: "renderLink", type: "(item, props: { href, className, children }) => React.ReactNode", description: "Render a router link. Spread the props onto it to keep the styling; `className` carries the link's StyleX classes." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the trail sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"nav">', description: "Native nav props pass through, except `style`. `className` is added after the trail's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -40,4 +41,6 @@ import Link from "next/link"
     "The trail wraps at narrow widths rather than truncating labels.",
   ],
   related: ["pager", "file-tree", "text-link"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/stylex.json"],
 }

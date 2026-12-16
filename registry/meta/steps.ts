@@ -28,7 +28,8 @@ const items = [
       { name: "allowForward", type: "boolean", default: "false", description: "Lets upcoming steps be selected too." },
       { name: "orientation", type: `"horizontal" | "vertical"`, default: `"horizontal"`, description: "Horizontal stacks to vertical when its container is narrower than 420px." },
       { name: "label", type: "string", default: `"Progress"`, description: "Accessible name for the list, or for the nav when interactive." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the steps sit: margins, width, flex and grid placement. Nothing that changes their look." },
+      { name: "className", type: "string", description: "Added to the root after the component's own classes, which win any conflict. Other root props pass through, except style." },
     ],
   }],
   notes: [
@@ -39,4 +40,6 @@ const items = [
     "With reduced motion every state change is immediate.",
   ],
   related: ["pixel-progress", "liquid-tabs"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

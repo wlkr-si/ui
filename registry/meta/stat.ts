@@ -9,8 +9,8 @@ export const meta: ComponentMeta = {
   keywords: ["stat", "stats", "metric", "tile", "number", "dashboard"],
   since: "0.25.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Stat, Stats } from "@/components/wlkr/stat"
 
 <Stats>
@@ -61,12 +61,17 @@ export const meta: ComponentMeta = {
         {
           name: "chart",
           type: "ReactNode",
-          description: "Optional small chart, such as a Sparkline, stretched across the foot of the tile."
+          description: "Optional small chart, such as a Sparkline, stretched across the foot of the tile. A chart component is handed an `xstyle` that sets its width to the tile's."
+        },
+        {
+          name: "xstyle",
+          type: "LayoutStyles",
+          description: "StyleX styles for where the stat sits: margins, width, flex and grid placement. Nothing that changes its look."
         },
         {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the stat's own classes, which win any conflict."
         }
       ]
     },
@@ -79,16 +84,21 @@ export const meta: ComponentMeta = {
           description: "Stat tiles to place in the responsive grid."
         },
         {
+          name: "xstyle",
+          type: "LayoutStyles",
+          description: "StyleX styles for where the grid sits: margins, width, flex and grid placement. Nothing that changes its look."
+        },
+        {
           name: "Native props and ref",
           type: "React.ComponentProps<\"div\">",
-          description: "Native div props and ref pass through. className is merged on the root."
+          description: "Native div props and ref pass through, except `style`. `className` is added after the grid's own classes, which win any conflict."
         }
       ]
     }
   ],
   notes: [
     "Values use font-mono and wrap in narrow tiles.",
-    "Stats uses two equal columns by default and four at 56.25em and wider.",
+    "Stats uses two equal columns by default and four on screens wider than 900px.",
     "A trend is read as its direction and value, such as Up 12%, so the colour and arrow never carry it alone.",
     "Set aria-live when a changing value needs to be announced."
   ],

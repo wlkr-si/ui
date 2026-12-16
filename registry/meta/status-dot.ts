@@ -34,7 +34,9 @@ export const meta: ComponentMeta = {
       { name: "pulse", type: "boolean", default: "true for live and busy", description: "Busy fades in and out; every other status pings outward." },
       { name: "shape", type: `"round" | "square"`, default: `"round"`, description: "Round by default; square for a pixel look." },
       { name: "size", type: `"sm" | "md"`, default: `"md"`, description: "Dot of 6px or 8px. It sits centred on the x-height at any font size." },
-      { name: "className", type: "string", description: "Merged onto the root span. Native span props pass through." },
+      { name: "truncate", type: "boolean", default: "false", description: "Keeps the word on one line and ends it in an ellipsis when it runs out of room, as in a status bar." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the status sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"span\">", description: "Native span props and ref pass through, except `style`. `className` is added after the status dot's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -42,7 +44,8 @@ export const meta: ComponentMeta = {
     "It is not a live region, so changes are not announced. Wrap it in one (for example role=\"status\") if a change should be heard.",
     "The motion is pure CSS on opacity and transform. Reduced motion shows a still dot.",
   ],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
   related: ["toaster", "pixel-progress"],
 }

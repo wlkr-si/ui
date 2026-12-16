@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { chart, color, duration, ease, focus, media, radius } from "./tokens.stylex"
 
 export type SparklinePoint = { index: number; value: number }
 
-export type SparklineProps = Omit<React.ComponentPropsWithRef<"span">, "children"> & {
+export type SparklineProps = Omit<React.ComponentPropsWithRef<"span">, "children" | "style"> & {
   data: number[]
   /** Preferred width in pixels. The line shrinks to fit a narrower container. */
   width?: number
@@ -22,6 +24,8 @@ export type SparklineProps = Omit<React.ComponentPropsWithRef<"span">, "children
   onScrub?: (point: SparklinePoint | null) => void
   /** Draw the line in on mount. */
   animate?: boolean
+  /** Where the sparkline sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 // Room for the line's round end on the left, and for the latest point and its ring elsewhere.
@@ -29,34 +33,76 @@ const PAD_START = 1
 const PAD_END = 6
 const PAD_BLOCK = 5
 
-const styles = `
-.wlkr-sparkline {
-  --wlkr-sparkline-color: var(--wlkr-content-primary);
-  --wlkr-sparkline-surface: var(--wlkr-surface-raised);
-  position: relative; display: inline-block; width: var(--wlkr-sparkline-width); max-width: 100%;
-  line-height: 0; vertical-align: middle;
+/** Effects only Sparkline has. Everything else comes from the tokens. */
+const local = {
+  /** The soft area under the line, as a share of the line colour. */
+  area: "12%",
 }
-.wlkr-sparkline-svg { display: block; width: 100%; overflow: visible; border-radius: var(--wlkr-radius-xs); touch-action: pan-y; cursor: crosshair; }
-.wlkr-sparkline-svg:focus { outline: none; }
-.wlkr-sparkline-svg:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-sparkline-line { fill: none; stroke: var(--wlkr-sparkline-color); stroke-width: var(--wlkr-chart-line-width); stroke-linecap: round; stroke-linejoin: round; }
-.wlkr-sparkline-area { fill: color-mix(in srgb, var(--wlkr-sparkline-color) 12%, transparent); }
-.wlkr-sparkline-hair { stroke: var(--wlkr-border-strong); stroke-width: var(--wlkr-chart-rule-width); }
-.wlkr-sparkline-point {
-  position: absolute; width: var(--wlkr-chart-point-size); height: var(--wlkr-chart-point-size);
-  border-radius: var(--wlkr-radius-full); background: var(--wlkr-sparkline-color);
-  box-shadow: 0 0 0 var(--wlkr-chart-ring-width) var(--wlkr-sparkline-surface);
-  transform: translate(-50%, -50%); pointer-events: none;
-}
-/* The line draws once, quickly, the first time it appears; showing it again later (a tab coming back) does not replay it. */
-.wlkr-sparkline[data-animate] .wlkr-sparkline-svg { animation: wlkr-sparkline-draw var(--wlkr-duration-slow) var(--wlkr-ease-out) backwards; }
-.wlkr-sparkline[data-animate] .wlkr-sparkline-point[data-end] { animation: wlkr-sparkline-show var(--wlkr-duration-fast) var(--wlkr-ease-out) var(--wlkr-duration-slow) backwards; }
-@keyframes wlkr-sparkline-draw { from { clip-path: inset(-50% 100% -50% 0); } to { clip-path: inset(-50% -50% -50% 0); } }
-@keyframes wlkr-sparkline-show { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-sparkline[data-animate] :is(.wlkr-sparkline-svg, .wlkr-sparkline-point) { animation: none; }
-}
-`
+
+const draw = stylex.keyframes({
+  from: { clipPath: "inset(-50% 100% -50% 0)" },
+  to: { clipPath: "inset(-50% -50% -50% 0)" },
+})
+const show = stylex.keyframes({ from: { opacity: 0 } })
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-block",
+    maxWidth: "100%",
+    lineHeight: 0,
+    verticalAlign: "middle",
+  },
+  width: (width: string) => ({ width }),
+  svg: {
+    display: "block",
+    width: "100%",
+    overflow: "visible",
+    borderRadius: radius.xs,
+    touchAction: "pan-y",
+    cursor: "crosshair",
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    // Nested, because StyleX ranks a bare :focus above :focus-visible; :focus:focus-visible outranks both.
+    outlineStyle: { default: null, ":focus": { default: "none", ":focus-visible": "solid" } },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  /** The line draws once, quickly, the first time it appears; showing it again later (a tab coming back) does not replay it. */
+  drawing: {
+    animationName: { default: draw, [media.reducedMotion]: "none" },
+    animationDuration: duration.slow,
+    animationTimingFunction: ease.out,
+    animationFillMode: "backwards",
+  },
+  line: {
+    fill: "none",
+    stroke: color.contentPrimary,
+    strokeWidth: chart.lineWidth,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
+  area: { fill: `color-mix(in srgb, ${color.contentPrimary} ${local.area}, transparent)` },
+  hair: { stroke: color.borderStrong, strokeWidth: chart.ruleWidth },
+  point: {
+    position: "absolute",
+    width: chart.pointSize,
+    height: chart.pointSize,
+    borderRadius: radius.full,
+    backgroundColor: color.contentPrimary,
+    boxShadow: `0 0 0 ${chart.ringWidth} ${color.surfaceRaised}`,
+    transform: "translate(-50%, -50%)",
+    pointerEvents: "none",
+  },
+  at: (left: string, top: string) => ({ left, top }),
+  /** The latest point appears once the line has reached it. */
+  showing: {
+    animationName: { default: show, [media.reducedMotion]: "none" },
+    animationDuration: duration.fast,
+    animationTimingFunction: ease.out,
+    animationDelay: duration.slow,
+    animationFillMode: "backwards",
+  },
+})
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const fmt = (n: number) => String(r2(n))
@@ -73,7 +119,7 @@ export function Sparkline({
   onScrub,
   animate = true,
   className,
-  style,
+  xstyle,
   ...props
 }: SparklineProps) {
   const [active, setActive] = React.useState<number | null>(null)
@@ -136,14 +182,16 @@ export function Sparkline({
     : "no data"
   const ariaLabel = label ? `${label}: ${summary}` : summary
 
-  return <>
-    <style href="wlkr-sparkline" precedence="default">{styles}</style>
-    <span {...props} className={cn("wlkr-sparkline", className)} data-animate={animate && !drawn ? "" : undefined} onAnimationEnd={event => {
+  const drawing = animate && !drawn
+  const sx = stylex.props(styles.root, styles.width(`${width}px`), xstyle)
+
+  return (
+    <span {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} onAnimationEnd={event => {
       props.onAnimationEnd?.(event)
-      if (event.animationName === "wlkr-sparkline-show" || (event.animationName === "wlkr-sparkline-draw" && markIndex === null)) setDrawn(true)
-    }} style={{ "--wlkr-sparkline-width": `${width}px`, ...style } as React.CSSProperties}>
+      if (event.animationName === show || (event.animationName === draw && markIndex === null)) setDrawn(true)
+    }}>
       <svg
-        className="wlkr-sparkline-svg"
+        {...stylex.props(styles.svg, drawing && styles.drawing)}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
@@ -155,16 +203,14 @@ export function Sparkline({
         onKeyDown={onKeyDown}
         onBlur={() => { if (shown !== null) scrub(null) }}
       >
-        {fill && area && <path className="wlkr-sparkline-area" d={area} />}
-        {line && <path className="wlkr-sparkline-line" d={line} vectorEffect="non-scaling-stroke" />}
-        {shown !== null && <line className="wlkr-sparkline-hair" x1={xAt(shown)} x2={xAt(shown)} y1={0} y2={height} vectorEffect="non-scaling-stroke" />}
+        {fill && area && <path {...stylex.props(styles.area)} d={area} />}
+        {line && <path {...stylex.props(styles.line)} d={line} vectorEffect="non-scaling-stroke" />}
+        {shown !== null && <line {...stylex.props(styles.hair)} x1={xAt(shown)} x2={xAt(shown)} y1={0} y2={height} vectorEffect="non-scaling-stroke" />}
       </svg>
       {markIndex !== null && <span
-        className="wlkr-sparkline-point"
-        data-end={shown === null ? "" : undefined}
+        {...stylex.props(styles.point, styles.at(`${(xAt(markIndex) / width) * 100}%`, `${yAt(values[markIndex])}px`), drawing && shown === null && styles.showing)}
         aria-hidden="true"
-        style={{ left: `${(xAt(markIndex) / width) * 100}%`, top: yAt(values[markIndex]) }}
       />}
     </span>
-  </>
+  )
 }

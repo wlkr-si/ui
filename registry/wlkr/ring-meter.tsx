@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
-export type RingMeterProps = Omit<React.ComponentPropsWithoutRef<"div">, "children"> & {
+export type RingMeterProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "style"> & {
   value: number
   min?: number
   max?: number
@@ -19,21 +21,74 @@ export type RingMeterProps = Omit<React.ComponentPropsWithoutRef<"div">, "childr
   format?: (value: number) => string
   /** Replaces the centre content. */
   children?: React.ReactNode
+  /** Where the meter sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 const STEP_MS = 16
 
-const styles = `
-.wlkr-ring-meter{position:relative;display:inline-grid;place-items:center;flex:none;max-width:100%;color:var(--foreground,currentColor)}
-.wlkr-ring-meter-svg{display:block;width:100%;height:100%;overflow:visible}
-.wlkr-ring-meter-tick{fill:var(--foreground,currentColor);opacity:.14;transition:fill 0s steps(1,end),opacity 0s steps(1,end);transition-delay:var(--wlkr-ring-meter-delay,0ms)}
-.wlkr-ring-meter-tick[data-state=on]{opacity:1}
-.wlkr-ring-meter-tick[data-state=lead]{opacity:1;fill:var(--brand,#33f282)}
-.wlkr-ring-meter-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;text-align:center;pointer-events:none}
-.wlkr-ring-meter-value{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;font-weight:500;line-height:1;letter-spacing:-.02em}
-.wlkr-ring-meter-label{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#6b6b6b)}
-@media(prefers-reduced-motion:reduce){.wlkr-ring-meter-tick{transition:none}}
-`
+/** Values only Ring Meter has. It is not yet a system component: its colours and type still read the shadcn
+ *  theme names with fallbacks, written in place below because the StyleX lint only accepts literals there. */
+const local = {
+  /** An unlit tick. */
+  dim: 0.14,
+  /** Ticks switch in one step each, so a change ticks round instead of fading. */
+  instant: "0s",
+  centreGap: ".25em",
+  valueTracking: "-.02em",
+  labelSize: "10px",
+  labelTracking: ".08em",
+}
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    maxWidth: "100%",
+    color: "var(--foreground, currentColor)",
+  },
+  box: (size: number) => ({ width: size, height: size }),
+  svg: { display: "block", width: "100%", height: "100%", overflow: "visible" },
+  tick: {
+    fill: "var(--foreground, currentColor)",
+    opacity: local.dim,
+    transitionProperty: { default: "fill, opacity", [media.reducedMotion]: "none" },
+    transitionDuration: local.instant,
+    transitionTimingFunction: "steps(1, end)",
+  },
+  on: { opacity: 1 },
+  lead: { opacity: 1, fill: "var(--brand, #33f282)" },
+  delay: (delay: string) => ({ transitionDelay: delay }),
+  centre: {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: local.centreGap,
+    textAlign: "center",
+    pointerEvents: "none",
+  },
+  value: {
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: 500,
+    lineHeight: 1,
+    letterSpacing: local.valueTracking,
+  },
+  valueSize: (size: number) => ({ fontSize: size }),
+  label: {
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontSize: local.labelSize,
+    lineHeight: 1,
+    letterSpacing: local.labelTracking,
+    textTransform: "uppercase",
+    color: "var(--muted-foreground, #6b6b6b)",
+  },
+})
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
@@ -56,7 +111,7 @@ export function RingMeter({
   format,
   children,
   className,
-  style,
+  xstyle,
   ...props
 }: RingMeterProps) {
   const count = Math.max(1, Math.floor(segments))
@@ -88,18 +143,17 @@ export function RingMeter({
     ticks.push(
       <rect
         key={i}
-        className="wlkr-ring-meter-tick"
-        data-state={state}
+        {...stylex.props(styles.tick, state === "on" && styles.on, state === "lead" && styles.lead, styles.delay(`${delay}ms`))}
         x={x}
         y={0}
         width={width}
         height={round2(tick)}
         transform={`rotate(${round2((i / count) * 360)} ${round2(c)} ${round2(c)})`}
-        style={{ "--wlkr-ring-meter-delay": `${delay}ms` } as React.CSSProperties}
       />,
     )
   }
 
+  const sx = stylex.props(styles.root, styles.box(size), xstyle)
   return (
     <div
       {...props}
@@ -109,18 +163,17 @@ export function RingMeter({
       aria-valuenow={safeValue}
       aria-valuetext={text}
       aria-label={props["aria-label"] ?? label ?? "Meter"}
-      className={cn("wlkr-ring-meter", className)}
-      style={{ width: size, height: size, ...style }}
+      {...sx}
+      className={className ? `${sx.className ?? ""} ${className}` : sx.className}
     >
-      <style>{styles}</style>
-      <svg className="wlkr-ring-meter-svg" viewBox={`0 0 ${round2(size)} ${round2(size)}`} aria-hidden="true">
+      <svg {...stylex.props(styles.svg)} viewBox={`0 0 ${round2(size)} ${round2(size)}`} aria-hidden="true">
         {ticks}
       </svg>
-      <div className="wlkr-ring-meter-centre" aria-hidden="true">
+      <div {...stylex.props(styles.centre)} aria-hidden="true">
         {children ?? (
           <>
-            <span className="wlkr-ring-meter-value" style={{ fontSize: round2(Math.max(12, inner * 0.5)) }}>{text}</span>
-            {label && <span className="wlkr-ring-meter-label">{label}</span>}
+            <span {...stylex.props(styles.value, styles.valueSize(round2(Math.max(12, inner * 0.5))))}>{text}</span>
+            {label && <span {...stylex.props(styles.label)}>{label}</span>}
           </>
         )}
       </div>

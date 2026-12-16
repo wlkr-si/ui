@@ -1,100 +1,126 @@
 "use client"
 
 import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { Bell, CircleCheck, Info, OctagonAlert, TriangleAlert, X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
 
 export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger"
-export type AlertProps = Omit<React.ComponentProps<"div">, "title"> & {
+export type AlertProps = Omit<React.ComponentProps<"div">, "title" | "style"> & {
   tone?: AlertTone
   title?: React.ReactNode
   icon?: React.ReactNode
   action?: React.ReactNode
   onDismiss?: () => void
   dismissLabel?: string
+  /** Where the alert sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-alert {
-  --wlkr-alert-rule: 2px;
-  --wlkr-alert-leading: 1.45;
-  --wlkr-alert-tone: var(--wlkr-content-secondary);
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--wlkr-space-3);
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding-block: var(--wlkr-space-3);
-  padding-inline: calc(var(--wlkr-space-4) + var(--wlkr-alert-rule)) var(--wlkr-space-3);
-  overflow: hidden;
-  background: var(--wlkr-surface-raised);
-  border: 0;
-  border-radius: var(--wlkr-radius-lg);
-  color: var(--wlkr-content-primary);
-  font-family: inherit;
-  font-size: var(--wlkr-text-sm);
-  line-height: var(--wlkr-alert-leading);
-  text-align: start;
+/** Values only Alert has. Everything else comes from the tokens. */
+const local = {
+  /** The rule along the leading edge that carries the tone. */
+  rule: "2px",
+  leading: 1.45,
 }
-/* The rule carries the tone along the leading edge; the icon repeats it so colour is never the only cue. */
-.wlkr-alert::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: var(--wlkr-alert-rule);
-  background: var(--wlkr-alert-tone);
-}
-.wlkr-alert[data-tone=info] { --wlkr-alert-tone: var(--wlkr-brand); }
-.wlkr-alert[data-tone=success] { --wlkr-alert-tone: var(--wlkr-success); }
-.wlkr-alert[data-tone=warning] { --wlkr-alert-tone: var(--wlkr-warning); }
-.wlkr-alert[data-tone=danger] { --wlkr-alert-tone: var(--wlkr-danger); }
-.wlkr-alert-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  block-size: calc(var(--wlkr-text-sm) * var(--wlkr-alert-leading));
-  color: var(--wlkr-alert-tone);
-}
-.wlkr-alert-icon svg { inline-size: var(--wlkr-control-icon-md); block-size: var(--wlkr-control-icon-md); }
-.wlkr-alert-body { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
-.wlkr-alert-title { color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
-.wlkr-alert-description { color: var(--wlkr-content-secondary); }
-.wlkr-alert-action { display: flex; flex-wrap: wrap; gap: var(--wlkr-space-2); margin-block-start: var(--wlkr-space-2_5); }
-.wlkr-alert-dismiss {
-  position: relative;
-  appearance: none;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  inline-size: var(--wlkr-control-h-xs);
-  block-size: var(--wlkr-control-h-xs);
-  margin-block: calc(var(--wlkr-space-0_5) * -1);
-  margin-inline-end: calc(var(--wlkr-space-0_5) * -1);
-  padding: 0;
-  border: 0;
-  border-radius: var(--wlkr-radius-sm);
-  background: transparent;
-  color: var(--wlkr-content-tertiary);
-  font-family: inherit;
-  cursor: pointer;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-/* A larger touch target than the visible square. */
-.wlkr-alert-dismiss::after { content: ""; position: absolute; inset: calc(var(--wlkr-space-2) * -1); }
-.wlkr-alert-dismiss svg { inline-size: var(--wlkr-control-icon-xs); block-size: var(--wlkr-control-icon-xs); }
-.wlkr-alert-dismiss:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
-.wlkr-alert-dismiss:active { transform: scale(var(--wlkr-press-scale)); background: var(--wlkr-fill-active); color: var(--wlkr-content-primary); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-alert-dismiss:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-alert-dismiss { transition: none; }
-  .wlkr-alert-dismiss:active { transform: none; }
-}
-`
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "flex-start",
+    gap: space[3],
+    inlineSize: "100%",
+    minInlineSize: 0,
+    paddingBlock: space[3],
+    paddingInlineStart: `calc(${space[4]} + ${local.rule})`,
+    paddingInlineEnd: space[3],
+    overflow: "hidden",
+    backgroundColor: color.surfaceRaised,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.lg,
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+    fontSize: text.sm,
+    lineHeight: local.leading,
+    textAlign: "start",
+    // The rule carries the tone along the leading edge; the icon repeats it so colour is never the only cue.
+    "::before": {
+      content: "''",
+      position: "absolute",
+      insetBlock: 0,
+      insetInlineStart: 0,
+      inlineSize: local.rule,
+      backgroundColor: color.contentSecondary,
+    },
+  },
+  ruleInfo: { "::before": { backgroundColor: color.brand } },
+  ruleSuccess: { "::before": { backgroundColor: color.success } },
+  ruleWarning: { "::before": { backgroundColor: color.warning } },
+  ruleDanger: { "::before": { backgroundColor: color.danger } },
+
+  icon: {
+    "--wlkr-icon-size": control.iconMd,
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    blockSize: `calc(${text.sm} * ${local.leading})`,
+    color: color.contentSecondary,
+  },
+  inkInfo: { color: color.brand },
+  inkSuccess: { color: color.success },
+  inkWarning: { color: color.warning },
+  inkDanger: { color: color.danger },
+
+  body: { flex: "1", minInlineSize: 0, overflowWrap: "anywhere" },
+  title: { color: color.contentPrimary, fontWeight: weight.medium },
+  description: { color: color.contentSecondary },
+  action: { display: "flex", flexWrap: "wrap", gap: space[2], marginBlockStart: space["2_5"] },
+
+  dismiss: {
+    "--wlkr-icon-size": control.iconXs,
+    position: "relative",
+    appearance: "none",
+    display: "inline-grid",
+    flex: "none",
+    placeItems: "center",
+    inlineSize: control.hXs,
+    blockSize: control.hXs,
+    marginBlock: `calc(${space["0_5"]} * -1)`,
+    marginInlineEnd: `calc(${space["0_5"]} * -1)`,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.sm,
+    // Under a fine pointer a press is also a hover, and the hover fill shows through it.
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    color: { default: color.contentTertiary, ":active": color.contentPrimary, [media.hover]: { default: null, ":hover": color.contentPrimary } },
+    fontFamily: "inherit",
+    cursor: "pointer",
+    transitionProperty: { default: "background-color, color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    // A larger touch target than the visible square.
+    "::after": {
+      content: "''",
+      position: "absolute",
+      inset: `calc(${space[2]} * -1)`,
+    },
+  },
+})
+
+const toneRule = { neutral: null, info: styles.ruleInfo, success: styles.ruleSuccess, warning: styles.ruleWarning, danger: styles.ruleDanger } as const
+const toneInk = { neutral: null, info: styles.inkInfo, success: styles.inkSuccess, warning: styles.inkWarning, danger: styles.inkDanger } as const
 
 const toneIcons: Record<AlertTone, React.ReactNode> = {
   neutral: <Bell />,
@@ -104,21 +130,22 @@ const toneIcons: Record<AlertTone, React.ReactNode> = {
   danger: <OctagonAlert />,
 }
 
-export function Alert({ tone = "neutral", title, icon, action, onDismiss, dismissLabel = "Dismiss", className, children, ...props }: AlertProps) {
-  return <>
-    <style href="wlkr-alert" precedence="default">{styles}</style>
-    <div role={tone === "danger" ? "alert" : "status"} {...props} className={cn("wlkr-alert", className)} data-tone={tone}>
-      {icon !== null && <span className="wlkr-alert-icon" aria-hidden="true">{icon ?? toneIcons[tone]}</span>}
-      <div className="wlkr-alert-body">
-        {title != null && <div className="wlkr-alert-title">{title}</div>}
-        {children != null && <div className="wlkr-alert-description">{children}</div>}
-        {action != null && <div className="wlkr-alert-action">{action}</div>}
+/** An inline callout: a tone rule and icon, a title, a description, an action slot and an optional dismiss button. */
+export function Alert({ tone = "neutral", title, icon, action, onDismiss, dismissLabel = "Dismiss", className, xstyle, children, ...props }: AlertProps) {
+  const sx = stylex.props(styles.root, toneRule[tone], xstyle)
+  return (
+    <div role={tone === "danger" ? "alert" : "status"} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      {icon !== null && <span {...stylex.props(styles.icon, toneInk[tone])} data-wlkr-icons="" aria-hidden="true">{icon ?? toneIcons[tone]}</span>}
+      <div {...stylex.props(styles.body)}>
+        {title != null && <div {...stylex.props(styles.title)}>{title}</div>}
+        {children != null && <div {...stylex.props(styles.description)}>{children}</div>}
+        {action != null && <div {...stylex.props(styles.action)}>{action}</div>}
       </div>
       {onDismiss && (
-        <button type="button" className="wlkr-alert-dismiss" aria-label={dismissLabel} onClick={onDismiss}>
+        <button type="button" {...stylex.props(styles.dismiss)} data-wlkr-icons="" aria-label={dismissLabel} onClick={onDismiss}>
           <X aria-hidden="true" />
         </button>
       )}
     </div>
-  </>
+  )
 }

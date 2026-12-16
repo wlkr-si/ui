@@ -109,7 +109,6 @@ const deliveries = [
 ]
 
 const lufs = (value: number) => value + " LUFS"
-const still: React.CSSProperties = { resize: "none" }
 
 function Wall() {
   const [list, setList] = React.useState(tasks)
@@ -125,7 +124,7 @@ function Wall() {
                 <Button variant="ghost">Ghost</Button>
               </div>
               <Input className="w-full" aria-label="Name" placeholder="Name" icon={<Search />} />
-              <Textarea className="w-full" style={still} aria-label="Message" placeholder="Message" rows={2} />
+              <Textarea className="w-full" aria-label="Message" placeholder="Message" rows={2} />
               <div className={s.rowSpread}>
                 <span className={s.row}><Badge tone="brand">Badge</Badge><Badge>Neutral</Badge></span>
                 <span className={s.row}>
@@ -243,7 +242,7 @@ function Wall() {
                 </Select>
               </Field>
               <Slider label="Integrated level" defaultValue={-14} min={-24} max={-6} format={lufs} showValue />
-              <Field label="Notes"><Textarea className="w-full" style={still} placeholder="Anything the mastering engineer should know" rows={3} /></Field>
+              <Field label="Notes"><Textarea className="w-full" placeholder="Anything the mastering engineer should know" rows={3} /></Field>
             </CardContent>
             <CardFooter className={s.actions}><Button>Save target</Button></CardFooter>
           </Card>
@@ -282,7 +281,7 @@ function Wall() {
             </CardHeader>
             <CardCaption>Ask about a session, a master or a statement.</CardCaption>
             <div className={s.composer}>
-              <Textarea className="w-full" style={still} aria-label="Question" rows={2} defaultValue="Which masters still miss the loudness target?" />
+              <Textarea className="w-full" aria-label="Question" rows={2} defaultValue="Which masters still miss the loudness target?" />
               <Button size="icon" aria-label="Send"><ArrowUp aria-hidden="true" /></Button>
             </div>
           </Card>

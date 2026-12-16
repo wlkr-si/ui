@@ -1,34 +1,49 @@
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, control, space, text, weight } from "./tokens.stylex"
 
 type ControlProps = Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid"> & {
   id?: string
 }
 
-export type FieldProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML"> & {
+export type FieldProps = Omit<React.ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "style"> & {
   label: React.ReactNode
   hint?: React.ReactNode
   error?: React.ReactNode
   children: React.ReactElement<ControlProps>
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-field {
-  display: grid; justify-items: start; gap: var(--wlkr-space-1_5); min-width: 0; max-width: 100%;
-  color: var(--wlkr-content-primary); font-family: inherit;
-}
-.wlkr-field-label {
-  font-size: var(--wlkr-control-text-md); font-weight: var(--wlkr-weight-medium); line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.wlkr-field-hint, .wlkr-field-error {
-  margin: 0; font-size: var(--wlkr-text-xs); line-height: 1.5; overflow-wrap: anywhere;
-}
-.wlkr-field-hint { color: var(--wlkr-content-secondary); }
-.wlkr-field-error { color: var(--wlkr-danger); }
-`
+const styles = stylex.create({
+  root: {
+    display: "grid",
+    justifyItems: "start",
+    gap: space["1_5"],
+    minWidth: 0,
+    maxWidth: "100%",
+    color: color.contentPrimary,
+    fontFamily: "inherit",
+  },
+  label: {
+    fontSize: control.textMd,
+    fontWeight: weight.medium,
+    lineHeight: 1.25,
+    overflowWrap: "anywhere",
+  },
+  message: {
+    margin: 0,
+    fontSize: text.xs,
+    lineHeight: 1.5,
+    overflowWrap: "anywhere",
+  },
+  hint: { color: color.contentSecondary },
+  error: { color: color.danger },
+})
 
-export function Field({ label, hint, error, children, className, ...props }: FieldProps) {
+/** A label above one control, with an optional hint and error wired to it for assistive technology. */
+export function Field({ label, hint, error, children, className, xstyle, ...props }: FieldProps) {
   const id = React.useId()
   const resolved = React.isValidElement(children) ? null : React.Children.toArray(children)
   const control = React.Children.only(resolved?.length === 1 ? resolved[0] : children) as React.ReactElement<ControlProps>
@@ -37,19 +52,17 @@ export function Field({ label, hint, error, children, className, ...props }: Fie
   const hintId = hint != null && typeof hint !== "boolean" && hint !== "" ? `${id}-hint` : undefined
   const errorId = error != null && typeof error !== "boolean" && error !== "" ? `${id}-error` : undefined
   const describedBy = [control.props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ")
+  const sx = stylex.props(styles.root, xstyle)
 
-  return <>
-    <style href="wlkr-field" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-field", className)}>
-      <label id={labelId} htmlFor={controlId} className="wlkr-field-label">{label}</label>
-      {React.cloneElement(control, {
-        id: controlId,
-        "aria-labelledby": control.props["aria-labelledby"] ?? (control.props["aria-label"] ? undefined : labelId),
-        "aria-describedby": describedBy || undefined,
-        "aria-invalid": errorId ? true : control.props["aria-invalid"],
-      })}
-      {hintId && <p id={hintId} className="wlkr-field-hint">{hint}</p>}
-      {errorId && <p id={errorId} className="wlkr-field-error" aria-live="polite">{error}</p>}
-    </div>
-  </>
+  return <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <label id={labelId} htmlFor={controlId} {...stylex.props(styles.label)}>{label}</label>
+    {React.cloneElement(control, {
+      id: controlId,
+      "aria-labelledby": control.props["aria-labelledby"] ?? (control.props["aria-label"] ? undefined : labelId),
+      "aria-describedby": describedBy || undefined,
+      "aria-invalid": errorId ? true : control.props["aria-invalid"],
+    })}
+    {hintId && <p id={hintId} {...stylex.props(styles.message, styles.hint)}>{hint}</p>}
+    {errorId && <p id={errorId} {...stylex.props(styles.message, styles.error)} aria-live="polite">{error}</p>}
+  </div>
 }

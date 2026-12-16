@@ -1,116 +1,133 @@
 "use client"
 
 import type * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
 
-export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children" | "dangerouslySetInnerHTML"> & {
+export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   size?: "xs" | "sm" | "default" | "lg"
   icon?: React.ReactNode
   clearable?: boolean
   clearLabel?: string
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-input {
-  --wlkr-input-height: var(--wlkr-control-h-md);
-  --wlkr-input-padding: var(--wlkr-control-px-md);
-  --wlkr-input-text-size: var(--wlkr-control-text-md);
-  --wlkr-input-icon-size: var(--wlkr-control-icon-md);
-  --wlkr-input-gap: var(--wlkr-control-gap-md);
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wlkr-input-gap);
-  max-width: 100%;
-  height: var(--wlkr-input-height);
-  padding: 0;
-  border: 0;
-  border-radius: var(--wlkr-radius-md);
-  color: var(--wlkr-content-primary);
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), box-shadow var(--wlkr-duration-fast) var(--wlkr-ease-out);
+/** Values only Input uses. Everything else comes from the tokens. */
+const local = {
+  /** Phones zoom into a field set under 16px and never zoom back out. */
+  coarse: "@media (pointer: coarse)",
 }
-.wlkr-input[data-size=xs] {
-  --wlkr-input-height: var(--wlkr-control-h-xs);
-  --wlkr-input-padding: var(--wlkr-control-px-xs);
-  --wlkr-input-text-size: var(--wlkr-control-text-xs);
-  --wlkr-input-icon-size: var(--wlkr-control-icon-xs);
-  --wlkr-input-gap: var(--wlkr-control-gap-xs);
-}
-.wlkr-input[data-size=sm] {
-  --wlkr-input-height: var(--wlkr-control-h-sm);
-  --wlkr-input-padding: var(--wlkr-control-px-sm);
-  --wlkr-input-text-size: var(--wlkr-control-text-sm);
-  --wlkr-input-icon-size: var(--wlkr-control-icon-sm);
-  --wlkr-input-gap: var(--wlkr-control-gap-sm);
-}
-.wlkr-input[data-size=lg] {
-  --wlkr-input-height: var(--wlkr-control-h-lg);
-  --wlkr-input-padding: var(--wlkr-control-px-lg);
-  --wlkr-input-text-size: var(--wlkr-control-text-lg);
-  --wlkr-input-icon-size: var(--wlkr-control-icon-lg);
-  --wlkr-input-gap: var(--wlkr-control-gap-lg);
-}
-.wlkr-input-control {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: inherit; caret-color: var(--wlkr-focus-ring);
-  font-family: inherit;
-  font-size: var(--wlkr-input-text-size);
-  font-weight: var(--wlkr-weight-medium);
-  line-height: 1;
-}
-.wlkr-input-control::placeholder { color: var(--wlkr-content-tertiary); opacity: 1; }
-.wlkr-input-icon { display: inline-flex; flex: none; color: var(--wlkr-content-secondary); }
-.wlkr-input-icon svg, .wlkr-input-clear svg { width: var(--wlkr-input-icon-size); height: var(--wlkr-input-icon-size); }
-/* Focus thickens the line in the focus colour; there is no box to ring. */
-.wlkr-input:has(> .wlkr-input-control:focus) { outline: none; background-color: var(--wlkr-fill-hover); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-hover); }
-.wlkr-input-clear:focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring);
-  outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-input:has(> .wlkr-input-control:is([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling])) {
-  background-color: var(--wlkr-danger-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-danger-subtle);
-}
-.wlkr-input:has(> .wlkr-input-control:disabled) { opacity: var(--wlkr-disabled-opacity); }
-.wlkr-input-clear {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: calc(var(--wlkr-input-icon-size) + var(--wlkr-input-gap));
-  height: calc(var(--wlkr-input-icon-size) + var(--wlkr-input-gap));
-  padding: 0;
-  border: 0;
-  border-radius: var(--wlkr-radius-sm);
-  background: transparent;
-  color: var(--wlkr-content-secondary);
-  cursor: pointer;
-  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-input-control:placeholder-shown + .wlkr-input-clear, .wlkr-input-clear:disabled { visibility: hidden; }
-.wlkr-input:has(> .wlkr-input-clear) .wlkr-input-control::-webkit-search-cancel-button { appearance: none; }
-.wlkr-input-clear:active { transform: scale(var(--wlkr-press-scale)); }
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-input:hover:has(> .wlkr-input-control:enabled:not([aria-invalid=true],[aria-invalid=grammar],[aria-invalid=spelling])) {
-    background-color: var(--wlkr-fill-subtle); box-shadow: 0 0 0 var(--wlkr-space-1_5) var(--wlkr-fill-subtle);
-  }
-  .wlkr-input-clear:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-input, .wlkr-input-clear { transition: none; }
-  .wlkr-input-clear:active { transform: none; }
-}
-/* Phones zoom into a field set under 16px and never zoom back out. */
-@media (pointer: coarse) {
-  .wlkr-input .wlkr-input-control { font-size: var(--wlkr-text-lg); }
-}
-`
+
+const styles = stylex.create({
+  /** The wrapper carries the tint: focus thickens it in the hover fill, since there is no box to ring. */
+  root: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    alignItems: "center",
+    maxWidth: "100%",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.md,
+    color: color.contentPrimary,
+    backgroundColor: { default: null, [stylex.when.descendant(":focus")]: color.fillHover },
+    boxShadow: { default: null, [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    transitionProperty: { default: "background-color, box-shadow", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+  },
+  xs: { "--wlkr-icon-size": control.iconXs, height: control.hXs, gap: control.gapXs },
+  sm: { "--wlkr-icon-size": control.iconSm, height: control.hSm, gap: control.gapSm },
+  md: { "--wlkr-icon-size": control.iconMd, height: control.hMd, gap: control.gapMd },
+  lg: { "--wlkr-icon-size": control.iconLg, height: control.hLg, gap: control.gapLg },
+  /** An enabled, valid field tints under the pointer, even while focused. */
+  hoverable: {
+    backgroundColor: {
+      default: null,
+      [stylex.when.descendant(":focus")]: color.fillHover,
+      [media.hover]: { default: null, ":hover": color.fillSubtle },
+    },
+    boxShadow: {
+      default: null,
+      [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}`,
+      [media.hover]: { default: null, ":hover": `0 0 0 ${space["1_5"]} ${color.fillSubtle}` },
+    },
+  },
+  invalid: {
+    backgroundColor: color.dangerSubtle,
+    boxShadow: `0 0 0 ${space["1_5"]} ${color.dangerSubtle}`,
+  },
+  disabled: { opacity: faded.opacity },
+
+  icon: { display: "inline-flex", flex: "none", color: color.contentSecondary },
+
+  control: {
+    flex: "1",
+    minWidth: 0,
+    width: "100%",
+    height: "100%",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    backgroundColor: "transparent",
+    outline: "none",
+    color: "inherit",
+    caretColor: color.focusRing,
+    fontFamily: "inherit",
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    "::placeholder": { color: color.contentTertiary, opacity: 1 },
+  },
+  // eslint-disable-next-line @stylexjs/valid-styles -- there is no media token for coarse pointers yet, so the query lives in local
+  controlXs: { fontSize: { default: control.textXs, [local.coarse]: text.lg } },
+  // eslint-disable-next-line @stylexjs/valid-styles -- as above
+  controlSm: { fontSize: { default: control.textSm, [local.coarse]: text.lg } },
+  // eslint-disable-next-line @stylexjs/valid-styles -- as above
+  controlMd: { fontSize: { default: control.textMd, [local.coarse]: text.lg } },
+  // eslint-disable-next-line @stylexjs/valid-styles -- as above
+  controlLg: { fontSize: { default: control.textLg, [local.coarse]: text.lg } },
+  /** The clear button replaces the browser's own search cancel button. */
+  noCancel: { "::-webkit-search-cancel-button": { appearance: "none" } },
+
+  clear: {
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.sm,
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
+    cursor: "pointer",
+    // Hidden while the field shows its placeholder, which means it is empty.
+    visibility: { default: null, [stylex.when.siblingBefore(":placeholder-shown")]: "hidden" },
+    transitionProperty: { default: "color, background-color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+  },
+  clearXs: { width: `calc(${control.iconXs} + ${control.gapXs})`, height: `calc(${control.iconXs} + ${control.gapXs})` },
+  clearSm: { width: `calc(${control.iconSm} + ${control.gapSm})`, height: `calc(${control.iconSm} + ${control.gapSm})` },
+  clearMd: { width: `calc(${control.iconMd} + ${control.gapMd})`, height: `calc(${control.iconMd} + ${control.gapMd})` },
+  clearLg: { width: `calc(${control.iconLg} + ${control.gapLg})`, height: `calc(${control.iconLg} + ${control.gapLg})` },
+  hidden: { visibility: "hidden" },
+  clearIcon: { width: "var(--wlkr-icon-size)", height: "var(--wlkr-icon-size)" },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
+const controlStyle = { xs: styles.controlXs, sm: styles.controlSm, default: styles.controlMd, lg: styles.controlLg } as const
+const clearStyle = { xs: styles.clearXs, sm: styles.clearSm, default: styles.clearMd, lg: styles.clearLg } as const
 
 function clearInput(event: React.MouseEvent<HTMLButtonElement>) {
   const input = event.currentTarget.previousElementSibling
@@ -122,23 +139,30 @@ function clearInput(event: React.MouseEvent<HTMLButtonElement>) {
   input.focus()
 }
 
-export function Input({ size = "default", icon, clearable = false, clearLabel = "Clear input", className, placeholder, disabled, readOnly, ...props }: InputProps) {
+/** A single-line text field on the control scale, with an optional leading icon and clear button. */
+export function Input({ size = "default", icon, clearable = false, clearLabel = "Clear input", className, xstyle, placeholder, disabled, readOnly, ...props }: InputProps) {
   const showClear = clearable && !readOnly
+  const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true" || props["aria-invalid"] === "grammar" || props["aria-invalid"] === "spelling"
+  const sx = stylex.props(
+    styles.root,
+    sizeStyle[size],
+    !disabled && !invalid && styles.hoverable,
+    invalid && styles.invalid,
+    disabled && styles.disabled,
+    xstyle,
+  )
 
-  return <>
-    <style href="wlkr-input" precedence="default">{styles}</style>
-    <span data-size={size} className={cn("wlkr-input", className)}>
-      {icon && <span className="wlkr-input-icon" aria-hidden="true">{icon}</span>}
-      <input
-        {...props}
-        placeholder={showClear ? placeholder || " " : placeholder}
-        disabled={disabled}
-        readOnly={readOnly}
-        className="wlkr-input-control"
-      />
-      {showClear && <button type="button" className="wlkr-input-clear" aria-label={clearLabel} disabled={disabled} onClick={clearInput}>
-        <X aria-hidden="true" />
-      </button>}
-    </span>
-  </>
+  return <span data-size={size} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    {icon && <span {...stylex.props(styles.icon)} data-wlkr-icons="" aria-hidden="true">{icon}</span>}
+    <input
+      {...props}
+      {...stylex.props(stylex.defaultMarker(), styles.control, controlStyle[size], showClear && styles.noCancel)}
+      placeholder={showClear ? placeholder || " " : placeholder}
+      disabled={disabled}
+      readOnly={readOnly}
+    />
+    {showClear && <button type="button" {...stylex.props(styles.clear, clearStyle[size], disabled && styles.hidden)} aria-label={clearLabel} disabled={disabled} onClick={clearInput}>
+      <X aria-hidden="true" {...stylex.props(styles.clearIcon)} />
+    </button>}
+  </span>
 }

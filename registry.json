@@ -2551,6 +2551,9 @@
           "flex": "none",
           "width": "var(--wlkr-icon-size)",
           "height": "var(--wlkr-icon-size)"
+        },
+        "[data-wlkr-icons=\"inert\"] svg": {
+          "pointer-events": "none"
         }
       }
     },

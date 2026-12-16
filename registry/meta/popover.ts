@@ -33,7 +33,8 @@ import { Popover } from "@/components/wlkr/popover"
       { name: "open", type: "boolean", description: "Controlled state." },
       { name: "defaultOpen", type: "boolean", default: "false", description: "Open on first render." },
       { name: "onOpenChange", type: "(open: boolean) => void", description: "Runs when the popover opens or closes." },
-      { name: "Native props and ref", type: "Radix Popover.Content props", description: "Pass through to the panel; `className` is merged." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the panel sits: margins and width. Nothing that changes its look." },
+      { name: "Native props and ref", type: "Radix Popover.Content props", description: "Pass through to the panel, except `style`. `className` is added after the panel's own classes, which win any conflict." },
     ] },
     { title: "PopoverClose", props: [
       { name: "asChild", type: "boolean", default: "false", description: "Gives the single child the job of closing the popover." },
@@ -45,7 +46,7 @@ import { Popover } from "@/components/wlkr/popover"
     "It scrolls when the screen is too short, stays inside the screen edges and appears at once under reduced motion.",
   ],
   related: ["menu", "tooltip", "dialog"],
-  dependencies: ["radix-ui"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

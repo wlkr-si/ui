@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["alert", "callout", "banner", "notice", "message", "warning", "error"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Alert } from "@/components/wlkr/alert"
 
 <Alert tone="warning" title="Seats almost full">
@@ -29,6 +29,8 @@ export const meta: ComponentMeta = {
     { name: "action", type: "ReactNode", description: "Buttons or links shown beneath the text." },
     { name: "onDismiss", type: "() => void", description: "Shows a dismiss button and runs when it is pressed. Remove the alert in response." },
     { name: "dismissLabel", type: "string", default: '"Dismiss"', description: "The accessible name of the dismiss button." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the alert sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style`. `className` is added after the alert's own classes, which win any conflict." },
   ] }],
   notes: [
     "Danger alerts use role alert and interrupt a screen reader; every other tone uses role status and waits its turn. Pass role to override.",

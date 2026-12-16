@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "bars", "ranking", "meter", "comparison"],
   since: "0.29.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { RankedBars } from "@/components/wlkr/ranked-bars"
 
 <RankedBars label="Top features" max={100} unit="%" items={[
@@ -27,6 +28,8 @@ export const meta: ComponentMeta = {
     { name: "max", type: "number", description: "Positive ceiling for every meter. Defaults to the largest positive value." },
     { name: "unit", type: "string", description: "Suffix for the visible and accessible readings." },
     { name: "formatValue", type: "(value: number) => string", description: "Custom formatting for the original value, including readings outside the meter's scale." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the ranking sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: 'React.ComponentProps<"ol">', description: "Native ol props pass through, except `style`. `className` is added after the ranking's own classes, which win any conflict. The empty state takes `className` and `xstyle` too." },
   ] }],
   notes: ["Every row exposes its name, scale and reading through a native HTML meter."],
   related: ["chart-card", "line-chart", "progress"],

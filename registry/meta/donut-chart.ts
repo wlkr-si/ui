@@ -8,7 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["chart", "donut", "pie", "ring", "share", "breakdown", "svg", "data"],
   since: "0.30.0",
   system: true,
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { DonutChart } from "@/components/wlkr/donut-chart"
 
 <DonutChart
@@ -23,7 +24,7 @@ export const meta: ComponentMeta = {
     { id: "basic", title: "Basic", description: "Use a donut when a handful of parts add up to one meaningful total." },
     { id: "formatted", title: "Formatted values", description: "Format values and rename the centre label when the total is money or time." },
     { id: "compact", title: "Compact", description: "Hide the legend and shrink the ring when the parts are listed elsewhere on the page." },
-    { id: "thickness", title: "Ring thickness", description: "Set the stroke knobs to make the ring lighter or heavier." },
+    { id: "thickness", title: "Ring thickness", description: "Set `thickness` and `activeThickness` to make the ring lighter or heavier." },
   ],
   api: [
     { props: [
@@ -31,12 +32,12 @@ export const meta: ComponentMeta = {
       { name: "data", type: "{ label: string; value: number }[]", description: "One segment per item, drawn clockwise from the top." },
       { name: "centerLabel", type: "string", default: '"Total"', description: "The caption under the total in the centre." },
       { name: "diameter", type: "number", default: "160", description: "Ring diameter in pixels." },
+      { name: "thickness", type: "number", default: "14", description: "Ring thickness at rest, in pixels." },
+      { name: "activeThickness", type: "number", default: "18", description: "Thickness of the hovered or focused segment, in pixels. Keep it at or under 20." },
       { name: "formatValue", type: "(value: number) => string", description: "Formats the centre readout and the legend values." },
       { name: "hideLegend", type: "boolean", description: "Hides the legend. Keep the names and values visible somewhere nearby." },
-    ] },
-    { title: "Knobs", columns: { name: "Variable", type: "Default" }, props: [
-      { name: "--wlkr-donut-chart-stroke", type: "0.875rem", description: "Ring thickness at rest." },
-      { name: "--wlkr-donut-chart-stroke-active", type: "1.125rem", description: "Thickness of the hovered or focused segment. Keep it at or under 1.25rem." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the chart sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props pass through to the root, except `style` and `children`. `className` is added after the chart's own classes, which win any conflict." },
     ] },
   ],
   notes: [

@@ -8,8 +8,8 @@ export const meta: ComponentMeta = {
   keywords: ["accordion", "disclosure", "collapse", "expand", "faq", "details"],
   since: "0.30.0",
   system: true,
-  dependencies: ["lucide-react"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["lucide-react", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   usage: `import { Accordion, AccordionItem } from "@/components/wlkr/accordion"
 
 <Accordion defaultValue="billing">
@@ -30,6 +30,8 @@ export const meta: ComponentMeta = {
       { name: "onValueChange", type: "(value: string | string[]) => void", description: "Called with the new open value, matching the shape of the type." },
       { name: "collapsible", type: "boolean", default: "true", description: "Lets the open section of a single accordion be closed again." },
       { name: "variant", type: '"plain" | "contained"', default: '"plain"', description: "Contained sits the rows on a raised surface." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the accordion sits: margins, width, flex and grid placement. Nothing that changes its look." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Other div props pass through to the root, except `style`. `className` is added after the component's own classes, which win any conflict." },
     ] },
     { title: "AccordionItem", props: [
       { name: "value", type: "string", description: "Identifies the section within its accordion." },
@@ -37,6 +39,8 @@ export const meta: ComponentMeta = {
       { name: "meta", type: "ReactNode", description: "A short detail shown before the chevron, such as a count." },
       { name: "disabled", type: "boolean", description: "Stops the section from being opened or closed." },
       { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "3", description: "The heading element that wraps the header button." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the section sits." },
+      { name: "...props", type: 'React.ComponentProps<"div">', description: "Other div props pass through to the section, except `style`. `className` is added after the component's own classes." },
     ] },
   ],
   notes: [

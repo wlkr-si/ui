@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import type { LayoutStyles } from "./layout"
+import { color, control, disabled as faded, duration, ease, focus, layout, media, press, radius, space, weight, z } from "./tokens.stylex"
 
 export type TabsSize = "xs" | "sm" | "default" | "lg"
 
@@ -16,7 +18,7 @@ export type TabItem = {
 }
 
 type TabsName = { "aria-label": string } | { "aria-labelledby": string }
-export type TabsProps = Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "onChange"> & TabsName & {
+export type TabsProps = Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "onChange" | "style"> & TabsName & {
   items: readonly TabItem[]
   size?: TabsSize
   variant?: "default" | "views"
@@ -26,118 +28,180 @@ export type TabsProps = Omit<React.ComponentProps<"div">, "children" | "defaultV
   onClose?: (value: string) => void
   /** Controls pinned after the tabs, such as a button that opens another view. */
   end?: React.ReactNode
+  /** The tabs head a flush AppShell: the strip sticks to the top at header height and the panels run edge to edge. */
+  flush?: boolean
+  /** Where the tabs sit in their layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-tabs {
-  --wlkr-tabs-height: var(--wlkr-control-h-md);
-  --wlkr-tabs-padding: var(--wlkr-control-px-md);
-  --wlkr-tabs-gap: var(--wlkr-control-gap-md);
-  --wlkr-tabs-text: var(--wlkr-control-text-md);
-  --wlkr-tabs-icon: var(--wlkr-control-icon-md);
-  --wlkr-tabs-radius: var(--wlkr-radius-md);
-  --wlkr-tabs-focus-space: calc(var(--wlkr-focus-width) + var(--wlkr-focus-offset));
-  --wlkr-tabs-label-max: calc(var(--wlkr-space-20) * 2.5);
-  --wlkr-tabs-fade: var(--wlkr-space-8);
-  display: grid; min-inline-size: 0;
-  color: var(--wlkr-content-primary); font-family: inherit;
+export type TabsEndLabelProps = Omit<React.ComponentProps<"span">, "style"> & {
+  /** Where the label sits in its layout. */
+  xstyle?: LayoutStyles
 }
-.wlkr-tabs[data-size=xs] {
-  --wlkr-tabs-height: var(--wlkr-control-h-xs);
-  --wlkr-tabs-padding: var(--wlkr-control-px-xs);
-  --wlkr-tabs-gap: var(--wlkr-control-gap-xs);
-  --wlkr-tabs-text: var(--wlkr-control-text-xs);
-  --wlkr-tabs-icon: var(--wlkr-control-icon-xs);
-  --wlkr-tabs-radius: var(--wlkr-radius-sm);
+
+type Fade = "left" | "right" | "both"
+
+const styles = stylex.create({
+  root: { display: "grid", minInlineSize: 0, color: color.contentPrimary, fontFamily: "inherit" },
+  bar: { display: "flex", alignItems: "center", minInlineSize: 0 },
+  /** Only a strip with end controls measures itself; plain tabs keep their natural width. */
+  measured: { containerName: "wlkr-tabs-bar", containerType: "inline-size" },
+  /** A strip heading a flush frame is a region of its own: it stays put above the scrolling panel. */
+  flushBar: {
+    boxSizing: "border-box",
+    position: "sticky",
+    top: 0,
+    zIndex: z.raised,
+    minHeight: layout.headerH,
+    paddingInline: space[3],
+    backgroundColor: color.surfacePage,
+  },
+  end: { display: "flex", flex: "none", alignItems: "center", gap: space[2], paddingInlineStart: space[2] },
+
+  list: {
+    boxSizing: "border-box",
+    display: "flex",
+    flex: "1 1 0",
+    minInlineSize: 0,
+    alignItems: "center",
+    gap: space[1],
+    overflowX: "auto",
+    overscrollBehaviorInline: "contain",
+    padding: `calc(${focus.width} + ${focus.offset})`,
+    scrollPaddingInline: space[8],
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  /** The side with hidden tabs fades out. The second mask layer keeps the hairline whole. */
+  fadeLeft: {
+    maskImage: `linear-gradient(to right, transparent, currentColor ${space[8]}, currentColor calc(100% - ${space[8]}), currentColor), linear-gradient(currentColor, currentColor)`,
+    maskPosition: "0 0, 0 100%",
+    maskSize: `100% 100%, 100% ${control.border}`,
+    maskRepeat: "no-repeat",
+  },
+  fadeRight: {
+    maskImage: `linear-gradient(to right, currentColor, currentColor ${space[8]}, currentColor calc(100% - ${space[8]}), transparent), linear-gradient(currentColor, currentColor)`,
+    maskPosition: "0 0, 0 100%",
+    maskSize: `100% 100%, 100% ${control.border}`,
+    maskRepeat: "no-repeat",
+  },
+  fadeBoth: {
+    maskImage: `linear-gradient(to right, transparent, currentColor ${space[8]}, currentColor calc(100% - ${space[8]}), transparent), linear-gradient(currentColor, currentColor)`,
+    maskPosition: "0 0, 0 100%",
+    maskSize: `100% 100%, 100% ${control.border}`,
+    maskRepeat: "no-repeat",
+  },
+
+  /** A tab, close button included, always fits inside the strip clear of its fades, so a focused tab is never cut off. */
+  item: { display: "flex", flex: "none", alignItems: "center", borderRadius: radius.md, maxInlineSize: `calc(100% - 2 * ${space[8]})` },
+  itemXs: { borderRadius: radius.sm },
+  view: { backgroundColor: color.surfaceRaised },
+  viewSelected: { backgroundColor: color.fillActive },
+
+  /** Shared by the tab and its close button. */
+  control: {
+    boxSizing: "border-box",
+    display: "inline-flex",
+    flex: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: control.gapMd,
+    blockSize: control.hMd,
+    paddingBlock: 0,
+    paddingInline: control.pxMd,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: radius.md,
+    backgroundColor: "transparent",
+    color: color.contentSecondary,
+    fontFamily: "inherit",
+    fontSize: control.textMd,
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    userSelect: "none",
+    transitionProperty: { default: "background-color, color, transform", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+    zIndex: { default: null, ":focus-visible": z.raised },
+  },
+  xs: { gap: control.gapXs, blockSize: control.hXs, paddingInline: control.pxXs, fontSize: control.textXs, borderRadius: radius.sm },
+  sm: { gap: control.gapSm, blockSize: control.hSm, paddingInline: control.pxSm, fontSize: control.textSm },
+  lg: { gap: control.gapLg, blockSize: control.hLg, paddingInline: control.pxLg, fontSize: control.textLg },
+  hover: {
+    backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
+    color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
+  },
+  press: { transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } } },
+  blocked: { cursor: "default", opacity: faded.opacity },
+
+  trigger: { position: "relative", minInlineSize: 0 },
+  selected: { color: color.contentPrimary },
+  /** The tab of a closable view sits closer to its close button. */
+  closable: { paddingInlineEnd: space[2] },
+  underline: {
+    "::after": {
+      content: "''",
+      position: "absolute",
+      insetInline: control.pxMd,
+      insetBlockEnd: 0,
+      blockSize: `calc(${control.border} * 2)`,
+      backgroundColor: color.actionPrimary,
+    },
+  },
+  underlineXs: { "::after": { insetInline: control.pxXs } },
+  underlineSm: { "::after": { insetInline: control.pxSm } },
+  underlineLg: { "::after": { insetInline: control.pxLg } },
+  label: { minInlineSize: 0, maxInlineSize: `calc(${space[20]} * 2.5)`, overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.4 },
+  icon: { "--wlkr-icon-size": control.iconMd, display: "block", flex: "none", inlineSize: control.iconMd, blockSize: control.iconMd },
+  iconXs: { "--wlkr-icon-size": control.iconXs, inlineSize: control.iconXs, blockSize: control.iconXs },
+  iconSm: { "--wlkr-icon-size": control.iconSm, inlineSize: control.iconSm, blockSize: control.iconSm },
+  iconLg: { "--wlkr-icon-size": control.iconLg, inlineSize: control.iconLg, blockSize: control.iconLg },
+
+  close: { blockSize: control.hXs, inlineSize: control.hXs, paddingBlock: 0, paddingInline: 0, marginInlineEnd: space[1], position: { default: null, ":focus-visible": "relative" } },
+  closeIcon: { display: "block", flex: "none", inlineSize: control.iconXs, blockSize: control.iconXs },
+
+  panel: {
+    minInlineSize: 0,
+    marginBlockStart: { default: space[3], ":empty": 0 },
+    outlineWidth: { default: null, ":focus-visible": focus.width },
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineColor: { default: null, ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": focus.offset },
+  },
+  flushPanel: { marginBlockStart: 0, outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` } },
+  hidden: { display: "none" },
+
+  /** In a strip narrower than 520px the words stay for screen readers and the icon stands alone. */
+  endLabel: {
+    position: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "absolute" },
+    width: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "1px" },
+    height: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "1px" },
+    overflow: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "hidden" },
+    clipPath: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "inset(50%)" },
+    whiteSpace: { default: null, "@container wlkr-tabs-bar (max-width: 520px)": "nowrap" },
+  },
+})
+
+const sizeStyle = { xs: styles.xs, sm: styles.sm, default: null, lg: styles.lg } as const
+const iconStyle = { xs: styles.iconXs, sm: styles.iconSm, default: null, lg: styles.iconLg } as const
+const underlineStyle = { xs: styles.underlineXs, sm: styles.underlineSm, default: null, lg: styles.underlineLg } as const
+const fadeStyle = { left: styles.fadeLeft, right: styles.fadeRight, both: styles.fadeBoth } as const
+
+/** Adds the app's class after StyleX's, so it wins any conflict. */
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
-.wlkr-tabs[data-size=sm] {
-  --wlkr-tabs-height: var(--wlkr-control-h-sm);
-  --wlkr-tabs-padding: var(--wlkr-control-px-sm);
-  --wlkr-tabs-gap: var(--wlkr-control-gap-sm);
-  --wlkr-tabs-text: var(--wlkr-control-text-sm);
-  --wlkr-tabs-icon: var(--wlkr-control-icon-sm);
-}
-.wlkr-tabs[data-size=lg] {
-  --wlkr-tabs-height: var(--wlkr-control-h-lg);
-  --wlkr-tabs-padding: var(--wlkr-control-px-lg);
-  --wlkr-tabs-gap: var(--wlkr-control-gap-lg);
-  --wlkr-tabs-text: var(--wlkr-control-text-lg);
-  --wlkr-tabs-icon: var(--wlkr-control-icon-lg);
-}
-.wlkr-tabs-bar { display: flex; align-items: center; min-inline-size: 0; }
-/* Only a strip with end controls measures itself; plain tabs keep their natural width. */
-.wlkr-tabs-bar:has(> .wlkr-tabs-end) { container: wlkr-tabs-bar / inline-size; }
-.wlkr-tabs-bar > .wlkr-tabs-list { flex: 1 1 0; }
-.wlkr-tabs-end { display: flex; flex: none; align-items: center; gap: var(--wlkr-space-2); padding-inline-start: var(--wlkr-space-2); }
-.wlkr-tabs-list {
-  box-sizing: border-box; display: flex; min-inline-size: 0; align-items: center; gap: var(--wlkr-space-1);
-  overflow-x: auto; overscroll-behavior-inline: contain; padding: var(--wlkr-tabs-focus-space);
-    scroll-padding-inline: var(--wlkr-tabs-fade);
-}
-/* The side with hidden tabs fades out. The second mask layer keeps the hairline whole. */
-.wlkr-tabs-list:is([data-fade-left], [data-fade-right]) {
-  --wlkr-tabs-fade-from: currentColor; --wlkr-tabs-fade-to: currentColor;
-  mask-image:
-    linear-gradient(to right, var(--wlkr-tabs-fade-from), currentColor var(--wlkr-tabs-fade), currentColor calc(100% - var(--wlkr-tabs-fade)), var(--wlkr-tabs-fade-to)),
-    linear-gradient(currentColor, currentColor);
-  mask-position: 0 0, 0 100%; mask-size: 100% 100%, 100% var(--wlkr-control-border); mask-repeat: no-repeat;
-}
-.wlkr-tabs-list[data-fade-left] { --wlkr-tabs-fade-from: transparent; }
-.wlkr-tabs-list[data-fade-right] { --wlkr-tabs-fade-to: transparent; }
-.wlkr-tabs[data-variant=views] .wlkr-tabs-list { border-block-end: 0; }
-.wlkr-tabs-item { display: flex; flex: none; align-items: center; border-radius: var(--wlkr-tabs-radius); }
-.wlkr-tabs[data-variant=views] .wlkr-tabs-item {
-    background: var(--wlkr-surface-raised);
-}
-.wlkr-tabs[data-variant=views] .wlkr-tabs-item:has([aria-selected=true]) {
-  background: var(--wlkr-fill-active);
-}
-.wlkr-tabs-trigger, .wlkr-tabs-close {
-  box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center;
-  gap: var(--wlkr-tabs-gap); block-size: var(--wlkr-tabs-height); padding: 0 var(--wlkr-tabs-padding);
-  border: 0; border-radius: var(--wlkr-tabs-radius); background: transparent; color: var(--wlkr-content-secondary);
-  font: inherit; font-size: var(--wlkr-tabs-text); font-weight: var(--wlkr-weight-medium); line-height: 1;
-  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-  transition: background-color var(--wlkr-duration-fast) var(--wlkr-ease-out), color var(--wlkr-duration-fast) var(--wlkr-ease-out), transform var(--wlkr-duration-fast) var(--wlkr-ease-out);
-}
-.wlkr-tabs-trigger { position: relative; }
-.wlkr-tabs-label { min-inline-size: 0; max-inline-size: var(--wlkr-tabs-label-max); overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
-/* A tab, close button included, always fits inside the strip clear of its fades, so a focused tab is never cut off. */
-.wlkr-tabs-item { max-inline-size: calc(100% - 2 * var(--wlkr-tabs-fade)); }
-.wlkr-tabs-item > .wlkr-tabs-trigger { min-inline-size: 0; }
-.wlkr-tabs-trigger[aria-selected=true] { color: var(--wlkr-content-primary); }
-.wlkr-tabs[data-variant=default] .wlkr-tabs-trigger[aria-selected=true]::after {
-  content: ''; position: absolute; inset-inline: var(--wlkr-tabs-padding); inset-block-end: 0;
-  block-size: calc(var(--wlkr-control-border) * 2); background: var(--wlkr-action-primary);
-}
-.wlkr-tabs-item:has(> .wlkr-tabs-close) .wlkr-tabs-trigger { padding-inline-end: var(--wlkr-space-2); }
-.wlkr-tabs[data-variant=views] .wlkr-tabs-close {
-  block-size: var(--wlkr-control-h-xs); inline-size: var(--wlkr-control-h-xs); padding: 0; margin-inline-end: var(--wlkr-space-1);
-}
-.wlkr-tabs-icon, .wlkr-tabs-icon > svg, .wlkr-tabs-close > svg {
-  display: block; flex: none; inline-size: var(--wlkr-tabs-icon); block-size: var(--wlkr-tabs-icon);
-}
-.wlkr-tabs-close > svg { inline-size: var(--wlkr-control-icon-xs); block-size: var(--wlkr-control-icon-xs); }
-.wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close, .wlkr-tabs-panel, .wlkr-tabs-list):focus-visible {
-  outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset);
-}
-.wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):focus-visible { position: relative; z-index: var(--wlkr-z-raised); }
-.wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):enabled:active { transform: scale(var(--wlkr-press-scale)); }
-.wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):disabled { cursor: default; opacity: var(--wlkr-disabled-opacity); }
-.wlkr-tabs-panel { min-inline-size: 0; }
-.wlkr-tabs-panel:not(:empty) { margin-block-start: var(--wlkr-space-3); }
-.wlkr-tabs-panel[hidden] { display: none; }
-@container wlkr-tabs-bar (max-width: 520px) {
-  .wlkr-tabs-end-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):enabled:hover { background: var(--wlkr-fill-hover); color: var(--wlkr-content-primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close) { transition: none; }
-  .wlkr-tabs :is(.wlkr-tabs-trigger, .wlkr-tabs-close):enabled:active { transform: none; }
-}
-`
 
 function revealTab(list: HTMLDivElement, tab: HTMLButtonElement) {
   const item = (tab.parentElement ?? tab).getBoundingClientRect()
@@ -150,44 +214,47 @@ function revealTab(list: HTMLDivElement, tab: HTMLButtonElement) {
   else if (right > 0) list.scrollBy({ left: Math.min(right, left) })
 }
 
-/** Marks the sides of the strip that have tabs scrolled out of view. */
-function markHiddenTabs(list: HTMLDivElement) {
+/** The sides of the strip that have tabs scrolled out of view. */
+function hiddenSides(list: HTMLDivElement): Fade | null {
   const strip = list.getBoundingClientRect()
   const tabs = Array.from(list.children, tab => tab.getBoundingClientRect())
-  list.toggleAttribute("data-fade-left", tabs.some(tab => tab.left < strip.left - 1))
-  list.toggleAttribute("data-fade-right", tabs.some(tab => tab.right > strip.right + 1))
+  const left = tabs.some(tab => tab.left < strip.left - 1)
+  const right = tabs.some(tab => tab.right > strip.right + 1)
+  return left ? right ? "both" : "left" : right ? "right" : null
 }
 
 /** The words of an end control. A narrow strip keeps them for screen readers and shows the icon alone. */
-export function TabsEndLabel({ className, ...props }: React.ComponentProps<"span">) {
-  return <span {...props} className={cn("wlkr-tabs-end-label", className)} />
+export function TabsEndLabel({ className, xstyle, ...props }: TabsEndLabelProps) {
+  return <span {...props} {...withClass(stylex.props(styles.endLabel, xstyle), className)} />
 }
 
 export function Tabs({
-  items, size = "default", variant = "default", value, defaultValue, onValueChange, onClose, end,
-  "aria-label": label, "aria-labelledby": labelledBy, className, ...props
+  items, size = "default", variant = "default", value, defaultValue, onValueChange, onClose, end, flush = false,
+  "aria-label": label, "aria-labelledby": labelledBy, className, xstyle, ...props
 }: TabsProps) {
   const id = React.useId()
   const [localValue, setLocalValue] = React.useState(defaultValue)
+  const [fade, setFade] = React.useState<Fade | null>(null)
   const list = React.useRef<HTMLDivElement>(null)
   const triggers = React.useRef(new Map<string, HTMLButtonElement>())
   const enabled = items.filter(item => !item.disabled)
   const selected = enabled.find(item => item.value === (value ?? localValue))?.value ?? enabled[0]?.value
+  const views = variant === "views"
 
   React.useLayoutEffect(() => {
     const tab = selected === undefined ? undefined : triggers.current.get(selected)
     if (list.current && tab) revealTab(list.current, tab)
   }, [selected])
 
-  // Runs after every render, since tabs may have been added, closed or renamed.
+  // Runs again whenever the tabs change, since they may have been added, closed or renamed.
   React.useLayoutEffect(() => {
     const strip = list.current
     if (!strip) return
-    const observer = new ResizeObserver(() => markHiddenTabs(strip))
+    const observer = new ResizeObserver(() => setFade(hiddenSides(strip)))
     for (const element of [strip, ...strip.children]) observer.observe(element)
-    markHiddenTabs(strip)
+    setFade(hiddenSides(strip))
     return () => observer.disconnect()
-  })
+  }, [items, size, variant, onClose])
 
   function select(next: string) {
     if (value === undefined) setLocalValue(next)
@@ -200,7 +267,7 @@ export function Tabs({
   }
 
   function close(item: TabItem) {
-    if (variant !== "views" || !item.closable || !onClose) return
+    if (!views || !item.closable || !onClose) return
     if (item.value === selected) {
       const index = items.indexOf(item)
       const next = items.slice(index + 1).find(tab => !tab.disabled)
@@ -214,7 +281,7 @@ export function Tabs({
   }
 
   function handleKey(event: React.KeyboardEvent<HTMLButtonElement>, item: TabItem) {
-    if (event.key === "Delete" && variant === "views" && item.closable && onClose) {
+    if (event.key === "Delete" && views && item.closable && onClose) {
       event.preventDefault()
       close(item)
       return
@@ -240,12 +307,24 @@ export function Tabs({
     }
   }
 
-  return <>
-    <style href="wlkr-tabs" precedence="default">{styles}</style>
-    <div {...props} className={cn("wlkr-tabs", className)} data-size={size} data-variant={variant}>
-      <div className="wlkr-tabs-bar">
-        <div ref={list} className="wlkr-tabs-list" role="tablist" aria-label={label} aria-labelledby={labelledBy} tabIndex={-1} onScroll={event => markHiddenTabs(event.currentTarget)}>
-          {items.map((item, index) => <div key={item.value} className="wlkr-tabs-item" role="presentation">
+  return <div {...props} {...withClass(stylex.props(styles.root, xstyle), className)} data-size={size} data-variant={variant}>
+    <div {...stylex.props(styles.bar, end != null && styles.measured, flush && styles.flushBar)}>
+      <div
+        ref={list}
+        {...stylex.props(styles.list, fade && fadeStyle[fade])}
+        role="tablist"
+        aria-label={label}
+        aria-labelledby={labelledBy}
+        tabIndex={-1}
+        data-fade-left={fade === "left" || fade === "both" ? "" : undefined}
+        data-fade-right={fade === "right" || fade === "both" ? "" : undefined}
+        onScroll={event => setFade(hiddenSides(event.currentTarget))}
+      >
+        {items.map((item, index) => {
+          const isSelected = item.value === selected
+          const closable = views && item.closable && onClose
+          const control = [styles.control, sizeStyle[size], !item.disabled && styles.hover, !item.disabled && styles.press]
+          return <div key={item.value} {...stylex.props(styles.item, size === "xs" && styles.itemXs, views && styles.view, views && isSelected && styles.viewSelected)} role="presentation">
             <button
               ref={node => {
                 if (node) triggers.current.set(item.value, node)
@@ -254,40 +333,47 @@ export function Tabs({
               type="button"
               role="tab"
               id={`${id}-tab-${index}`}
-              aria-selected={item.value === selected}
+              aria-selected={isSelected}
               aria-controls={`${id}-panel-${index}`}
-              className="wlkr-tabs-trigger"
+              {...stylex.props(
+                control,
+                styles.trigger,
+                isSelected && styles.selected,
+                !views && isSelected && [styles.underline, underlineStyle[size]],
+                closable && styles.closable,
+                item.disabled && styles.blocked,
+              )}
               title={item.label}
               disabled={item.disabled}
-              tabIndex={item.value === selected ? 0 : -1}
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => select(item.value)}
               onFocus={event => { if (list.current) revealTab(list.current, event.currentTarget) }}
               onKeyDown={event => handleKey(event, item)}
             >
-              {item.icon && <span className="wlkr-tabs-icon" aria-hidden="true">{item.icon}</span>}
-              <span className="wlkr-tabs-label">{item.label}</span>
+              {item.icon && <span {...stylex.props(styles.icon, iconStyle[size])} data-wlkr-icons="" aria-hidden="true">{item.icon}</span>}
+              <span {...stylex.props(styles.label)}>{item.label}</span>
             </button>
-            {variant === "views" && item.closable && onClose && <button
+            {closable && <button
               type="button"
-              className="wlkr-tabs-close"
+              {...stylex.props(control, styles.close, item.disabled && styles.blocked)}
               aria-label={`Close ${item.label}`}
               disabled={item.disabled}
               tabIndex={-1}
               onClick={() => close(item)}
-            ><X aria-hidden="true" /></button>}
-          </div>)}
-        </div>
-      {end != null && <div className="wlkr-tabs-end">{end}</div>}
+            ><X {...stylex.props(styles.closeIcon)} aria-hidden="true" /></button>}
+          </div>
+        })}
       </div>
-      {items.map((item, index) => <div
-        key={item.value}
-        id={`${id}-panel-${index}`}
-        role="tabpanel"
-        aria-labelledby={`${id}-tab-${index}`}
-        className="wlkr-tabs-panel"
-        tabIndex={item.panel == null ? undefined : 0}
-        hidden={item.value !== selected}
-      >{item.panel}</div>)}
+      {end != null && <div {...stylex.props(styles.end)}>{end}</div>}
     </div>
-  </>
+    {items.map((item, index) => <div
+      key={item.value}
+      id={`${id}-panel-${index}`}
+      role="tabpanel"
+      aria-labelledby={`${id}-tab-${index}`}
+      {...stylex.props(styles.panel, flush && styles.flushPanel, item.value !== selected && styles.hidden)}
+      tabIndex={item.panel == null ? undefined : 0}
+      hidden={item.value !== selected}
+    >{item.panel}</div>)}
+  </div>
 }

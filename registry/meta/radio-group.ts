@@ -36,6 +36,8 @@ export const meta: ComponentMeta = {
         { name: "name", type: "string", description: "Name submitted with the selected value in a form." },
         { name: "disabled / required", type: "boolean", description: "Applies to all choices in the group." },
         { name: "aria-invalid", type: "React.AriaAttributes[\"aria-invalid\"]", description: "Highlights the border when a value needs correction." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the group sits: margins, width, flex and grid placement. Nothing that changes its look." },
+        { name: "...props", type: "React.ComponentProps<typeof RadioGroupPrimitive.Root>", description: "Radix RadioGroup props and ref pass through, except `asChild` and `style`. `className` is added after the group's own classes, which win any conflict." },
       ],
     },
     {
@@ -44,6 +46,7 @@ export const meta: ComponentMeta = {
         { name: "value", type: "string", description: "Unique value within the group. Required." },
         { name: "children", type: "ReactNode", description: "Visible label for the choice." },
         { name: "disabled", type: "boolean", description: "Makes this choice unavailable." },
+        { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the choice sits: margins, width, flex and grid placement." },
       ],
     },
   ],
@@ -52,7 +55,7 @@ export const meta: ComponentMeta = {
     "Tab stops at the current choice. The arrow keys move focus and change the selection.",
   ],
   related: ["field", "select", "checkbox"],
-  dependencies: ["radix-ui"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

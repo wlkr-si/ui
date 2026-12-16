@@ -18,8 +18,11 @@ export const meta: ComponentMeta = {
   api: [{ props: [
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Direction of the divider." },
     { name: "decorative", type: "boolean", default: "true", description: "Set to false when the separator communicates a meaningful section break." },
+    { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the separator sits: margins, width, flex and grid placement. Nothing that changes its look." },
+    { name: "...props", type: "React.ComponentProps<\"div\">", description: "Native div props and ref pass through, except `style` and `role`. `className` is added after the separator's own classes, which win any conflict." },
   ] }],
   notes: ["Vertical separators stretch to the height of their flex row."],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { media } from "./tokens.stylex"
 
 export type CrumbItem = { label: string; href?: string }
 
 export type CrumbLinkProps = { href: string; className: string; children: React.ReactNode }
 
-export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"> & {
+export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children" | "style"> & {
   items: CrumbItem[]
   /** Most items shown before the middle collapses into `…`. Minimum 2. */
   max?: number
@@ -16,36 +18,141 @@ export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"
   caret?: boolean
   /** Render a router link instead of a plain anchor. */
   renderLink?: (item: CrumbItem, props: CrumbLinkProps) => React.ReactNode
+  /** Where the trail sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
-const styles = `
-.wlkr-crumbs{font-family:var(--font-mono,ui-monospace,monospace);font-size:.875rem;line-height:1.5;color:var(--muted-foreground,#6b6b6b);max-width:100%}
-.wlkr-crumbs-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5em;margin:0;padding:0;list-style:none;min-width:0}
-.wlkr-crumbs-item{display:inline-flex;align-items:baseline;gap:.5em;min-width:0;overflow-wrap:anywhere}
-.wlkr-crumbs-sep{color:var(--muted-foreground,#6b6b6b);opacity:.6;user-select:none}
-.wlkr-crumbs-link{position:relative;color:inherit;text-decoration:none;border-radius:0;outline:none}
-.wlkr-crumbs-link::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--foreground,currentColor);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms steps(6,end)}
-.wlkr-crumbs-link:hover{color:var(--foreground,currentColor)}
-.wlkr-crumbs-link:hover::after,.wlkr-crumbs-link:focus-visible::after{transform:scaleX(1)}
-.wlkr-crumbs-link:focus-visible,.wlkr-crumbs-more:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-crumbs-text{color:inherit}
-.wlkr-crumbs-current{display:inline-flex;align-items:baseline;color:var(--foreground,currentColor)}
-.wlkr-crumbs-caret{display:inline-block;flex:none;width:.6em;height:1.05em;margin-left:.15em;align-self:center;background:var(--brand,#33f282)}
-.wlkr-crumbs-more{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0 .15em;cursor:pointer;line-height:inherit}
-.wlkr-crumbs-more:hover{color:var(--foreground,currentColor);background:color-mix(in srgb,var(--foreground,currentColor) 8%,transparent)}
-@keyframes wlkr-crumbs-blink{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@keyframes wlkr-crumbs-in{0%{opacity:0}100%{opacity:1}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-crumbs-caret{animation:wlkr-crumbs-blink 1.06s steps(1,end) infinite}
-.wlkr-crumbs-item[data-revealed]{animation:wlkr-crumbs-in 200ms steps(4,end) both}
+/** Values only Crumbs has. Crumbs keeps its own fallbacks, so it renders without the WLKR theme. Its colours and font
+ *  are written in place in the styles, because StyleX's lint wants literals there: muted text is
+ *  var(--muted-foreground, #6b6b6b), ink is var(--foreground, currentColor) and the caret is var(--brand, #33f282). */
+const local = {
+  size: ".875rem",
+  leading: 1.5,
+  gap: ".5em",
+  separatorOpacity: 0.6,
+  underline: "1px",
+  underlineDrop: "-1px",
+  underlineDraw: "240ms",
+  focusRing: "2px",
+  caretWidth: ".6em",
+  caretHeight: "1.05em",
+  caretGap: ".15em",
+  morePad: ".15em",
+  blink: "1.06s",
+  reveal: "200ms",
 }
-@media(prefers-reduced-motion:reduce){
-.wlkr-crumbs-link::after{transition:none}
+
+const blink = stylex.keyframes({
+  "0%": { opacity: 1 },
+  "49.9%": { opacity: 1 },
+  "50%": { opacity: 0 },
+  "100%": { opacity: 0 },
+})
+const fadeIn = stylex.keyframes({ "0%": { opacity: 0 }, "100%": { opacity: 1 } })
+
+const focusRing = {
+  outlineWidth: { default: null, ":focus-visible": local.focusRing },
+  outlineStyle: { default: null, ":focus-visible": "solid" },
+  outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
+  outlineOffset: { default: null, ":focus-visible": local.focusRing },
+} as const
+
+const styles = stylex.create({
+  root: {
+    maxWidth: "100%",
+    color: "var(--muted-foreground, #6b6b6b)",
+    fontFamily: "var(--font-mono, ui-monospace, monospace)",
+    fontSize: local.size,
+    lineHeight: local.leading,
+  },
+  list: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    rowGap: 0,
+    columnGap: local.gap,
+    minWidth: 0,
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  item: {
+    display: "inline-flex",
+    alignItems: "baseline",
+    gap: local.gap,
+    minWidth: 0,
+    overflowWrap: "anywhere",
+  },
+  revealed: {
+    animationName: { default: fadeIn, [media.reducedMotion]: "none" },
+    animationDuration: local.reveal,
+    animationTimingFunction: "steps(4, end)",
+    animationFillMode: "both",
+  },
+  separator: { color: "var(--muted-foreground, #6b6b6b)", opacity: local.separatorOpacity, userSelect: "none" },
+  link: {
+    position: "relative",
+    color: { default: "inherit", ":hover": "var(--foreground, currentColor)" },
+    textDecoration: "none",
+    borderRadius: 0,
+    ...focusRing,
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    "::after": {
+      content: "''",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: local.underlineDrop,
+      height: local.underline,
+      backgroundColor: "var(--foreground, currentColor)",
+      transform: { default: "scaleX(0)", ":hover": "scaleX(1)", ":focus-visible": "scaleX(1)" },
+      transformOrigin: "0 50%",
+      transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
+      transitionDuration: local.underlineDraw,
+      transitionTimingFunction: "steps(6, end)",
+    },
+  },
+  text: { color: "inherit" },
+  current: { display: "inline-flex", alignItems: "baseline", color: "var(--foreground, currentColor)" },
+  caret: {
+    display: "inline-block",
+    flex: "none",
+    width: local.caretWidth,
+    height: local.caretHeight,
+    marginLeft: local.caretGap,
+    alignSelf: "center",
+    backgroundColor: "var(--brand, #33f282)",
+    animationName: { default: blink, [media.reducedMotion]: "none" },
+    animationDuration: local.blink,
+    animationTimingFunction: "steps(1, end)",
+    animationIterationCount: "infinite",
+  },
+  more: {
+    fontFamily: "inherit",
+    fontSize: "inherit",
+    fontWeight: "inherit",
+    fontStyle: "inherit",
+    lineHeight: "inherit",
+    color: { default: "inherit", ":hover": "var(--foreground, currentColor)" },
+    backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--foreground, currentColor) 8%, transparent)" },
+    backgroundImage: "none",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: 0,
+    paddingBlock: 0,
+    paddingInline: local.morePad,
+    cursor: "pointer",
+    ...focusRing,
+  },
+})
+
+function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
+  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
 }
-`
 
 /** A file-path breadcrumb. Earlier segments link back; the current page carries a block caret. */
-export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLink, className, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
+export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
   const [expanded, setExpanded] = React.useState(false)
   const listRef = React.useRef<HTMLOListElement>(null)
   const frame = React.useRef<number | null>(null)
@@ -73,19 +180,19 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLi
 
   const renderItem = (item: CrumbItem, index: number, revealed: boolean) => {
     const last = index === items.length - 1
-    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: "wlkr-crumbs-link", children: item.label } : null
+    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: stylex.props(styles.link).className ?? "", children: item.label } : null
     return (
-      <li key={`${id}-${index}`} className="wlkr-crumbs-item" data-index={index} data-revealed={revealed || undefined}>
-        {index > 0 && <span className="wlkr-crumbs-sep" aria-hidden="true">{separator}</span>}
+      <li key={`${id}-${index}`} {...stylex.props(styles.item, revealed && styles.revealed)} data-index={index} data-revealed={revealed || undefined}>
+        {index > 0 && <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>}
         {last ? (
-          <span className="wlkr-crumbs-current" aria-current="page">
+          <span {...stylex.props(styles.current)} aria-current="page">
             {item.label}
-            {caret && <span className="wlkr-crumbs-caret" aria-hidden="true" />}
+            {caret && <span {...stylex.props(styles.caret)} aria-hidden="true" />}
           </span>
         ) : linkProps ? (
           renderLink ? renderLink(item, linkProps) : <a href={linkProps.href} className={linkProps.className}>{linkProps.children}</a>
         ) : (
-          <span className="wlkr-crumbs-text">{item.label}</span>
+          <span {...stylex.props(styles.text)}>{item.label}</span>
         )}
       </li>
     )
@@ -94,17 +201,16 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLi
   const hiddenCount = hiddenEnd - 1
 
   return (
-    <nav {...props} aria-label={ariaLabel} className={cn("wlkr-crumbs", className)}>
-      <style>{styles}</style>
-      <ol ref={listRef} className="wlkr-crumbs-list">
+    <nav {...props} aria-label={ariaLabel} {...withClass(stylex.props(styles.root, xstyle), className)}>
+      <ol ref={listRef} {...stylex.props(styles.list)}>
         {collapsed ? (
           <>
             {renderItem(items[0], 0, false)}
-            <li className="wlkr-crumbs-item">
-              <span className="wlkr-crumbs-sep" aria-hidden="true">{separator}</span>
+            <li {...stylex.props(styles.item)}>
+              <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>
               <button
                 type="button"
-                className="wlkr-crumbs-more"
+                {...stylex.props(styles.more)}
                 aria-expanded={false}
                 aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "level" : "levels"}`}
                 onClick={expand}

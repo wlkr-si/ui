@@ -29,7 +29,8 @@ export const meta: ComponentMeta = {
       { name: "steps", type: "number", default: "12", description: "Discrete steps in the draw, 2–60. Fewer looks chunkier." },
       { name: "trigger", type: `"view" | "mount" | "hover"`, default: `"view"`, description: "Draw once at 60% visible, right after mount, or while the nearest link or button (or the mark) is hovered or focused." },
       { name: "drawn", type: "boolean", description: "Controlled state. When set, it overrides the trigger." },
-      { name: "className", type: "string", description: "Merged onto the root." },
+      { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the mark sits: margins and flex or grid placement. Nothing that changes its look." },
+      { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Native attributes pass through to the mark or span, except `style`. `className` is added after the mark's own classes, which win any conflict." },
     ],
   }],
   notes: [
@@ -40,4 +41,6 @@ export const meta: ComponentMeta = {
     "With reduced motion the mark appears at once, fully drawn, when triggered.",
   ],
   related: ["decode-text", "text-link"],
+  dependencies: ["@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
 }

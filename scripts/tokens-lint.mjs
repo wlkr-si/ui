@@ -102,7 +102,7 @@ function lintStylex(file, source, report) {
       }
     }
     for (const size of body.matchAll(/fontSize:\s*([^,\n}]+)/g)) {
-      if (!/^(text|control)\.|^"inherit"|^\{/.test(size[1].trim())) report(lineAt(call.index + size.index), "fontSize must come from text.* or control.text*.")
+      if (!/^(text|control)[.[]|^"inherit"|^\{|^`[^`]*\$\{(text|control)[.[]|^"var\(--wlkr-[a-z0-9-]+\)"/.test(size[1].trim())) report(lineAt(call.index + size.index), "fontSize must come from text.* or control.text*.")
     }
   }
 }

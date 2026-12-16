@@ -46,7 +46,7 @@ import { Tooltip } from "@/components/wlkr/tooltip"
     "A disabled button receives no pointer events, so its tooltip does not show.",
   ],
   related: ["popover", "button", "hint"],
-  dependencies: ["radix-ui"],
-  registryDependencies: ["https://ui.wlkr.si/r/theme.json"],
+  dependencies: ["radix-ui", "@stylexjs/stylex"],
+  registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   system: true,
 }

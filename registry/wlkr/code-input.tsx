@@ -1,43 +1,186 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as stylex from "@stylexjs/stylex"
+import type { LayoutStyles } from "./layout"
+import { color, disabled as faded, focus, media, space, text, weight } from "./tokens.stylex"
 
-const styles = `
-.wlkr-code-input{display:block;width:100%;max-width:var(--wlkr-code-input-width,100%);color:var(--foreground,currentColor)}
-.wlkr-code-input-row{position:relative;height:52px}
-.wlkr-code-input .wlkr-code-input-native{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font-size:16px;cursor:text}
-.wlkr-code-input-native::selection{background:transparent}
-.wlkr-code-input-native:-webkit-autofill{transition:background-color 99999s 99999s}
-.wlkr-code-input-native:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:4px}
-.wlkr-code-input-native:disabled{cursor:not-allowed}
-.wlkr-code-input[data-disabled] .wlkr-code-input-cells{opacity:.5}
-.wlkr-code-input-cells{display:flex;gap:8px;height:100%}
-.wlkr-code-input-cell{position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;height:100%;font-size:24px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.wlkr-code-input-cell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--border,#dedede);transform-origin:50% 100%}
-.wlkr-code-input-cell[data-active]::after{background:var(--foreground,currentColor)}
-.wlkr-code-input-gap{flex:0 0 12px;display:grid;place-items:center}
-.wlkr-code-input-gap::before{content:"";width:8px;height:2px;background:var(--muted-foreground,#696969)}
-.wlkr-code-input-caret{width:12px;height:55%;background:var(--foreground,currentColor)}
-.wlkr-code-input[data-status=error] .wlkr-code-input-cell{color:var(--destructive,#b42318)}
-.wlkr-code-input[data-status=error] .wlkr-code-input-cell::after{background:var(--destructive,#b42318)}
-.wlkr-code-input[data-status=success] .wlkr-code-input-cell{color:var(--success,#087d3d)}
-.wlkr-code-input[data-status=success] .wlkr-code-input-cell::after{background:var(--brand,#33f282)}
-.wlkr-code-input-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes wlkr-code-input-drop{0%{opacity:0;transform:translateY(-8px)}60%{opacity:1;transform:translateY(1px)}100%{transform:none}}
-@keyframes wlkr-code-input-blink{0%{opacity:1}50%{opacity:0}}
-@keyframes wlkr-code-input-shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-@keyframes wlkr-code-input-wave-line{0%{background:var(--foreground,currentColor)}35%{background:var(--brand,#33f282);transform:scaleY(3)}100%{transform:none}}
-@keyframes wlkr-code-input-wave-char{0%{color:var(--foreground,currentColor)}35%{color:var(--success,#087d3d);transform:translateY(-3px)}100%{transform:none}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-code-input-char{display:block;animation:wlkr-code-input-drop 180ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-code-input-caret{animation:wlkr-code-input-blink 1s steps(1,end) 500ms infinite}
-.wlkr-code-input[data-paused] .wlkr-code-input-caret{animation-play-state:paused}
-.wlkr-code-input[data-status=error] .wlkr-code-input-cells{animation:wlkr-code-input-shake 320ms cubic-bezier(.2,.7,.2,1)}
-.wlkr-code-input[data-status=success] .wlkr-code-input-cell::after{animation:wlkr-code-input-wave-line 420ms cubic-bezier(.2,.7,.2,1) calc(var(--wlkr-code-input-i,0)*60ms) backwards}
-.wlkr-code-input[data-status=success] .wlkr-code-input-char{animation:wlkr-code-input-wave-char 420ms cubic-bezier(.2,.7,.2,1) calc(var(--wlkr-code-input-i,0)*60ms) backwards}
+/** Values only CodeInput has. Everything else comes from the tokens. Timing curves are passed as template strings
+ *  below, because the StyleX lint only reads literals for timing functions. */
+const local = {
+  rowHeight: "52px",
+  line: "2px",
+  caretWidth: "12px",
+  caretHeight: "55%",
+  dashSlot: "12px",
+  curve: "cubic-bezier(.2,.7,.2,1)",
+  drop: "180ms",
+  dropFrom: "-8px",
+  dropOver: "1px",
+  blink: "1s",
+  blinkDelay: "500ms",
+  shake: "320ms",
+  wave: "420ms",
+  /** Each cell's wave starts this much after the one before. */
+  waveStep: "60ms",
+  waveLift: "-3px",
+  /** Holds the autofill background off for good. */
+  autofillHold: "99999s",
 }
-`
+
+const drop = stylex.keyframes({
+  "0%": { opacity: 0, transform: `translateY(${local.dropFrom})` },
+  "60%": { opacity: 1, transform: `translateY(${local.dropOver})` },
+  "100%": { transform: "none" },
+})
+const blink = stylex.keyframes({
+  "0%": { opacity: 1 },
+  "50%": { opacity: 0 },
+})
+const shake = stylex.keyframes({
+  "0%": { transform: "none" },
+  "20%": { transform: "translateX(-6px)" },
+  "40%": { transform: "translateX(5px)" },
+  "60%": { transform: "translateX(-3px)" },
+  "80%": { transform: "translateX(2px)" },
+  "100%": { transform: "none" },
+})
+const waveLine = stylex.keyframes({
+  "0%": { backgroundColor: color.contentPrimary },
+  "35%": { backgroundColor: color.brand, transform: "scaleY(3)" },
+  "100%": { transform: "none" },
+})
+const waveChar = stylex.keyframes({
+  "0%": { color: color.contentPrimary },
+  "35%": { color: color.success, transform: `translateY(${local.waveLift})` },
+  "100%": { transform: "none" },
+})
+
+const waveDelay = `calc(var(--wlkr-code-input-i, 0) * ${local.waveStep})`
+
+const styles = stylex.create({
+  root: { display: "block", width: "100%", color: color.contentPrimary },
+  /** As wide as the cells need, and no wider. */
+  fit: (width: string) => ({ maxWidth: width }),
+  row: { position: "relative", height: local.rowHeight },
+  native: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 1,
+    width: "100%",
+    height: "100%",
+    margin: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+    borderRadius: 0,
+    outlineWidth: { default: 0, ":focus-visible": focus.width },
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    outlineColor: { default: "currentColor", ":focus-visible": color.focusRing },
+    outlineOffset: { default: null, ":focus-visible": space[1] },
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    color: "transparent",
+    WebkitTextFillColor: "transparent",
+    caretColor: "transparent",
+    fontSize: text.lg,
+    cursor: "text",
+    transitionProperty: { default: null, ":-webkit-autofill": "background-color" },
+    transitionDuration: { default: null, ":-webkit-autofill": local.autofillHold },
+    transitionDelay: { default: null, ":-webkit-autofill": local.autofillHold },
+    "::selection": { backgroundColor: "transparent" },
+  },
+  nativeDisabled: { cursor: "not-allowed" },
+  cells: { display: "flex", gap: space[2], height: "100%" },
+  cellsDisabled: { opacity: faded.opacity },
+  cellsShake: {
+    animationName: { default: shake, [media.reducedMotion]: "none" },
+    animationDuration: local.shake,
+    animationTimingFunction: `${local.curve}`,
+  },
+  cell: {
+    position: "relative",
+    display: "grid",
+    placeItems: "center",
+    flex: "1 1 0",
+    minWidth: 0,
+    height: "100%",
+    fontSize: text["2xl"],
+    fontWeight: weight.medium,
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    fontFeatureSettings: "\"tnum\"",
+    "::after": {
+      content: "''",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: local.line,
+      backgroundColor: color.borderDefault,
+      transformOrigin: "50% 100%",
+    },
+  },
+  /** Where the success wave is in the row. */
+  order: (index: string) => ({ "--wlkr-code-input-i": index }),
+  cellActive: { "::after": { backgroundColor: color.contentPrimary } },
+  cellError: { color: color.danger, "::after": { backgroundColor: color.danger } },
+  cellSuccess: {
+    color: color.success,
+    "::after": {
+      backgroundColor: color.brand,
+      animationName: { default: waveLine, [media.reducedMotion]: "none" },
+      animationDuration: local.wave,
+      animationTimingFunction: `${local.curve}`,
+      animationDelay: waveDelay,
+      animationFillMode: "backwards",
+    },
+  },
+  dash: {
+    flex: `0 0 ${local.dashSlot}`,
+    display: "grid",
+    placeItems: "center",
+    "::before": { content: "''", width: space[2], height: local.line, backgroundColor: color.contentSecondary },
+  },
+  caret: {
+    width: local.caretWidth,
+    height: local.caretHeight,
+    backgroundColor: color.contentPrimary,
+    animationName: { default: blink, [media.reducedMotion]: "none" },
+    animationDuration: local.blink,
+    animationTimingFunction: "steps(1,end)",
+    animationDelay: local.blinkDelay,
+    animationIterationCount: "infinite",
+  },
+  /** The caret stops blinking while the field is off screen. */
+  paused: { animationPlayState: "paused" },
+  char: {
+    display: "block",
+    animationName: { default: drop, [media.reducedMotion]: "none" },
+    animationDuration: local.drop,
+    animationTimingFunction: `${local.curve}`,
+  },
+  charSuccess: {
+    animationName: { default: waveChar, [media.reducedMotion]: "none" },
+    animationDuration: local.wave,
+    animationDelay: waveDelay,
+    animationFillMode: "backwards",
+  },
+  sr: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0,0,0,0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentColor",
+  },
+})
 
 const MESSAGES = { error: "Incorrect code", success: "Code accepted" } as const
 
@@ -47,7 +190,7 @@ function sanitize(text: string, mode: "numeric" | "alphanumeric", length: number
   return kept.slice(0, length)
 }
 
-export type CodeInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange"> & {
+export type CodeInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "style"> & {
   /** Accessible name for the field, e.g. "Verification code". */
   label: string
   /** Number of cells, 3–12. */
@@ -66,10 +209,12 @@ export type CodeInputProps = Omit<React.ComponentPropsWithoutRef<"div">, "childr
   autoFocus?: boolean
   /** Form field name for the real input. */
   name?: string
+  /** Where the field sits in its layout: margins, width, flex and grid placement. */
+  xstyle?: LayoutStyles
 }
 
 /** A one-time-code field: one real input under a row of presentational cells with a block caret. */
-export function CodeInput({ label, length = 6, value, defaultValue = "", onValueChange, onComplete, mode = "numeric", groups, status = "idle", disabled = false, autoFocus, name, className, style, ...props }: CodeInputProps) {
+export function CodeInput({ label, length = 6, value, defaultValue = "", onValueChange, onComplete, mode = "numeric", groups, status = "idle", disabled = false, autoFocus, name, className, xstyle, ...props }: CodeInputProps) {
   const size = Number.isFinite(length) ? Math.min(12, Math.max(3, Math.round(length))) : 6
   const [inner, setInner] = React.useState(() => sanitize(String(defaultValue ?? ""), mode, size))
   const [focused, setFocused] = React.useState(false)
@@ -106,22 +251,22 @@ export function CodeInput({ label, length = 6, value, defaultValue = "", onValue
   const message = status === "error" || status === "success" ? MESSAGES[status] : code.length === size ? "Code complete" : ""
   const cells: React.ReactNode[] = []
   for (let index = 0; index < size; index++) {
-    if (breaks.has(index)) cells.push(<span key={`gap-${index}`} className="wlkr-code-input-gap" />)
+    if (breaks.has(index)) cells.push(<span key={`gap-${index}`} {...stylex.props(styles.dash)} />)
     const char = code[index]
     const active = focused && index === code.length
     cells.push(
-      <span key={index} className="wlkr-code-input-cell" data-active={active || undefined} style={{ "--wlkr-code-input-i": index } as React.CSSProperties}>
-        {char ? <span key={char} className="wlkr-code-input-char">{char}</span> : active ? <span className="wlkr-code-input-caret" /> : null}
+      <span key={index} {...stylex.props(styles.cell, active && styles.cellActive, status === "error" && styles.cellError, status === "success" && styles.cellSuccess, styles.order(String(index)))}>
+        {char ? <span key={char} {...stylex.props(styles.char, status === "success" && styles.charSuccess)}>{char}</span> : active ? <span {...stylex.props(styles.caret, !onScreen && styles.paused)} /> : null}
       </span>,
     )
   }
 
+  const sx = stylex.props(styles.root, styles.fit(`${fullWidth}px`), xstyle)
   return (
-    <div {...props} ref={root} className={cn("wlkr-code-input", className)} style={{ ...style, "--wlkr-code-input-width": `${fullWidth}px` } as React.CSSProperties} data-status={status} data-disabled={disabled || undefined} data-paused={onScreen ? undefined : ""}>
-      <style>{styles}</style>
-      <div className="wlkr-code-input-row">
+    <div {...props} ref={root} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-status={status} data-disabled={disabled || undefined}>
+      <div {...stylex.props(styles.row)}>
         <input
-          className="wlkr-code-input-native"
+          {...stylex.props(styles.native, disabled && styles.nativeDisabled)}
           type="text"
           name={name}
           value={code}
@@ -148,9 +293,9 @@ export function CodeInput({ label, length = 6, value, defaultValue = "", onValue
           onBlur={() => setFocused(false)}
           onSelect={event => caretToEnd(event.currentTarget)}
         />
-        <div className="wlkr-code-input-cells" aria-hidden="true">{cells}</div>
+        <div {...stylex.props(styles.cells, disabled && styles.cellsDisabled, status === "error" && styles.cellsShake)} aria-hidden="true">{cells}</div>
       </div>
-      <span role="status" className="wlkr-code-input-sr">{message}</span>
+      <span role="status" {...stylex.props(styles.sr)}>{message}</span>
     </div>
   )
 }
