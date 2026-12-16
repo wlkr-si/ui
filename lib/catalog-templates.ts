@@ -3,7 +3,16 @@ import type { ComponentType } from "react"
 import type { TemplateEntry } from "./component-meta"
 import { meta as m0 } from "@/registry/templates/dashboard/meta"
 import p0 from "@/registry/templates/dashboard/page"
+import { meta as m1 } from "@/registry/templates/login/meta"
+import p1 from "@/registry/templates/login/page"
+import { meta as m2 } from "@/registry/templates/sidebar-shell/meta"
+import p2 from "@/registry/templates/sidebar-shell/page"
+import { meta as m3 } from "@/registry/templates/signup/meta"
+import p3 from "@/registry/templates/signup/page"
 
 export const templates: (TemplateEntry & { Page: ComponentType })[] = [
   { ...m0, slug: "dashboard", Page: p0 },
+  { ...m1, slug: "login", Page: p1 },
+  { ...m2, slug: "sidebar-shell", Page: p2 },
+  { ...m3, slug: "signup", Page: p3 },
 ]

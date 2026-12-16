@@ -6,6 +6,7 @@ import { SegmentedDemo } from "@/components/demos/segmented-demo"
 import { SelectDemo } from "@/components/demos/select-demo"
 import { InputDemo } from "@/components/demos/input-demo"
 import { ComboboxDemo } from "@/components/demos/combobox-demo"
+import { PasswordInputDemo } from "@/components/demos/password-input-demo"
 import { CheckboxDemo } from "@/components/demos/checkbox-demo"
 import { ChipDemo } from "@/components/demos/chip-demo"
 import { MenuDemo } from "@/components/demos/menu-demo"
@@ -139,6 +140,7 @@ export const demos: Record<string, ComponentType> = {
   "select": SelectDemo,
   "input": InputDemo,
   "combobox": ComboboxDemo,
+  "password-input": PasswordInputDemo,
   "checkbox": CheckboxDemo,
   "chip": ChipDemo,
   "menu": MenuDemo,
