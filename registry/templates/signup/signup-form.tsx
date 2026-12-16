@@ -91,7 +91,7 @@ export function SignupForm() {
   }
 
   return <div className="flex flex-col gap-(--wlkr-space-8) w-full max-w-(--wlkr-layout-form-w)">
-    <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-md) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
+    <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-lg) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
       <Wind aria-hidden="true" className="size-(--wlkr-control-icon-lg)" />
       {product.name}
     </a>
@@ -129,9 +129,9 @@ export function SignupForm() {
         </form>
       </>}
 
-    <p className="flex flex-wrap items-center justify-center gap-(--wlkr-space-1) text-(length:--wlkr-text-sm) text-(--wlkr-content-secondary)">
+    <p className="flex flex-wrap items-center justify-center gap-(--wlkr-space-1) text-(length:--wlkr-text-md) text-(--wlkr-content-secondary)">
       Already have an account?
-      <Button variant="link" size="sm" asChild><a href={links.login}>Sign in</a></Button>
+      <Button variant="link" asChild><a href={links.login}>Sign in</a></Button>
     </p>
   </div>
 }

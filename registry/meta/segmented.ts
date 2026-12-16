@@ -53,9 +53,9 @@ export const meta: ComponentMeta = {
         },
         {
           name: "size",
-          type: "\"sm\" | \"default\"",
+          type: "\"xs\" | \"sm\" | \"default\"",
           default: "\"default\"",
-          description: "Small is 28px high and default is 32px high, matching Button."
+          description: "Extra small is 24px high with 12px text, small is 28px high and default is 32px high, matching Button."
         },
         {
           name: "disabled",

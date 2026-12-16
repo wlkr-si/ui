@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { color, control, focus, media, space, weight } from "./tokens.stylex"
+import { color, control, focus, media, space, text, weight } from "./tokens.stylex"
 
 export type DitherDialogProps = Omit<React.ComponentPropsWithoutRef<"dialog">, "open" | "title" | "children" | "onCancel" | "onClose" | "style"> & {
   open: boolean
@@ -25,9 +25,9 @@ export type DitherDialogProps = Omit<React.ComponentPropsWithoutRef<"dialog">, "
 const local = {
   width: "480px",
   widthSm: "360px",
-  titleSize: "1rem",
+  titleSize: text.xl,
   titleLeading: 1.3,
-  bodySize: ".875rem",
+  bodySize: text.md,
   bodyLeading: 1.5,
   /** The close button pulls into the panel's corner. */
   closeOffset: `calc(-1 * ${space[1]})`,

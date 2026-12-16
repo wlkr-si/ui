@@ -14,8 +14,8 @@ export default function SplitPaneVertical() {
         label="Resize console"
         first={
           <div style={{ padding: "var(--wlkr-space-4)", display: "grid", gap: "var(--wlkr-space-2)" }}>
-            <strong style={{ fontSize: "var(--wlkr-text-md)", fontWeight: "var(--wlkr-weight-semibold)" }}>Deploy settings</strong>
-            <span style={{ fontSize: "var(--wlkr-text-sm)", color: "var(--wlkr-content-secondary)" }}>Production builds from the main branch and promotes after checks pass.</span>
+            <strong style={{ fontSize: "var(--wlkr-text-lg)", fontWeight: "var(--wlkr-weight-semibold)" }}>Deploy settings</strong>
+            <span style={{ fontSize: "var(--wlkr-text-md)", color: "var(--wlkr-content-secondary)" }}>Production builds from the main branch and promotes after checks pass.</span>
           </div>
         }
         second={

@@ -87,10 +87,13 @@ const local = {
   padStart: "14px",
   /** The close button brings its own room, so the end padding is small. */
   padEnd: "5px",
-  textSize: "14px",
+  /** Sonner's toast size, which shadcn keeps. */
+  textSize: "13px",
   leading: "20px",
   descriptionGap: "2px",
   smallSize: "13px",
+  /** Sonner's action button size. */
+  actionSize: "12px",
   smallLeading: "18px",
   quiet: 0.7,
   tone: "8px",
@@ -239,7 +242,7 @@ const styles = stylex.create({
     marginLeft: local.actionGap,
     paddingBlock: 0,
     paddingInline: local.actionGap,
-    fontSize: local.smallSize,
+    fontSize: local.actionSize,
     fontWeight: 500,
     textDecorationLine: "underline",
     textUnderlineOffset: local.underlineGap,

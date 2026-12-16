@@ -47,7 +47,7 @@ const styles = stylex.create({
     alignItems: "baseline",
     gap: space[2],
     color: color.contentPrimary,
-    fontSize: text.xs,
+    fontSize: text.md,
     fontWeight: weight.medium,
     lineHeight: local.leading,
     overflowWrap: "anywhere",

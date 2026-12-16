@@ -86,7 +86,7 @@ const styles = stylex.create({
     marginBlockStart: space[1],
     color: color.chartAxisText,
     fontFamily: font.mono,
-    fontSize: text["2xs"],
+    fontSize: text.xs,
     fontVariantNumeric: "tabular-nums",
     lineHeight: local.leading,
   },

@@ -80,7 +80,8 @@ const styles = stylex.create({
     fontVariantNumeric: { default: null, ":where([data-ledger] *)": "tabular-nums" },
   },
   tabular: { fontVariantNumeric: "tabular-nums" },
-  mono: { fontFamily: font.mono, fontSize: text.sm, fontVariantNumeric: "tabular-nums" },
+  /** Mono values take the list's own size, so they match the words beside them. */
+  mono: { fontFamily: font.mono, fontVariantNumeric: "tabular-nums" },
 })
 
 function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {

@@ -57,7 +57,7 @@ const styles = stylex.create({
     gridTemplateColumns: "auto minmax(0, 1fr) auto auto",
     alignItems: "center",
     gap: space[2],
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.leading,
   },
   swatch: { inlineSize: space[2], blockSize: space[2], borderRadius: radius.xs },

@@ -39,7 +39,7 @@ type Row = { id: string; node: FileTreeNode; level: number; parent: string | nul
  *  the hover wash var(--muted, #f3f3f3), guides var(--border, #dedede), the selected row paper var(--background, #fff)
  *  on var(--foreground, #010101), the dot var(--brand, #33f282) and the focus ring var(--ring, currentColor). */
 const local = {
-  size: "13px",
+  size: "14px",
   gap: "8px",
   row: "32px",
   rowTouch: "44px",

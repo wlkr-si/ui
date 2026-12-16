@@ -64,7 +64,7 @@ export const meta: ComponentMeta = {
         {
           name: "children",
           type: "ReactNode",
-          description: "Semibold heading in the text-md size."
+          description: "Semibold heading in the text-lg size."
         },
         {
           name: "as",
@@ -130,7 +130,7 @@ export const meta: ComponentMeta = {
         {
           name: "children",
           type: "ReactNode",
-          description: "Supporting text in the text-xs size and content-secondary colour."
+          description: "Supporting text in the text-md size and content-secondary colour."
         },
         {
           name: "Native props and ref",

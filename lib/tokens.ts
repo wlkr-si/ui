@@ -160,14 +160,14 @@ export const radius: Token[] = [
 ]
 
 export const type: Token[] = [
-  { name: "text-2xs", value: "11px", role: "Eyebrows and dense metadata." },
-  { name: "text-xs", value: "12px", role: "Captions, table headers, extra small controls." },
-  { name: "text-sm", value: "13px", role: "Small controls and compact UI." },
-  { name: "text-md", value: "14px", role: "Default UI text and controls." },
-  { name: "text-lg", value: "16px", role: "Reading text and section intros." },
-  { name: "text-xl", value: "20px", role: "Card and dialog titles." },
+  { name: "text-2xs", value: "12px", role: "The same as text-xs: nothing is set smaller than 12px. Kept so components written against it still resolve." },
+  { name: "text-xs", value: "12px", role: "The smallest text: badges, eyebrows, captions, axis ticks and extra small controls." },
+  { name: "text-sm", value: "13px", role: "Compact UI only: small controls, sidebar and contents links." },
+  { name: "text-md", value: "14px", role: "Default text: controls, labels, descriptions, table cells and menus." },
+  { name: "text-lg", value: "16px", role: "Card and panel titles, intros and reading text." },
+  { name: "text-xl", value: "18px", role: "Dialog, sheet and empty state titles, and large intros." },
   { name: "text-2xl", value: "24px", role: "Section headings." },
-  { name: "text-3xl", value: "32px", role: "Page titles on dense screens." },
+  { name: "text-3xl", value: "30px", role: "Page titles on docs pages and large figures." },
   { name: "text-4xl", value: "48px", role: "Page titles." },
   { name: "text-5xl", value: "64px", role: "Display." },
   { name: "weight-regular", value: "400" },

@@ -63,7 +63,7 @@ const styles = stylex.create({
     "--wlkr-timeline-marker": markerSm,
     "--wlkr-timeline-step": space[3],
     "--wlkr-timeline-text": control.textSm,
-    "--wlkr-timeline-time": text["2xs"],
+    "--wlkr-timeline-time": text.xs,
     "--wlkr-timeline-icon": space[3],
   },
   item: {

@@ -23,7 +23,7 @@ const local = {
   room: "calc(100vw - 32px)",
   inset: "18px",
   leading: 1.65,
-  titleSize: "15px",
+  titleSize: "16px",
   titleWeight: 550,
   titleTracking: "-.3px",
   copyGap: "6px",

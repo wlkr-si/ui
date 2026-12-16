@@ -78,7 +78,7 @@ const styles = stylex.create({
     gap: space["1_5"],
     minInlineSize: 0,
     color: color.contentPrimary,
-    fontSize: control.textSm,
+    fontSize: text.md,
     lineHeight: local.leading,
     overflowWrap: "anywhere",
   },

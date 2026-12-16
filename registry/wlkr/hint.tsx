@@ -61,7 +61,7 @@ const styles = stylex.create({
     color: color.surfacePage,
     // The app's own mono stack, which the hint has always used, rather than the WLKR one.
     fontFamily: "var(--font-mono, ui-monospace, monospace)",
-    fontSize: text["2xs"],
+    fontSize: text.xs,
     lineHeight: local.leading,
     letterSpacing: local.tracking,
     whiteSpace: "nowrap",

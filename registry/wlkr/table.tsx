@@ -87,7 +87,7 @@ const styles = stylex.create({
     paddingBlock: space[2],
     paddingInline: control.pxMd,
     color: color.contentSecondary,
-    fontSize: text.xs,
+    fontSize: text.md,
     textAlign: "start",
     captionSide: "bottom",
   },

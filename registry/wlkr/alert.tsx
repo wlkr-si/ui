@@ -48,7 +48,7 @@ const styles = stylex.create({
     borderRadius: radius.lg,
     color: color.contentPrimary,
     fontFamily: "inherit",
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.leading,
     textAlign: "start",
     // The rule carries the tone along the leading edge; the icon repeats it so colour is never the only cue.
@@ -71,7 +71,7 @@ const styles = stylex.create({
     display: "inline-flex",
     flex: "none",
     alignItems: "center",
-    blockSize: `calc(${text.sm} * ${local.leading})`,
+    blockSize: `calc(${text.md} * ${local.leading})`,
     color: color.contentSecondary,
   },
   inkInfo: { color: color.brand },
