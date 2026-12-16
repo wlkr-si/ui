@@ -31,7 +31,7 @@
 .site-header { height:120px; display:flex; align-items:center; justify-content:space-between; }
 .identity { display:inline-flex; align-items:center; gap:10px; font-size:24px; letter-spacing:-1.2px; font-weight:680; }
 .brand-mark { display:inline-flex; width:40px; height:40px; margin-left:-4px; line-height:0; }
-.brand-mark .wlkr-loader { width:100% !important; height:100% !important; }
+.brand-mark > * { width:100% !important; height:100% !important; }
 .theme-sun { display:none; }
 .dark .theme-sun { display:block; }
 .dark .theme-moon { display:none; }
@@ -168,8 +168,6 @@
 
 .loader-canvas { display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;line-height:0; }
 .loader-canvas:focus-visible { outline:2px solid var(--ring);outline-offset:6px; }
-.site-footer .wlkr-footer-controls { gap:8px; }
-.site-footer .wlkr-footer-controls [data-slot=toggle-group] { gap:0; }
 
 .pixel-exports { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:4px; margin-bottom:12px; }
 .pixel-export-error { width:100%; margin:4px 0 0; color:var(--foreground); font-size:12px; line-height:1.6; }
