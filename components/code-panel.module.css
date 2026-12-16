@@ -1,3 +1,4 @@
+.panel + .panel { margin-top:12px; }
 .panel { min-width:0; width:100%; padding:10px 20px 22px; border-radius:12px; background:var(--control-surface); backdrop-filter:blur(16px) saturate(110%); -webkit-backdrop-filter:blur(16px) saturate(110%); }
 .header { display:flex; align-items:center; gap:12px; min-height:44px; margin-bottom:10px; }
 .filename { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--foreground); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; letter-spacing:-.2px; }
