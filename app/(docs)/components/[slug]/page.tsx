@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises"
-import * as React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -14,26 +13,12 @@ import { InstallCommand } from "@/components/docs/install-command"
 import { Preview } from "@/components/docs/preview"
 import { ScrollSpy } from "@/registry/wlkr/scroll-spy"
 import { DocPageHeader, DocPager } from "@/components/docs/page-header"
+import { PaletteNote } from "@/components/docs/palette-note"
+import { ApiTables, BehaviourNotes, exampleSource, rich } from "@/components/docs/component-sections"
+import { chartHref } from "@/lib/charts"
 import type { CatalogEntry } from "@/lib/component-meta"
 
 type Props = { params: Promise<{ slug: string }> }
-
-/** Shows a repo file the way it reads once installed: registry imports point at the installed components. */
-async function exampleSource(path: string) {
-  const code = (await readFile(`${process.cwd()}/${path}`, "utf8")).replaceAll("@/registry/wlkr/", "@/components/wlkr/").trimEnd()
-  return { code, markup: await highlightCode(code, "tsx") }
-}
-
-/** Union types wrap between options, never inside one. */
-function typeLabel(type: string) {
-  const parts = type.split(" | ")
-  return parts.map((part, index) => <React.Fragment key={index}><span className="doc-type-part">{part}{index < parts.length - 1 && " |"}</span>{index < parts.length - 1 && " "}</React.Fragment>)
-}
-
-/** Catalog prose may mark code with backticks. */
-function rich(text: string) {
-  return text.split("`").map((part, index) => index % 2 ? <code key={index}>{part}</code> : part)
-}
 
 /** The page as Markdown for Copy page: install, usage, examples, API and behaviour. */
 function componentMarkdown(entry: CatalogEntry, target: string, examples: { title: string; description: string; code: string }[]) {
@@ -107,6 +92,8 @@ export default async function ComponentPage({ params }: Props) {
     <article className="doc-article">
       <DocPageHeader href={`/components/${slug}`} title={entry.name} lede={entry.description} markdown={componentMarkdown(entry, target, exampleList)} eyebrow={<><Link href={`/components#${entry.category}`} prefetch={false}>{category?.name}</Link>{entry.origin && <span>{entry.origin}</span>}{entry.since === fresh && <span className="docs-new">New</span>}</>} />
 
+      {!entry.system && <PaletteNote />}
+
       <div className="doc-hero"><Preview variant={entry.stage} label={entry.name} code={hero.code} highlightedCode={hero.markup}><Demo /></Preview></div>
 
       <section id="installation" aria-labelledby="installation-title">
@@ -130,25 +117,12 @@ export default async function ComponentPage({ params }: Props) {
 
       {sections.some(section => section.id === "api") && <section id="api" aria-labelledby="api-title">
         <h2 id="api-title">API</h2>
-        {entry.api.map((table, tableIndex) => <div key={tableIndex} className="doc-api">
-          {table.title && <h3>{table.title}</h3>}
-          <div className="doc-table" role="region" aria-label={`${table.title ?? entry.name} reference`} tabIndex={0}>
-            <table>
-              <thead><tr><th scope="col">{table.columns?.name ?? "Prop"}</th><th scope="col">{table.columns?.type ?? "Type"}</th>{table.props.some(prop => prop.default) && <th scope="col">Default</th>}<th scope="col">Description</th></tr></thead>
-              <tbody>{table.props.map(prop => <tr key={prop.name}>
-                <th scope="row"><code>{prop.name}</code></th>
-                <td><code>{typeLabel(prop.type)}</code></td>
-                {table.props.some(row => row.default) && <td>{prop.default && <code>{prop.default}</code>}</td>}
-                <td>{rich(prop.description)}</td>
-              </tr>)}</tbody>
-            </table>
-          </div>
-        </div>)}
+        <ApiTables entry={entry} />
       </section>}
 
       {entry.notes.length > 0 && <section id="behaviour" aria-labelledby="behaviour-title">
         <h2 id="behaviour-title">Behaviour</h2>
-        <ul className="doc-notes">{entry.notes.map((note, noteIndex) => <li key={noteIndex}>{rich(note)}</li>)}</ul>
+        <BehaviourNotes entry={entry} />
       </section>}
 
       {source && sourcePath && <section id="source" aria-labelledby="source-title">
@@ -159,7 +133,7 @@ export default async function ComponentPage({ params }: Props) {
 
       {related.length > 0 && <section aria-labelledby="related-title">
         <h2 id="related-title">Related</h2>
-        <ul className="doc-related">{related.map(item => <li key={item.slug}><Link href={`/components/${item.slug}`} prefetch={false}><span>{item.name}</span><span>{item.description}</span></Link></li>)}</ul>
+        <ul className="doc-related">{related.map(item => <li key={item.slug}><Link href={chartHref(item.slug)} prefetch={false}><span>{item.name}</span><span>{item.description}</span></Link></li>)}</ul>
       </section>}
 
       <DocPager href={`/components/${slug}`} />

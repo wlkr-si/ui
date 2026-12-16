@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getCatalog, getGroups, latestVersion, SITE } from "@/lib/catalog"
+import { getComponents, getGroups, latestVersion, SITE } from "@/lib/catalog"
 import { CatalogGrid } from "@/components/docs/catalog-grid"
 import { DocPageHeader, DocPager } from "@/components/docs/page-header"
 
@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default async function Components() {
-  const [catalog, groups, fresh] = await Promise.all([getCatalog(), getGroups(), latestVersion()])
+  const [components, groups, fresh] = await Promise.all([getComponents(), getGroups(), latestVersion()])
   return <div className="doc"><div className="doc-article">
-    <DocPageHeader href="/components" title="Components" lede={description} eyebrow={<span>{catalog.length} components</span>} markdown={[
+    <DocPageHeader href="/components" title="Components" lede={description} eyebrow={<span>{components.length} components</span>} markdown={[
       "# Components", description,
       ...groups.map(group => `## ${group.name}\n\n${group.items.map(entry => `- [${entry.name}](${SITE}/components/${entry.slug}): ${entry.description}`).join("\n")}`),
     ].join("\n\n") + "\n"} />
