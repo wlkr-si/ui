@@ -29,13 +29,13 @@ const fontIds = fonts.map(font => font.id)
 const monoIds = fonts.filter(font => font.category === "mono").map(font => font.id)
 const textIds = fonts.filter(font => font.category !== "mono").map(font => font.id)
 
-/** The defaults are the typography item's own look: Geist at 14px on 1.75, 70 characters wide. */
+/** The defaults are the typography item's own look: Geist at 15px on 1.75, 70 characters wide (shadcn's typeset reads at 15px). */
 export const schema = {
   measure: { default: "70", values: measures.map(option => option.value) },
   heading: { default: "inherit", values: ["inherit", ...fontIds] },
   body: { default: defaultFonts.sans, values: fontIds },
   mono: { default: defaultFonts.mono, values: monoIds },
-  size: { default: "14", values: sizes.map(option => option.value) },
+  size: { default: "15", values: sizes.map(option => option.value) },
   leading: { default: "1.75", values: leadings.map(option => option.value) },
   flow: { default: "regular", values: flows.map(option => option.value) },
 } as const

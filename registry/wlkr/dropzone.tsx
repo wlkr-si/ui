@@ -106,7 +106,7 @@ const styles = stylex.create({
     transform: { default: `translateY(calc(${space[1]} * -1))`, [media.reducedMotion]: "none" },
   },
   icon: { inlineSize: space[4], blockSize: space[4], flex: "none" },
-  title: { fontSize: text.sm, lineHeight: local.leading, overflowWrap: "anywhere" },
+  title: { fontSize: text.md, lineHeight: local.leading, overflowWrap: "anywhere" },
   browse: {
     color: color.contentPrimary,
     fontWeight: weight.medium,
@@ -133,7 +133,7 @@ const styles = stylex.create({
     borderRadius: radius.lg,
     backgroundColor: color.surfaceRaised,
     color: color.contentSecondary,
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.leading,
     animationName: { default: slideIn, [media.reducedMotion]: "none" },
     animationDuration: duration.base,

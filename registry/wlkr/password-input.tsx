@@ -164,7 +164,7 @@ const styles = stylex.create({
     gap: space[2],
     minWidth: 0,
     color: color.contentSecondary,
-    fontSize: text.xs,
+    fontSize: text.md,
     lineHeight: local.ruleLeading,
     overflowWrap: "anywhere",
     transitionProperty: { default: "color", [media.reducedMotion]: "none" },

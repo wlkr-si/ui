@@ -13,7 +13,7 @@ export function PixelSpinnerDemo() {
             <span className="flex h-7 w-7 items-center justify-center">
               <PixelSpinner variant={variant} size="28px" accent label={`Loading, ${variant}`} />
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">{variant}</span>
+            <span className="font-mono text-xs text-muted-foreground">{variant}</span>
           </li>
         ))}
       </ul>

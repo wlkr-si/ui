@@ -23,7 +23,7 @@ export const meta: ComponentMeta = {
   api: [{
     props: [
       { name: "value", type: "string", description: "The secret. While masked, only its length and visible tail are in the page." },
-      { name: "label", type: "string", description: "Small label above the value. Also names the region and the buttons." },
+      { name: "label", type: "string", description: "Label above the value. Also names the region and the buttons." },
       { name: "visibleEnd", type: "number", default: "4", description: "Characters left readable at the end while masked, 0–8, never more than half the value." },
       { name: "revealFor", type: "number | null", default: "10000", description: "Milliseconds before it masks itself again, 1000–600000. null stays revealed until toggled." },
       { name: "onCopy", type: "() => void", description: "Runs after the value reaches the clipboard." },

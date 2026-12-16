@@ -1,8 +1,8 @@
 .root { min-width:0; margin-block:12px 28px; }
-.trigger { display:flex; align-items:center; gap:11px; width:100%; min-height:52px; padding:8px 0; background:transparent; border:0; color:var(--foreground); font:inherit; font-size:14px; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 180ms ease; }
+.trigger { display:flex; align-items:center; gap:11px; width:100%; min-height:52px; padding:8px 0; background:transparent; border:0; color:var(--foreground); font:inherit; font-size:var(--wlkr-text-md); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 180ms ease; }
 .label { font-weight:500; letter-spacing:-.2px; }
 .icon { width:16px; height:16px; flex:none; color:var(--muted-foreground); transition:color 140ms ease; }
-.description { margin-left:7px; color:var(--muted-foreground); font-size:12px; }
+.description { margin-left:7px; color:var(--muted-foreground); font-size:var(--wlkr-text-xs); }
 .chevron { width:15px; height:15px; margin-left:auto; color:var(--muted-foreground); flex:none; transition:transform 320ms cubic-bezier(.25,.1,.25,1),color 140ms ease; }
 .trigger:hover .icon,.trigger:hover .chevron { color:var(--foreground); }
 .trigger:active { opacity:.92; transform:none; }

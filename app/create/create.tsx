@@ -293,7 +293,7 @@ export function Create({ views: blocks }: { views: CreateView[] }) {
           aria-label="Canvas page"
           value={current.value}
           onValueChange={value => { setPainted(false); chooseView(value) }}
-          options={views.map((option, i) => ({ value: option.value, label: <span title={option.label}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><span className="sr-only">{option.label}</span></span> }))}
+          options={views.map((option, i) => ({ value: option.value, label: <span title={option.label} className={s.pageNumber}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><span className="sr-only">{option.label}</span></span> }))}
         />
       </div>}
     </div>}

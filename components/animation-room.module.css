@@ -22,8 +22,8 @@
 .switches { display: grid; gap: 18px; padding: 4px 0; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
 .share { display: grid; gap: 12px; padding-top: 8px; }
-.share span,.notice { font-size: 13px; color: var(--muted-foreground); }
-.share input { width: 100%; min-width: 0; background: var(--background); padding: 10px; font-size: 12px; }
+.share span,.notice { font-size: var(--wlkr-text-md); color: var(--muted-foreground); }
+.share input { width: 100%; min-width: 0; background: var(--background); padding: 10px; font-size: var(--wlkr-text-md); }
 .notice { margin-bottom: 20px; }
 @media(max-width:1000px) { .workspace { gap: 28px; grid-template-columns: minmax(0,1fr) 240px; } }
 @media(max-width:760px) { .workspace { grid-template-columns: minmax(0,1fr); gap: 40px; } .preview { position: static; } .stage { height: 300px; padding: 32px; } .controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 20px; } .switches,.share { grid-column: 1/-1; } }

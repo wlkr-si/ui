@@ -70,7 +70,7 @@ const styles = stylex.create({
     gap: space[2],
     minWidth: 0,
     margin: 0,
-    fontSize: text.md,
+    fontSize: text.lg,
     fontWeight: weight.semibold,
     lineHeight: local.titleLeading,
     overflowWrap: "anywhere",
@@ -99,7 +99,7 @@ const styles = stylex.create({
     // A caption straight after the header belongs to the title, so it sits closer than the card's other blocks.
     marginBlockStart: { default: 0, ":where([data-wlkr-card-header] + *)": `calc(${space[1]} - var(--wlkr-card-gap, ${space[3]}))` },
     color: color.contentSecondary,
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.textLeading,
     overflowWrap: "anywhere",
   },

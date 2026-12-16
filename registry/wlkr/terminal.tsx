@@ -56,7 +56,7 @@ const local = {
   headHeight: "36px",
   headPadStart: "20px",
   headPadEnd: "10px",
-  headSize: "11px",
+  headSize: "12px",
   headLeading: 1.4,
   hairline: "1px",
   skipHeight: "24px",

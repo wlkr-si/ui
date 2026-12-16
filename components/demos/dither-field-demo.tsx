@@ -22,7 +22,7 @@ export function DitherFieldDemo() {
       </div>
     </DitherField>
     <div className="flex items-center gap-3 px-4">
-      <span className="text-xs text-muted-foreground">Pattern</span>
+      <span className="text-sm text-muted-foreground">Pattern</span>
       <SoftCombobox label="Pattern" value={pattern} onChange={value => setPattern(value as Pattern)} options={PATTERNS} />
     </div>
   </div>

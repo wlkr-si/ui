@@ -27,8 +27,8 @@ The stylesheet adds opt-in classes, with the exact gallery font scale and layout
 | `wlkr-typography` | Existing Geist stack; legacy `--paper`, `--ink`, and `--line` bridge to background, foreground, and border. |
 | `wlkr-layout` | 1512 px maximum, centered, 6.2% inline padding; 6% under 900 px. |
 | `wlkr-display` | `clamp(64px, 8.3vw, 124px)`, .96 line height, weight 620, -.078em tracking; 68 px under 620 px. |
-| `wlkr-intro-copy` | 16 px/1.6, supporting text token; 15 px under 900 px. |
-| `wlkr-reading` | 14 px/1.75, maximum 70 characters wide. |
+| `wlkr-intro-copy` | 18 px/1.6, supporting text token; 16 px under 900 px. |
+| `wlkr-reading` | 15 px/1.75, maximum 70 characters wide; 1.125 times the size under 768 px. |
 | `wlkr-caption` | 12 px/1.65, supporting text token. |
 | `wlkr-stack` | Vertical flex stack with 24 px gap. |
 

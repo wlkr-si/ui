@@ -28,7 +28,7 @@ const styles = stylex.create({
     width: local.width,
     maxWidth: "100%",
     color: color.contentPrimary,
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: 1,
     verticalAlign: "middle",
   },

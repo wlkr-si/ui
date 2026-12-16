@@ -86,7 +86,7 @@ const styles = stylex.create({
     color: { default: null, ":focus": local.focusInk },
     // The app's own mono stack, which the tags have always used, rather than the WLKR one.
     fontFamily: "var(--font-mono,ui-monospace,monospace)",
-    fontSize: text["2xs"],
+    fontSize: text.xs,
     letterSpacing: local.tracking,
     textTransform: "uppercase",
     lineHeight: 1,

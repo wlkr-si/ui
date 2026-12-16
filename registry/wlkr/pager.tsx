@@ -30,7 +30,7 @@ const local = {
   /** Every control keeps a 44px hit area; page cells shrink below it only when the row runs out of room. */
   hit: "44px",
   chevron: "12px",
-  counter: "15px",
+  counter: "14px",
   digitGap: ".35em",
   ringGap: "3px",
   dim: ".4",
@@ -102,7 +102,7 @@ const styles = stylex.create({
     flex: "none",
     width: "var(--wlkr-pager-cell)",
     height: local.hit,
-    fontSize: text.sm,
+    fontSize: text.md,
     fontVariantNumeric: "tabular-nums",
     fontFeatureSettings: '"tnum"',
     color: color.contentSecondary,

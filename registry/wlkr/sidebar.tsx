@@ -96,7 +96,7 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: text.md,
+    fontSize: text.lg,
     fontWeight: weight.semibold,
     lineHeight: control.hLg,
   },

@@ -83,7 +83,7 @@ const styles = stylex.create({
     minHeight: local.target,
     color: "inherit",
     textDecoration: "none",
-    fontSize: text.sm,
+    fontSize: text.xs,
     lineHeight: 1,
     whiteSpace: "nowrap",
     isolation: "isolate",

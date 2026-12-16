@@ -174,7 +174,7 @@ const styles = stylex.create({
     transitionTimingFunction: "steps(1, end)",
   },
   labelCurrent: { color: color.contentPrimary },
-  description: { display: "block", marginTop: space["0_5"], fontSize: text.xs, lineHeight: 1.4, color: color.contentSecondary },
+  description: { display: "block", marginTop: space["0_5"], fontSize: text.md, lineHeight: 1.4, color: color.contentSecondary },
   spoken: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" },
 })
 

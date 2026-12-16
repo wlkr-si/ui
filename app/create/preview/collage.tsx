@@ -155,7 +155,7 @@ function Plan() {
   return <Card tint className={s.tile}>
     <CardHeader><CardTitle>Plan</CardTitle></CardHeader>
     <CardContent className={s.stack}>
-      <Segmented size="sm" label="Billing" defaultValue="year" options={[{ value: "month", label: "Monthly" }, { value: "year", label: "Yearly" }]} />
+      <Segmented label="Billing" defaultValue="year" options={[{ value: "month", label: "Monthly" }, { value: "year", label: "Yearly" }]} />
       <Slider label="Seats" defaultValue={12} min={1} max={50} showValue />
       <Progress label="Build minutes" value={640} max={1000} valueText="640 of 1,000" />
       <div className={s.badges}>
@@ -236,7 +236,7 @@ function Editor() {
       </div>
     </CardHeader>
     <CardContent>
-      <Tabs aria-label="Notes" size="sm" items={[
+      <Tabs aria-label="Notes" items={[
         { value: "today", label: "Today", panel: <p className={s.copy}>Ship the pricing page, then call the printers about the spring run.</p> },
         { value: "later", label: "Later", panel: <p className={s.copy}>Move the archive to cold storage.</p> },
       ]} />

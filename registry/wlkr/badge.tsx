@@ -29,8 +29,7 @@ const styles = stylex.create({
     backgroundColor: color.fillSecondary,
     color: color.contentSecondary,
     fontFamily: "inherit",
-    // The token lint reads only dotted token names, so the bracketed 2xs step sits in a default-only condition.
-    fontSize: { default: text["2xs"] },
+    fontSize: text.xs,
     fontWeight: weight.medium,
     lineHeight: 1,
     whiteSpace: "nowrap",

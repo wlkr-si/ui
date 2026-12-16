@@ -9,11 +9,11 @@ export function PixelSliderDemo() {
   return (
     <div className="flex w-full flex-col items-start gap-5">
       <div className="flex w-full flex-col gap-2">
-        <span className="text-xs text-muted-foreground">Volume</span>
+        <span className="text-sm text-muted-foreground">Volume</span>
         <PixelSlider label="Volume" value={volume} onValueChange={setVolume} showValue />
       </div>
       <div className="flex w-full flex-col gap-2">
-        <span className="text-xs text-muted-foreground">Resolution</span>
+        <span className="text-sm text-muted-foreground">Resolution</span>
         <PixelSlider label="Resolution" min={8} max={64} step={8} rows={2} value={resolution} onValueChange={setResolution} formatValue={value => `${value} px`} showValue />
       </div>
     </div>

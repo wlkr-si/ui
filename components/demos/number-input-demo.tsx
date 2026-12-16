@@ -4,7 +4,7 @@ import * as React from "react"
 import { NumberInput } from "@/registry/wlkr/number-input"
 
 const row: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--wlkr-space-4)" }
-const label: React.CSSProperties = { color: "var(--wlkr-content-primary)", fontSize: "var(--wlkr-text-sm)", fontWeight: "var(--wlkr-weight-medium)" }
+const label: React.CSSProperties = { color: "var(--wlkr-content-primary)", fontSize: "var(--wlkr-text-md)", fontWeight: "var(--wlkr-weight-medium)" }
 
 export function NumberInputDemo() {
   const [seats, setSeats] = React.useState<number | null>(12)

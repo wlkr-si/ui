@@ -3,8 +3,8 @@ import { SplitPane } from "@/registry/wlkr/split-pane"
 function Pane({ title, detail }: { title: string; detail: string }) {
   return (
     <div style={{ padding: "var(--wlkr-space-4)", display: "grid", gap: "var(--wlkr-space-1)" }}>
-      <strong style={{ fontSize: "var(--wlkr-text-sm)", fontWeight: "var(--wlkr-weight-semibold)" }}>{title}</strong>
-      <span style={{ fontSize: "var(--wlkr-text-sm)", color: "var(--wlkr-content-secondary)" }}>{detail}</span>
+      <strong style={{ fontSize: "var(--wlkr-text-md)", fontWeight: "var(--wlkr-weight-semibold)" }}>{title}</strong>
+      <span style={{ fontSize: "var(--wlkr-text-md)", color: "var(--wlkr-content-secondary)" }}>{detail}</span>
     </div>
   )
 }

@@ -29,7 +29,7 @@ type Edge = "none" | "start" | "end" | "both"
 /** Values only SecretField has. Everything else comes from the tokens. Mask images are passed as template strings
  *  below, because the StyleX lint only reads literals for them. */
 const local = {
-  labelLine: "16px",
+  labelLine: "20px",
   valueLine: "20px",
   scrollBottom: "11px",
   ringOffset: "3px",
@@ -51,7 +51,7 @@ const drain = stylex.keyframes({
 
 const styles = stylex.create({
   root: { display: "flex", flexDirection: "column", gap: space[1], width: "100%", minWidth: 0, color: color.contentPrimary },
-  label: { fontSize: text.xs, lineHeight: local.labelLine, color: color.contentSecondary },
+  label: { fontSize: text.md, lineHeight: local.labelLine, color: color.contentSecondary },
   row: { display: "flex", alignItems: "center", gap: space["0_5"], minWidth: 0 },
   box: { position: "relative", flex: "1 1 auto", minWidth: 0, contain: "inline-size", marginRight: space["1_5"] },
   scroll: {
@@ -61,7 +61,7 @@ const styles = stylex.create({
     paddingTop: space[3],
     paddingInline: 0,
     paddingBottom: local.scrollBottom,
-    font: `${text.sm}/${local.valueLine} ${font.mono}`,
+    font: `${text.md}/${local.valueLine} ${font.mono}`,
     fontVariantLigatures: "none",
     whiteSpace: "pre",
     outlineWidth: { default: null, ":focus-visible": focus.width },

@@ -8,7 +8,7 @@ import { color, control, disabled as faded, duration, focus, space, text, weight
 export type CopyCommandProps = {
   /** The text shown and written to the clipboard. */
   command: string
-  /** "sm" sets the command in the small text size, for commands inside running prose. */
+  /** Kept for existing callers: both sizes now set the command at 14px, as shadcn's install line. */
   size?: "md" | "sm"
   /** Added to the root after its own classes, which win any conflict. */
   className?: string
@@ -32,8 +32,6 @@ const local = {
 }
 
 const styles = stylex.create({
-  /** The small size keeps the 20-on-14 proportion of the default line. */
-  commandSm: { fontSize: text.xs, lineHeight: "calc(20 / 14)" },
   root: { position: "relative", display: "flex", minWidth: 0, alignItems: "center", gap: space[4] },
   /** A keyboard-focusable line that scrolls sideways, so a failed copy never hides the command. */
   command: {
@@ -95,7 +93,7 @@ const styles = stylex.create({
 })
 
 /** A fixed-slot copy control. Feedback is visual in the icon and announced off-screen. */
-export function CopyCommand({ command, size = "md", className, xstyle }: CopyCommandProps) {
+export function CopyCommand({ command, className, xstyle }: CopyCommandProps) {
   const [state, setState] = React.useState<"idle" | "copying" | "copied" | "error">("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const mounted = React.useRef(true)
@@ -119,7 +117,7 @@ export function CopyCommand({ command, size = "md", className, xstyle }: CopyCom
   const mark = (visible: boolean, tone?: typeof styles.success) => stylex.props(styles.mark, tone, visible ? styles.shown : styles.gone)
   return (
     <div {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
-      <code tabIndex={0} {...stylex.props(styles.command, size === "sm" && styles.commandSm)}>{command}</code>
+      <code tabIndex={0} {...stylex.props(styles.command)}>{command}</code>
       <button type="button" {...stylex.props(styles.button, state === "copying" && styles.busy)} onClick={copy} disabled={state === "copying"} aria-label={state === "copied" ? "Command copied; copy again" : state === "error" ? "Copy failed; try again" : "Copy command"}>
         <svg {...stylex.props(styles.icon)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <g {...mark(state === "idle" || state === "copying")}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></g>

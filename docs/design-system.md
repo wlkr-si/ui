@@ -42,7 +42,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 | --- | --- |
 | Controls | `control-h-{xs,sm,md,lg}` (24, 28, 32, 36px), with `control-px-*`, `control-text-*`, `control-icon-*` and `control-gap-*`. Every control (button, input, select, segmented, chip, combobox) uses this one scale, so equal sizes line up. Also `control-border`, `focus-width`, `focus-offset`, `press-scale` and `disabled-opacity`. |
 | Space | `space-{0_5,1,1_5,2,2_5,3,4,5,6,8,10,12,16,20}`, a 4px grid |
-| Type | `text-{2xs…5xl}`, `weight-{regular,medium,semibold}` and `font-mono` |
+| Type | `text-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}` (12, 13, 14, 16, 18, 24, 30, 48, 64px), `weight-{regular,medium,semibold}` and `font-mono`. The sizes are the ones ui.shadcn.com uses for the same roles: `text-md` is the default, `text-xs` the smallest, `text-sm` only for compact controls and dense link lists. `text-2xs` equals `text-xs` and is not used in new code |
 | Radius | `radius-md` (4px) for controls, `radius-lg` (6px) for overlays, `radius-xl` (8px) for panels, `radius-full` for pills. Corners are tight on purpose |
 | Elevation | `shadow-raised`, `shadow-overlay`, `shadow-dialog` and `z-*` |
 | Motion | `duration-{instant,fast,base,slow,slower}` and `ease-{out,in-out,spring}` |
@@ -67,7 +67,7 @@ WLKR is interfaces, reduced: the interface draws as little as it can and still r
 
 A card or a tile has no surface unless it asks for one. With `tint` it is `surface-raised` and `radius-xl`, with no border and no shadow: `surface-raised` is a tint one step from the page in both themes. Pad tinted tiles with `space-4` and tinted panels with `space-5`; an untinted group has no padding, so its text lines up with everything else on the page.
 
-Set titles in `text-md` with `weight-semibold` and captions in `text-sm` with `content-secondary`. A caption straight after the header sits close to its title. Stat uses the title style for its label and the caption style for its optional note. Use `text-2xl` and tabular figures in the page font for the value. `font-mono` is for code, ids, axis ticks and small readouts, never for a headline figure.
+Set titles in `text-lg` with `weight-semibold` and captions in `text-md` with `content-secondary`. A caption straight after the header sits close to its title. Stat sets its label and its optional note in `text-md`. Use `text-2xl` and tabular figures in the page font for the value. `font-mono` is for code, ids, axis ticks and small readouts, never for a headline figure.
 
 ## Overlay pattern
 
@@ -96,7 +96,7 @@ Every chart, from a line chart to the mark inside a stat, shares these rules. Th
 
 - A chart with one series draws it in `content-primary`: there is nothing to tell apart, so it needs no colour. With two or more, give series `chart-1`, `chart-2` and so on in order, and keep a series on its colour when others are filtered out. The first six separate in every pair, including for red-green colour blindness. All eight separate from their neighbours. With a seventh or eighth, label the marks directly; past eight, group the rest.
 - Colour is never the only cue. Two or more series get a legend, plus direct labels or a table of the values. One series gets neither: the title names it.
-- Text uses content roles, never the series colour: `chart-axis-text` for ticks and axis titles, `content-primary` for values and names. Ticks are `text-2xs` and values are tabular figures in `font-mono`.
+- Text uses content roles, never the series colour: `chart-axis-text` for ticks and axis titles, `content-primary` for values and names. Ticks are `text-xs` and values are tabular figures in `font-mono`.
 - Do not draw grid lines, a baseline or axes. Draw data lines at `chart-line-width` with round joins. Use one value axis.
 - Points are `chart-point-size` across with a `chart-ring-width` ring in the surface colour. Bars round their data end with `chart-bar-radius` and keep the baseline end square. Touching marks keep a `chart-ring-width` gap.
 - Use `chart-positive` and `chart-negative` for whether a change is good news, not for which way it points, and show an arrow or a sign with them. Never use them as series colours.

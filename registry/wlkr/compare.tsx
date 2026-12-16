@@ -35,7 +35,7 @@ const local = {
   tagInset: "12px",
   tagPadBlock: "4px",
   tagPadInline: "7px",
-  tagSize: "11px",
+  tagSize: "12px",
   tagFade: "160ms",
   lineWidth: "4px",
   hairline: "1px",

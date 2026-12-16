@@ -28,7 +28,7 @@ export async function DocPageHeader({ href, title, lede, eyebrow, markdown }: { 
 export async function DocPager({ href }: { href: string }) {
   const { previous, next } = await getNeighbours(href)
   return <nav className="doc-pager" aria-label="More pages">
-    {previous && <Button asChild variant="secondary" size="sm"><Link href={previous.href} prefetch={false} rel="prev"><ArrowLeft aria-hidden="true" />{previous.name}</Link></Button>}
-    {next && <Button asChild variant="secondary" size="sm" className="doc-pager-next"><Link href={next.href} prefetch={false} rel="next">{next.name}<ArrowRight aria-hidden="true" /></Link></Button>}
+    {previous && <Button asChild variant="secondary"><Link href={previous.href} prefetch={false} rel="prev"><ArrowLeft aria-hidden="true" />{previous.name}</Link></Button>}
+    {next && <Button asChild variant="secondary" className="doc-pager-next"><Link href={next.href} prefetch={false} rel="next">{next.name}<ArrowRight aria-hidden="true" /></Link></Button>}
   </nav>
 }

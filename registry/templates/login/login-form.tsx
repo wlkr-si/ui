@@ -62,7 +62,7 @@ export function LoginForm() {
   }
 
   return <div className="flex flex-col gap-(--wlkr-space-8) w-full max-w-(--wlkr-layout-form-w)">
-    <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-md) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
+    <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-lg) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
       <Wind aria-hidden="true" className="shrink-0 size-(--wlkr-control-icon-lg)" />
       {product.name}
     </a>
@@ -100,7 +100,7 @@ export function LoginForm() {
           label="Password"
           error={errors.password}
           className="w-full"
-          action={<Button variant="link" size="sm" asChild><a href={links.forgot}>Forgot password?</a></Button>}
+          action={<Button variant="link" asChild><a href={links.forgot}>Forgot password?</a></Button>}
         >
           <PasswordInput
             ref={password}
@@ -119,9 +119,9 @@ export function LoginForm() {
 
     <p role="status" className="sr-only">{busy ? "Signing in…" : status === "signed-in" ? `Signed in as ${account}.` : ""}</p>
 
-    <p className="flex flex-wrap items-center justify-center gap-(--wlkr-space-1) text-(length:--wlkr-text-sm) text-(--wlkr-content-secondary)">
+    <p className="flex flex-wrap items-center justify-center gap-(--wlkr-space-1) text-(length:--wlkr-text-md) text-(--wlkr-content-secondary)">
       New to {product.name}?
-      <Button variant="link" size="sm" asChild><a href={links.signup}>Create an account</a></Button>
+      <Button variant="link" asChild><a href={links.signup}>Create an account</a></Button>
     </p>
   </div>
 }

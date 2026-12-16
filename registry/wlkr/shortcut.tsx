@@ -43,7 +43,6 @@ const styles = stylex.create({
     lineHeight: 1,
     fontVariantNumeric: "tabular-nums",
   },
-  rootSm: { fontSize: text["2xs"] },
   hidden: { display: "none" },
   /** Both platforms' caps share one cell, so the shortcut is the same width whichever shows. */
   caps: {
@@ -211,7 +210,7 @@ export function Shortcut({ keys, onTrigger, preventDefault, allowInInputs = fals
   const sm = size === "sm"
   const flash = !disabled && triggered
   const keyStyle = (on: boolean) => stylex.props(styles.key, sm && styles.keySm, on && styles.pressed, flash && styles.triggered)
-  const sx = stylex.props(styles.root, sm && styles.rootSm, props.hidden && styles.hidden, xstyle)
+  const sx = stylex.props(styles.root, props.hidden && styles.hidden, xstyle)
   return <kbd {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} data-size={sm ? "sm" : "md"} data-triggered={flash}>
     <span {...stylex.props(styles.caps, showGhost && (apple ? styles.appleCaps : styles.otherCaps))} data-platform={showGhost ? (apple ? "apple" : "other") : undefined}>{tokens.map((token, index) => {
       const [glyph, name] = label(token, apple)

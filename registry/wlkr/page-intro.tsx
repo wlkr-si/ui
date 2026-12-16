@@ -27,8 +27,8 @@ const local = {
   titleSizeNarrow: "var(--wlkr-page-intro-size, 68px)",
   titleTracking: "-.078em",
   copyWidth: "34rem",
-  copySize: "16px",
-  copySizeNarrow: "15px",
+  copySize: "18px",
+  copySizeNarrow: "16px",
   /** The binary glyphs are a little smaller than the letters they stand in for. */
   bitSize: ".64em",
 }

@@ -12,7 +12,7 @@ const items: CommandMenuItem[] = [
 
 export default function CommandMenuHeader() {
   return <div className="w-full px-[var(--wlkr-space-4)] pb-[calc(var(--wlkr-space-20)*3)] pt-[var(--wlkr-space-4)]"><header className="flex w-full items-center justify-between gap-[var(--wlkr-space-3)] border-b border-[var(--wlkr-border-default)] pb-[var(--wlkr-space-3)]">
-    <strong className="text-[length:var(--wlkr-text-md)] font-[number:var(--wlkr-weight-semibold)]">Studio</strong>
+    <strong className="text-[length:var(--wlkr-text-lg)] font-[number:var(--wlkr-weight-semibold)]">Studio</strong>
     <CommandMenu variant="inline" size="sm" items={items} label="Search studio" placeholder="Search…" hotkey={false} />
     <Button variant="ghost" size="icon-sm" aria-label="Notifications"><Bell aria-hidden="true" /></Button>
   </header></div>

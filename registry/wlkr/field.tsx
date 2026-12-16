@@ -54,7 +54,7 @@ const styles = stylex.create({
   },
   message: {
     margin: 0,
-    fontSize: text.xs,
+    fontSize: text.md,
     lineHeight: 1.5,
     overflowWrap: "anywhere",
   },

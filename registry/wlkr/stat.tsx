@@ -90,7 +90,7 @@ const styles = stylex.create({
     fontSize: { default: text["2xl"], "@supports (width: 1cqi)": `clamp(${text.md}, calc(100cqi / (var(--wlkr-stat-chars) * ${local.glyph})), ${text["2xl"]})` },
   },
   reading: { direction: "ltr", unicodeBidi: "isolate" },
-  note: { margin: 0, color: color.contentSecondary, fontSize: text.sm, lineHeight: local.textLeading },
+  note: { margin: 0, color: color.contentSecondary, fontSize: text.md, lineHeight: local.textLeading },
   trend: {
     position: "relative",
     display: "flex",

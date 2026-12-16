@@ -2,7 +2,7 @@
 
 const css = `.wlkr-typography {
   --wlkr-typeset-measure: 70ch;
-  --wlkr-typeset-size: 14px;
+  --wlkr-typeset-size: 15px;
   --wlkr-typeset-leading: 1.75;
   --wlkr-typeset-flow: 1.25em;
 }`
@@ -46,7 +46,7 @@ export function TypesetArticle({ style }: { style?: React.CSSProperties }) {
       </thead>
       <tbody>
         <tr><td>Measure</td><td><code>--wlkr-typeset-measure</code></td><td>70ch</td><td>60ch to 90ch</td><td>The longest a line may run</td></tr>
-        <tr><td>Size</td><td><code>--wlkr-typeset-size</code></td><td>14px</td><td>14px to 18px</td><td>Body text; headings scale from it</td></tr>
+        <tr><td>Size</td><td><code>--wlkr-typeset-size</code></td><td>15px</td><td>14px to 18px</td><td>Body text; headings scale from it</td></tr>
         <tr><td>Leading</td><td><code>--wlkr-typeset-leading</code></td><td>1.75</td><td>1.6, 1.75, 1.9</td><td>Space between lines</td></tr>
         <tr><td>Flow</td><td><code>--wlkr-typeset-flow</code></td><td>1.25em</td><td>1em, 1.25em, 2em</td><td>Space between paragraphs and blocks</td></tr>
       </tbody>

@@ -23,7 +23,7 @@ const styles = stylex.create({ narrow: { maxWidth: 448 } })
   api: [{
     props: [
       { name: "command", type: "string", description: "The text shown and written to the clipboard." },
-      { name: "size", type: '"md" | "sm"', default: '"md"', description: "The small text size, for commands inside running prose." },
+      { name: "size", type: '"md" | "sm"', default: '"md"', description: "Kept so existing calls still work. Both sizes now set the command at 14px." },
       { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the line sits: margins, width, flex and grid placement. Nothing that changes its look." },
       { name: "className", type: "string", description: "Added to the root after its own classes, which win any conflict." },
     ],

@@ -52,7 +52,7 @@ const styles = stylex.create({
     minWidth: 0,
     color: color.contentSecondary,
     fontFamily: "inherit",
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: 1.5,
     textAlign: "start",
   },

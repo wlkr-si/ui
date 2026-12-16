@@ -18,7 +18,7 @@ export default function SplitPaneLimits() {
         label="Resize sidebar"
         onSizeChange={setSize}
         first={
-          <nav aria-label="Views" style={{ padding: "var(--wlkr-space-4)", display: "grid", gap: "var(--wlkr-space-2)", fontSize: "var(--wlkr-text-sm)", color: "var(--wlkr-content-secondary)" }}>
+          <nav aria-label="Views" style={{ padding: "var(--wlkr-space-4)", display: "grid", gap: "var(--wlkr-space-2)", fontSize: "var(--wlkr-text-md)", color: "var(--wlkr-content-secondary)" }}>
             {views.map((view) => <span key={view}>{view}</span>)}
           </nav>
         }

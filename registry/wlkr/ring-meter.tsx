@@ -36,7 +36,7 @@ const local = {
   instant: "0s",
   centreGap: ".25em",
   valueTracking: "-.02em",
-  labelSize: "10px",
+  labelSize: "12px",
   labelTracking: ".08em",
 }
 

@@ -129,7 +129,7 @@ const styles = stylex.create({
     boxShadow: "none",
     backgroundColor: color.contentPrimary,
     color: color.surfacePage,
-    fontSize: text["2xs"],
+    fontSize: text.xs,
     lineHeight: local.tipLeading,
     textWrap: "balance",
     transformOrigin: local.origin,

@@ -111,7 +111,7 @@ const styles = stylex.create({
     minWidth: 0,
     marginInlineStart: space[1],
     color: color.contentSecondary,
-    fontSize: text.sm,
+    fontSize: text.md,
     "::before": { content: "'/'", flex: "none", color: color.contentTertiary },
   },
   /** A column, so the field an app passes in stretches to the width of the slot. A field with a width of its own keeps it: the app gives it `width: "100%"` through xstyle. */
@@ -141,7 +141,7 @@ const styles = stylex.create({
     borderRadius: radius.md,
     color: "inherit",
     textDecoration: "none",
-    fontSize: text.md,
+    fontSize: text.lg,
     fontWeight: weight.semibold,
     lineHeight: local.leading,
     outlineWidth: { default: null, ":focus-visible": focus.width },

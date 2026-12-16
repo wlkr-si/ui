@@ -159,7 +159,7 @@ const styles = stylex.create({
   },
   title: {
     margin: 0,
-    fontSize: text.md,
+    fontSize: text.lg,
     fontWeight: weight.semibold,
     lineHeight: control.hSm,
     overflowWrap: "anywhere",
@@ -176,7 +176,7 @@ const styles = stylex.create({
   description: {
     margin: 0,
     color: color.contentSecondary,
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.lineHeight,
     overflowWrap: "anywhere",
   },

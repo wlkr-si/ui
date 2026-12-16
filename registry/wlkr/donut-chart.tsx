@@ -140,7 +140,7 @@ const styles = stylex.create({
     margin: 0,
     padding: 0,
     listStyle: "none",
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: local.leading,
   },
   item: {

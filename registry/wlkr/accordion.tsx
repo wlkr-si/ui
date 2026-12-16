@@ -70,7 +70,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: "inherit",
     fontFamily: "inherit",
-    fontSize: text.sm,
+    fontSize: text.md,
     fontWeight: weight.medium,
     lineHeight: 1.4,
     textAlign: "start",
@@ -114,7 +114,7 @@ const styles = stylex.create({
   content: {
     paddingBlockEnd: space[4],
     color: color.contentSecondary,
-    fontSize: text.sm,
+    fontSize: text.md,
     lineHeight: 1.5,
     opacity: 0,
     transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },

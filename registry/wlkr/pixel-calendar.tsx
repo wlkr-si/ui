@@ -75,7 +75,7 @@ const styles = stylex.create({
   title: {
     // valid-styles reads a font family only from a string or template literal.
     fontFamily: `${local.mono}`,
-    fontSize: text.xs,
+    fontSize: text.md,
     letterSpacing: local.tracking,
     textTransform: "uppercase",
     fontVariantNumeric: "tabular-nums",
@@ -107,7 +107,7 @@ const styles = stylex.create({
   row: { display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: space["0_5"] },
   weekday: {
     fontFamily: `${local.mono}`,
-    fontSize: text["2xs"],
+    fontSize: text.sm,
     textAlign: "center",
     color: color.contentSecondary,
     paddingBlock: space[1],
@@ -126,7 +126,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: text.sm,
+    fontSize: text.md,
     fontVariantNumeric: "tabular-nums",
     cursor: "pointer",
     transitionProperty: { default: "background-color, color", [media.reducedMotion]: "none" },

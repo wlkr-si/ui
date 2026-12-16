@@ -14,7 +14,7 @@ export type SegmentedProps = Omit<React.ComponentProps<"div">, "defaultValue" | 
   defaultValue?: string
   onValueChange?: (value: string) => void
   label?: string
-  size?: "sm" | "default"
+  size?: "xs" | "sm" | "default"
   disabled?: boolean
   /** Where the control sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
@@ -40,6 +40,7 @@ const styles = stylex.create({
     transitionDuration: duration.fast,
     transitionTimingFunction: ease.out,
   },
+  rootXs: { height: control.hXs, fontSize: control.textXs },
   rootSm: { height: control.hSm, fontSize: control.textSm },
   rootMd: { height: control.hMd, fontSize: control.textMd },
   faded: { opacity: faded.opacity },
@@ -51,7 +52,7 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     paddingInline: space[1],
     color: color.contentSecondary,
-    fontSize: text["2xs"],
+    fontSize: text.xs,
   },
 
   option: {
@@ -79,6 +80,7 @@ const styles = stylex.create({
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, ":disabled": "none", [media.reducedMotion]: "none" } },
   },
+  optionXs: { paddingInline: control.pxXs },
   optionSm: { paddingInline: control.pxSm },
   optionMd: { paddingInline: control.pxMd },
   checked: { backgroundColor: color.fillActive, color: color.contentPrimary },
@@ -86,8 +88,8 @@ const styles = stylex.create({
   still: { transform: null },
 })
 
-const rootSize = { sm: styles.rootSm, default: styles.rootMd } as const
-const optionSize = { sm: styles.optionSm, default: styles.optionMd } as const
+const rootSize = { xs: styles.rootXs, sm: styles.rootSm, default: styles.rootMd } as const
+const optionSize = { xs: styles.optionXs, sm: styles.optionSm, default: styles.optionMd } as const
 
 export function Segmented({
   options, value, defaultValue, onValueChange, label, size = "default", disabled = false,
