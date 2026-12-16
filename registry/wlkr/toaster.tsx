@@ -81,10 +81,11 @@ const local = {
   /** Above everything an app is likely to stack. */
   layer: 2147483000,
   inset: "16px",
-  gap: "8px",
+  /** Sonner's gap between toasts. */
+  gap: "14px",
   width: "min(360px, calc(100vw - 32px))",
   minHeight: "44px",
-  padStart: "14px",
+  padStart: "16px",
   /** The close button brings its own room, so the end padding is small. */
   padEnd: "5px",
   /** Sonner's toast size, which shadcn keeps. */
@@ -97,17 +98,17 @@ const local = {
   smallLeading: "18px",
   quiet: 0.7,
   tone: "8px",
-  toneTop: "23px",
+  toneTop: "22px",
   toneGap: "10px",
-  bodyPad: "17px",
-  buttonTop: "5px",
+  bodyPad: "16px",
+  buttonTop: "4px",
   actionGap: "8px",
   underlineGap: "3px",
   ring: "2px",
   ringGap: "3px",
   close: "44px",
   closeIcon: "16px",
-  timerEdge: "14px",
+  timerEdge: "16px",
   timerFoot: "6px",
   cell: "3px",
   /** A drag that is let go springs back with a little overshoot. */

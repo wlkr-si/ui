@@ -49,7 +49,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     display: "grid",
     justifyItems: "center",
-    gap: space[1],
+    gap: space[2],
     minInlineSize: 0,
     paddingBlock: space[8],
     paddingInline: space[5],

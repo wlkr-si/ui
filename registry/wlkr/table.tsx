@@ -43,9 +43,10 @@ const styles = stylex.create({
     lineHeight: local.leading,
   },
   // The sections hand two values down to their rows and cells as custom properties, so every part stays a server
-  // component: the head's ink for its header cells, and the body's rule between rows.
+  // component: the head's ink and height for its header cells, and the body's rule between rows.
   head: {
     "--wlkr-table-head-ink": color.contentSecondary,
+    "--wlkr-table-head-h": space[10],
     borderBlockEndWidth: control.border,
     borderBlockEndStyle: "solid",
     borderBlockEndColor: color.borderSubtle,
@@ -66,8 +67,8 @@ const styles = stylex.create({
   cell: {
     boxSizing: "border-box",
     blockSize: control.hMd,
-    paddingBlock: space[1],
-    paddingInline: control.pxMd,
+    paddingBlock: space[2],
+    paddingInline: space[2],
     textAlign: "start",
     verticalAlign: "middle",
   },
@@ -76,16 +77,19 @@ const styles = stylex.create({
   numeric: { textAlign: "end", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" },
   /** Header cells inside the head take the secondary ink; row headers keep the table's. */
   heading: { fontWeight: weight.medium, color: "var(--wlkr-table-head-ink, currentcolor)" },
+  /** Header cells in the head stand a little taller than body rows. */
+  headCell: { blockSize: `var(--wlkr-table-head-h, ${control.hMd})` },
   empty: {
     blockSize: "auto",
     paddingBlock: space[6],
-    paddingInline: control.pxMd,
+    paddingInline: space[2],
     color: color.contentSecondary,
     textAlign: "center",
   },
   caption: {
-    paddingBlock: space[2],
-    paddingInline: control.pxMd,
+    paddingBlockStart: space[4],
+    paddingBlockEnd: 0,
+    paddingInline: 0,
     color: color.contentSecondary,
     fontSize: text.md,
     textAlign: "start",
@@ -109,7 +113,7 @@ export function TableFooter({ className, ...props }: Native<"tfoot">) { return <
 export function TableRow({ className, ...props }: Native<"tr">) { return <tr {...props} {...withClass(stylex.props(styles.row), className)} /> }
 export function TableCaption({ className, ...props }: Native<"caption">) { return <caption {...props} {...withClass(stylex.props(styles.caption), className)} /> }
 export function TableHead({ numeric, scope = "col", className, ...props }: TableHeadProps) {
-  return <th {...props} {...withClass(stylex.props(styles.cell, numeric ? styles.numeric : styles.words, styles.heading), className)} scope={scope} data-numeric={numeric || undefined} />
+  return <th {...props} {...withClass(stylex.props(styles.cell, numeric ? styles.numeric : styles.words, styles.heading, styles.headCell), className)} scope={scope} data-numeric={numeric || undefined} />
 }
 export function TableCell({ numeric, className, ...props }: TableCellProps) {
   return <td {...props} {...withClass(stylex.props(styles.cell, numeric ? styles.numeric : styles.words), className)} data-numeric={numeric || undefined} />

@@ -50,7 +50,6 @@ const local = {
   raised: 10,
   /** The tooltip: a small inverted label above its control. */
   tipLayer: 50,
-  tipPadding: "5px 8px",
   tipLeading: 1.5,
   origin: "var(--radix-tooltip-content-transform-origin)",
   nudge: "var(--wlkr-footer-controls-x), var(--wlkr-footer-controls-y)",
@@ -121,7 +120,8 @@ const styles = stylex.create({
     boxSizing: "border-box",
     zIndex: local.tipLayer,
     width: "fit-content",
-    padding: local.tipPadding,
+    paddingBlock: space["1_5"],
+    paddingInline: space[3],
     borderWidth: 0,
     borderStyle: "none",
     borderColor: "currentColor",

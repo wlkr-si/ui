@@ -41,6 +41,10 @@ export type TabsEndLabelProps = Omit<React.ComponentProps<"span">, "style"> & {
 
 type Fade = "left" | "right" | "both"
 
+/* A flush strip lines up with AppShell's content gutter: 24px, or 16px once the frame is narrower than 1024px.
+   Container queries cannot read variables, so the width is written out. */
+const narrowShell = "@container wlkr-app-shell (max-width: 1023px)"
+
 const styles = stylex.create({
   root: { display: "grid", minInlineSize: 0, color: color.contentPrimary, fontFamily: "inherit" },
   bar: { display: "flex", alignItems: "center", minInlineSize: 0 },
@@ -53,10 +57,12 @@ const styles = stylex.create({
     top: 0,
     zIndex: z.raised,
     minHeight: layout.headerH,
-    paddingInline: space[3],
+    /** With the list's focus room, the first tab's edge lines up with the page's gutter, which tightens in a narrow AppShell. */
+    paddingInline: { default: space[5], [narrowShell]: space[3] },
     backgroundColor: color.surfacePage,
   },
-  end: { display: "flex", flex: "none", alignItems: "center", gap: space[2], paddingInlineStart: space[2] },
+  /** The end control keeps the same focus room as the list, so its edge lines up with the page's gutter too. */
+  end: { display: "flex", flex: "none", alignItems: "center", gap: space[2], paddingInlineStart: space[2], paddingInlineEnd: `calc(${focus.width} + ${focus.offset})` },
 
   list: {
     boxSizing: "border-box",
@@ -173,7 +179,7 @@ const styles = stylex.create({
 
   panel: {
     minInlineSize: 0,
-    marginBlockStart: { default: space[3], ":empty": 0 },
+    marginBlockStart: { default: space[2], ":empty": 0 },
     outlineWidth: { default: null, ":focus-visible": focus.width },
     outlineStyle: { default: null, ":focus-visible": "solid" },
     outlineColor: { default: null, ":focus-visible": color.focusRing },

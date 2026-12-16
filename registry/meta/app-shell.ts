@@ -62,6 +62,7 @@ export const meta: ComponentMeta = {
     "In a collapsible frame the sidebar folds away over the base duration, and is inert while hidden so it leaves the tab order. Reduced motion skips the fold.",
     "Following a link or choosing a page closes the drawer. Escape closes it too, and focus returns to the menu button.",
     "In a flush frame, give Tabs placed first in the content `flush`: their strip stays at the top as the page scrolls and the panels run edge to edge.",
+    "The content is padded like shadcn's dashboard: 16px in a narrow frame, 24px between blocks and above and below them from 768px, and 24px at the sides from 1024px.",
     "At 640px and below the status bar's side padding tightens with the content's, through `--wlkr-status-bar-gutter`.",
     "The first Tab stop is a skip link to the content. The header, navigation, main, complementary and footer landmarks come from the parts.",
   ],

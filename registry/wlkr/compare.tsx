@@ -34,7 +34,7 @@ export type CompareProps = Omit<React.ComponentPropsWithoutRef<"div">, "children
 const local = {
   tagInset: "12px",
   tagPadBlock: "4px",
-  tagPadInline: "7px",
+  tagPadInline: "8px",
   tagSize: "12px",
   tagFade: "160ms",
   lineWidth: "4px",

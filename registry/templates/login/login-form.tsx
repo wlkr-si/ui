@@ -61,7 +61,7 @@ export function LoginForm() {
     if (errors[field]) setErrors(current => ({ ...current, [field]: undefined }))
   }
 
-  return <div className="flex flex-col gap-(--wlkr-space-8) w-full max-w-(--wlkr-layout-form-w)">
+  return <div className="flex flex-col gap-(--wlkr-space-6) w-full max-w-(--wlkr-layout-form-w)">
     <a href={product.href} className="flex items-center gap-(--wlkr-space-2) text-(length:--wlkr-text-lg) font-(weight:--wlkr-weight-semibold) text-(--wlkr-content-primary)">
       <Wind aria-hidden="true" className="shrink-0 size-(--wlkr-control-icon-lg)" />
       {product.name}
@@ -73,11 +73,11 @@ export function LoginForm() {
     </div>
 
     {status === "signed-in"
-      ? <div className="flex flex-col gap-(--wlkr-space-5)">
+      ? <div className="flex flex-col gap-(--wlkr-space-6)">
         <Alert tone="success" title="You are signed in" aria-live="off">{account}</Alert>
         <Button ref={next} variant="secondary" size="lg" className="w-full" onClick={() => { returning.current = true; setStatus("idle") }}>Use another account</Button>
       </div>
-      : <form noValidate onSubmit={submit} aria-busy={busy || undefined} className="flex flex-col gap-(--wlkr-space-5)">
+      : <form noValidate onSubmit={submit} aria-busy={busy || undefined} className="flex flex-col gap-(--wlkr-space-6)">
         <Field label="Email" error={errors.email} className="w-full">
           <Input
             ref={email}

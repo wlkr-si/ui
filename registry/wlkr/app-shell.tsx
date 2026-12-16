@@ -74,6 +74,10 @@ const local = {
 const underPanel = "@container wlkr-app-shell (max-width: 1100px)"
 const underSidebar = "@container wlkr-app-shell (max-width: 900px)"
 const underRail = "@container wlkr-app-shell (max-width: 640px)"
+/* The content's gutters follow shadcn's dashboard: 16px on narrow frames, 24px between blocks and above and below them
+   from 768px (md:gap-6 md:py-6), and 24px at the sides from 1024px (lg:px-6). */
+const narrowGaps = "@container wlkr-app-shell (max-width: 767px)"
+const narrowSides = "@container wlkr-app-shell (max-width: 1023px)"
 
 const styles = stylex.create({
   root: {
@@ -130,12 +134,13 @@ const styles = stylex.create({
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
     alignContent: "start",
-    gap: { default: layout.gutter, [underRail]: layout.gutterSm },
+    gap: { default: layout.gutter, [narrowGaps]: layout.gutterSm },
     flex: { default: null, [underPanel]: "1 0 auto" },
     minWidth: 0,
     minHeight: 0,
     margin: 0,
-    padding: { default: layout.gutter, [underRail]: layout.gutterSm },
+    paddingBlock: { default: layout.gutter, [narrowGaps]: layout.gutterSm },
+    paddingInline: { default: layout.gutter, [narrowSides]: layout.gutterSm },
     overflow: { default: "auto", [underPanel]: "visible" },
     overscrollBehavior: "contain",
     outlineWidth: { default: null, ":focus-visible": focus.width },
@@ -145,9 +150,11 @@ const styles = stylex.create({
   },
   /** Flush content has no padding, so a PageLayout inside brings the frame's own. */
   mainFlush: {
-    "--wlkr-page-layout-inset": { default: layout.gutter, [underRail]: layout.gutterSm },
+    "--wlkr-page-layout-inset": { default: layout.gutter, [narrowSides]: layout.gutterSm },
+    "--wlkr-page-layout-inset-block": { default: layout.gutter, [narrowGaps]: layout.gutterSm },
     gap: 0,
-    padding: 0,
+    paddingBlock: 0,
+    paddingInline: 0,
   },
   panel: { display: "flex", flexDirection: "column", flex: { default: null, [underPanel]: "none" }, minWidth: 0, minHeight: 0 },
   /** The status bar lines up with the content's gutter once the gutters tighten. */

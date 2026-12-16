@@ -114,7 +114,7 @@ const styles = stylex.create({
   left: {
     "--wlkr-sheet-x": "-100%",
     left: 0,
-    paddingLeft: "env(safe-area-inset-left)",
+    paddingLeft: `calc(${space[1]} + env(safe-area-inset-left))`,
     borderRightWidth: control.border,
     borderTopRightRadius: radius.lg,
     borderBottomRightRadius: radius.lg,
@@ -122,7 +122,7 @@ const styles = stylex.create({
   right: {
     "--wlkr-sheet-x": "100%",
     right: 0,
-    paddingRight: "env(safe-area-inset-right)",
+    paddingRight: `calc(${space[1]} + env(safe-area-inset-right))`,
     borderLeftWidth: control.border,
     borderTopLeftRadius: radius.lg,
     borderBottomLeftRadius: radius.lg,
@@ -186,7 +186,8 @@ const styles = stylex.create({
     minHeight: 0,
     overflow: "auto",
     overscrollBehavior: "contain",
-    paddingTop: space[1],
+    // space-8 below the header, as shadcn's sheet: its header's padding (p-4) plus the panel's gap (gap-4).
+    paddingTop: space[5],
     paddingBottom: space[3],
     paddingInline: space[3],
     fontSize: text.md,
@@ -202,6 +203,8 @@ const styles = stylex.create({
     gap: space[2],
     marginTop: "auto",
     padding: space[3],
+    // space-8 below the body, as in shadcn's sheet.
+    paddingTop: space[5],
   },
   close: {
     position: "absolute",

@@ -37,7 +37,8 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
     // An app or page may set --wlkr-card-gap to space a card's blocks further apart or together.
-    gap: `var(--wlkr-card-gap, ${space[3]})`,
+    // space-4 between the header and each block, as shadcn's card (gap-4).
+    gap: `var(--wlkr-card-gap, ${space[4]})`,
     padding: { default: null, [inPanel]: space[4] },
     color: color.contentPrimary,
     fontFamily: "inherit",
@@ -97,7 +98,7 @@ const styles = stylex.create({
     marginInline: 0,
     marginBlockEnd: 0,
     // A caption straight after the header belongs to the title, so it sits closer than the card's other blocks.
-    marginBlockStart: { default: 0, ":where([data-wlkr-card-header] + *)": `calc(${space[1]} - var(--wlkr-card-gap, ${space[3]}))` },
+    marginBlockStart: { default: 0, ":where([data-wlkr-card-header] + *)": `calc(${space[1]} - var(--wlkr-card-gap, ${space[4]}))` },
     color: color.contentSecondary,
     fontSize: text.md,
     lineHeight: local.textLeading,

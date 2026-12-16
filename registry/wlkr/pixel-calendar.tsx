@@ -65,7 +65,7 @@ const styles = stylex.create({
   root: {
     display: "inline-flex",
     flexDirection: "column",
-    gap: space[3],
+    gap: space[4],
     width: "100%",
     maxWidth: local.maxWidth,
     minWidth: 0,

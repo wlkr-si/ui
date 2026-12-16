@@ -96,7 +96,7 @@ const styles = stylex.create({
   },
   panel: { display: "flex", flexDirection: "column", gap: space[4], padding: space[5] },
   head: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: space[4] },
-  titles: { display: "flex", flexDirection: "column", gap: space["1_5"], minWidth: 0 },
+  titles: { display: "flex", flexDirection: "column", gap: space[2], minWidth: 0 },
   title: { margin: 0, fontSize: local.titleSize, fontWeight: weight.semibold, lineHeight: local.titleLeading },
   description: { margin: 0, fontSize: local.bodySize, lineHeight: local.bodyLeading, color: color.contentSecondary },
   body: { display: { default: null, ":empty": "none" }, fontSize: local.bodySize, lineHeight: local.bodyLeading },
