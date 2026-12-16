@@ -1,0 +1,84 @@
+/* The workbench skeleton. Proportions follow shadcn's designer shell (rail 192, gap 24, code panel 352);
+   the look is WLKR: the rail and panel are words on the page, the canvas is a sunken stage, nothing is outlined. */
+
+/* The page fills the window: header on top, the workbench takes the rest, no page scroll and no footer. */
+.page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.page > header { flex: none; }
+.main { display: flex; flex: 1 1 auto; min-height: 0; }
+
+.workbench {
+  --workbench-gap: var(--wlkr-space-6);
+  --workbench-rail-w: var(--wlkr-layout-sidebar-w);
+  --workbench-panel-w: 352px;
+  box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 0;
+  display: grid; grid-template-columns: var(--workbench-rail-w) minmax(0, 1fr); grid-template-areas: "rail canvas";
+  gap: var(--workbench-gap); align-items: start;
+  padding: var(--wlkr-space-1_5) var(--workbench-gap) var(--workbench-gap);
+}
+
+/* Rail: a menu on top, the settings in the middle (they scroll when the window is short), actions pinned at the foot. */
+.rail { grid-area: rail; display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+.railHead { flex: none; padding-bottom: var(--wlkr-space-3); }
+.menu { display: flex; }
+.menuTrigger { margin-inline-start: calc(-1 * var(--wlkr-space-2)); }
+.menu :global(.wlkr-menu-label) { flex: 1; }
+.menuRow { display: flex; align-items: center; justify-content: space-between; gap: var(--wlkr-space-6); }
+.controls {
+  display: flex; flex-direction: column; gap: var(--wlkr-space-0_5); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin-inline: calc(-1 * var(--wlkr-space-2)); padding: var(--wlkr-space-0_5) var(--wlkr-space-0_5);
+  scrollbar-width: thin;
+}
+.field { flex: none; }
+.divider { flex: none; height: var(--wlkr-space-4); }
+.actions { flex: none; display: flex; flex-direction: column; gap: var(--wlkr-space-2); padding-top: var(--wlkr-space-5); }
+.actions > * { width: 100%; }
+
+/* Canvas: a sunken stage that fills the rest and scrolls its own content. */
+.canvas {
+  grid-area: canvas; box-sizing: border-box; align-self: stretch; height: 100%; min-width: 0; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+  border-radius: var(--wlkr-radius-xl); background: var(--wlkr-surface-sunken);
+}
+.canvas:focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+.canvas > * { transition: opacity var(--wlkr-duration-fast) var(--wlkr-ease-out); }
+.canvas[data-ready=false] > * { opacity: 0; }
+
+/* Code panel: beside the canvas once there is room; under that, the Get Code button opens it in a sheet. */
+.panel { grid-area: panel; display: none; flex-direction: column; min-height: 0; max-height: 100%; }
+.panelHead { flex: none; display: grid; gap: var(--wlkr-space-1); padding-bottom: var(--wlkr-space-4); }
+.panelTitle { margin: 0; font-size: var(--wlkr-text-md); font-weight: var(--wlkr-weight-semibold); line-height: var(--wlkr-control-h-sm); }
+.panelDescription { margin: 0; color: var(--wlkr-content-secondary); font-size: var(--wlkr-text-sm); line-height: 1.5; }
+.panelBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sheet { --wlkr-sheet-width: 440px; }
+
+@media (min-width: 1101px) {
+  .workbench[data-code=panel] { grid-template-columns: var(--workbench-rail-w) minmax(0, 1fr) var(--workbench-panel-w); grid-template-areas: "rail canvas panel"; }
+  .workbench[data-code=panel] .panel { display: flex; }
+  .workbench[data-code=panel] .getCode { display: none; }
+}
+
+/* Phone: the canvas comes first and fills the screen; the rail becomes a bottom strip of fields that scrolls sideways,
+   with Get Code and Shuffle side by side under it. */
+@media (max-width: 640px) {
+  .workbench {
+    --workbench-gap: var(--wlkr-space-2);
+    display: flex; flex-direction: column; align-items: stretch;
+    padding: 0 var(--workbench-gap) calc(var(--workbench-gap) + env(safe-area-inset-bottom));
+  }
+  .canvas { order: 1; flex: 1 1 auto; height: auto; }
+  .rail { order: 2; flex: none; max-height: none; }
+  .railHead { display: none; }
+  .controls {
+    flex-direction: row; gap: var(--wlkr-space-1); overflow-x: auto; overflow-y: hidden;
+    margin-inline: calc(-1 * var(--workbench-gap)); padding: var(--wlkr-space-1) var(--workbench-gap);
+    scroll-padding-inline: var(--workbench-gap); scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+  .field { width: 144px; scroll-snap-align: start; }
+  .divider { display: none; }
+  .actions { flex-direction: row-reverse; padding-top: var(--wlkr-space-1); }
+  .actions > * { flex: 1 1 0; }
+}
+@media (max-width: 640px) and (pointer: coarse) {
+  .actions > * { min-height: 44px; }
+}
