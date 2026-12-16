@@ -1,0 +1,47 @@
+# Cloudflare static-asset redirects (wrangler.jsonc serves ./out, which copies public/). Sources have no trailing slash.
+# Never redirect /, /pixels, /contrast or /animation: deploy verification fetches them with redirect: "error".
+
+# Templates became Blocks (#117). The registry item "dashboard" and its install line did not change.
+/templates /blocks 301
+/templates/dashboard /blocks/dashboard 301
+/templates/dashboard/preview /blocks/dashboard/preview 301
+/templates/ /blocks 301
+/templates.html /blocks 301
+/templates/dashboard/ /blocks/dashboard 301
+/templates/dashboard.html /blocks/dashboard 301
+/templates/dashboard/preview/ /blocks/dashboard/preview 301
+
+# Charts left Components for /charts, one tab per type (#119). Registry items and install lines did not change.
+/components/bar-chart /charts/bar 301
+/components/line-chart /charts/line 301
+/components/donut-chart /charts/donut 301
+/components/stacked-bar /charts/stacked-bar 301
+/components/sparkline /charts/sparkline 301
+/components/gauge /charts/gauge 301
+/components/ring-meter /charts/ring-meter 301
+/components/heat-grid /charts/heat-grid 301
+/components/ranked-bars /charts/ranked-bars 301
+/components/chart-card /charts/parts 301
+/components/chart-legend /charts/parts 301
+/components/bar-chart/ /charts/bar 301
+/components/bar-chart.html /charts/bar 301
+/components/line-chart/ /charts/line 301
+/components/line-chart.html /charts/line 301
+/components/donut-chart/ /charts/donut 301
+/components/donut-chart.html /charts/donut 301
+/components/stacked-bar/ /charts/stacked-bar 301
+/components/stacked-bar.html /charts/stacked-bar 301
+/components/sparkline/ /charts/sparkline 301
+/components/sparkline.html /charts/sparkline 301
+/components/gauge/ /charts/gauge 301
+/components/gauge.html /charts/gauge 301
+/components/ring-meter/ /charts/ring-meter 301
+/components/ring-meter.html /charts/ring-meter 301
+/components/heat-grid/ /charts/heat-grid 301
+/components/heat-grid.html /charts/heat-grid 301
+/components/ranked-bars/ /charts/ranked-bars 301
+/components/ranked-bars.html /charts/ranked-bars 301
+/components/chart-card/ /charts/parts 301
+/components/chart-card.html /charts/parts 301
+/components/chart-legend/ /charts/parts 301
+/components/chart-legend.html /charts/parts 301

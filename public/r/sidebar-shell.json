@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-shell",
+  "title": "Sidebar shell",
+  "author": "WLKR Labs",
+  "description": "An app frame to build in: a grouped sidebar that hides on wide screens and opens as a sheet on a phone, a header with breadcrumbs, search and the account, and an empty page ready to fill.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.wlkr.si/r/app-header.json",
+    "https://ui.wlkr.si/r/app-shell.json",
+    "https://ui.wlkr.si/r/button.json",
+    "https://ui.wlkr.si/r/command-menu.json",
+    "https://ui.wlkr.si/r/crumbs.json",
+    "https://ui.wlkr.si/r/empty-state.json",
+    "https://ui.wlkr.si/r/menu.json",
+    "https://ui.wlkr.si/r/page-layout.json",
+    "https://ui.wlkr.si/r/sidebar.json"
+  ],
+  "files": [
+    {
+      "path": "registry/templates/sidebar-shell/page.tsx",
+      "content": "import type { Viewport } from \"next\"\nimport { SidebarShell } from \"./sidebar-shell\"\n\n// The frame pads itself for the notch and home bar, so let the page run edge to edge on phones.\nexport const viewport: Viewport = { viewportFit: \"cover\", interactiveWidget: \"resizes-content\" }\n\nexport default function SidebarShellPage() {\n  return <SidebarShell />\n}\n",
+      "type": "registry:page",
+      "target": "app/sidebar-shell/page.tsx"
+    },
+    {
+      "path": "registry/templates/sidebar-shell/sidebar-shell.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { LayoutGrid, LogOut, Plus, Settings, UserRound } from \"lucide-react\"\nimport { AppHeader, AppHeaderAccount } from \"@/components/wlkr/app-header\"\nimport { AppShell } from \"@/components/wlkr/app-shell\"\nimport { Button } from \"@/components/wlkr/button\"\nimport { CommandMenu } from \"@/components/wlkr/command-menu\"\nimport { Crumbs } from \"@/components/wlkr/crumbs\"\nimport { EmptyState } from \"@/components/wlkr/empty-state\"\nimport { Menu } from \"@/components/wlkr/menu\"\nimport { PageHeader, PageLayout } from \"@/components/wlkr/page-layout\"\nimport { Sidebar } from \"@/components/wlkr/sidebar\"\nimport { sampleData, type ShellData } from \"./data\"\n\n/** An app frame to build in: a grouped sidebar that hides on wide screens and becomes a sheet on a phone, a header that says where you are, and an empty page. */\nexport function SidebarShell({ data = sampleData }: { data?: ShellData }) {\n  const { account, groups, title, workspace } = data\n  const pages = groups.flatMap(group => group.pages.map(page => ({ ...page, group })))\n  const [current, setCurrent] = React.useState(data.current ?? pages[0]?.id)\n  const page = pages.find(item => item.id === current) ?? pages[0]\n  const settings = pages.find(item => item.group.id === \"settings\")\n\n  const trail = page ? [...(page.group.label ? [{ label: page.group.label }] : []), { label: page.label }] : []\n\n  return <AppShell\n    collapsible\n    navigationTitle={workspace.name}\n    header={<AppHeader\n      home={{ label: workspace.name, href: workspace.href, icon: <LayoutGrid /> }}\n      trail={trail.length > 0 && <Crumbs truncate caret={false} items={trail} />}\n      search={<CommandMenu\n        variant=\"inline\"\n        label=\"Go to a page\"\n        placeholder=\"Go to a page…\"\n        items={pages.map(item => ({ id: item.id, label: item.label, group: item.group.label, onSelect: () => setCurrent(item.id) }))}\n      />}\n      account={<Menu\n        label=\"Account\"\n        align=\"end\"\n        trigger={<AppHeaderAccount name={account.name} />}\n        items={[\n          { id: \"profile\", label: \"Profile\", icon: <UserRound /> },\n          ...(settings ? [{ id: \"settings\", label: \"Settings\", icon: <Settings />, onSelect: () => setCurrent(settings.id) }] : []),\n          { id: \"line\", type: \"separator\" as const },\n          { id: \"out\", label: \"Sign out\", icon: <LogOut /> },\n        ]}\n      />}\n    />}\n    sidebar={<Sidebar\n      title={title}\n      current={page?.id}\n      onSelect={setCurrent}\n      groups={groups.map(group => ({\n        id: group.id,\n        label: group.label,\n        collapsible: group.collapsible,\n        defaultOpen: group.defaultOpen,\n        items: group.pages.map(({ id, label, icon: Icon, count }) => ({ id, label, icon: <Icon />, count })),\n      }))}\n    />}\n  >\n    <PageLayout>\n      <PageHeader\n        title={page?.label ?? workspace.name}\n        actions={<Button variant=\"secondary\" size=\"sm\"><Plus aria-hidden=\"true\" />New</Button>}\n      />\n      <EmptyState\n        bordered\n        icon={page ? <page.icon /> : <LayoutGrid />}\n        title=\"This page is yours to fill\"\n        description=\"The frame handles navigation, the header and the phone layout. Put the page's own content here.\"\n      />\n    </PageLayout>\n  </AppShell>\n}\n",
+      "type": "registry:component",
+      "target": "app/sidebar-shell/sidebar-shell.tsx"
+    },
+    {
+      "path": "registry/templates/sidebar-shell/data.ts",
+      "content": "import { Archive, CalendarDays, CreditCard, FileText, Folder, House, Inbox, ListChecks, Map, Settings, Users, type LucideIcon } from \"lucide-react\"\n\nexport type ShellPage = {\n  id: string\n  label: string\n  icon: LucideIcon\n  /** Shown as a badge in the sidebar. Zero is hidden. */\n  count?: number\n}\n\nexport type ShellGroup = {\n  id: string\n  /** Groups without a label sit at the top and cannot collapse. */\n  label?: string\n  collapsible?: boolean\n  defaultOpen?: boolean\n  pages: ShellPage[]\n}\n\nexport type ShellData = {\n  workspace: { name: string; href: string }\n  account: { name: string }\n  /** Names the sidebar and its landmark. */\n  title: string\n  groups: ShellGroup[]\n  /** The page shown first. Defaults to the first page. */\n  current?: string\n}\n\nexport const sampleData: ShellData = {\n  workspace: { name: \"Northline\", href: \"#\" },\n  account: { name: \"Avery Quinn\" },\n  title: \"Workspace\",\n  current: \"field-notes\",\n  groups: [\n    { id: \"main\", pages: [\n      { id: \"home\", label: \"Home\", icon: House },\n      { id: \"inbox\", label: \"Inbox\", icon: Inbox, count: 3 },\n      { id: \"tasks\", label: \"My tasks\", icon: ListChecks },\n      { id: \"calendar\", label: \"Calendar\", icon: CalendarDays },\n    ] },\n    { id: \"projects\", label: \"Projects\", collapsible: true, pages: [\n      { id: \"field-notes\", label: \"Field notes\", icon: FileText },\n      { id: \"atlas\", label: \"Atlas redesign\", icon: Map },\n      { id: \"harbour\", label: \"Harbour launch\", icon: Folder },\n      { id: \"archive\", label: \"Archive\", icon: Archive },\n    ] },\n    { id: \"settings\", label: \"Settings\", collapsible: true, defaultOpen: false, pages: [\n      { id: \"general\", label: \"General\", icon: Settings },\n      { id: \"members\", label: \"Members\", icon: Users },\n      { id: \"billing\", label: \"Billing\", icon: CreditCard },\n    ] },\n  ],\n}\n",
+      "type": "registry:file",
+      "target": "app/sidebar-shell/data.ts"
+    }
+  ],
+  "categories": [
+    "templates"
+  ],
+  "type": "registry:block"
+}

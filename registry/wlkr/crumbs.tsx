@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { media, text } from "./tokens.stylex"
+import { color, control, duration, ease, focus, media, radius, space, text, weight } from "./tokens.stylex"
 
 export type CrumbItem = { label: string; href?: string }
 
@@ -16,32 +16,19 @@ export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"
   separator?: React.ReactNode
   /** Blinking block caret after the current page. */
   caret?: boolean
-  /** Set false to use the page font at the small text size, for a trail that sits among other words. */
-  mono?: boolean
+  /** Keeps the trail on one line and ends long labels in an ellipsis, for a header or toolbar. */
+  truncate?: boolean
   /** Render a router link instead of a plain anchor. */
   renderLink?: (item: CrumbItem, props: CrumbLinkProps) => React.ReactNode
   /** Where the trail sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
 
-/** Values only Crumbs has. Crumbs keeps its own fallbacks, so it renders without the WLKR theme. Its colours and font
- *  are written in place in the styles, because StyleX's lint wants literals there: muted text is
- *  var(--muted-foreground, #6b6b6b), ink is var(--foreground, currentColor) and the caret is var(--brand, #33f282). */
+/** Effects only Crumbs has. Everything else comes from the tokens. */
 const local = {
-  size: ".875rem",
-  leading: 1.5,
-  gap: ".5em",
-  separatorOpacity: 0.6,
-  underline: "1px",
-  underlineDrop: "-1px",
-  underlineDraw: "240ms",
-  focusRing: "2px",
   caretWidth: ".6em",
   caretHeight: "1.05em",
-  caretGap: ".15em",
-  morePad: ".15em",
   blink: "1.06s",
-  reveal: "200ms",
 }
 
 const blink = stylex.keyframes({
@@ -50,30 +37,31 @@ const blink = stylex.keyframes({
   "50%": { opacity: 0 },
   "100%": { opacity: 0 },
 })
-const fadeIn = stylex.keyframes({ "0%": { opacity: 0 }, "100%": { opacity: 1 } })
+const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 
 const focusRing = {
-  outlineWidth: { default: null, ":focus-visible": local.focusRing },
-  outlineStyle: { default: null, ":focus-visible": "solid" },
-  outlineColor: { default: null, ":focus-visible": "var(--brand, #33f282)" },
-  outlineOffset: { default: null, ":focus-visible": local.focusRing },
+  outlineWidth: { default: null, ":focus-visible": focus.width },
+  outlineColor: { default: null, ":focus-visible": color.focusRing },
+  outlineOffset: { default: null, ":focus-visible": focus.offset },
 } as const
 
 const styles = stylex.create({
   root: {
+    boxSizing: "border-box",
     maxWidth: "100%",
-    color: "var(--muted-foreground, #6b6b6b)",
-    fontFamily: "var(--font-mono, ui-monospace, monospace)",
-    fontSize: local.size,
-    lineHeight: local.leading,
+    minWidth: 0,
+    color: color.contentSecondary,
+    fontFamily: "inherit",
+    fontSize: text.sm,
+    lineHeight: 1.5,
+    textAlign: "start",
   },
-  sans: { fontFamily: "inherit", fontSize: text.sm },
   list: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "baseline",
     rowGap: 0,
-    columnGap: local.gap,
+    columnGap: space[2],
     minWidth: 0,
     margin: 0,
     padding: 0,
@@ -82,80 +70,106 @@ const styles = stylex.create({
   item: {
     display: "inline-flex",
     alignItems: "baseline",
-    gap: local.gap,
+    gap: space[2],
     minWidth: 0,
     overflowWrap: "anywhere",
   },
   revealed: {
     animationName: { default: fadeIn, [media.reducedMotion]: "none" },
-    animationDuration: local.reveal,
-    animationTimingFunction: "steps(4, end)",
+    animationDuration: duration.base,
+    animationTimingFunction: ease.out,
     animationFillMode: "both",
   },
-  separator: { color: "var(--muted-foreground, #6b6b6b)", opacity: local.separatorOpacity, userSelect: "none" },
+  separator: {
+    flex: "none",
+    color: color.contentTertiary,
+    // eslint-disable-next-line @stylexjs/valid-styles -- Safari still reads the prefixed name
+    WebkitUserSelect: "none",
+    userSelect: "none",
+  },
   link: {
     position: "relative",
-    color: { default: "inherit", ":hover": "var(--foreground, currentColor)" },
+    minWidth: 0,
+    borderRadius: radius.md,
+    color: { default: "inherit", [media.hover]: { default: null, ":hover": color.contentPrimary } },
     textDecoration: "none",
-    borderRadius: 0,
-    ...focusRing,
+    transitionProperty: { default: "color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
+    ...focusRing,
     "::after": {
       content: "''",
       position: "absolute",
       left: 0,
       right: 0,
-      bottom: local.underlineDrop,
-      height: local.underline,
-      backgroundColor: "var(--foreground, currentColor)",
-      transform: { default: "scaleX(0)", ":hover": "scaleX(1)", ":focus-visible": "scaleX(1)" },
+      bottom: `calc(-1 * ${control.border})`,
+      height: control.border,
+      backgroundColor: "currentColor",
+      transform: { default: "scaleX(0)", ":focus-visible": "scaleX(1)", [media.hover]: { default: null, ":hover": "scaleX(1)" } },
       transformOrigin: "0 50%",
       transitionProperty: { default: "transform", [media.reducedMotion]: "none" },
-      transitionDuration: local.underlineDraw,
-      transitionTimingFunction: "steps(6, end)",
+      transitionDuration: duration.base,
+      transitionTimingFunction: ease.out,
     },
   },
-  text: { color: "inherit" },
-  current: { display: "inline-flex", alignItems: "baseline", color: "var(--foreground, currentColor)" },
+  text: { minWidth: 0, color: "inherit" },
+  current: {
+    display: "inline-flex",
+    alignItems: "baseline",
+    minWidth: 0,
+    color: color.contentPrimary,
+    fontWeight: weight.medium,
+  },
   caret: {
     display: "inline-block",
     flex: "none",
+    alignSelf: "center",
     width: local.caretWidth,
     height: local.caretHeight,
-    marginLeft: local.caretGap,
-    alignSelf: "center",
-    backgroundColor: "var(--brand, #33f282)",
+    marginLeft: space["0_5"],
+    backgroundColor: color.brand,
     animationName: { default: blink, [media.reducedMotion]: "none" },
     animationDuration: local.blink,
     animationTimingFunction: "steps(1, end)",
     animationIterationCount: "infinite",
   },
   more: {
+    paddingBlock: 0,
+    paddingInline: space[1],
+    borderWidth: 0,
+    borderStyle: "none",
+    borderColor: "currentcolor",
+    borderRadius: radius.md,
+    backgroundColor: { default: "transparent", ":active": color.fillActive, [media.hover]: { default: null, ":hover": color.fillHover } },
+    backgroundImage: "none",
+    color: { default: "inherit", [media.hover]: { default: null, ":hover": color.contentPrimary } },
     fontFamily: "inherit",
     fontSize: "inherit",
     fontWeight: "inherit",
     fontStyle: "inherit",
     lineHeight: "inherit",
-    color: { default: "inherit", ":hover": "var(--foreground, currentColor)" },
-    backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--foreground, currentColor) 8%, transparent)" },
-    backgroundImage: "none",
-    borderWidth: 0,
-    borderStyle: "none",
-    borderColor: "currentcolor",
-    borderRadius: 0,
-    paddingBlock: 0,
-    paddingInline: local.morePad,
     cursor: "pointer",
+    WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
+    transitionProperty: { default: "color, background-color", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    outlineStyle: { default: null, ":focus-visible": "solid" },
     ...focusRing,
   },
+
+  /** One line: the trail keeps its height and every level shrinks in proportion to its length, so each keeps a readable start. */
+  listTruncate: { flexWrap: "nowrap", overflow: "hidden" },
+  itemTruncate: { flex: "0 1 auto", overflow: "hidden", overflowWrap: "normal", whiteSpace: "nowrap" },
+  ellipsis: { overflow: "hidden", textOverflow: "ellipsis" },
+  currentTruncate: { overflow: "hidden" },
+  /** Inside the clipped trail the focus ring is drawn inward, so it stays visible. */
+  ringInset: { outlineOffset: { default: null, ":focus-visible": `calc(-1 * ${focus.width})` } },
 })
 
-function withClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
-  return className ? { ...sx, className: `${sx.className ?? ""} ${className}` } : sx
-}
-
-/** A file-path breadcrumb. Earlier segments link back; the current page carries a block caret. */
-export function Crumbs({ items, max = 4, separator = "/", caret = true, mono = true, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
+/** A path-like breadcrumb. Earlier segments link back; the current page can carry a block caret. */
+export function Crumbs({ items, max = 4, separator = "/", caret = true, truncate = false, renderLink, className, xstyle, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
   const [expanded, setExpanded] = React.useState(false)
   const listRef = React.useRef<HTMLOListElement>(null)
   const frame = React.useRef<number | null>(null)
@@ -181,39 +195,43 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, mono = t
     })
   }
 
+  const itemStyle = (revealed: boolean) => stylex.props(styles.item, truncate && styles.itemTruncate, revealed && styles.revealed)
+  const linkClass = stylex.props(styles.link, truncate && [styles.ellipsis, styles.ringInset]).className ?? ""
+
   const renderItem = (item: CrumbItem, index: number, revealed: boolean) => {
     const last = index === items.length - 1
-    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: stylex.props(styles.link).className ?? "", children: item.label } : null
+    const linkProps: CrumbLinkProps | null = !last && item.href ? { href: item.href, className: linkClass, children: item.label } : null
     return (
-      <li key={`${id}-${index}`} {...stylex.props(styles.item, revealed && styles.revealed)} data-index={index} data-revealed={revealed || undefined}>
+      <li key={`${id}-${index}`} {...itemStyle(revealed)} data-index={index} data-revealed={revealed || undefined}>
         {index > 0 && <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>}
         {last ? (
-          <span {...stylex.props(styles.current)} aria-current="page">
-            {item.label}
+          <span {...stylex.props(styles.current, truncate && styles.currentTruncate)} aria-current="page">
+            <span {...stylex.props(truncate && styles.ellipsis)} title={truncate ? item.label : undefined}>{item.label}</span>
             {caret && <span {...stylex.props(styles.caret)} aria-hidden="true" />}
           </span>
         ) : linkProps ? (
           renderLink ? renderLink(item, linkProps) : <a href={linkProps.href} className={linkProps.className}>{linkProps.children}</a>
         ) : (
-          <span {...stylex.props(styles.text)}>{item.label}</span>
+          <span {...stylex.props(styles.text, truncate && styles.ellipsis)}>{item.label}</span>
         )}
       </li>
     )
   }
 
   const hiddenCount = hiddenEnd - 1
+  const sx = stylex.props(styles.root, xstyle)
 
   return (
-    <nav {...props} aria-label={ariaLabel} {...withClass(stylex.props(styles.root, !mono && styles.sans, xstyle), className)}>
-      <ol ref={listRef} {...stylex.props(styles.list)}>
+    <nav {...props} aria-label={ariaLabel} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      <ol ref={listRef} {...stylex.props(styles.list, truncate && styles.listTruncate)}>
         {collapsed ? (
           <>
             {renderItem(items[0], 0, false)}
-            <li {...stylex.props(styles.item)}>
+            <li {...itemStyle(false)}>
               <span {...stylex.props(styles.separator)} aria-hidden="true">{separator}</span>
               <button
                 type="button"
-                {...stylex.props(styles.more)}
+                {...stylex.props(styles.more, truncate && styles.ringInset)}
                 aria-expanded={false}
                 aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "level" : "levels"}`}
                 onClick={expand}

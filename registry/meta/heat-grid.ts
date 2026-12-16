@@ -8,6 +8,11 @@ export const meta: ComponentMeta = {
   keywords: ["heatmap", "calendar", "activity", "contributions", "grid", "streak", "data", "year"],
   since: "0.23.0",
   order: 50,
+  examples: [
+    { id: "default", title: "Half a year", description: "The default 26 weeks: arrow keys move by day and week and the readout follows." },
+    { id: "quarter", title: "A quarter, weeks from Monday", description: "Fewer, larger cells for a short range; `weekStart` starts each column on Monday." },
+    { id: "levels", title: "Fixed levels", description: "Pass `levels` when the shading should mean the same thing on every grid." },
+  ],
   usage: `import { HeatGrid } from "@/components/wlkr/heat-grid"
 
 const days = [

@@ -172,6 +172,7 @@ export const layout = stylex.defineConsts({
   railW: "var(--wlkr-layout-rail-w)",
   sidebarW: "var(--wlkr-layout-sidebar-w)",
   panelW: "var(--wlkr-layout-panel-w)",
+  formW: "var(--wlkr-layout-form-w)",
   statusbarH: "var(--wlkr-layout-statusbar-h)",
   gutter: "var(--wlkr-layout-gutter)",
   gutterSm: "var(--wlkr-layout-gutter-sm)",

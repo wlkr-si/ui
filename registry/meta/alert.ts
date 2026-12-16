@@ -23,6 +23,7 @@ export const meta: ComponentMeta = {
   ],
   api: [{ props: [
     { name: "tone", type: '"neutral" | "info" | "success" | "warning" | "danger"', default: '"neutral"', description: "Sets the icon and the colour of the leading rule." },
+    { name: "surface", type: '"raised" | "overlay"', default: '"raised"', description: "The overlay surface, for an alert that floats over other content." },
     { name: "title", type: "ReactNode", description: "The short headline." },
     { name: "children", type: "ReactNode", description: "The description beneath the title." },
     { name: "icon", type: "ReactNode", description: "Replaces the tone's icon. Pass null to show none." },

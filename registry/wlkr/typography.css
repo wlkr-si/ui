@@ -1,6 +1,7 @@
-/* Opt-in WLKR gallery typography. Load the application's licensed Geist font first. */
+/* Opt-in WLKR gallery typography. Load the application's licensed Geist font first.
+   Typeset (ui.wlkr.si/typeset) tunes long-form text through the --wlkr-typeset-* variables; unset, each keeps the look below. */
 .wlkr-typography {
-  font-family: var(--font-sans, var(--font-geist-sans, Geist, Arial, Helvetica, sans-serif));
+  font-family: var(--wlkr-typeset-body, var(--font-sans, var(--font-geist-sans, Geist, Arial, Helvetica, sans-serif)));
   --paper: var(--background, #fff);
   --ink: var(--foreground, #010101);
   --line: var(--border, #dedede);
@@ -8,8 +9,37 @@
 .wlkr-layout { max-width:1512px; margin-inline:auto; padding-inline:6.2%; }
 .wlkr-display { font-family:var(--font-sans, var(--font-geist-sans, Geist, Arial, Helvetica, sans-serif)); font-size:clamp(64px,8.3vw,124px); line-height:.96; font-weight:620; letter-spacing:-.078em; }
 .wlkr-intro-copy { max-width:34rem; font-size:16px; line-height:1.6; color:var(--muted-foreground,#696969); }
-.wlkr-reading { max-width:70ch; font-size:14px; line-height:1.75; }
+.wlkr-reading { max-width:var(--wlkr-typeset-measure, 70ch); font-size:var(--wlkr-typeset-size, 14px); line-height:var(--wlkr-typeset-leading, 1.75); }
 .wlkr-caption { font-size:12px; line-height:1.65; color:var(--muted-foreground,#696969); }
 .wlkr-stack { display:flex; flex-direction:column; gap:24px; }
 @media(max-width:900px){.wlkr-layout{padding-inline:6%}.wlkr-intro-copy{font-size:15px}}
 @media(max-width:620px){.wlkr-display{font-size:68px}.wlkr-intro-copy{max-width:300px}}
+/* Long-form text: headings, lists, links, code, quotes and tables, spaced by --wlkr-typeset-flow. Use with .wlkr-reading. */
+.wlkr-prose { margin-inline:auto; overflow-wrap:break-word; }
+.wlkr-prose > * { margin:0; }
+.wlkr-prose > * + * { margin-block-start:var(--wlkr-typeset-flow, 1.25em); }
+.wlkr-prose :where(h1,h2,h3,h4) { font-family:var(--wlkr-typeset-heading, inherit); font-weight:600; line-height:1.25; letter-spacing:-.015em; text-wrap:balance; }
+.wlkr-prose h1 { font-size:2em; line-height:1.15; letter-spacing:-.03em; }
+.wlkr-prose h2 { font-size:1.4em; }
+.wlkr-prose h3 { font-size:1.15em; }
+.wlkr-prose > :where(h2,h3) { margin-block-start:calc(var(--wlkr-typeset-flow, 1.25em) + 1.25em); }
+.wlkr-prose > :where(h1,h2,h3) + * { margin-block-start:calc(var(--wlkr-typeset-flow, 1.25em) * .6); }
+.wlkr-prose :where(p,li) { text-wrap:pretty; }
+.wlkr-prose :where(ul,ol) { padding-inline-start:1.4em; }
+.wlkr-prose ul { list-style:disc; }
+.wlkr-prose ol { list-style:decimal; }
+.wlkr-prose li + li { margin-block-start:calc(var(--wlkr-typeset-flow, 1.25em) * .35); }
+.wlkr-prose li::marker { color:var(--muted-foreground, #696969); }
+.wlkr-prose a { color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; text-decoration-color:var(--muted-foreground, #696969); }
+.wlkr-prose a:hover { text-decoration-color:currentColor; }
+.wlkr-prose :where(code,kbd,pre) { font-family:var(--wlkr-typeset-mono, var(--wlkr-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)); font-size:.875em; }
+.wlkr-prose :not(pre) > code { padding:.1em .3em; border-radius:4px; background:color-mix(in srgb, currentColor 7%, transparent); }
+.wlkr-prose pre { overflow-x:auto; padding:1em 1.15em; border-radius:8px; background:color-mix(in srgb, currentColor 5%, transparent); line-height:1.6; tab-size:2; }
+.wlkr-prose pre code { font-size:inherit; }
+.wlkr-prose blockquote { padding-inline-start:1.2em; color:var(--muted-foreground, #696969); font-style:italic; }
+.wlkr-prose strong { font-weight:600; }
+.wlkr-prose :where(img,video) { max-width:100%; height:auto; }
+.wlkr-prose table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; font-size:.925em; font-variant-numeric:tabular-nums; }
+.wlkr-prose :where(th,td) { padding:.5em 1em .5em 0; border-bottom:1px solid color-mix(in srgb, currentColor 12%, transparent); text-align:start; vertical-align:top; }
+.wlkr-prose th { color:var(--muted-foreground, #696969); font-weight:500; white-space:nowrap; }
+.wlkr-prose :where(td,th) code { white-space:nowrap; }

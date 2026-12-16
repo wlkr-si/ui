@@ -7,6 +7,12 @@ export const meta: ComponentMeta = {
   summary: "A radial progress meter drawn as discrete SVG segments, with a green leading tick, stepped fill transitions and a mono value in the centre.",
   keywords: ["meter", "progress", "radial", "gauge", "ring", "dial", "percentage", "usage"],
   since: "0.24.0",
+  examples: [
+    { id: "default", title: "Default", description: "Use one ring for one share of a whole, such as disk or quota used." },
+    { id: "range", title: "Range and units", description: "Set `min`, `max` and `format` when the value is not a percentage." },
+    { id: "sizes", title: "Sizes", description: "Scale `size`, `thickness` and `segments` together so ticks stay square." },
+    { id: "live", title: "Live value and custom centre", description: "Pass children to replace the centre; changes step round one tick at a time." },
+  ],
   usage: `import { RingMeter } from "@/components/wlkr/ring-meter"
 
 <RingMeter value={68} label="Disk" />

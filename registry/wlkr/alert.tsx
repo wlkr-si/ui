@@ -14,6 +14,8 @@ export type AlertProps = Omit<React.ComponentProps<"div">, "title" | "style"> & 
   action?: React.ReactNode
   onDismiss?: () => void
   dismissLabel?: string
+  /** "overlay" when the alert floats over other content, such as a refusal over a canvas. */
+  surface?: "raised" | "overlay"
   /** Where the alert sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -26,6 +28,7 @@ const local = {
 }
 
 const styles = stylex.create({
+  overlay: { backgroundColor: color.surfaceOverlay },
   root: {
     position: "relative",
     boxSizing: "border-box",
@@ -131,8 +134,8 @@ const toneIcons: Record<AlertTone, React.ReactNode> = {
 }
 
 /** An inline callout: a tone rule and icon, a title, a description, an action slot and an optional dismiss button. */
-export function Alert({ tone = "neutral", title, icon, action, onDismiss, dismissLabel = "Dismiss", className, xstyle, children, ...props }: AlertProps) {
-  const sx = stylex.props(styles.root, toneRule[tone], xstyle)
+export function Alert({ tone = "neutral", surface = "raised", title, icon, action, onDismiss, dismissLabel = "Dismiss", className, xstyle, children, ...props }: AlertProps) {
+  const sx = stylex.props(styles.root, surface === "overlay" && styles.overlay, toneRule[tone], xstyle)
   return (
     <div role={tone === "danger" ? "alert" : "status"} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
       {icon !== null && <span {...stylex.props(styles.icon, toneInk[tone])} data-wlkr-icons="" aria-hidden="true">{icon ?? toneIcons[tone]}</span>}

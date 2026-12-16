@@ -22,6 +22,8 @@ export type AppHeaderHome = {
 
 export type AppHeaderProps = Omit<React.ComponentProps<"header">, "children" | "style"> & {
   home: AppHeaderHome
+  /** Where the reader is, usually Crumbs with `truncate`, after the home link. It gives way first when space runs short and hides on a phone. */
+  trail?: React.ReactNode
   /** The centre slot, usually a search field. On a phone it takes its own row. */
   search?: React.ReactNode
   /** AppHeaderTool buttons. Arrow keys move between them. */
@@ -89,7 +91,29 @@ const styles = stylex.create({
     paddingBlock: 0,
     paddingInline: { default: space[3], "@container wlkr-app-header (max-width: 640px)": layout.gutterSm },
   },
+  /** With a trail the start may shrink: the trail gives way first, then the home name. */
+  barTrail: {
+    gridTemplateColumns: {
+      default: `minmax(0, 1fr) minmax(0, ${local.searchWidth}) minmax(max-content, 1fr)`,
+      "@container wlkr-app-header (max-width: 640px)": "minmax(0, 1fr) auto",
+    },
+  },
+  barTrailAlone: {
+    gridTemplateColumns: { default: "minmax(0, 1fr) 0 max-content", "@container wlkr-app-header (max-width: 640px)": "minmax(0, 1fr) auto" },
+  },
   start: { gridArea: "start", display: "flex", alignItems: "center", gap: space[1], minWidth: 0 },
+  /** The slash before it says the trail continues from the home link. Content passed in should allow `min-width: 0`, as Crumbs does. */
+  trail: {
+    display: { default: "flex", "@container wlkr-app-header (max-width: 640px)": "none" },
+    flex: "0 1 auto",
+    alignItems: "center",
+    gap: space[2],
+    minWidth: 0,
+    marginInlineStart: space[1],
+    color: color.contentSecondary,
+    fontSize: text.sm,
+    "::before": { content: "'/'", flex: "none", color: color.contentTertiary },
+  },
   /** A column, so the field an app passes in stretches to the width of the slot. */
   search: {
     gridArea: "search",
@@ -136,6 +160,8 @@ const styles = stylex.create({
     borderRadius: radius.md,
     backgroundColor: color.fillSubtle,
   },
+  /** Beside a trail the home link may shrink, but keeps at least half the start. */
+  homeTrail: { flex: "0 1 auto", maxWidth: "50%" },
   name: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 
   /** Holds the unread dot in the corner of the tool, ringed in the page colour so it reads against the icon. */
@@ -262,17 +288,18 @@ function Toolbar({ label, children }: { label: string; children: React.ReactNode
 }
 
 /** The application's top bar: home link, a centre slot for search, a toolbar of icon buttons and the account. Inside an AppShell it also carries the button that opens the navigation drawer. */
-export function AppHeader({ home, search, tools, account, toolsLabel = "Utilities", className, xstyle, ...props }: AppHeaderProps) {
+export function AppHeader({ home, trail, search, tools, account, toolsLabel = "Utilities", className, xstyle, ...props }: AppHeaderProps) {
   const sx = stylex.props(styles.root, xstyle)
   return <header {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
     <TooltipProvider>
-      <div {...stylex.props(styles.bar)}>
+      <div {...stylex.props(styles.bar, Boolean(trail) && (search ? styles.barTrail : styles.barTrailAlone))}>
         <div {...stylex.props(styles.start)}>
           <AppShellMenuButton />
-          <a {...stylex.props(styles.home)} href={home.href} onClick={home.onSelect}>
+          <a {...stylex.props(styles.home, Boolean(trail) && styles.homeTrail)} href={home.href} onClick={home.onSelect}>
             {home.icon && <span {...stylex.props(styles.mark)} data-wlkr-icons="" aria-hidden="true">{home.icon}</span>}
             <span {...stylex.props(styles.name)} title={home.label}>{home.label}</span>
           </a>
+          {trail && <div {...stylex.props(styles.trail)}>{trail}</div>}
         </div>
         {search && <div {...stylex.props(styles.search)}>{search}</div>}
         <div {...stylex.props(styles.end)}>

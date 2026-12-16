@@ -27,6 +27,7 @@ const items = [
       { name: "items", type: "FileTreeNode[]", description: "{ name, children?, id? }. A node with children, even empty, is a folder. Ids default to the path of names joined by slashes." },
       { name: "label", type: "string", description: "Accessible name of the tree." },
       { name: "selected", type: "string", description: "Controlled selected id. Pair with onSelect." },
+      { name: "selection", type: '"ink" | "wash"', default: '"ink"', description: "How the selected row shows: inverted ink, or a quiet wash with rounded rows for a tree beside a code view." },
       { name: "onSelect", type: "(id: string, node: FileTreeNode) => void", description: "Called when a row is clicked, or chosen with Enter or Space." },
       { name: "defaultSelected", type: "string", description: "Uncontrolled starting selection." },
       { name: "expanded", type: "string[]", description: "Controlled open folder ids. Pair with onExpandedChange." },

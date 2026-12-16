@@ -70,12 +70,36 @@ export type ComponentMeta = {
 
 export type CatalogEntry = ComponentMeta & { slug: string }
 
-export type TemplateMeta = Pick<ComponentMeta, "name" | "summary" | "since" | "dependencies"> & {
+/** Kinds of block, in tab order on /blocks. A kind's tab and page at /blocks/<kind> appear once a block has that kind. */
+export const blockKinds = [
+  { id: "dashboard", name: "Dashboard" },
+  { id: "sidebar", name: "Sidebar" },
+  { id: "login", name: "Login" },
+  { id: "signup", name: "Signup" },
+] as const
+
+export type BlockKind = (typeof blockKinds)[number]["id"]
+
+/** A block: a whole page or section composed from WLKR components, in registry/templates/<slug>/meta.ts.
+ *  The folder and the registry category keep the old name "templates"; people see "blocks". */
+export type BlockMeta = Pick<ComponentMeta, "name" | "summary" | "since" | "dependencies"> & {
   system: true
+  /** Which tab it sits under on /blocks. */
+  kind: BlockKind
+  /** One short line for the viewer's toolbar, no trailing full stop. `summary` stays the registry sentence. */
+  description: string
+  /** Shown on /blocks itself as well as on its kind's page. */
+  featured?: true
+  /** Height of the live preview in CSS px. Defaults to 930. */
+  height?: number
   /** Slugs of the WLKR components installed with this page. */
   components: string[]
   /** Source paths are relative to registry/templates/<slug>. */
   files: { path: string; type: "registry:page" | "registry:component" | "registry:file"; target: string }[]
 }
 
-export type TemplateEntry = TemplateMeta & { slug: string }
+export type BlockEntry = BlockMeta & { slug: string }
+
+/** The registry plumbing still says template. */
+export type TemplateMeta = BlockMeta
+export type TemplateEntry = BlockEntry

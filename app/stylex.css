@@ -1,4 +1,4 @@
 /* StyleX writes every stylex.create rule here at build time. scripts/dev.mjs bumps the revision below while
    `pnpm dev` runs, because Turbopack only reruns PostCSS when this file's content changes. */
-/* rev 0 */
+/* rev 7 */
 @stylex;

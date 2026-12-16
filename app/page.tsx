@@ -9,7 +9,7 @@ export default async function HomePage() {
     <a href="#home" className="sr-only focus:not-sr-only">Skip to content</a>
     <LegacyLinks slugs={catalog.map(entry => entry.slug)} />
     <SiteHeader />
-    <Home count={catalog.length} />
+    <Home />
     <SiteFooter />
   </>
 }

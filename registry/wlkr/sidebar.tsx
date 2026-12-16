@@ -117,6 +117,8 @@ const styles = stylex.create({
     paddingBlock: 0,
     paddingInline: control.pxSm,
   },
+  /** Long group names end in an ellipsis; the full name is in the title. */
+  headingText: { flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   /** Every control answers a press the same way; touch has no hover, so the press also shows a fill. */
   toggle: {
     borderWidth: 0,
@@ -207,10 +209,10 @@ function Group({ group, current, onSelect, inDrawer }: { group: SidebarGroup; in
     {group.label && <h3 {...stylex.props(styles.heading)} id={`${id}-label`}>
       {collapsible
         ? <button type="button" {...stylex.props(styles.label, styles.toggle)} aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen(!open)}>
-            {group.label}
+            <span {...stylex.props(styles.headingText)} title={group.label}>{group.label}</span>
             <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron, !open && styles.chevronClosed)} />
           </button>
-        : <span {...stylex.props(styles.label)}>{group.label}</span>}
+        : <span {...stylex.props(styles.label)}><span {...stylex.props(styles.headingText)} title={group.label}>{group.label}</span></span>}
     </h3>}
     <ul {...stylex.props(styles.list, collapsible && !open && styles.hidden)} id={`${id}-list`} aria-labelledby={group.label ? `${id}-label` : undefined} hidden={collapsible && !open}>
       {group.items.map(item => {

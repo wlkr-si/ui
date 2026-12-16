@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { media } from "./tokens.stylex"
+import { color, media, radius } from "./tokens.stylex"
 
 export type FileTreeNode = {
   name: string
@@ -26,6 +26,8 @@ export type FileTreeProps = Omit<React.ComponentPropsWithoutRef<"div">, "role" |
   defaultExpanded?: string[] | "all"
   /** Accessible name of the tree. */
   label: string
+  /** How the selected row shows: "ink" inverts it, "wash" gives it a quiet fill with rounded rows, for a tree beside a code view. */
+  selection?: "ink" | "wash"
   /** Where the tree sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -87,6 +89,8 @@ const styles = stylex.create({
   },
   indent: (padding: string) => ({ paddingLeft: padding }),
   selected: { backgroundColor: "var(--foreground, #010101)", color: "var(--background, #fff)" },
+  wash: { borderRadius: radius.md, backgroundColor: { default: null, [media.hover]: { default: null, ":hover": color.fillHover } } },
+  washSelected: { backgroundColor: color.fillActive, color: color.contentPrimary },
   guide: { position: "absolute", top: 0, bottom: 0, width: local.hairline, backgroundColor: "var(--border, #dedede)" },
   guideAt: (left: string) => ({ left }),
   hidden: { opacity: 0 },
@@ -135,7 +139,7 @@ function flatten(items: FileTreeNode[], open: Set<string>) {
 }
 
 /** A file tree with stepped pixel chevrons, sliding folders and the full WAI-ARIA tree keyboard. */
-export function FileTree({ items, selected, onSelect, defaultSelected, expanded, onExpandedChange, defaultExpanded, label, className, xstyle, onKeyDown, ...props }: FileTreeProps) {
+export function FileTree({ items, selected, onSelect, defaultSelected, expanded, onExpandedChange, defaultExpanded, label, selection = "ink", className, xstyle, onKeyDown, ...props }: FileTreeProps) {
   const [internalOpen, setInternalOpen] = React.useState<string[]>(() => {
     const all = flatten(items, new Set()).filter(row => row.folder)
     return defaultExpanded === "all" ? all.map(row => row.id) : Array.isArray(defaultExpanded) ? defaultExpanded : all.filter(row => row.level === 1).map(row => row.id)
@@ -217,7 +221,7 @@ export function FileTree({ items, selected, onSelect, defaultSelected, expanded,
           tabIndex={row.id === tabbable?.id ? 0 : -1}
           onFocus={event => { if (event.target === event.currentTarget) setFocusId(row.id) }}
         >
-          <div {...stylex.props(styles.row, styles.indent(`${local.indent + (row.level - 1) * local.step}px`), isSelected && styles.selected)} title={row.node.name} onClick={() => { if (row.folder) toggle(row); choose(row) }}>
+          <div {...stylex.props(styles.row, styles.indent(`${local.indent + (row.level - 1) * local.step}px`), selection === "wash" && styles.wash, isSelected && (selection === "wash" ? styles.washSelected : styles.selected))} title={row.node.name} onClick={() => { if (row.folder) toggle(row); choose(row) }}>
             {Array.from({ length: row.level - 1 }, (_, depth) => <span key={depth} {...stylex.props(styles.guide, styles.guideAt(`${local.guideAt + depth * local.step}px`), isSelected && styles.hidden)} aria-hidden="true" />)}
             {row.folder ? (
               <svg {...stylex.props(styles.icon, styles.chevron, isOpen && styles.turned)} viewBox="0 0 12 12" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" focusable="false">

@@ -125,7 +125,7 @@ const styles = stylex.create({
   level2: { "::before": { opacity: local.level2 } },
   level3: { "::before": { opacity: local.level3 } },
   level4: { "::before": { backgroundColor: color.brand } },
-  /** Cells wait unseen until the grid scrolls into view, then ripple in from the left. */
+  /** A grid that starts out of view waits unseen until it scrolls in, then its cells ripple in from the left. */
   waiting: { opacity: { default: 0, [media.reducedMotion]: 1 } },
   entering: {
     animationName: { default: enter, [media.reducedMotion]: "none" },
@@ -258,7 +258,8 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
   const [hover, setHover] = React.useState<number | null>(null)
   const [active, setActive] = React.useState<number | null>(null)
   const [focused, setFocused] = React.useState(false)
-  const [entered, setEntered] = React.useState(false)
+  /** Cells are visible from the server render on. The sweep is only armed for a grid that starts out of view in a visible tab, so nothing a visitor can already see is hidden, and no-JS, hidden tabs and grids in view draw at once. */
+  const [motion, setMotion] = React.useState<"idle" | "waiting" | "entering">("idle")
   const root = React.useRef<HTMLDivElement>(null)
   const current = Math.min(active ?? lastIndex, lastIndex)
   const shownHover = hover !== null && hover <= lastIndex ? hover : null
@@ -266,9 +267,14 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
   React.useEffect(() => {
     const element = root.current
     if (!element) return
+    if (typeof IntersectionObserver === "undefined" || document.visibilityState !== "visible") return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const box = element.getBoundingClientRect()
+    if (box.height > 0 && box.bottom > 0 && box.top < window.innerHeight) return
+    setMotion("waiting")
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return
-      setEntered(true)
+      setMotion("entering")
       observer.disconnect()
     })
     observer.observe(element)
@@ -342,8 +348,9 @@ export function HeatGrid({ data, end, weeks = 26, weekStart = 0, levels, cell = 
                   {...stylex.props(
                     styles.cell,
                     level(index),
-                    entered ? styles.entering : styles.waiting,
-                    entered && styles.delay(`${Math.round(((Math.floor(index / 7) + row) / (weekCount + 5)) * SWEEP)}ms`),
+                    motion === "waiting" && styles.waiting,
+                    motion === "entering" && styles.entering,
+                    motion === "entering" && styles.delay(`${Math.round(((Math.floor(index / 7) + row) / (weekCount + 5)) * SWEEP)}ms`),
                     ring(index),
                   )}
                   data-day={index}
