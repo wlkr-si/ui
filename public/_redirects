@@ -1,0 +1,12 @@
+# Cloudflare static-asset redirects (wrangler.jsonc serves ./out, which copies public/). Sources have no trailing slash.
+# Never redirect /, /pixels, /contrast or /animation: deploy verification fetches them with redirect: "error".
+
+# Templates became Blocks (#117). The registry item "dashboard" and its install line did not change.
+/templates /blocks 301
+/templates/dashboard /blocks/dashboard 301
+/templates/dashboard/preview /blocks/dashboard/preview 301
+/templates/ /blocks 301
+/templates.html /blocks 301
+/templates/dashboard/ /blocks/dashboard 301
+/templates/dashboard.html /blocks/dashboard 301
+/templates/dashboard/preview/ /blocks/dashboard/preview 301
