@@ -14,38 +14,69 @@ export type CrumbsProps = Omit<React.ComponentPropsWithoutRef<"nav">, "children"
   separator?: React.ReactNode
   /** Blinking block caret after the current page. */
   caret?: boolean
+  /** Keeps the trail on one line and ends long labels in an ellipsis, for a header or toolbar. */
+  truncate?: boolean
   /** Render a router link instead of a plain anchor. */
   renderLink?: (item: CrumbItem, props: CrumbLinkProps) => React.ReactNode
 }
 
 const styles = `
-.wlkr-crumbs{font-family:var(--font-mono,ui-monospace,monospace);font-size:.875rem;line-height:1.5;color:var(--muted-foreground,#6b6b6b);max-width:100%}
-.wlkr-crumbs-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5em;margin:0;padding:0;list-style:none;min-width:0}
-.wlkr-crumbs-item{display:inline-flex;align-items:baseline;gap:.5em;min-width:0;overflow-wrap:anywhere}
-.wlkr-crumbs-sep{color:var(--muted-foreground,#6b6b6b);opacity:.6;user-select:none}
-.wlkr-crumbs-link{position:relative;color:inherit;text-decoration:none;border-radius:0;outline:none}
-.wlkr-crumbs-link::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--foreground,currentColor);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms steps(6,end)}
-.wlkr-crumbs-link:hover{color:var(--foreground,currentColor)}
-.wlkr-crumbs-link:hover::after,.wlkr-crumbs-link:focus-visible::after{transform:scaleX(1)}
-.wlkr-crumbs-link:focus-visible,.wlkr-crumbs-more:focus-visible{outline:2px solid var(--brand,#33f282);outline-offset:2px}
-.wlkr-crumbs-text{color:inherit}
-.wlkr-crumbs-current{display:inline-flex;align-items:baseline;color:var(--foreground,currentColor)}
-.wlkr-crumbs-caret{display:inline-block;flex:none;width:.6em;height:1.05em;margin-left:.15em;align-self:center;background:var(--brand,#33f282)}
-.wlkr-crumbs-more{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0 .15em;cursor:pointer;line-height:inherit}
-.wlkr-crumbs-more:hover{color:var(--foreground,currentColor);background:color-mix(in srgb,var(--foreground,currentColor) 8%,transparent)}
-@keyframes wlkr-crumbs-blink{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@keyframes wlkr-crumbs-in{0%{opacity:0}100%{opacity:1}}
-@media(prefers-reduced-motion:no-preference){
-.wlkr-crumbs-caret{animation:wlkr-crumbs-blink 1.06s steps(1,end) infinite}
-.wlkr-crumbs-item[data-revealed]{animation:wlkr-crumbs-in 200ms steps(4,end) both}
+.wlkr-crumbs {
+  --wlkr-crumbs-blink: 1.06s;
+  --wlkr-crumbs-caret-width: .6em;
+  --wlkr-crumbs-caret-height: 1.05em;
+  box-sizing: border-box; max-width: 100%; min-width: 0;
+  color: var(--wlkr-content-secondary); font-family: inherit; font-size: var(--wlkr-text-sm); line-height: 1.5; text-align: start;
 }
-@media(prefers-reduced-motion:reduce){
-.wlkr-crumbs-link::after{transition:none}
+.wlkr-crumbs-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wlkr-space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.wlkr-crumbs-item { display: inline-flex; align-items: baseline; gap: var(--wlkr-space-2); min-width: 0; overflow-wrap: anywhere; }
+.wlkr-crumbs-sep { flex: none; color: var(--wlkr-content-tertiary); -webkit-user-select: none; user-select: none; }
+.wlkr-crumbs-link {
+  position: relative; min-width: 0; border-radius: var(--wlkr-radius-md); color: inherit; text-decoration: none; outline: none;
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+}
+.wlkr-crumbs-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--wlkr-control-border)); height: var(--wlkr-control-border);
+  background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--wlkr-duration-base) var(--wlkr-ease-out);
+}
+.wlkr-crumbs-link:focus-visible::after { transform: scaleX(1); }
+.wlkr-crumbs-text { min-width: 0; color: inherit; }
+.wlkr-crumbs-current { display: inline-flex; align-items: baseline; min-width: 0; color: var(--wlkr-content-primary); font-weight: var(--wlkr-weight-medium); }
+.wlkr-crumbs-caret { display: inline-block; flex: none; align-self: center; width: var(--wlkr-crumbs-caret-width); height: var(--wlkr-crumbs-caret-height); margin-left: var(--wlkr-space-0_5); background: var(--wlkr-brand); }
+.wlkr-crumbs-more {
+  padding: 0 var(--wlkr-space-1); border: 0; border-radius: var(--wlkr-radius-md); background: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: color var(--wlkr-duration-fast) var(--wlkr-ease-out), background-color var(--wlkr-duration-fast) var(--wlkr-ease-out);
+}
+.wlkr-crumbs-more:active { background: var(--wlkr-fill-active); }
+:is(.wlkr-crumbs-link, .wlkr-crumbs-more):focus-visible { outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); outline-offset: var(--wlkr-focus-offset); }
+
+/* One line: the trail keeps its height and long labels end in an ellipsis, as in a header. */
+.wlkr-crumbs[data-truncate] .wlkr-crumbs-list { flex-wrap: nowrap; overflow: hidden; }
+.wlkr-crumbs[data-truncate] :is(.wlkr-crumbs-link, .wlkr-crumbs-more):focus-visible { outline-offset: calc(-1 * var(--wlkr-focus-width)); }
+/* Every level shrinks in proportion to its length, so each keeps a readable start. */
+.wlkr-crumbs[data-truncate] .wlkr-crumbs-item { flex: 0 1 auto; overflow: hidden; overflow-wrap: normal; white-space: nowrap; }
+.wlkr-crumbs[data-truncate] :is(.wlkr-crumbs-link, .wlkr-crumbs-text, .wlkr-crumbs-label) { overflow: hidden; text-overflow: ellipsis; }
+.wlkr-crumbs[data-truncate] .wlkr-crumbs-current { overflow: hidden; }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.wlkr-crumbs-link, .wlkr-crumbs-more):hover { color: var(--wlkr-content-primary); }
+  .wlkr-crumbs-link:hover::after { transform: scaleX(1); }
+  .wlkr-crumbs-more:hover { background: var(--wlkr-fill-hover); }
+}
+@keyframes wlkr-crumbs-blink { 0%, 49.9% { opacity: 1 } 50%, 100% { opacity: 0 } }
+@keyframes wlkr-crumbs-in { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  .wlkr-crumbs-caret { animation: wlkr-crumbs-blink var(--wlkr-crumbs-blink) steps(1, end) infinite; }
+  .wlkr-crumbs-item[data-revealed] { animation: wlkr-crumbs-in var(--wlkr-duration-base) var(--wlkr-ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wlkr-crumbs-link, .wlkr-crumbs-link::after, .wlkr-crumbs-more { transition: none; }
 }
 `
 
-/** A file-path breadcrumb. Earlier segments link back; the current page carries a block caret. */
-export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLink, className, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
+/** A path-like breadcrumb. Earlier segments link back; the current page can carry a block caret. */
+export function Crumbs({ items, max = 4, separator = "/", caret = true, truncate = false, renderLink, className, "aria-label": ariaLabel = "Breadcrumb", ...props }: CrumbsProps) {
   const [expanded, setExpanded] = React.useState(false)
   const listRef = React.useRef<HTMLOListElement>(null)
   const frame = React.useRef<number | null>(null)
@@ -79,7 +110,7 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLi
         {index > 0 && <span className="wlkr-crumbs-sep" aria-hidden="true">{separator}</span>}
         {last ? (
           <span className="wlkr-crumbs-current" aria-current="page">
-            {item.label}
+            <span className="wlkr-crumbs-label" title={truncate ? item.label : undefined}>{item.label}</span>
             {caret && <span className="wlkr-crumbs-caret" aria-hidden="true" />}
           </span>
         ) : linkProps ? (
@@ -94,8 +125,8 @@ export function Crumbs({ items, max = 4, separator = "/", caret = true, renderLi
   const hiddenCount = hiddenEnd - 1
 
   return (
-    <nav {...props} aria-label={ariaLabel} className={cn("wlkr-crumbs", className)}>
-      <style>{styles}</style>
+    <nav {...props} aria-label={ariaLabel} className={cn("wlkr-crumbs", className)} data-truncate={truncate || undefined}>
+      <style href="wlkr-crumbs" precedence="default">{styles}</style>
       <ol ref={listRef} className="wlkr-crumbs-list">
         {collapsed ? (
           <>
