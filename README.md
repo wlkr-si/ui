@@ -1,12 +1,12 @@
 # wlkr/ui
 
+[![Part of WLKR.SI](https://wlkr.si/badge.svg)](https://wlkr.si)
+
 React components for interfaces with a little more character: pixel objects, animated text, accessible actions and a public shadcn-compatible registry.
 
 [ui.wlkr.si](https://ui.wlkr.si) · [Docs](https://ui.wlkr.si/docs) · [Components](https://ui.wlkr.si/components) · [Blocks](https://ui.wlkr.si/blocks) · [Charts](https://ui.wlkr.si/charts) · [Typeset](https://ui.wlkr.si/typeset) · [Create](https://ui.wlkr.si/create) · [Animation room](https://ui.wlkr.si/animation) · [Component API](docs/page-components.md) · [Motion API](docs/motion-components.md) · [Contribute](https://github.com/wlkr-si/.github/blob/main/CONTRIBUTING.md)
 
 <a href="https://ui.wlkr.si/components/pixel-object"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png"><img src="docs/images/gallery-light.png" alt="Actual Pixel object component in the wlkr/ui gallery, with preview, export and customization controls." width="1280"></picture></a>
-
-<a href="https://wlkr.si"><picture><source media="(prefers-color-scheme: dark)" srcset="https://wlkr.si/brand/part-of-wlkr-si-dark.svg"><img src="https://wlkr.si/brand/part-of-wlkr-si-light.svg" alt="Part of WLKR.SI" width="184" height="32"></picture></a>
 
 ## Try a component
 
