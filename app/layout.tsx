@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
+import { homeShareImage } from "@/lib/share-image"
 import "./globals.css"
 import "./stylex.css"
 const geist = localFont({ src: "../public/fonts/geist-latin-wght-normal.woff2", variable: "--font-geist-sans", display: "swap" })
@@ -14,16 +15,10 @@ export const metadata: Metadata = {
     siteName: "wlkr/ui",
     title: "wlkr/ui",
     description: "React components, a shadcn registry, pixel art and colour contrast tools.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }],
+    images: [homeShareImage],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "wlkr/ui",
-    description: "React components, a shadcn registry, pixel art and colour contrast tools.",
-    images: [{ url: "/opengraph-image", alt: "wlkr/ui component gallery" }],
-  },
+  twitter: { card: "summary_large_image", images: [homeShareImage] },
 }
-// Edge to edge on phones, with the status bar in the page colour for each scheme (surface-page in lib/tokens.ts).
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

@@ -17,10 +17,10 @@ import { PaletteNote } from "@/components/docs/palette-note"
 import { ApiTables, BehaviourNotes, exampleSource, rich } from "@/components/docs/component-sections"
 import { chartHref } from "@/lib/charts"
 import type { CatalogEntry } from "@/lib/component-meta"
+import { shareImage } from "@/lib/share-image"
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** The page as Markdown for Copy page: install, usage, examples, API and behaviour. */
 function componentMarkdown(entry: CatalogEntry, target: string, examples: { title: string; description: string; code: string }[]) {
   const fence = (code: string, language: string) => "```" + language + "\n" + code.trimEnd() + "\n```"
   const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ")
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = (await getCatalog()).find(item => item.slug === slug)
   if (!entry) return {}
   const url = `${SITE}/components/${slug}`
-  const image = { url: `/og/${slug}.png`, width: 1200, height: 630, type: "image/png", alt: `${entry.name}, a wlkr/ui component` }
+  const image = shareImage(`/og/${slug}.png`, `${entry.name}, a wlkr/ui component`)
   return {
     title: entry.name,
     description: entry.summary,

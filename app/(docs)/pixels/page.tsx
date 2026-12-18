@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
+import { shareImage } from "@/lib/share-image"
 import { PixelPlayground } from "@/components/pixel-playground"
 
-// The social image stays in app/pixels/opengraph-image.tsx, outside the (docs) group: inside a group Next adds a hash to its address.
+const image = shareImage("/pixels/opengraph-image", "Pixels, a wlkr/ui tool for drawing pixel masks")
+
 export const metadata: Metadata = {
   title: "Pixels",
   description: "Draw, resize, colour, share and download a pixel mask.",
@@ -12,13 +14,13 @@ export const metadata: Metadata = {
     siteName: "wlkr/ui",
     title: "Pixels",
     description: "Draw, resize, colour, share and download a pixel mask.",
-    images: [{ url: "/pixels/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "Pixels tool preview" }],
+    images: [image],
   },
   twitter: {
     card: "summary_large_image",
     title: "Pixels",
     description: "Draw, resize, colour, share and download a pixel mask.",
-    images: [{ url: "/pixels/opengraph-image", alt: "Pixels tool preview" }],
+    images: [image],
   },
 }
 
@@ -30,7 +32,6 @@ export default function Pixels() {
   return <div className="doc">
     <article className="doc-article">
       <DocPageHeader href="/pixels" title="Pixels" lede={<>Draw a pixel mask, resize it, colour it, then share a link or download it as SVG or PNG. <a className="text-link" href="https://github.com/wlkr-si/ui/blob/main/README.md#pixels-cli">Use the CLI</a>.</>} markdown={markdown} />
-      {/* Share links end in #pixels, so the tool keeps that id. */}
       <div id="pixels" className="doc-tool" tabIndex={-1}><PixelPlayground focused /></div>
       <DocPager href="/pixels" />
     </article>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { homeShareImage } from "@/lib/share-image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { SITE, getCatalog } from "@/lib/catalog"
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: "System",
   description,
   alternates: { canonical: `${SITE}/system` },
-  openGraph: { type: "article", url: `${SITE}/system`, siteName: "wlkr/ui", title: "System — wlkr/ui", description, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }] },
+  openGraph: { type: "article", url: `${SITE}/system`, siteName: "wlkr/ui", title: "System — wlkr/ui", description, images: [homeShareImage] },
 }
 
 const sections = [
@@ -37,7 +38,6 @@ const valueOf = (token: Token, mode: "light" | "dark") => typeof token.value ===
 const short = (value: string) => value.replace(/var\(--wlkr-([a-z0-9-]+)\)/g, "$1").replace(/color-mix\(in srgb, (\S+) (\d+)%, transparent\)/, "$1 at $2%")
 const sizes = ["xs", "sm", "md", "lg"] as const
 
-/** The same content in a forced light and a forced dark panel, so both themes are always reviewed together. */
 function Both({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className="sys-both">
     <div className={`wlkr-light sys-panel ${className ?? ""}`}><span className="sys-panel-label">Light</span>{children}</div>
@@ -53,7 +53,6 @@ function Rows({ tokens, render }: { tokens: Token[]; render: (token: Token) => R
   </div>)}</div>
 }
 
-/** Each role with its light and dark value, drawn in its own theme. */
 function Roles({ group }: { group: Group }) {
   return <div className="sys-roles">
     <div className="sys-roles-head"><span>Role</span><span>Light</span><span>Dark</span></div>
@@ -67,7 +66,6 @@ function Roles({ group }: { group: Group }) {
   </div>
 }
 
-/** The page as Markdown for Copy page: every token with its light and dark value. */
 function systemMarkdown(total: number, onSystem: string[]) {
   const list = (tokens: Token[]) => tokens.map(token => {
     const light = valueOf(token, "light"), dark = valueOf(token, "dark")

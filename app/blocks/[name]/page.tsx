@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
+import { shareImage } from "@/lib/share-image"
 import { notFound } from "next/navigation"
 import { BlocksPage } from "@/components/blocks/blocks-page"
 import { getBlockKinds, getBlocksOfKind, SITE } from "@/lib/catalog"
 
-/** /blocks/<kind>: every block of one kind. The segment is named [name] because /blocks/<block>/preview shares it. */
 type Props = { params: Promise<{ name: string }> }
 export const dynamicParams = false
 
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${SITE}/blocks/${kind.id}`
   const title = `${kind.name} blocks`
   const description = `${kind.name} blocks built from wlkr/ui components, live at three screen sizes, with every file and a one-line install.`
-  const image = { url: `/og/blocks-${kind.id}.png`, width: 1200, height: 630, alt: `wlkr/ui ${title.toLowerCase()}` }
+  const image = shareImage(`/og/blocks-${kind.id}.png`, `wlkr/ui ${title.toLowerCase()}`)
   return {
     title,
     description,
