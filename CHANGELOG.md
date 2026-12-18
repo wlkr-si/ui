@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.35.1 — 2026-12-18
+
+Share cards are redrawn for X, where most links to the site get shared. Nothing that installs changed.
+
+- The home card leads with the headline, "Interfaces, reduced.", next to a bar chart drawn in the components' own look. Component cards show the name large, the first sentence of its description and its install command. Pixels and Contrast show the tool at work.
+- Everything that matters sits clear of what X adds: X crops a large card to 2:1, rounds its corners and lays the post title over the bottom left, which on a phone covers about a fifth of the card's height. The old green rule along the top edge was cropped away.
+- Text is sized for a phone, where X shows a 1200px card about 320pt wide: no line on a card is under 28px, and descriptions are 40px.
+- The cards are set in Geist at its real weights (400, 500 and 600, from static files in `lib/og-fonts`); before, every weight drew as Regular.
+- Every share image address ends in `?v=<version>`, for `twitter:image` as well as `og:image`, so X and other sites fetch the new card after each release instead of keeping the one they cached.
+- The X title on docs pages is now the page's own title, not "wlkr/ui".
+
 ## 0.35.0 — 2026-12-16
 
 Space now follows ui.shadcn.com the way text sizes did in 0.34.0: how far text sits from the screen edges, where the columns are, and the gaps between things. Both sites were measured at 375, 768, 1024, 1440 and 1920 wide.

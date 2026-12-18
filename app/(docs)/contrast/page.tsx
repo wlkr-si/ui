@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
+import { shareImage } from "@/lib/share-image"
 import { ContrastTool } from "@/components/contrast-tool"
 
-// The social image stays in app/contrast/opengraph-image.tsx, outside the (docs) group: inside a group Next adds a hash to its address.
+const image = shareImage("/contrast/opengraph-image", "Contrast, a wlkr/ui tool for checking colour contrast")
+
 export const metadata: Metadata = {
   title: "Contrast",
   description: "Check text and background colour contrast against WCAG 2.2 thresholds.",
@@ -12,13 +14,13 @@ export const metadata: Metadata = {
     siteName: "wlkr/ui",
     title: "Contrast",
     description: "Check text and background colour contrast against WCAG 2.2 thresholds.",
-    images: [{ url: "/contrast/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "Contrast tool preview" }],
+    images: [image],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contrast",
     description: "Check text and background colour contrast against WCAG 2.2 thresholds.",
-    images: [{ url: "/contrast/opengraph-image", alt: "Contrast tool preview" }],
+    images: [image],
   },
 }
 
@@ -30,7 +32,6 @@ export default function ContrastPage() {
   return <div className="doc">
     <article className="doc-article">
       <DocPageHeader href="/contrast" title="Contrast" lede={<>Check a text colour against its background with the WCAG 2.2 thresholds, and pick a nearby text colour that passes AA. <a className="text-link" href="https://github.com/wlkr-si/ui/blob/main/README.md#contrast-cli">Use the CLI</a>.</>} markdown={markdown} />
-      {/* Share links end in #contrast, so the tool keeps that id. */}
       <div id="contrast" className="doc-tool" tabIndex={-1}><ContrastTool /></div>
       <DocPager href="/contrast" />
     </article>

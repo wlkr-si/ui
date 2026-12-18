@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { homeShareImage } from "@/lib/share-image"
 import Link from "next/link"
 import { SITE, REPOSITORY } from "@/lib/catalog"
 import { highlightCode } from "@/lib/highlight-code"
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title: "Installation",
   description,
   alternates: { canonical: `${SITE}/installation` },
-  openGraph: { type: "article", url: `${SITE}/installation`, siteName: "wlkr/ui", title: "Installation — wlkr/ui", description, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }] },
+  openGraph: { type: "article", url: `${SITE}/installation`, siteName: "wlkr/ui", title: "Installation — wlkr/ui", description, images: [homeShareImage] },
 }
 
 const markdown = `# Installation

@@ -1,12 +1,12 @@
-import { ImageResponse } from "next/og"
 import { getBlockKinds, getCatalog } from "@/lib/catalog"
 import { categories } from "@/lib/component-meta"
-import { SocialPreview, socialFont } from "@/lib/social-preview"
+import { SocialPreview, socialImage } from "@/lib/social-preview"
 
 export const dynamic = "force-static"
 export const dynamicParams = false
 
-/** One share image per component, exported as a real `.png` file so any static host serves it correctly. */
+const blocksSummary = "Whole pages and sections built from wlkr/ui components, with every file and a one-line install."
+
 export async function generateStaticParams() {
   return [
     ...(await getCatalog()).map(entry => ({ file: `${entry.slug}.png` })),
@@ -17,12 +17,12 @@ export async function generateStaticParams() {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params
+  if (file === "blocks.png") return socialImage(<SocialPreview kind="entry" name="Blocks" summary={blocksSummary} />)
   const kind = getBlockKinds().find(item => `blocks-${item.id}.png` === file)
-  const options = { width: 1200, height: 630, fonts: [socialFont] }
-  if (kind || file === "blocks.png") {
-    return new ImageResponse(<SocialPreview kind="template" name={kind?.name ?? "Blocks"} eyebrow={kind ? "Blocks" : undefined} />, options)
-  }
+  if (kind) return socialImage(<SocialPreview kind="entry" eyebrow="Blocks" name={kind.name} summary={blocksSummary} />)
   const entry = (await getCatalog()).find(item => `${item.slug}.png` === file)
-  const category = categories.find(item => item.id === entry?.category)
-  return new ImageResponse(<SocialPreview kind="component" name={entry?.name ?? "Components"} eyebrow={category?.name} />, options)
+  if (!entry) return socialImage(<SocialPreview kind="home" />)
+  const category = categories.find(item => item.id === entry.category)
+  const command = entry.registry === false ? undefined : `npx shadcn@latest add @wlkr/${entry.slug}`
+  return socialImage(<SocialPreview kind="entry" eyebrow={category?.name} name={entry.name} summary={entry.description} command={command} />)
 }

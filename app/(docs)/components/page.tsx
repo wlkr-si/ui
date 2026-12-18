@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { homeShareImage } from "@/lib/share-image"
 import { getComponents, getGroups, latestVersion, SITE } from "@/lib/catalog"
 import { CatalogGrid } from "@/components/docs/catalog-grid"
 import { DocPageHeader, DocPager } from "@/components/docs/page-header"
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   title: "Components",
   description,
   alternates: { canonical: `${SITE}/components` },
-  openGraph: { type: "website", url: `${SITE}/components`, siteName: "wlkr/ui", title: "Components", description, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }] },
+  openGraph: { type: "website", url: `${SITE}/components`, siteName: "wlkr/ui", title: "Components", description, images: [homeShareImage] },
 }
 
 export default async function Components() {

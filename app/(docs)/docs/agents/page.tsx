@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { homeShareImage } from "@/lib/share-image"
 import { SITE } from "@/lib/catalog"
 import { readDoc } from "@/lib/docs-content"
 import { DocPageHeader, DocPager } from "@/components/docs/page-header"
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: "For agents",
   description,
   alternates: { canonical: `${SITE}/docs/agents` },
-  openGraph: { type: "article", url: `${SITE}/docs/agents`, siteName: "wlkr/ui", title: "For agents — wlkr/ui", description, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wlkr/ui component gallery" }] },
+  openGraph: { type: "article", url: `${SITE}/docs/agents`, siteName: "wlkr/ui", title: "For agents — wlkr/ui", description, images: [homeShareImage] },
 }
 
 export default async function Page() {

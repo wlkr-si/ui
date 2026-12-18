@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
+import { shareImage } from "@/lib/share-image"
 import { BlocksPage } from "@/components/blocks/blocks-page"
 import { getFeaturedBlocks, SITE } from "@/lib/catalog"
 
 const description = "Whole pages and sections built from wlkr/ui components, live at three screen sizes, with every file and a one-line install."
-const image = { url: "/og/blocks.png", width: 1200, height: 630, alt: "wlkr/ui blocks" }
+const image = shareImage("/og/blocks.png", "wlkr/ui blocks")
 export const metadata: Metadata = {
   title: "Blocks",
   description,
