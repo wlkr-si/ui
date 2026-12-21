@@ -40,7 +40,7 @@ Components use roles, so the theme switches without a single `dark:` rule. `.dar
 
 | Scale | Tokens |
 | --- | --- |
-| Controls | `control-h-{xs,sm,md,lg}` (24, 28, 32, 36px), with `control-px-*`, `control-text-*`, `control-icon-*` and `control-gap-*`. Every control (button, input, select, segmented, chip, combobox) uses this one scale, so equal sizes line up. Also `control-border`, `focus-width`, `focus-offset`, `press-scale` and `disabled-opacity`. |
+| Controls | `control-h-{xs,sm,md,lg}` (24, 28, 32, 36px), with `control-px-*`, `control-text-*`, `control-icon-*` and `control-gap-*`. Every control (button, input, select, segmented, chip, combobox) uses this one scale, so equal sizes line up. Also `control-border`, `focus-width`, `focus-offset`, `press-scale` and `disabled-opacity`. `control-field-text-*` and `control-hit` are for touch screens: see Touch. |
 | Space | `space-{0_5,1,1_5,2,2_5,3,4,5,6,8,10,12,16,20}`, a 4px grid |
 | Type | `text-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}` (12, 13, 14, 16, 18, 24, 30, 48, 64px), `weight-{regular,medium,semibold}` and `font-mono`. The sizes are the ones ui.shadcn.com uses for the same roles: `text-md` is the default, `text-xs` the smallest, `text-sm` only for compact controls and dense link lists. `text-2xs` equals `text-xs` and is not used in new code |
 | Radius | `radius-md` (4px) for controls, `radius-lg` (6px) for overlays, `radius-xl` (8px) for panels, `radius-full` for pills. Corners are tight on purpose |
@@ -56,12 +56,19 @@ WLKR is interfaces, reduced: the interface draws as little as it can and still r
 - **Space first, then a surface, then a line.** Group with space. If space is not enough, set the group on a surface. Use a hairline only where neither works, and never use two of the three for the same job.
 - **Nothing has an outline or a shadow, floating or not.** Menus, popovers, tooltips and dialogs are `surface-overlay` and nothing else: a tint a step further from the page than a panel, which is enough to separate them from what is underneath. The shadow tokens resolve to `none`.
 - **A group needs no surface.** Card and Stat draw nothing by default: a title, the spacing inside and the space around are the group. Pass `tint` to set one on `surface-raised` only where space cannot do the job, such as a tile over busy content. Leave at least twice the space between groups that there is inside them.
-- **A field is its words.** Input, Textarea, Select, NumberInput and the inline CommandMenu draw no line and no box, and have no side padding, so the text lines up with its label. A `fill-subtle` wash appears under the pointer and a `fill-hover` wash on focus, with the caret in `focus-ring`. So every field needs a label or a placeholder: without one there is nothing to see.
+- **A field is its words.** Input, Textarea, Select, NumberInput, Combobox and the inline CommandMenu draw no line and no box, and have no side padding, so the text lines up with its label. A `fill-subtle` wash appears under the pointer and a `fill-hover` wash on focus, with the caret in `focus-ring`. So every field needs a label or a placeholder: without one there is nothing to see.
 - **A button is its fill or its words.** The primary action is solid ink, secondary is a quiet wash and ghost is words alone. There is no outline variant.
 - **Rows are separated by space.** Reach for a divider only in long, dense tables.
 - **A chart is its marks.** No grid lines and no axis lines: the marks, the tick values and the tooltip carry the scale. `chart-grid` and `chart-axis` resolve to `transparent`.
 - **A key is a letter.** Shortcut draws its keys as text, not as caps.
 - **One ink and one green.** Colour is for meaning: the brand accent, a status, or telling several series apart.
+
+## Touch
+
+Under `(pointer: coarse)` two things change. Nothing gets taller and nothing changes with a mouse.
+
+- **Field text is 16px.** iOS zooms the page into a focused field with text under 16px. Every `input` someone types in, every `textarea` and every native `select` takes `control.fieldText{Xs,Sm,Md,Lg}`, which is the control text of that size and `text-lg` on touch screens. A field that is already `text.lg` or larger can stay.
+- **Icon-only controls reach further than they look.** An invisible `::before` grows the hit area towards `control.hit` (44px): at most `space-2` above and below, so it clears a row spaced 8px apart, and 3px past each side (`space-1` less the hairline), so a neighbour across a 4px gap keeps every tap, rounding included. A side that faces another part of the same control, such as a NumberInput stepper's inner side, does not grow. Copy `::before` from IconButton. An ancestor with `overflow: hidden` clips it.
 
 ## Surface pattern
 
@@ -141,6 +148,8 @@ Components are written with [StyleX](https://stylexjs.com). It compiles `stylex.
 - Font sizes that don't come from `text.*` or `control.text*`.
 - A `<style>` tag, `cn()`, or token imports that aren't relative.
 - A meta file missing the theme dependency or examples.
+
+It also fails on any component, system or not, whose `input`, `textarea` or `select` does not get `control.fieldText*` (or `text.lg` and up) in every size. Checkbox, radio, range, file, hidden and colour inputs are left alone.
 
 It also prints every plain-CSS rule in `slots.css`, so escape hatches stay few and visible. Components not yet moved to StyleX are still checked by the older rules for `const styles` strings.
 
