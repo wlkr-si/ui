@@ -2,7 +2,7 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
 import type { LayoutStyles } from "./layout"
-import { color, control, disabled as faded, duration, ease, media, radius, space, text, weight } from "./tokens.stylex"
+import { color, control, disabled as faded, duration, ease, media, radius, space, weight } from "./tokens.stylex"
 
 export type SelectSize = "xs" | "sm" | "default" | "lg"
 
@@ -15,12 +15,6 @@ export type SelectProps = Omit<React.ComponentProps<"select">, "size" | "multipl
   defaultValue?: string | number
   /** Where the select sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
-}
-
-/** Values only Select uses. Everything else comes from the tokens. */
-const local = {
-  /** Phones zoom into a field set under 16px and never zoom back out. */
-  coarse: "@media (pointer: coarse)",
 }
 
 const styles = stylex.create({
@@ -97,17 +91,15 @@ const styles = stylex.create({
     color: "inherit",
     cursor: "inherit",
     font: "inherit",
-    // eslint-disable-next-line @stylexjs/valid-styles -- there is no media token for coarse pointers yet, so the query lives in local
-    fontSize: { default: null, [local.coarse]: text.lg },
     textOverflow: "ellipsis",
     // eslint-disable-next-line @stylexjs/valid-styles -- the theme sets light or dark here; the rule only knows keywords
     colorScheme: "var(--wlkr-color-scheme)",
   },
   /** Room on the end for the chevron. */
-  controlXs: { paddingInlineEnd: `calc(${control.iconXs} + ${control.gapXs})` },
-  controlSm: { paddingInlineEnd: `calc(${control.iconSm} + ${control.gapSm})` },
-  controlMd: { paddingInlineEnd: `calc(${control.iconMd} + ${control.gapMd})` },
-  controlLg: { paddingInlineEnd: `calc(${control.iconLg} + ${control.gapLg})` },
+  controlXs: { paddingInlineEnd: `calc(${control.iconXs} + ${control.gapXs})`, fontSize: control.fieldTextXs },
+  controlSm: { paddingInlineEnd: `calc(${control.iconSm} + ${control.gapSm})`, fontSize: control.fieldTextSm },
+  controlMd: { paddingInlineEnd: `calc(${control.iconMd} + ${control.gapMd})`, fontSize: control.fieldTextMd },
+  controlLg: { paddingInlineEnd: `calc(${control.iconLg} + ${control.gapLg})`, fontSize: control.fieldTextLg },
   /** A gap between the prefix and the value. */
   afterLabelXs: { paddingInlineStart: control.gapXs },
   afterLabelSm: { paddingInlineStart: control.gapSm },

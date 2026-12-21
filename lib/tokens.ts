@@ -8,7 +8,7 @@
  *  registry item (installed into other projects). The /system page renders it. Change values here, nowhere else. */
 
 export type Themed = { light: string; dark: string }
-export type Token = { name: string; value: string | Themed; role?: string }
+export type Token = { name: string; value: string | Themed; coarse?: string; role?: string }
 export type Ramp = { name: string; steps: [step: string, hex: string][] }
 
 /* ---------- Primitives ---------- */
@@ -183,6 +183,8 @@ export const control: Token[] = [
   { name: "control-text-xs", value: "12px" }, { name: "control-text-sm", value: "13px" }, { name: "control-text-md", value: "14px" }, { name: "control-text-lg", value: "14px" },
   { name: "control-icon-xs", value: "12px" }, { name: "control-icon-sm", value: "14px" }, { name: "control-icon-md", value: "16px" }, { name: "control-icon-lg", value: "16px" },
   { name: "control-gap-xs", value: "4px" }, { name: "control-gap-sm", value: "5px" }, { name: "control-gap-md", value: "6px" }, { name: "control-gap-lg", value: "8px" },
+  ...["xs", "sm", "md", "lg"].map(size => ({ name: `control-field-text-${size}`, value: `var(--wlkr-control-text-${size})`, coarse: "var(--wlkr-text-lg)", role: "Text in a field someone types in, and in a native select. 16px on touch screens, or iOS zooms the page." })),
+  { name: "control-hit", value: "44px", role: "How far the hit area of an icon-only control reaches towards a finger on touch screens." },
   { name: "control-border", value: "1px", role: "Hairline width on every outlined control and surface." },
   { name: "focus-width", value: "2px" }, { name: "focus-offset", value: "2px" },
   { name: "press-scale", value: ".97", role: "How far a control shrinks while pressed." },

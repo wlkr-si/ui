@@ -103,6 +103,11 @@
   --wlkr-control-gap-sm: 5px;
   --wlkr-control-gap-md: 6px;
   --wlkr-control-gap-lg: 8px;
+  --wlkr-control-field-text-xs: var(--wlkr-control-text-xs);
+  --wlkr-control-field-text-sm: var(--wlkr-control-text-sm);
+  --wlkr-control-field-text-md: var(--wlkr-control-text-md);
+  --wlkr-control-field-text-lg: var(--wlkr-control-text-lg);
+  --wlkr-control-hit: 44px;
   --wlkr-control-border: 1px;
   --wlkr-focus-width: 2px;
   --wlkr-focus-offset: 2px;
@@ -141,6 +146,15 @@
   --wlkr-layout-break-sidebar: 900px;
   --wlkr-layout-break-rail: 640px;
   --wlkr-spectrum: linear-gradient(90deg,#ff6d1b,#ffee55,#5bff89,#4d8aff,#6b5fff,#ff64f9,#ff6565,#ff6d1b);
+}
+
+@media (pointer: coarse) {
+:root {
+  --wlkr-control-field-text-xs: var(--wlkr-text-lg);
+  --wlkr-control-field-text-sm: var(--wlkr-text-lg);
+  --wlkr-control-field-text-md: var(--wlkr-text-lg);
+  --wlkr-control-field-text-lg: var(--wlkr-text-lg);
+}
 }
 
 :root, .wlkr-light {

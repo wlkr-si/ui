@@ -43,25 +43,25 @@ const styles = stylex.create({
   xs: {
     minHeight: control.hXs,
     paddingBlock: `calc((${control.hXs} - ${control.textXs} * 1.5) / 2 - ${control.border})`,
-    fontSize: control.textXs,
+    fontSize: control.fieldTextXs,
     lineHeight: `calc(${control.textXs} * 1.5)`,
   },
   sm: {
     minHeight: control.hSm,
     paddingBlock: `calc((${control.hSm} - ${control.textSm} * 1.5) / 2 - ${control.border})`,
-    fontSize: control.textSm,
+    fontSize: control.fieldTextSm,
     lineHeight: `calc(${control.textSm} * 1.5)`,
   },
   md: {
     minHeight: control.hMd,
     paddingBlock: `calc((${control.hMd} - ${control.textMd} * 1.5) / 2 - ${control.border})`,
-    fontSize: control.textMd,
+    fontSize: control.fieldTextMd,
     lineHeight: `calc(${control.textMd} * 1.5)`,
   },
   lg: {
     minHeight: control.hLg,
     paddingBlock: `calc((${control.hLg} - ${control.textLg} * 1.5) / 2 - ${control.border})`,
-    fontSize: control.textLg,
+    fontSize: control.fieldTextLg,
     lineHeight: `calc(${control.textLg} * 1.5)`,
   },
   /** Hover tints an editable field; focus keeps its own tint while the pointer is over it. */

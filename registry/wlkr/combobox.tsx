@@ -88,10 +88,10 @@ const styles = stylex.create({
     "::placeholder": { color: color.contentTertiary, opacity: 1 },
     "::-webkit-search-cancel-button": { appearance: "none" },
   },
-  textXs: { fontSize: control.textXs },
-  textSm: { fontSize: control.textSm },
-  textMd: { fontSize: control.textMd },
-  textLg: { fontSize: control.textLg },
+  textXs: { fontSize: control.fieldTextXs },
+  textSm: { fontSize: control.fieldTextSm },
+  textMd: { fontSize: control.fieldTextMd },
+  textLg: { fontSize: control.fieldTextLg },
 
   clear: {
     display: "inline-grid",

@@ -2,6 +2,7 @@
 // Rules and the reasoning behind them: docs/design-system.md.
 import { readFile, readdir } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
+import ts from "typescript"
 import { breakpoints } from "../lib/tokens.ts"
 
 const THEME = "https://ui.wlkr.si/r/theme.json"
@@ -23,11 +24,12 @@ function strayWidths(prelude) {
 
 for (const slug of slugs) {
   const { meta } = await import(pathToFileURL(`registry/meta/${slug}.ts`).href)
+  const file = `registry/wlkr/${slug}.tsx`
+  const source = await readFile(file, "utf8").catch(error => { if (meta.system) throw error; return "" })
+  const report = (line, message) => problems.push(`${file}:${line}  ${message}`)
+  lintFields(file, source, report)
   if (!meta.system) continue
   checked++
-  const file = `registry/wlkr/${slug}.tsx`
-  const source = await readFile(file, "utf8")
-  const report = (line, message) => problems.push(`${file}:${line}  ${message}`)
   if (!meta.registryDependencies?.includes(THEME)) report(1, `meta must list ${THEME} in registryDependencies, so the tokens install with it.`)
   if (!meta.examples?.length) report(1, "meta needs examples: one section per variant, size or state.")
 
@@ -104,6 +106,80 @@ function lintStylex(file, source, report) {
     for (const size of body.matchAll(/fontSize:\s*([^,\n}]+)/g)) {
       if (!/^(text|control)[.[]|^"inherit"|^\{|^`[^`]*\$\{(text|control)[.[]|^"var\(--wlkr-[a-z0-9-]+\)"/.test(size[1].trim())) report(lineAt(call.index + size.index), "fontSize must come from text.* or control.text*.")
     }
+  }
+}
+
+function lintFields(file, source, report) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const declared = new Map()
+  const sheets = new Map()
+  const fields = []
+  const nameOf = node => node && (ts.isIdentifier(node) || ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) ? node.text : undefined
+  const entries = node => new Map(node.properties.filter(ts.isPropertyAssignment).map(property => [nameOf(property.name), property.initializer]))
+  const unwrap = node => ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) ? unwrap(node.expression) : node
+  const isCall = (node, name) => ts.isCallExpression(node) && node.expression.getText(tree) === name
+
+  ;(function walk(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const value = unwrap(node.initializer)
+      if (isCall(value, "stylex.create") && ts.isObjectLiteralExpression(value.arguments[0])) sheets.set(node.name.text, entries(value.arguments[0]))
+      else declared.set(node.name.text, value)
+    }
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && /^(input|textarea|select)$|\.(Input|Textarea)$/.test(node.tagName.getText(tree))) fields.push(node)
+    ts.forEachChild(node, walk)
+  })(tree)
+
+  const knob = new RegExp(`^"var\\((--wlkr-${file.match(/([^/]+)\.tsx$/)[1]}-[a-z0-9-]+)\\)"$`)
+  const readable = value => {
+    const text = value.getText(tree)
+    if (/^control\.fieldText(Xs|Sm|Md|Lg)$/.test(text) || /^text(\.(lg|xl)|\["[2-5]xl"\])$/.test(text)) return true
+    const own = text.match(knob)?.[1]
+    const set = own ? [...source.matchAll(new RegExp(`"${own}":\\s*([^,\\n}]+)`, "g"))] : []
+    return set.length > 0 && set.every(match => /^control\.fieldText(Xs|Sm|Md|Lg)$/.test(match[1].trim()))
+  }
+
+  function values(node, seen = new Set()) {
+    node = unwrap(node)
+    if (ts.isIdentifier(node) && declared.has(node.text) && !seen.has(node.text)) return values(declared.get(node.text), new Set(seen).add(node.text))
+    if (ts.isElementAccessExpression(node)) return values(node.expression, seen).flatMap(value => ts.isObjectLiteralExpression(value) ? [...entries(value).values()].flatMap(entry => values(entry, seen)) : [value])
+    if (ts.isPropertyAccessExpression(node) && !sheets.has(node.expression.getText(tree))) {
+      return values(node.expression, seen).flatMap(value => ts.isObjectLiteralExpression(value) && entries(value).has(node.name.text) ? values(entries(value).get(node.name.text), seen) : [])
+    }
+    return [node]
+  }
+
+  function sizeOf(node, seen = new Set()) {
+    const none = { sized: false, wrong: [] }
+    node = unwrap(node)
+    const merge = parts => ({ sized: parts.some(part => part.sized), wrong: parts.flatMap(part => part.wrong) })
+    const either = parts => ({ sized: parts.length > 0 && parts.every(part => part.sized), wrong: parts.flatMap(part => part.wrong) })
+    if (isCall(node, "stylex.props")) return merge(node.arguments.map(argument => sizeOf(argument, seen)))
+    if (ts.isArrayLiteralExpression(node)) return merge(node.elements.map(element => sizeOf(element, seen)))
+    if (ts.isConditionalExpression(node)) return either([sizeOf(node.whenTrue, seen), sizeOf(node.whenFalse, seen)])
+    if (ts.isBinaryExpression(node)) return { sized: false, wrong: sizeOf(node.right, seen).wrong }
+    const member = ts.isCallExpression(node) ? node.expression : node
+    if (ts.isPropertyAccessExpression(member) && sheets.has(member.expression.getText(tree))) {
+      let style = sheets.get(member.expression.getText(tree)).get(member.name.text)
+      if (style && ts.isArrowFunction(style)) style = unwrap(style.body)
+      const size = style && ts.isObjectLiteralExpression(style) ? entries(style).get("fontSize") : undefined
+      if (!size) return none
+      return readable(size) ? { sized: true, wrong: [] } : { sized: false, wrong: [`${member.getText(tree)} sets fontSize: ${size.getText(tree)}`] }
+    }
+    const found = values(node, seen)
+    if (found.length === 1 && found[0] === node) return none
+    return either(found.map(value => sizeOf(value, new Set(seen).add(node.getText(tree)))))
+  }
+
+  const untyped = /^"(checkbox|radio|range|file|hidden|color|button|submit|reset|image)"$/
+  for (const field of fields) {
+    const attributes = field.attributes.properties
+    const type = attributes.find(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(tree) === "type")
+    if (type?.initializer && untyped.test(type.initializer.getText(tree))) continue
+    const parts = attributes.filter(ts.isJsxSpreadAttribute).map(attribute => sizeOf(attribute.expression))
+    const wrong = [...new Set(parts.flatMap(part => part.wrong))]
+    if (parts.some(part => part.sized) && !wrong.length) continue
+    const line = tree.getLineAndCharacterOfPosition(field.getStart(tree)).line + 1
+    report(line, `<${field.tagName.getText(tree)}>: a field needs control.fieldText* (or text.lg and up) for every size, so iOS does not zoom into it.${wrong.length ? ` ${wrong.join("; ")}.` : ""}`)
   }
 }
 

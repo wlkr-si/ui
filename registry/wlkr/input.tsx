@@ -4,7 +4,7 @@ import type * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 import type { LayoutStyles } from "./layout"
-import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, weight } from "./tokens.stylex"
 
 export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   size?: "xs" | "sm" | "default" | "lg"
@@ -17,12 +17,6 @@ export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children"
   tone?: "default" | "warning"
   /** Where the field sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
-}
-
-/** Values only Input uses. Everything else comes from the tokens. */
-const local = {
-  /** Phones zoom into a field set under 16px and never zoom back out. */
-  coarse: "@media (pointer: coarse)",
 }
 
 const styles = stylex.create({
@@ -87,14 +81,10 @@ const styles = stylex.create({
     lineHeight: 1,
     "::placeholder": { color: color.contentTertiary, opacity: 1 },
   },
-  // eslint-disable-next-line @stylexjs/valid-styles -- there is no media token for coarse pointers yet, so the query lives in local
-  controlXs: { fontSize: { default: control.textXs, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlSm: { fontSize: { default: control.textSm, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlMd: { fontSize: { default: control.textMd, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlLg: { fontSize: { default: control.textLg, [local.coarse]: text.lg } },
+  controlXs: { fontSize: control.fieldTextXs },
+  controlSm: { fontSize: control.fieldTextSm },
+  controlMd: { fontSize: control.fieldTextMd },
+  controlLg: { fontSize: control.fieldTextLg },
   /** The clear button replaces the browser's own search cancel button. */
   noCancel: { "::-webkit-search-cancel-button": { appearance: "none" } },
 

@@ -49,10 +49,10 @@ const styles = stylex.create({
     transitionDuration: duration.fast,
     transitionTimingFunction: ease.out,
   },
-  xs: { "--wlkr-icon-size": control.iconXs, blockSize: control.hXs, fontSize: control.textXs },
-  sm: { "--wlkr-icon-size": control.iconSm, blockSize: control.hSm, fontSize: control.textSm },
-  md: { "--wlkr-icon-size": control.iconMd, blockSize: control.hMd, fontSize: control.textMd },
-  lg: { "--wlkr-icon-size": control.iconLg, blockSize: control.hLg, fontSize: control.textLg },
+  xs: { "--wlkr-icon-size": control.iconXs, blockSize: control.hXs },
+  sm: { "--wlkr-icon-size": control.iconSm, blockSize: control.hSm },
+  md: { "--wlkr-icon-size": control.iconMd, blockSize: control.hMd },
+  lg: { "--wlkr-icon-size": control.iconLg, blockSize: control.hLg },
   /** An enabled, valid field tints under the pointer, even while focused. */
   hoverable: {
     backgroundColor: {
@@ -91,6 +91,10 @@ const styles = stylex.create({
   bodyMd: { paddingInline: control.pxMd },
   bodyLg: { paddingInline: control.pxLg },
   notAllowed: { cursor: "not-allowed" },
+  textXs: { fontSize: control.fieldTextXs },
+  textSm: { fontSize: control.fieldTextSm },
+  textMd: { fontSize: control.fieldTextMd },
+  textLg: { fontSize: control.fieldTextLg },
 
   field: {
     boxSizing: "content-box",
@@ -107,7 +111,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: "inherit",
     fontFamily: font.mono,
-    fontSize: "inherit",
     fontVariantNumeric: "tabular-nums",
     lineHeight: "inherit",
     textAlign: "center",
@@ -182,6 +185,7 @@ const styles = stylex.create({
 
 const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
 const bodyStyle = { xs: styles.bodyXs, sm: styles.bodySm, default: styles.bodyMd, lg: styles.bodyLg } as const
+const textStyle = { xs: styles.textXs, sm: styles.textSm, default: styles.textMd, lg: styles.textLg } as const
 const stepStyle = { xs: styles.stepXs, sm: styles.stepSm, default: styles.stepMd, lg: styles.stepLg } as const
 
 const HOLD_DELAY = 400
@@ -310,7 +314,7 @@ export function NumberInput({
       <Minus aria-hidden="true" {...stylex.props(styles.stepIcon, downBlocked && styles.stepIconFaded)} />
     </button>
     <div
-      {...stylex.props(styles.body, bodyStyle[size], disabled && styles.notAllowed)}
+      {...stylex.props(styles.body, bodyStyle[size], textStyle[size], disabled && styles.notAllowed)}
       onMouseDown={(event) => {
         if (event.target instanceof HTMLInputElement || disabled) return
         event.preventDefault()
@@ -323,7 +327,7 @@ export function NumberInput({
         spellCheck={false}
         inputMode="decimal"
         {...props}
-        {...stylex.props(stylex.defaultMarker(), styles.field, styles.fieldWidth(chars), disabled && styles.notAllowed)}
+        {...stylex.props(stylex.defaultMarker(), styles.field, textStyle[size], styles.fieldWidth(chars), disabled && styles.notAllowed)}
         type="text"
         role="spinbutton"
         aria-valuenow={current ?? undefined}

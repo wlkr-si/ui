@@ -148,7 +148,7 @@ const styles = stylex.create({
     backgroundImage: "none",
     color: "inherit",
     font: "inherit",
-    fontSize: text.md,
+    fontSize: control.fieldTextMd,
     outlineWidth: "medium",
     outlineStyle: "none",
     outlineColor: "currentColor",

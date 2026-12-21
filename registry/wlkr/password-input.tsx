@@ -101,11 +101,10 @@ const styles = stylex.create({
     // eslint-disable-next-line @stylexjs/valid-styles -- Edge's own reveal button: a pseudo-element the rule's list does not cover
     "::-ms-reveal": { display: "none" },
   },
-  /** Phones zoom into a field set under the large text size and never zoom back out. */
-  controlXs: { fontSize: { default: control.textXs, [media.coarse]: text.lg } },
-  controlSm: { fontSize: { default: control.textSm, [media.coarse]: text.lg } },
-  controlMd: { fontSize: { default: control.textMd, [media.coarse]: text.lg } },
-  controlLg: { fontSize: { default: control.textLg, [media.coarse]: text.lg } },
+  controlXs: { fontSize: control.fieldTextXs },
+  controlSm: { fontSize: control.fieldTextSm },
+  controlMd: { fontSize: control.fieldTextMd },
+  controlLg: { fontSize: control.fieldTextLg },
 
   reveal: {
     WebkitTapHighlightColor: "transparent",
