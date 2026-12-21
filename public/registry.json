@@ -839,7 +839,7 @@
       "name": "picker",
       "type": "registry:component",
       "title": "Picker",
-      "description": "A labelled field showing its current value that opens a grouped radio list, with an optional live preview while the pointer or arrow keys rest on a choice.",
+      "description": "A labelled field showing its current value that opens a grouped list, with optional search, a custom trigger and live preview.",
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
@@ -855,6 +855,11 @@
           "path": "registry/wlkr/picker.tsx",
           "type": "registry:component",
           "target": "components/wlkr/picker.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },

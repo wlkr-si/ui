@@ -71,11 +71,15 @@ Set titles in `text-lg` with `weight-semibold` and captions in `text-md` with `c
 
 ## Overlay pattern
 
-Combobox, Menu, Popover, Tooltip and Dialog share these rules for floating panels.
+Combobox, Menu, Picker, Popover, Tooltip and Dialog share these rules for floating panels.
 
 - Use `surface-overlay` and `radius-lg`, with no border and no shadow.
 - Give the panel `space-1` inner padding. Where it has options, use the matching control height and `radius-md` for each row. Use `fill-hover` for the active row and `content-primary` for selected text.
 - Layer the panel at `z-overlay`. On open and close, transition opacity and a small translate or scale with `duration-base` and `ease-out`. Remove the transition and transform when reduced motion is requested.
+
+A searchable Picker puts a combobox field above a scrolling listbox in its popover. Keep DOM focus in the search field during keyboard navigation and use `aria-activedescendant` to identify the active option. Name each option group, open on the selected row, and return focus to the trigger on selection or Escape. Open instantly from the keyboard. On coarse pointers, keep the keyboard closed until the field is tapped and give rows at least 44px of height.
+
+Picker, Combobox and Command menu search require every query word, in any order. They ignore case and accents, prefer label matches and word beginnings, and order groups by their best result. Command menu tries letters in order only when the ranked search finds nothing.
 
 ## Layout pattern
 
