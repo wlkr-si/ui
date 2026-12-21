@@ -281,7 +281,7 @@ export function LevelRange({
       aria-disabled={disabled || undefined}
     >
       <div {...stylex.props(styles.words)} aria-hidden="true">
-        {levels.map((level, index) => <React.Fragment key={index}>
+        {levels.map(level => <React.Fragment key={level}>
           <span {...stylex.props(styles.word, styles.sizer)}>{level}</span>
           <span {...stylex.props(styles.word, styles.second, styles.sizer)}><span {...stylex.props(styles.dash)}>–</span>{level}</span>
         </React.Fragment>)}
@@ -291,7 +291,7 @@ export function LevelRange({
         </span>}
       </div>
       <div ref={track} {...stylex.props(styles.track, styles.steps(levels.length), disabled && styles.trackDisabled)} {...(disabled ? {} : handlers)}>
-        {levels.map((level, index) => <span key={index} {...stylex.props(
+        {levels.map((level, index) => <span key={level} {...stylex.props(
           styles.bar,
           byPointer && styles.barMoves,
           within(index, span) && within(index, next) && styles.barOn,
