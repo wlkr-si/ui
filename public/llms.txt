@@ -51,6 +51,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 - [Liquid switch](/components/liquid-switch): A toggle switch whose thumb stretches, necks and snaps across the track like a drop of liquid. [Source JSON](/r/liquid-switch.json)
 - [Dial](/components/dial): A rotary knob input drawn in SVG with a ring of ticks, a green current tick and a mono readout, driven by pointer drag and the keyboard. [Source JSON](/r/dial.json)
 - [Dropzone](/components/dropzone): A file drop target with type and size limits, a chosen-file list and notes for rejected files. [Source JSON](/r/dropzone.json)
+- [Level range](/components/level-range): A compact range control for ordered, named steps: a bar per step, the chosen names above, and two native range inputs underneath. [Source JSON](/r/level-range.json)
 - [Number Input](/components/number-input): A numeric field with joined stepper buttons, limits, hold to repeat and optional prefix or suffix text. [Source JSON](/r/number-input.json)
 - [Picker](/components/picker): A labelled field showing its current value that opens a grouped list, with optional search, a custom trigger and live preview. [Source JSON](/r/picker.json)
 - [Pixel calendar](/components/pixel-calendar): A single-month date picker on a borderless seven-column grid with a solid selected block, a green pixel for today and full ARIA grid keyboard support. [Source JSON](/r/pixel-calendar.json)

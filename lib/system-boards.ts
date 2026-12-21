@@ -28,43 +28,44 @@ import b24 from "@/components/system-boards/field"
 import b25 from "@/components/system-boards/gauge"
 import b26 from "@/components/system-boards/icon-button"
 import b27 from "@/components/system-boards/input"
-import b28 from "@/components/system-boards/line-chart"
-import b29 from "@/components/system-boards/menu"
-import b30 from "@/components/system-boards/nav-rail"
-import b31 from "@/components/system-boards/number-input"
-import b32 from "@/components/system-boards/page-layout"
-import b33 from "@/components/system-boards/password-input"
-import b34 from "@/components/system-boards/picker"
-import b35 from "@/components/system-boards/popover"
-import b36 from "@/components/system-boards/progress"
-import b37 from "@/components/system-boards/qr-code"
-import b38 from "@/components/system-boards/radio-group"
-import b39 from "@/components/system-boards/ranked-bars"
-import b40 from "@/components/system-boards/rating"
-import b41 from "@/components/system-boards/segmented"
-import b42 from "@/components/system-boards/select"
-import b43 from "@/components/system-boards/separator"
-import b44 from "@/components/system-boards/sheet"
-import b45 from "@/components/system-boards/shortcut"
-import b46 from "@/components/system-boards/side-panel"
-import b47 from "@/components/system-boards/sidebar"
-import b48 from "@/components/system-boards/skeleton"
-import b49 from "@/components/system-boards/slider"
-import b50 from "@/components/system-boards/sparkline"
-import b51 from "@/components/system-boards/split-pane"
-import b52 from "@/components/system-boards/spotlight-card"
-import b53 from "@/components/system-boards/stacked-bar"
-import b54 from "@/components/system-boards/stat"
-import b55 from "@/components/system-boards/status-bar"
-import b56 from "@/components/system-boards/status-dot"
-import b57 from "@/components/system-boards/switch"
-import b58 from "@/components/system-boards/table"
-import b59 from "@/components/system-boards/tabs"
-import b60 from "@/components/system-boards/textarea"
-import b61 from "@/components/system-boards/tilt-card"
-import b62 from "@/components/system-boards/timeline"
-import b63 from "@/components/system-boards/toggle"
-import b64 from "@/components/system-boards/tooltip"
+import b28 from "@/components/system-boards/level-range"
+import b29 from "@/components/system-boards/line-chart"
+import b30 from "@/components/system-boards/menu"
+import b31 from "@/components/system-boards/nav-rail"
+import b32 from "@/components/system-boards/number-input"
+import b33 from "@/components/system-boards/page-layout"
+import b34 from "@/components/system-boards/password-input"
+import b35 from "@/components/system-boards/picker"
+import b36 from "@/components/system-boards/popover"
+import b37 from "@/components/system-boards/progress"
+import b38 from "@/components/system-boards/qr-code"
+import b39 from "@/components/system-boards/radio-group"
+import b40 from "@/components/system-boards/ranked-bars"
+import b41 from "@/components/system-boards/rating"
+import b42 from "@/components/system-boards/segmented"
+import b43 from "@/components/system-boards/select"
+import b44 from "@/components/system-boards/separator"
+import b45 from "@/components/system-boards/sheet"
+import b46 from "@/components/system-boards/shortcut"
+import b47 from "@/components/system-boards/side-panel"
+import b48 from "@/components/system-boards/sidebar"
+import b49 from "@/components/system-boards/skeleton"
+import b50 from "@/components/system-boards/slider"
+import b51 from "@/components/system-boards/sparkline"
+import b52 from "@/components/system-boards/split-pane"
+import b53 from "@/components/system-boards/spotlight-card"
+import b54 from "@/components/system-boards/stacked-bar"
+import b55 from "@/components/system-boards/stat"
+import b56 from "@/components/system-boards/status-bar"
+import b57 from "@/components/system-boards/status-dot"
+import b58 from "@/components/system-boards/switch"
+import b59 from "@/components/system-boards/table"
+import b60 from "@/components/system-boards/tabs"
+import b61 from "@/components/system-boards/textarea"
+import b62 from "@/components/system-boards/tilt-card"
+import b63 from "@/components/system-boards/timeline"
+import b64 from "@/components/system-boards/toggle"
+import b65 from "@/components/system-boards/tooltip"
 
 export const boards: Record<string, ComponentType> = {
   "accordion": b0,
@@ -95,41 +96,42 @@ export const boards: Record<string, ComponentType> = {
   "gauge": b25,
   "icon-button": b26,
   "input": b27,
-  "line-chart": b28,
-  "menu": b29,
-  "nav-rail": b30,
-  "number-input": b31,
-  "page-layout": b32,
-  "password-input": b33,
-  "picker": b34,
-  "popover": b35,
-  "progress": b36,
-  "qr-code": b37,
-  "radio-group": b38,
-  "ranked-bars": b39,
-  "rating": b40,
-  "segmented": b41,
-  "select": b42,
-  "separator": b43,
-  "sheet": b44,
-  "shortcut": b45,
-  "side-panel": b46,
-  "sidebar": b47,
-  "skeleton": b48,
-  "slider": b49,
-  "sparkline": b50,
-  "split-pane": b51,
-  "spotlight-card": b52,
-  "stacked-bar": b53,
-  "stat": b54,
-  "status-bar": b55,
-  "status-dot": b56,
-  "switch": b57,
-  "table": b58,
-  "tabs": b59,
-  "textarea": b60,
-  "tilt-card": b61,
-  "timeline": b62,
-  "toggle": b63,
-  "tooltip": b64,
+  "level-range": b28,
+  "line-chart": b29,
+  "menu": b30,
+  "nav-rail": b31,
+  "number-input": b32,
+  "page-layout": b33,
+  "password-input": b34,
+  "picker": b35,
+  "popover": b36,
+  "progress": b37,
+  "qr-code": b38,
+  "radio-group": b39,
+  "ranked-bars": b40,
+  "rating": b41,
+  "segmented": b42,
+  "select": b43,
+  "separator": b44,
+  "sheet": b45,
+  "shortcut": b46,
+  "side-panel": b47,
+  "sidebar": b48,
+  "skeleton": b49,
+  "slider": b50,
+  "sparkline": b51,
+  "split-pane": b52,
+  "spotlight-card": b53,
+  "stacked-bar": b54,
+  "stat": b55,
+  "status-bar": b56,
+  "status-dot": b57,
+  "switch": b58,
+  "table": b59,
+  "tabs": b60,
+  "textarea": b61,
+  "tilt-card": b62,
+  "timeline": b63,
+  "toggle": b64,
+  "tooltip": b65,
 }

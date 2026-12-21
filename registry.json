@@ -814,6 +814,27 @@
       ]
     },
     {
+      "name": "level-range",
+      "type": "registry:component",
+      "title": "Level range",
+      "description": "A compact range control for ordered, named steps: a bar per step, the chosen names above, and two native range inputs underneath.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/level-range.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/level-range.tsx"
+        }
+      ]
+    },
+    {
       "name": "number-input",
       "type": "registry:component",
       "title": "Number Input",
