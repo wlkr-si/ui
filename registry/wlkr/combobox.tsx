@@ -4,9 +4,10 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Check, Search, X } from "lucide-react"
 import type { LayoutStyles } from "./layout"
+import { groupChoices, matchChoices } from "./match-choices"
 import { color, control, disabled as faded, duration, ease, focus, media, press, radius, shadow, space, weight, z } from "./tokens.stylex"
 
-export type ComboboxOption = { value: string; label: string; disabled?: boolean }
+export type ComboboxOption = { value: string; label: string; keywords?: readonly string[]; group?: string; disabled?: boolean }
 export type ComboboxSize = "xs" | "sm" | "default" | "lg"
 export type ComboboxProps = Omit<React.ComponentProps<"input">, "size" | "value" | "defaultValue" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   options: readonly ComboboxOption[]
@@ -39,28 +40,38 @@ const styles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     width: "100%",
-    borderWidth: control.border,
-    borderStyle: "solid",
-    borderColor: color.borderDefault,
+    borderRadius: radius.md,
     color: color.contentPrimary,
-    transitionProperty: { default: "border-color", [media.reducedMotion]: "none" },
+    backgroundColor: { default: null, [stylex.when.descendant(":focus")]: color.fillHover },
+    boxShadow: { default: null, [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}` },
+    outlineWidth: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: control.border } },
+    outlineStyle: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: "solid" } },
+    outlineColor: { default: null, [media.forcedColors]: { default: null, [stylex.when.descendant(":focus")]: "Highlight" } },
+    transitionProperty: { default: "background-color, box-shadow", [media.reducedMotion]: "none" },
     transitionDuration: duration.fast,
     transitionTimingFunction: ease.out,
-    outlineWidth: { default: null, [stylex.when.descendant(":focus")]: focus.width },
-    outlineStyle: { default: null, [stylex.when.descendant(":focus")]: "solid" },
-    outlineColor: { default: null, [stylex.when.descendant(":focus")]: color.focusRing },
-    outlineOffset: { default: null, [stylex.when.descendant(":focus")]: focus.offset },
   },
-  /** Enabled and valid: the border firms up under the pointer. */
   fieldLive: {
-    borderColor: { default: color.borderDefault, [media.hover]: { default: color.borderDefault, ":hover": color.borderStrong } },
+    backgroundColor: {
+      default: null,
+      [stylex.when.descendant(":focus")]: color.fillHover,
+      [media.hover]: { default: null, ":hover": color.fillSubtle },
+    },
+    boxShadow: {
+      default: null,
+      [stylex.when.descendant(":focus")]: `0 0 0 ${space["1_5"]} ${color.fillHover}`,
+      [media.hover]: { default: null, ":hover": `0 0 0 ${space["1_5"]} ${color.fillSubtle}` },
+    },
   },
-  fieldInvalid: { borderColor: color.danger },
+  fieldInvalid: {
+    backgroundColor: color.dangerSubtle,
+    boxShadow: `0 0 0 ${space["1_5"]} ${color.dangerSubtle}`,
+  },
   fieldDisabled: { opacity: faded.opacity },
-  fieldXs: { height: control.hXs, paddingInline: control.pxXs, gap: control.gapXs, borderRadius: radius.sm },
-  fieldSm: { height: control.hSm, paddingInline: control.pxSm, gap: control.gapSm, borderRadius: radius.md },
-  fieldMd: { height: control.hMd, paddingInline: control.pxMd, gap: control.gapMd, borderRadius: radius.md },
-  fieldLg: { height: control.hLg, paddingInline: control.pxLg, gap: control.gapLg, borderRadius: radius.md },
+  fieldXs: { height: control.hXs, gap: control.gapXs },
+  fieldSm: { height: control.hSm, gap: control.gapSm },
+  fieldMd: { height: control.hMd, gap: control.gapMd },
+  fieldLg: { height: control.hLg, gap: control.gapLg },
 
   searchIcon: { flex: "none", color: color.contentSecondary },
   iconXs: { width: control.iconXs, height: control.iconXs },
@@ -88,12 +99,13 @@ const styles = stylex.create({
     "::placeholder": { color: color.contentTertiary, opacity: 1 },
     "::-webkit-search-cancel-button": { appearance: "none" },
   },
-  textXs: { fontSize: control.textXs },
-  textSm: { fontSize: control.textSm },
-  textMd: { fontSize: control.textMd },
-  textLg: { fontSize: control.textLg },
+  textXs: { fontSize: control.fieldTextXs },
+  textSm: { fontSize: control.fieldTextSm },
+  textMd: { fontSize: control.fieldTextMd },
+  textLg: { fontSize: control.fieldTextLg },
 
   clear: {
+    position: "relative",
     display: "inline-grid",
     placeItems: "center",
     flex: "none",
@@ -101,7 +113,7 @@ const styles = stylex.create({
     borderWidth: 0,
     borderStyle: "none",
     borderColor: "currentColor",
-    borderRadius: "inherit",
+    borderRadius: radius.sm,
     backgroundColor: { default: "transparent", [media.hover]: { default: "transparent", ":hover": color.fillHover } },
     color: { default: color.contentSecondary, [media.hover]: { default: color.contentSecondary, ":hover": color.contentPrimary } },
     cursor: "pointer",
@@ -113,6 +125,12 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+      insetInline: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+    },
   },
   clearHidden: { visibility: "hidden" },
   clearXs: { width: `calc(${control.iconXs} + ${control.gapXs})`, height: `calc(${control.iconXs} + ${control.gapXs})` },
@@ -124,7 +142,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     position: "absolute",
     insetInline: 0,
-    top: `calc(100% + ${space["1_5"]})`,
+    top: `calc(100% + ${space[3]})`,
     zIndex: z.overlay,
     maxHeight: local.listHeight,
     overflow: "auto",
@@ -192,8 +210,6 @@ const sizeStyle = {
 
 const invalidValues = new Set<unknown>([true, "true", "grammar", "spelling"])
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase()
-
 export function Combobox({
   options, value, defaultValue = "", onValueChange, size = "default", emptyMessage = "No results",
   clearLabel = "Clear selection", className, xstyle, disabled, readOnly, onKeyDown, onChange, onFocus, ref, ...props
@@ -207,8 +223,11 @@ export function Combobox({
   const list = React.useRef<HTMLUListElement>(null)
   const current = value ?? inner
   const text = query ?? options.find(option => option.value === current)?.label ?? ""
-  const search = fold(query ?? "")
-  const filtered = options.filter(option => fold(option.label).includes(search))
+  const groups = React.useMemo(() => groupChoices(options), [options])
+  const filtered = React.useMemo(
+    () => query?.trim() ? matchChoices(groups, query).flatMap(group => group.items) : options,
+    [groups, options, query],
+  )
   const enabled = filtered.filter(option => !option.disabled)
   const activeValue = enabled.some(option => option.value === active) ? active : null
   const expanded = open && !disabled && !readOnly

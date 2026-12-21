@@ -110,6 +110,14 @@ const styles = stylex.create({
   squareSm: { width: control.hSm, minWidth: control.hSm, paddingInline: 0 },
   squareMd: { width: control.hMd, minWidth: control.hMd, paddingInline: 0 },
   squareLg: { width: control.hLg, minWidth: control.hLg, paddingInline: 0 },
+  hit: {
+    display: { default: "none", [media.coarse]: "block" },
+    position: "absolute",
+    insetBlock: `max(-1 * (${space[2]} + ${control.border}), (100% - ${control.hit}) / 2)`,
+    insetInline: `calc(-1 * ${space[1]})`,
+  },
+  hitAttachStart: { insetInlineStart: `calc(-1 * ${control.border})` },
+  hitAttachEnd: { insetInlineEnd: `calc(-1 * ${control.border})` },
   /** A leading icon sits a little closer to the edge than text would. Decided in CSS, because frameworks such as
    *  Astro hand children over in wrappers that JavaScript cannot see through. */
   leadXs: { paddingInlineStart: { default: null, ":has(> span > svg:first-child)": `calc(${control.pxXs} * .75)` } },
@@ -259,6 +267,7 @@ export function Button({ variant = "default", size = "default", align = "center"
   const content = <>
     <span {...stylex.props(styles.label, wrap && styles.labelWrap, loading && styles.hidden)}>{label}</span>
     {loading && <span {...stylex.props(styles.spinner)} aria-hidden="true" />}
+    {square && <span {...stylex.props(styles.hit, attach === "start" && styles.hitAttachStart, attach === "end" && styles.hitAttachEnd)} aria-hidden="true" />}
   </>
   return (
     <Comp {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className} type={asChild ? undefined : type} disabled={asChild ? undefined : blocked} aria-disabled={blocked || props["aria-disabled"] || undefined} aria-busy={loading || props["aria-busy"] || undefined} tabIndex={asChild && blocked ? -1 : props.tabIndex} data-wlkr-icons="" data-variant={variant} data-size={size} onClickCapture={event => {

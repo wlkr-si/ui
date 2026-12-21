@@ -4,7 +4,7 @@ import type * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 import type { LayoutStyles } from "./layout"
-import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, text, weight } from "./tokens.stylex"
+import { color, control, disabled as faded, duration, ease, focus, media, press, radius, space, weight } from "./tokens.stylex"
 
 export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   size?: "xs" | "sm" | "default" | "lg"
@@ -17,12 +17,6 @@ export type InputProps = Omit<React.ComponentProps<"input">, "size" | "children"
   tone?: "default" | "warning"
   /** Where the field sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
-}
-
-/** Values only Input uses. Everything else comes from the tokens. */
-const local = {
-  /** Phones zoom into a field set under 16px and never zoom back out. */
-  coarse: "@media (pointer: coarse)",
 }
 
 const styles = stylex.create({
@@ -87,18 +81,15 @@ const styles = stylex.create({
     lineHeight: 1,
     "::placeholder": { color: color.contentTertiary, opacity: 1 },
   },
-  // eslint-disable-next-line @stylexjs/valid-styles -- there is no media token for coarse pointers yet, so the query lives in local
-  controlXs: { fontSize: { default: control.textXs, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlSm: { fontSize: { default: control.textSm, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlMd: { fontSize: { default: control.textMd, [local.coarse]: text.lg } },
-  // eslint-disable-next-line @stylexjs/valid-styles -- as above
-  controlLg: { fontSize: { default: control.textLg, [local.coarse]: text.lg } },
+  controlXs: { fontSize: control.fieldTextXs },
+  controlSm: { fontSize: control.fieldTextSm },
+  controlMd: { fontSize: control.fieldTextMd },
+  controlLg: { fontSize: control.fieldTextLg },
   /** The clear button replaces the browser's own search cancel button. */
   noCancel: { "::-webkit-search-cancel-button": { appearance: "none" } },
 
   clear: {
+    position: "relative",
     display: "inline-grid",
     placeItems: "center",
     flex: "none",
@@ -120,6 +111,12 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+      insetInline: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+    },
   },
   clearXs: { width: `calc(${control.iconXs} + ${control.gapXs})`, height: `calc(${control.iconXs} + ${control.gapXs})` },
   clearSm: { width: `calc(${control.iconSm} + ${control.gapSm})`, height: `calc(${control.iconSm} + ${control.gapSm})` },

@@ -28,8 +28,6 @@ const local = {
   leadingXs: "16px",
   leadingSm: "20px",
   leadingMd: "24px",
-  /** From this width the field's text drops to 14px. */
-  wide: "@media (min-width: 48rem)",
   /** A short bar under the icon marks the focused field in place of an outline. */
   markWidth: "16px",
   markHeight: "2px",
@@ -74,10 +72,8 @@ const styles = stylex.create({
     boxShadow: "none",
     color: "inherit",
     fontFamily: "inherit",
-    // eslint-disable-next-line @stylexjs/valid-styles -- the rule cannot read a media query from local
-    fontSize: { default: text.lg, [local.wide]: text.md },
-    // eslint-disable-next-line @stylexjs/valid-styles -- as above
-    lineHeight: { default: local.leadingMd, [local.wide]: local.leadingSm },
+    fontSize: control.fieldTextMd,
+    lineHeight: local.leadingSm,
     outline: "none",
     caretColor: color.contentPrimary,
     // eslint-disable-next-line @stylexjs/valid-styles -- caret-shape is newer than the rule's list; browsers without it ignore it

@@ -115,6 +115,11 @@ export const control = stylex.defineConsts({
   gapSm: "var(--wlkr-control-gap-sm)",
   gapMd: "var(--wlkr-control-gap-md)",
   gapLg: "var(--wlkr-control-gap-lg)",
+  fieldTextXs: "var(--wlkr-control-field-text-xs)",
+  fieldTextSm: "var(--wlkr-control-field-text-sm)",
+  fieldTextMd: "var(--wlkr-control-field-text-md)",
+  fieldTextLg: "var(--wlkr-control-field-text-lg)",
+  hit: "var(--wlkr-control-hit)",
   border: "var(--wlkr-control-border)",
 })
 

@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Search } from "lucide-react"
 import { Shortcut } from "@/registry/wlkr/shortcut"
 import type { LayoutStyles } from "./layout"
+import { groupChoices, matchChoices } from "./match-choices"
 import { color, control, duration, ease, media, press, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type CommandMenuItem = {
@@ -63,6 +64,7 @@ const styles = stylex.create({
     "--wlkr-command-menu-h": control.hXs,
     "--wlkr-command-menu-px": control.pxXs,
     "--wlkr-command-menu-text": control.textXs,
+    "--wlkr-command-menu-field-text": control.fieldTextXs,
     "--wlkr-command-menu-icon": control.iconXs,
     "--wlkr-command-menu-gap": control.gapXs,
   },
@@ -70,6 +72,7 @@ const styles = stylex.create({
     "--wlkr-command-menu-h": control.hSm,
     "--wlkr-command-menu-px": control.pxSm,
     "--wlkr-command-menu-text": control.textSm,
+    "--wlkr-command-menu-field-text": control.fieldTextSm,
     "--wlkr-command-menu-icon": control.iconSm,
     "--wlkr-command-menu-gap": control.gapSm,
   },
@@ -77,6 +80,7 @@ const styles = stylex.create({
     "--wlkr-command-menu-h": control.hMd,
     "--wlkr-command-menu-px": control.pxMd,
     "--wlkr-command-menu-text": control.textMd,
+    "--wlkr-command-menu-field-text": control.fieldTextMd,
     "--wlkr-command-menu-icon": control.iconMd,
     "--wlkr-command-menu-gap": control.gapMd,
   },
@@ -84,6 +88,7 @@ const styles = stylex.create({
     "--wlkr-command-menu-h": control.hLg,
     "--wlkr-command-menu-px": control.pxLg,
     "--wlkr-command-menu-text": control.textLg,
+    "--wlkr-command-menu-field-text": control.fieldTextLg,
     "--wlkr-command-menu-icon": control.iconLg,
     "--wlkr-command-menu-gap": control.gapLg,
   },
@@ -178,8 +183,7 @@ const styles = stylex.create({
     outlineColor: "currentColor",
     color: "inherit",
     fontFamily: "inherit",
-    // Phones zoom into a field set under 16px and never zoom back out.
-    fontSize: { default: "var(--wlkr-command-menu-text)", [media.coarse]: text.lg },
+    fontSize: "var(--wlkr-command-menu-field-text)",
     fontWeight: weight.medium,
     lineHeight: 1,
     textOverflow: "ellipsis",
@@ -191,7 +195,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     position: "absolute",
     insetInline: 0,
-    top: `calc(100% + ${space["1_5"]})`,
+    top: `calc(100% + ${space[3]})`,
     zIndex: z.overlay,
     display: "flex",
     flexDirection: "column",
@@ -279,27 +283,6 @@ function useTouch() {
   return React.useSyncExternalStore(subscribeTouch, () => window.matchMedia(touchQuery).matches, () => false)
 }
 
-function isSubsequence(needle: string, hay: string) {
-  let i = 0
-  for (let j = 0; j < hay.length && i < needle.length; j++) if (hay[j] === needle[i]) i++
-  return i === needle.length
-}
-
-/** Items that match the query, kept in order and gathered under their group headings. */
-function groupMatches(items: CommandMenuItem[], query: string) {
-  const q = query.trim().toLowerCase().replace(/\s+/g, "")
-  const groups = new Map<string, CommandMenuItem[]>()
-  for (const item of items) {
-    const hay = [item.label, ...(item.keywords ?? [])].join(" ").toLowerCase()
-    if (q && !isSubsequence(q, hay)) continue
-    const name = item.group ?? ""
-    const group = groups.get(name)
-    if (group) group.push(item)
-    else groups.set(name, [item])
-  }
-  return [...groups].map(([name, entries]) => ({ name, items: entries }))
-}
-
 /** A command palette in a modal dialog, or a search field that opens results. Type to filter, arrows to move, Enter to run. */
 export function CommandMenu({
   items,
@@ -339,7 +322,8 @@ export function CommandMenu({
     [open, controlled, onOpenChange],
   )
 
-  const groups = React.useMemo(() => groupMatches(items, query), [items, query])
+  const itemGroups = React.useMemo(() => groupChoices(items), [items])
+  const groups = React.useMemo(() => matchChoices(itemGroups, query, true), [itemGroups, query])
   const flat = React.useMemo(() => groups.flatMap(group => group.items), [groups])
   const active = flat.length ? Math.min(activeIndex, flat.length - 1) : -1
 
@@ -469,11 +453,11 @@ export function CommandMenu({
   let index = -1
   const list = <div ref={listRef} {...stylex.props(styles.list)} id={listId} role="listbox" aria-label={label}>
     {flat.length === 0 && <div {...stylex.props(styles.row, styles.empty)} role="presentation">No matches</div>}
-    {groups.map((group, g) => {
+    {groups.map(({ group: { label: name }, items }, g) => {
       const headingId = `${base}-group-${g}`
-      return <div key={group.name || `_${g}`} {...stylex.props(g > 0 && styles.groupNext)} role="group" aria-labelledby={group.name ? headingId : undefined}>
-        {group.name && <div {...stylex.props(styles.heading)} id={headingId} role="presentation">{group.name}</div>}
-        {group.items.map(item => {
+      return <div key={name || `_${g}`} {...stylex.props(g > 0 && styles.groupNext)} role="group" aria-labelledby={name ? headingId : undefined}>
+        {name && <div {...stylex.props(styles.heading)} id={headingId} role="presentation">{name}</div>}
+        {items.map(item => {
           const i = ++index
           return <div
             key={item.id}

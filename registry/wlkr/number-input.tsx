@@ -34,7 +34,6 @@ const styles = stylex.create({
     inlineSize: `calc(${space[20]} * 2)`,
     maxInlineSize: "100%",
     minInlineSize: 0,
-    overflow: "hidden",
     borderWidth: 0,
     borderStyle: "none",
     borderColor: "currentcolor",
@@ -49,10 +48,10 @@ const styles = stylex.create({
     transitionDuration: duration.fast,
     transitionTimingFunction: ease.out,
   },
-  xs: { "--wlkr-icon-size": control.iconXs, blockSize: control.hXs, fontSize: control.textXs },
-  sm: { "--wlkr-icon-size": control.iconSm, blockSize: control.hSm, fontSize: control.textSm },
-  md: { "--wlkr-icon-size": control.iconMd, blockSize: control.hMd, fontSize: control.textMd },
-  lg: { "--wlkr-icon-size": control.iconLg, blockSize: control.hLg, fontSize: control.textLg },
+  xs: { "--wlkr-icon-size": control.iconXs, blockSize: control.hXs },
+  sm: { "--wlkr-icon-size": control.iconSm, blockSize: control.hSm },
+  md: { "--wlkr-icon-size": control.iconMd, blockSize: control.hMd },
+  lg: { "--wlkr-icon-size": control.iconLg, blockSize: control.hLg },
   /** An enabled, valid field tints under the pointer, even while focused. */
   hoverable: {
     backgroundColor: {
@@ -91,6 +90,10 @@ const styles = stylex.create({
   bodyMd: { paddingInline: control.pxMd },
   bodyLg: { paddingInline: control.pxLg },
   notAllowed: { cursor: "not-allowed" },
+  textXs: { fontSize: control.fieldTextXs },
+  textSm: { fontSize: control.fieldTextSm },
+  textMd: { fontSize: control.fieldTextMd },
+  textLg: { fontSize: control.fieldTextLg },
 
   field: {
     boxSizing: "content-box",
@@ -107,7 +110,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: "inherit",
     fontFamily: font.mono,
-    fontSize: "inherit",
     fontVariantNumeric: "tabular-nums",
     lineHeight: "inherit",
     textAlign: "center",
@@ -125,6 +127,7 @@ const styles = stylex.create({
   },
 
   step: {
+    position: "relative",
     // The minus and plus icons read this to shrink while their button is pressed.
     "--wlkr-number-input-press": "none",
     flex: "none",
@@ -149,6 +152,27 @@ const styles = stylex.create({
     outlineStyle: { default: null, ":focus-visible": "solid" },
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": `calc(${focus.width} * -1)` },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+    },
+  },
+  stepDown: {
+    borderStartStartRadius: radius.md,
+    borderEndStartRadius: radius.md,
+    "::before": {
+      insetInlineStart: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+      insetInlineEnd: { default: null, [media.coarse]: 0 },
+    },
+  },
+  stepUp: {
+    borderStartEndRadius: radius.md,
+    borderEndEndRadius: radius.md,
+    "::before": {
+      insetInlineStart: { default: null, [media.coarse]: 0 },
+      insetInlineEnd: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+    },
   },
   /** Square with the control height, inside the hairline. */
   stepXs: { inlineSize: `calc(${control.hXs} - ${control.border} * 2)` },
@@ -182,6 +206,7 @@ const styles = stylex.create({
 
 const sizeStyle = { xs: styles.xs, sm: styles.sm, default: styles.md, lg: styles.lg } as const
 const bodyStyle = { xs: styles.bodyXs, sm: styles.bodySm, default: styles.bodyMd, lg: styles.bodyLg } as const
+const textStyle = { xs: styles.textXs, sm: styles.textSm, default: styles.textMd, lg: styles.textLg } as const
 const stepStyle = { xs: styles.stepXs, sm: styles.stepSm, default: styles.stepMd, lg: styles.stepLg } as const
 
 const HOLD_DELAY = 400
@@ -293,7 +318,7 @@ export function NumberInput({
     <button
       type="button"
       tabIndex={-1}
-      {...stylex.props(styles.step, stepStyle[size], downBlocked ? styles.notAllowed : styles.stepEnabled)}
+      {...stylex.props(styles.step, styles.stepDown, stepStyle[size], downBlocked ? styles.notAllowed : styles.stepEnabled)}
       data-direction="down"
       aria-label={decrementLabel}
       disabled={downBlocked}
@@ -310,7 +335,7 @@ export function NumberInput({
       <Minus aria-hidden="true" {...stylex.props(styles.stepIcon, downBlocked && styles.stepIconFaded)} />
     </button>
     <div
-      {...stylex.props(styles.body, bodyStyle[size], disabled && styles.notAllowed)}
+      {...stylex.props(styles.body, bodyStyle[size], textStyle[size], disabled && styles.notAllowed)}
       onMouseDown={(event) => {
         if (event.target instanceof HTMLInputElement || disabled) return
         event.preventDefault()
@@ -323,7 +348,7 @@ export function NumberInput({
         spellCheck={false}
         inputMode="decimal"
         {...props}
-        {...stylex.props(stylex.defaultMarker(), styles.field, styles.fieldWidth(chars), disabled && styles.notAllowed)}
+        {...stylex.props(stylex.defaultMarker(), styles.field, textStyle[size], styles.fieldWidth(chars), disabled && styles.notAllowed)}
         type="text"
         role="spinbutton"
         aria-valuenow={current ?? undefined}
@@ -365,7 +390,7 @@ export function NumberInput({
     <button
       type="button"
       tabIndex={-1}
-      {...stylex.props(styles.step, stepStyle[size], upBlocked ? styles.notAllowed : styles.stepEnabled)}
+      {...stylex.props(styles.step, styles.stepUp, stepStyle[size], upBlocked ? styles.notAllowed : styles.stepEnabled)}
       data-direction="up"
       aria-label={incrementLabel}
       disabled={upBlocked}

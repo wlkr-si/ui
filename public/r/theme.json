@@ -150,6 +150,11 @@
       "wlkr-control-gap-sm": "5px",
       "wlkr-control-gap-md": "6px",
       "wlkr-control-gap-lg": "8px",
+      "wlkr-control-field-text-xs": "var(--wlkr-control-text-xs)",
+      "wlkr-control-field-text-sm": "var(--wlkr-control-text-sm)",
+      "wlkr-control-field-text-md": "var(--wlkr-control-text-md)",
+      "wlkr-control-field-text-lg": "var(--wlkr-control-text-lg)",
+      "wlkr-control-hit": "44px",
       "wlkr-control-border": "1px",
       "wlkr-focus-width": "2px",
       "wlkr-focus-offset": "2px",
@@ -347,6 +352,14 @@
       "object-fit": "cover",
       "-webkit-user-drag": "none",
       "pointer-events": "none"
+    },
+    "@media (pointer: coarse)": {
+      ":root": {
+        "--wlkr-control-field-text-xs": "var(--wlkr-text-lg)",
+        "--wlkr-control-field-text-sm": "var(--wlkr-text-lg)",
+        "--wlkr-control-field-text-md": "var(--wlkr-text-lg)",
+        "--wlkr-control-field-text-lg": "var(--wlkr-text-lg)"
+      }
     }
   },
   "type": "registry:theme"

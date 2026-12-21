@@ -329,7 +329,7 @@ html { scroll-padding-top: var(--site-header-h); }
 .docs-filter:focus-within { background:var(--wlkr-fill-hover); }
 @media (hover:hover) and (pointer:fine) { .docs-filter:hover:not(:focus-within) { background:var(--wlkr-fill-subtle); } }
 .docs-filter > svg { flex:none; width:var(--wlkr-control-icon-sm); height:var(--wlkr-control-icon-sm); }
-.docs-filter input { flex:1; min-width:0; height:100%; padding:0; border:0; background:none; color:var(--wlkr-content-primary); font:inherit; font-size:var(--wlkr-text-sm); outline:none; caret-color:var(--wlkr-focus-ring); }
+.docs-filter input { flex:1; min-width:0; height:100%; padding:0; border:0; background:none; color:var(--wlkr-content-primary); font:inherit; font-size:var(--wlkr-control-field-text-sm); outline:none; caret-color:var(--wlkr-focus-ring); }
 .docs-filter input::placeholder { color:var(--wlkr-content-secondary); }
 .docs-filter input::-webkit-search-cancel-button { display:none; }
 .docs-filter-hint[hidden] { display:none; }
