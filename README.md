@@ -101,7 +101,9 @@ Public pull requests and `main` pushes use the [public release-check workflow](d
 
 ## Install into another React project
 
-Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first.
+Use a React/TypeScript app configured for Tailwind and shadcn. For a new consumer, run `pnpm dlx shadcn@latest init` in that app first. No Tailwind? See [Vite without Tailwind](#vite-without-tailwind).
+
+The CSS file named in `components.json` can't be empty. On an empty file the shadcn CLI (4.22.1 and 4.24.1) stops with `Cannot read properties of undefined (reading 'proxyOf')`, whichever registry the theme comes from.
 
 Components are styled with [StyleX](https://stylexjs.com), so the app also needs the StyleX compiler once: a Babel config and the StyleX PostCSS plugin for Next.js, or `@stylexjs/unplugin` for Astro and Vite. The exact files are on the [installation page](https://ui.wlkr.si/installation). Each component installs the `theme` and `stylex` items it reads.
 
@@ -154,6 +156,90 @@ import { PixelObject } from "@/components/wlkr/pixel-object"
 ```
 
 The [WLKR.SI website](https://wlkr.si) uses Astro and this registry. Other Astro projects can use the official `@astrojs/react` integration, compatible Tailwind/shadcn setup, and interactive React islands (for example `<CopyCommand client:load command="pnpm build" />` in an `.astro` page). Apply the registry setup in the separate website checkout and verify its React islands before publishing. Review generated files, existing token conflicts, and imports before committing. No runtime component package, custom installer, renderer, or additional MCP server is required.
+
+### Vite without Tailwind
+
+None of the components uses Tailwind. A Vite app needs StyleX, a `@` alias and a `components.json` written by hand, because `shadcn init` asks for Tailwind. Start from the `react-ts` template.
+
+```sh
+pnpm add @stylexjs/stylex && pnpm add -D @stylexjs/unplugin
+```
+
+`vite.config.ts`:
+
+```ts
+import { fileURLToPath } from "node:url"
+import { unplugin as stylex } from "@stylexjs/unplugin"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [
+    stylex.vite({ unstable_moduleResolution: { type: "commonJS", rootDir: process.cwd() } }),
+    react(),
+    {
+      name: "stylex-dev-css",
+      apply: "serve",
+      transformIndexHtml: () => [
+        { tag: "link", attrs: { rel: "stylesheet", href: "/virtual:stylex.css" } },
+        { tag: "script", attrs: { type: "module", src: "/@id/virtual:stylex:runtime" } },
+      ],
+    },
+  ],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+})
+```
+
+Add the alias to both `tsconfig.json`, which shadcn reads, and `tsconfig.app.json`, which TypeScript builds from:
+
+```json
+"compilerOptions": {
+  "paths": { "@/*": ["./src/*"] }
+}
+```
+
+`components.json`:
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": { "config": "", "css": "src/index.css", "baseColor": "neutral", "cssVariables": true },
+  "aliases": { "components": "@/components", "utils": "@/lib/utils", "ui": "@/components/ui", "lib": "@/lib", "hooks": "@/hooks" }
+}
+```
+
+Replace `src/index.css`. It must not be empty.
+
+```css
+body {
+  margin: 0;
+  background: var(--wlkr-surface-page);
+  color: var(--wlkr-content-primary);
+  color-scheme: var(--wlkr-color-scheme);
+  font-family: system-ui, sans-serif;
+}
+```
+
+Add a component:
+
+```sh
+pnpm dlx shadcn@latest add https://ui.wlkr.si/r/button.json
+```
+
+Use it in `src/App.tsx`:
+
+```tsx
+import { Button } from "@/components/wlkr/button"
+
+export default function App() {
+  return <Button>Save changes</Button>
+}
+```
+
+shadcn also writes `@theme` and `@custom-variant` blocks that only Tailwind reads, so `vite build` warns about two unknown at-rules. Put `class="dark"` on `<html>` for the dark theme.
 
 ## Collection and behavior
 

@@ -71,3 +71,51 @@ export default defineConfig({
 export const stylexAstroHead = `<!-- In your layout's <head>: StyleX serves its CSS separately while astro dev runs. -->
 {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 {import.meta.env.DEV && <script type="module" is:inline>import("/@id/virtual:stylex:runtime")</script>}`
+
+export const viteConfig = `import { fileURLToPath } from "node:url"
+import { unplugin as stylex } from "@stylexjs/unplugin"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [
+    stylex.vite({ unstable_moduleResolution: { type: "commonJS", rootDir: process.cwd() } }),
+    react(),
+    {
+      name: "stylex-dev-css",
+      apply: "serve",
+      transformIndexHtml: () => [
+        { tag: "link", attrs: { rel: "stylesheet", href: "/virtual:stylex.css" } },
+        { tag: "script", attrs: { type: "module", src: "/@id/virtual:stylex:runtime" } },
+      ],
+    },
+  ],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+})`
+
+export const viteTsconfig = `"compilerOptions": {
+  "paths": { "@/*": ["./src/*"] }
+}`
+
+export const viteComponents = `{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": { "config": "", "css": "src/index.css", "baseColor": "neutral", "cssVariables": true },
+  "aliases": { "components": "@/components", "utils": "@/lib/utils", "ui": "@/components/ui", "lib": "@/lib", "hooks": "@/hooks" }
+}`
+
+export const viteCss = `body {
+  margin: 0;
+  background: var(--wlkr-surface-page);
+  color: var(--wlkr-content-primary);
+  color-scheme: var(--wlkr-color-scheme);
+  font-family: system-ui, sans-serif;
+}`
+
+export const viteUsage = `import { Button } from "@/components/wlkr/button"
+
+export default function App() {
+  return <Button>Save changes</Button>
+}`
