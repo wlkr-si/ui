@@ -4,9 +4,10 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Check, Search, X } from "lucide-react"
 import type { LayoutStyles } from "./layout"
+import { groupChoices, matchChoices } from "./match-choices"
 import { color, control, disabled as faded, duration, ease, focus, media, press, radius, shadow, space, weight, z } from "./tokens.stylex"
 
-export type ComboboxOption = { value: string; label: string; disabled?: boolean }
+export type ComboboxOption = { value: string; label: string; keywords?: readonly string[]; group?: string; disabled?: boolean }
 export type ComboboxSize = "xs" | "sm" | "default" | "lg"
 export type ComboboxProps = Omit<React.ComponentProps<"input">, "size" | "value" | "defaultValue" | "children" | "dangerouslySetInnerHTML" | "style"> & {
   options: readonly ComboboxOption[]
@@ -192,8 +193,6 @@ const sizeStyle = {
 
 const invalidValues = new Set<unknown>([true, "true", "grammar", "spelling"])
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase()
-
 export function Combobox({
   options, value, defaultValue = "", onValueChange, size = "default", emptyMessage = "No results",
   clearLabel = "Clear selection", className, xstyle, disabled, readOnly, onKeyDown, onChange, onFocus, ref, ...props
@@ -207,8 +206,11 @@ export function Combobox({
   const list = React.useRef<HTMLUListElement>(null)
   const current = value ?? inner
   const text = query ?? options.find(option => option.value === current)?.label ?? ""
-  const search = fold(query ?? "")
-  const filtered = options.filter(option => fold(option.label).includes(search))
+  const groups = React.useMemo(() => groupChoices(options), [options])
+  const filtered = React.useMemo(
+    () => query?.trim() ? matchChoices(groups, query).flatMap(group => group.items) : options,
+    [groups, options, query],
+  )
   const enabled = filtered.filter(option => !option.disabled)
   const activeValue = enabled.some(option => option.value === active) ? active : null
   const expanded = open && !disabled && !readOnly

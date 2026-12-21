@@ -76,7 +76,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 - [Pager](/components/pager): Pagination with previous and next arrows, a zero-padded page counter whose digits roll in the direction of travel, and a strip of page numbers. [Source JSON](/r/pager.json)
 - [File tree](/components/file-tree): An accessible file tree with stepped pixel chevrons, animated folders, guide lines and full tree keyboard support. [Source JSON](/r/file-tree.json)
 - [Scroll progress](/components/scroll-progress): A one-cell-tall strip of pixels pinned to the viewport edge, or inline, that fills as the page or a scroll container scrolls. [Source JSON](/r/scroll-progress.json)
-- [Command menu](/components/command-menu): A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA. [Source JSON](/r/command-menu.json)
+- [Command menu](/components/command-menu): A command palette as a native modal dialog or an inline search field, with ranked search, grouped commands, a keyboard shortcut and combobox ARIA. [Source JSON](/r/command-menu.json)
 - [Crumbs](/components/crumbs): A breadcrumb trail with slash separators, an optional blinking block caret on the current page, a collapsible middle and a one-line mode for headers. [Source JSON](/r/crumbs.json)
 - [Pop menu](/components/pop-menu): A dropdown menu button following the WAI-ARIA menu button pattern, with an outlined flat panel, stepped row reveal and an inverted active row. [Source JSON](/r/pop-menu.json)
 - [Split Pane](/components/split-pane): A resizable two-panel layout, horizontal or vertical, with pointer, keyboard and double-click reset. [Source JSON](/r/split-pane.json)

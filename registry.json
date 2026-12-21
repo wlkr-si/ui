@@ -130,6 +130,11 @@
           "path": "registry/wlkr/combobox.tsx",
           "type": "registry:component",
           "target": "components/wlkr/combobox.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },
@@ -1348,7 +1353,7 @@
       "name": "command-menu",
       "type": "registry:component",
       "title": "Command menu",
-      "description": "A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA.",
+      "description": "A command palette as a native modal dialog or an inline search field, with ranked search, grouped commands, a keyboard shortcut and combobox ARIA.",
       "author": "WLKR Labs",
       "dependencies": [
         "lucide-react",
@@ -1364,6 +1369,11 @@
           "path": "registry/wlkr/command-menu.tsx",
           "type": "registry:component",
           "target": "components/wlkr/command-menu.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },

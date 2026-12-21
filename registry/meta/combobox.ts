@@ -28,7 +28,7 @@ export const meta: ComponentMeta = {
   ],
   api: [{
     props: [
-      { name: "options", type: "readonly ComboboxOption[]", description: "Choices with a unique, nonempty string value, a label and an optional disabled flag." },
+      { name: "options", type: "readonly ComboboxOption[]", description: "Choices with a unique, nonempty string value, a label and optional keywords, group name and disabled flag. Matching keeps each named group together when filtering." },
       { name: "value", type: "string", description: "Controlled selected option value. An empty string clears the selection." },
       { name: "defaultValue", type: "string", default: "\"\"", description: "Initial uncontrolled selected option value." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called when the selection changes or is cleared. Typing filters the options." },
@@ -42,11 +42,12 @@ export const meta: ComponentMeta = {
   notes: [
     "Name the field with an external label, aria-label or aria-labelledby. Focus stays on the input while navigating options.",
     "Up and Down open the list and move through enabled matches. Home and End move to the ends while open. Enter selects, Escape drops the search, and Tab closes the list.",
-    "Filtering ignores case and accents. Leaving the field restores the selected label.",
+    "Search matches every word against the label, keywords or group name, ignoring case and accents. Leaving the field restores the selected label.",
     "The listbox follows the WLKR overlay pattern and respects reduced motion. Native form props target the input, which submits the displayed label.",
   ],
   related: ["input", "select"],
   dependencies: ["lucide-react", "@stylexjs/stylex"],
   registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
+  files: [{ path: "registry/wlkr/match-choices.ts", type: "registry:component", target: "components/wlkr/match-choices.ts" }],
   system: true,
 }
