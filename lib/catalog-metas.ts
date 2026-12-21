@@ -37,101 +37,102 @@ import { meta as m33 } from "@/registry/meta/pixel-slider"
 import { meta as m34 } from "@/registry/meta/liquid-switch"
 import { meta as m35 } from "@/registry/meta/dial"
 import { meta as m36 } from "@/registry/meta/dropzone"
-import { meta as m37 } from "@/registry/meta/number-input"
-import { meta as m38 } from "@/registry/meta/picker"
-import { meta as m39 } from "@/registry/meta/pixel-calendar"
-import { meta as m40 } from "@/registry/meta/pixel-canvas"
-import { meta as m41 } from "@/registry/meta/pixel-checkbox"
-import { meta as m42 } from "@/registry/meta/pixel-rating"
-import { meta as m43 } from "@/registry/meta/rating"
-import { meta as m44 } from "@/registry/meta/slider"
-import { meta as m45 } from "@/registry/meta/tag-input"
-import { meta as m46 } from "@/registry/meta/liquid-tabs"
-import { meta as m47 } from "@/registry/meta/index-row"
-import { meta as m48 } from "@/registry/meta/text-link"
-import { meta as m49 } from "@/registry/meta/app-shell"
-import { meta as m50 } from "@/registry/meta/dock"
-import { meta as m51 } from "@/registry/meta/app-header"
-import { meta as m52 } from "@/registry/meta/nav-rail"
-import { meta as m53 } from "@/registry/meta/sidebar"
-import { meta as m54 } from "@/registry/meta/side-panel"
-import { meta as m55 } from "@/registry/meta/status-bar"
-import { meta as m56 } from "@/registry/meta/page-layout"
-import { meta as m57 } from "@/registry/meta/scroll-spy"
-import { meta as m58 } from "@/registry/meta/steps"
-import { meta as m59 } from "@/registry/meta/pager"
-import { meta as m60 } from "@/registry/meta/file-tree"
-import { meta as m61 } from "@/registry/meta/scroll-progress"
-import { meta as m62 } from "@/registry/meta/command-menu"
-import { meta as m63 } from "@/registry/meta/crumbs"
-import { meta as m64 } from "@/registry/meta/pop-menu"
-import { meta as m65 } from "@/registry/meta/split-pane"
-import { meta as m66 } from "@/registry/meta/tabs"
-import { meta as m67 } from "@/registry/meta/pixel-progress"
-import { meta as m68 } from "@/registry/meta/wlkr-loader"
-import { meta as m69 } from "@/registry/meta/toaster"
-import { meta as m70 } from "@/registry/meta/status-dot"
-import { meta as m71 } from "@/registry/meta/pixel-skeleton"
-import { meta as m72 } from "@/registry/meta/shimmer-text"
-import { meta as m73 } from "@/registry/meta/alert"
-import { meta as m74 } from "@/registry/meta/dither-dialog"
-import { meta as m75 } from "@/registry/meta/empty-state"
-import { meta as m76 } from "@/registry/meta/hint"
-import { meta as m77 } from "@/registry/meta/pixel-spinner"
-import { meta as m78 } from "@/registry/meta/progress"
-import { meta as m79 } from "@/registry/meta/skeleton"
-import { meta as m80 } from "@/registry/meta/rolling-number"
-import { meta as m81 } from "@/registry/meta/dot-matrix"
-import { meta as m82 } from "@/registry/meta/countdown"
-import { meta as m83 } from "@/registry/meta/pixel-bars"
-import { meta as m84 } from "@/registry/meta/heat-grid"
-import { meta as m85 } from "@/registry/meta/pixel-avatar"
-import { meta as m86 } from "@/registry/meta/secret-field"
-import { meta as m87 } from "@/registry/meta/badge"
-import { meta as m88 } from "@/registry/meta/bar-chart"
-import { meta as m89 } from "@/registry/meta/chart-card"
-import { meta as m90 } from "@/registry/meta/chart-legend"
-import { meta as m91 } from "@/registry/meta/checklist"
-import { meta as m92 } from "@/registry/meta/data-list"
-import { meta as m93 } from "@/registry/meta/diff-view"
-import { meta as m94 } from "@/registry/meta/donut-chart"
-import { meta as m95 } from "@/registry/meta/feed"
-import { meta as m96 } from "@/registry/meta/gauge"
-import { meta as m97 } from "@/registry/meta/line-chart"
-import { meta as m98 } from "@/registry/meta/ranked-bars"
-import { meta as m99 } from "@/registry/meta/ring-meter"
-import { meta as m100 } from "@/registry/meta/sparkline"
-import { meta as m101 } from "@/registry/meta/stacked-bar"
-import { meta as m102 } from "@/registry/meta/table"
-import { meta as m103 } from "@/registry/meta/timeline"
-import { meta as m104 } from "@/registry/meta/page-intro"
-import { meta as m105 } from "@/registry/meta/decode-text"
-import { meta as m106 } from "@/registry/meta/typewriter"
-import { meta as m107 } from "@/registry/meta/marker"
-import { meta as m108 } from "@/registry/meta/terminal"
-import { meta as m109 } from "@/registry/meta/ticker"
-import { meta as m110 } from "@/registry/meta/segment-display"
-import { meta as m111 } from "@/registry/meta/split-flap"
-import { meta as m112 } from "@/registry/meta/pixel-object"
-import { meta as m113 } from "@/registry/meta/pixel-image"
-import { meta as m114 } from "@/registry/meta/compare"
-import { meta as m115 } from "@/registry/meta/pixel-wave"
-import { meta as m116 } from "@/registry/meta/avatar"
-import { meta as m117 } from "@/registry/meta/qr-code"
-import { meta as m118 } from "@/registry/meta/dot-field"
-import { meta as m119 } from "@/registry/meta/dither-field"
-import { meta as m120 } from "@/registry/meta/pixel-trail"
-import { meta as m121 } from "@/registry/meta/dissolve"
-import { meta as m122 } from "@/registry/meta/magnetic"
-import { meta as m123 } from "@/registry/meta/binary-rain"
-import { meta as m124 } from "@/registry/meta/pixel-burst"
-import { meta as m125 } from "@/registry/meta/spotlight-card"
-import { meta as m126 } from "@/registry/meta/tilt-card"
-import { meta as m127 } from "@/registry/meta/theme-toggle"
-import { meta as m128 } from "@/registry/meta/footer-controls"
-import { meta as m129 } from "@/registry/meta/typography"
-import { meta as m130 } from "@/registry/meta/theme"
-import { meta as m131 } from "@/registry/meta/primitives"
+import { meta as m37 } from "@/registry/meta/level-range"
+import { meta as m38 } from "@/registry/meta/number-input"
+import { meta as m39 } from "@/registry/meta/picker"
+import { meta as m40 } from "@/registry/meta/pixel-calendar"
+import { meta as m41 } from "@/registry/meta/pixel-canvas"
+import { meta as m42 } from "@/registry/meta/pixel-checkbox"
+import { meta as m43 } from "@/registry/meta/pixel-rating"
+import { meta as m44 } from "@/registry/meta/rating"
+import { meta as m45 } from "@/registry/meta/slider"
+import { meta as m46 } from "@/registry/meta/tag-input"
+import { meta as m47 } from "@/registry/meta/liquid-tabs"
+import { meta as m48 } from "@/registry/meta/index-row"
+import { meta as m49 } from "@/registry/meta/text-link"
+import { meta as m50 } from "@/registry/meta/app-shell"
+import { meta as m51 } from "@/registry/meta/dock"
+import { meta as m52 } from "@/registry/meta/app-header"
+import { meta as m53 } from "@/registry/meta/nav-rail"
+import { meta as m54 } from "@/registry/meta/sidebar"
+import { meta as m55 } from "@/registry/meta/side-panel"
+import { meta as m56 } from "@/registry/meta/status-bar"
+import { meta as m57 } from "@/registry/meta/page-layout"
+import { meta as m58 } from "@/registry/meta/scroll-spy"
+import { meta as m59 } from "@/registry/meta/steps"
+import { meta as m60 } from "@/registry/meta/pager"
+import { meta as m61 } from "@/registry/meta/file-tree"
+import { meta as m62 } from "@/registry/meta/scroll-progress"
+import { meta as m63 } from "@/registry/meta/command-menu"
+import { meta as m64 } from "@/registry/meta/crumbs"
+import { meta as m65 } from "@/registry/meta/pop-menu"
+import { meta as m66 } from "@/registry/meta/split-pane"
+import { meta as m67 } from "@/registry/meta/tabs"
+import { meta as m68 } from "@/registry/meta/pixel-progress"
+import { meta as m69 } from "@/registry/meta/wlkr-loader"
+import { meta as m70 } from "@/registry/meta/toaster"
+import { meta as m71 } from "@/registry/meta/status-dot"
+import { meta as m72 } from "@/registry/meta/pixel-skeleton"
+import { meta as m73 } from "@/registry/meta/shimmer-text"
+import { meta as m74 } from "@/registry/meta/alert"
+import { meta as m75 } from "@/registry/meta/dither-dialog"
+import { meta as m76 } from "@/registry/meta/empty-state"
+import { meta as m77 } from "@/registry/meta/hint"
+import { meta as m78 } from "@/registry/meta/pixel-spinner"
+import { meta as m79 } from "@/registry/meta/progress"
+import { meta as m80 } from "@/registry/meta/skeleton"
+import { meta as m81 } from "@/registry/meta/rolling-number"
+import { meta as m82 } from "@/registry/meta/dot-matrix"
+import { meta as m83 } from "@/registry/meta/countdown"
+import { meta as m84 } from "@/registry/meta/pixel-bars"
+import { meta as m85 } from "@/registry/meta/heat-grid"
+import { meta as m86 } from "@/registry/meta/pixel-avatar"
+import { meta as m87 } from "@/registry/meta/secret-field"
+import { meta as m88 } from "@/registry/meta/badge"
+import { meta as m89 } from "@/registry/meta/bar-chart"
+import { meta as m90 } from "@/registry/meta/chart-card"
+import { meta as m91 } from "@/registry/meta/chart-legend"
+import { meta as m92 } from "@/registry/meta/checklist"
+import { meta as m93 } from "@/registry/meta/data-list"
+import { meta as m94 } from "@/registry/meta/diff-view"
+import { meta as m95 } from "@/registry/meta/donut-chart"
+import { meta as m96 } from "@/registry/meta/feed"
+import { meta as m97 } from "@/registry/meta/gauge"
+import { meta as m98 } from "@/registry/meta/line-chart"
+import { meta as m99 } from "@/registry/meta/ranked-bars"
+import { meta as m100 } from "@/registry/meta/ring-meter"
+import { meta as m101 } from "@/registry/meta/sparkline"
+import { meta as m102 } from "@/registry/meta/stacked-bar"
+import { meta as m103 } from "@/registry/meta/table"
+import { meta as m104 } from "@/registry/meta/timeline"
+import { meta as m105 } from "@/registry/meta/page-intro"
+import { meta as m106 } from "@/registry/meta/decode-text"
+import { meta as m107 } from "@/registry/meta/typewriter"
+import { meta as m108 } from "@/registry/meta/marker"
+import { meta as m109 } from "@/registry/meta/terminal"
+import { meta as m110 } from "@/registry/meta/ticker"
+import { meta as m111 } from "@/registry/meta/segment-display"
+import { meta as m112 } from "@/registry/meta/split-flap"
+import { meta as m113 } from "@/registry/meta/pixel-object"
+import { meta as m114 } from "@/registry/meta/pixel-image"
+import { meta as m115 } from "@/registry/meta/compare"
+import { meta as m116 } from "@/registry/meta/pixel-wave"
+import { meta as m117 } from "@/registry/meta/avatar"
+import { meta as m118 } from "@/registry/meta/qr-code"
+import { meta as m119 } from "@/registry/meta/dot-field"
+import { meta as m120 } from "@/registry/meta/dither-field"
+import { meta as m121 } from "@/registry/meta/pixel-trail"
+import { meta as m122 } from "@/registry/meta/dissolve"
+import { meta as m123 } from "@/registry/meta/magnetic"
+import { meta as m124 } from "@/registry/meta/binary-rain"
+import { meta as m125 } from "@/registry/meta/pixel-burst"
+import { meta as m126 } from "@/registry/meta/spotlight-card"
+import { meta as m127 } from "@/registry/meta/tilt-card"
+import { meta as m128 } from "@/registry/meta/theme-toggle"
+import { meta as m129 } from "@/registry/meta/footer-controls"
+import { meta as m130 } from "@/registry/meta/typography"
+import { meta as m131 } from "@/registry/meta/theme"
+import { meta as m132 } from "@/registry/meta/primitives"
 
 export const metas: [slug: string, meta: ComponentMeta][] = [
   ["button", m0],
@@ -171,99 +172,100 @@ export const metas: [slug: string, meta: ComponentMeta][] = [
   ["liquid-switch", m34],
   ["dial", m35],
   ["dropzone", m36],
-  ["number-input", m37],
-  ["picker", m38],
-  ["pixel-calendar", m39],
-  ["pixel-canvas", m40],
-  ["pixel-checkbox", m41],
-  ["pixel-rating", m42],
-  ["rating", m43],
-  ["slider", m44],
-  ["tag-input", m45],
-  ["liquid-tabs", m46],
-  ["index-row", m47],
-  ["text-link", m48],
-  ["app-shell", m49],
-  ["dock", m50],
-  ["app-header", m51],
-  ["nav-rail", m52],
-  ["sidebar", m53],
-  ["side-panel", m54],
-  ["status-bar", m55],
-  ["page-layout", m56],
-  ["scroll-spy", m57],
-  ["steps", m58],
-  ["pager", m59],
-  ["file-tree", m60],
-  ["scroll-progress", m61],
-  ["command-menu", m62],
-  ["crumbs", m63],
-  ["pop-menu", m64],
-  ["split-pane", m65],
-  ["tabs", m66],
-  ["pixel-progress", m67],
-  ["wlkr-loader", m68],
-  ["toaster", m69],
-  ["status-dot", m70],
-  ["pixel-skeleton", m71],
-  ["shimmer-text", m72],
-  ["alert", m73],
-  ["dither-dialog", m74],
-  ["empty-state", m75],
-  ["hint", m76],
-  ["pixel-spinner", m77],
-  ["progress", m78],
-  ["skeleton", m79],
-  ["rolling-number", m80],
-  ["dot-matrix", m81],
-  ["countdown", m82],
-  ["pixel-bars", m83],
-  ["heat-grid", m84],
-  ["pixel-avatar", m85],
-  ["secret-field", m86],
-  ["badge", m87],
-  ["bar-chart", m88],
-  ["chart-card", m89],
-  ["chart-legend", m90],
-  ["checklist", m91],
-  ["data-list", m92],
-  ["diff-view", m93],
-  ["donut-chart", m94],
-  ["feed", m95],
-  ["gauge", m96],
-  ["line-chart", m97],
-  ["ranked-bars", m98],
-  ["ring-meter", m99],
-  ["sparkline", m100],
-  ["stacked-bar", m101],
-  ["table", m102],
-  ["timeline", m103],
-  ["page-intro", m104],
-  ["decode-text", m105],
-  ["typewriter", m106],
-  ["marker", m107],
-  ["terminal", m108],
-  ["ticker", m109],
-  ["segment-display", m110],
-  ["split-flap", m111],
-  ["pixel-object", m112],
-  ["pixel-image", m113],
-  ["compare", m114],
-  ["pixel-wave", m115],
-  ["avatar", m116],
-  ["qr-code", m117],
-  ["dot-field", m118],
-  ["dither-field", m119],
-  ["pixel-trail", m120],
-  ["dissolve", m121],
-  ["magnetic", m122],
-  ["binary-rain", m123],
-  ["pixel-burst", m124],
-  ["spotlight-card", m125],
-  ["tilt-card", m126],
-  ["theme-toggle", m127],
-  ["footer-controls", m128],
-  ["typography", m129],
-  ["theme", m130],
-  ["primitives", m131],
+  ["level-range", m37],
+  ["number-input", m38],
+  ["picker", m39],
+  ["pixel-calendar", m40],
+  ["pixel-canvas", m41],
+  ["pixel-checkbox", m42],
+  ["pixel-rating", m43],
+  ["rating", m44],
+  ["slider", m45],
+  ["tag-input", m46],
+  ["liquid-tabs", m47],
+  ["index-row", m48],
+  ["text-link", m49],
+  ["app-shell", m50],
+  ["dock", m51],
+  ["app-header", m52],
+  ["nav-rail", m53],
+  ["sidebar", m54],
+  ["side-panel", m55],
+  ["status-bar", m56],
+  ["page-layout", m57],
+  ["scroll-spy", m58],
+  ["steps", m59],
+  ["pager", m60],
+  ["file-tree", m61],
+  ["scroll-progress", m62],
+  ["command-menu", m63],
+  ["crumbs", m64],
+  ["pop-menu", m65],
+  ["split-pane", m66],
+  ["tabs", m67],
+  ["pixel-progress", m68],
+  ["wlkr-loader", m69],
+  ["toaster", m70],
+  ["status-dot", m71],
+  ["pixel-skeleton", m72],
+  ["shimmer-text", m73],
+  ["alert", m74],
+  ["dither-dialog", m75],
+  ["empty-state", m76],
+  ["hint", m77],
+  ["pixel-spinner", m78],
+  ["progress", m79],
+  ["skeleton", m80],
+  ["rolling-number", m81],
+  ["dot-matrix", m82],
+  ["countdown", m83],
+  ["pixel-bars", m84],
+  ["heat-grid", m85],
+  ["pixel-avatar", m86],
+  ["secret-field", m87],
+  ["badge", m88],
+  ["bar-chart", m89],
+  ["chart-card", m90],
+  ["chart-legend", m91],
+  ["checklist", m92],
+  ["data-list", m93],
+  ["diff-view", m94],
+  ["donut-chart", m95],
+  ["feed", m96],
+  ["gauge", m97],
+  ["line-chart", m98],
+  ["ranked-bars", m99],
+  ["ring-meter", m100],
+  ["sparkline", m101],
+  ["stacked-bar", m102],
+  ["table", m103],
+  ["timeline", m104],
+  ["page-intro", m105],
+  ["decode-text", m106],
+  ["typewriter", m107],
+  ["marker", m108],
+  ["terminal", m109],
+  ["ticker", m110],
+  ["segment-display", m111],
+  ["split-flap", m112],
+  ["pixel-object", m113],
+  ["pixel-image", m114],
+  ["compare", m115],
+  ["pixel-wave", m116],
+  ["avatar", m117],
+  ["qr-code", m118],
+  ["dot-field", m119],
+  ["dither-field", m120],
+  ["pixel-trail", m121],
+  ["dissolve", m122],
+  ["magnetic", m123],
+  ["binary-rain", m124],
+  ["pixel-burst", m125],
+  ["spotlight-card", m126],
+  ["tilt-card", m127],
+  ["theme-toggle", m128],
+  ["footer-controls", m129],
+  ["typography", m130],
+  ["theme", m131],
+  ["primitives", m132],
 ]

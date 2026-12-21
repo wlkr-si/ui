@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0 — 2026-12-21
+
+- New: Level range. It picks a range of named steps, such as medium to high, with a bar per step and the chosen names above. It suits dense settings lists, where the ranges compare down the column. Mouse, touch and keyboard all work, and a swipe that starts on it still scrolls the page.
+
 ## 0.36.0 — 2026-12-21
 
 Fields and small controls work properly under a thumb, search finds what you typed, and Picker can search.
