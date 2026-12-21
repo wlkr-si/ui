@@ -195,7 +195,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     position: "absolute",
     insetInline: 0,
-    top: `calc(100% + ${space["1_5"]})`,
+    top: `calc(100% + ${space[3]})`,
     zIndex: z.overlay,
     display: "flex",
     flexDirection: "column",
