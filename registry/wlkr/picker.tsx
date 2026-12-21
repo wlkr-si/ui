@@ -561,7 +561,8 @@ function PickerSearch({ label, options, value, side, align, sideOffset, theme, i
             aria-selected={selected}
             aria-disabled={option.disabled || undefined}
             {...stylex.props(styles.option, selected && styles.optionChecked, styles.searchRow,
-              active === rowIndex && styles.searchRowActive, option.disabled ? styles.optionDisabled : styles.searchRowHover)}
+              option.disabled && styles.optionDisabled,
+              active === rowIndex ? styles.searchRowActive : !option.disabled && styles.searchRowHover)}
             onMouseDown={event => event.preventDefault()}
             onPointerEnter={event => {
               if (event.pointerType !== "mouse") return
