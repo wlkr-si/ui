@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   name: "Command menu",
   category: "navigation",
   description: "Find a command and run it, from a dialog or a search field.",
-  summary: "A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA.",
+  summary: "A command palette as a native modal dialog or an inline search field, with ranked search, grouped commands, a keyboard shortcut and combobox ARIA.",
   keywords: ["command", "palette", "cmdk", "search", "launcher", "spotlight", "dialog", "combobox"],
   since: "0.24.0",
   usage: `import { CommandMenu } from "@/components/wlkr/command-menu"
@@ -31,7 +31,7 @@ const items = [
   ],
   api: [{
     props: [
-      { name: "items", type: "CommandMenuItem[]", description: "Commands in display order, each with `id`, `label` and optional `group`, `shortcut`, `keywords` and `onSelect`. Items sharing a group sit under one heading, in order of first appearance." },
+      { name: "items", type: "CommandMenuItem[]", description: "Commands in display order, each with `id`, `label` and optional `group`, `shortcut`, `keywords` and `onSelect`. Items sharing a group sit under one heading. While searching, groups are ordered by their best match." },
       { name: "variant", type: `"dialog" | "inline"`, default: `"dialog"`, description: "A modal palette, or a search field that opens its results underneath." },
       { name: "size", type: `"xs" | "sm" | "default" | "lg"`, default: `"default"`, description: "Field and row height on the shared 24, 28, 32 and 36px control scale." },
       { name: "open", type: "boolean", description: "Controlled open state. For the inline field this is whether the results show." },
@@ -49,12 +49,13 @@ const items = [
     "The inline field opens its results on focus and typing. Escape closes them, a second Escape clears the query, and clicking or tabbing away closes them.",
     "The keyboard hint hides while there is a query, and on touch screens.",
     "Up and Down wrap around the list, Home and End jump to the ends, and Enter runs the active command and closes the menu.",
-    "Filtering is a case-insensitive subsequence match over the label and keywords, so \"dpl\" finds \"Deploy\".",
+    "Search matches every word against labels, keywords or group names, ignoring case and accents. If nothing matches, it tries letters in order, so \"dpl\" finds \"Deploy\".",
     "Reduced motion opens it instantly.",
     "Only one menu should own a given hotkey on a page; pass hotkey={false} when something else already uses it. A combination another handler has already taken is left alone.",
   ],
   dependencies: ["lucide-react", "@stylexjs/stylex"],
   registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json", "https://ui.wlkr.si/r/shortcut.json"],
+  files: [{ path: "registry/wlkr/match-choices.ts", type: "registry:component", target: "components/wlkr/match-choices.ts" }],
   system: true,
   related: ["shortcut", "dock", "filter-list"],
 }

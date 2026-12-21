@@ -130,6 +130,11 @@
           "path": "registry/wlkr/combobox.tsx",
           "type": "registry:component",
           "target": "components/wlkr/combobox.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },
@@ -834,7 +839,7 @@
       "name": "picker",
       "type": "registry:component",
       "title": "Picker",
-      "description": "A labelled field showing its current value that opens a grouped radio list, with an optional live preview while the pointer or arrow keys rest on a choice.",
+      "description": "A labelled field showing its current value that opens a grouped list, with optional search, a custom trigger and live preview.",
       "author": "WLKR Labs",
       "dependencies": [
         "radix-ui",
@@ -850,6 +855,11 @@
           "path": "registry/wlkr/picker.tsx",
           "type": "registry:component",
           "target": "components/wlkr/picker.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },
@@ -1348,7 +1358,7 @@
       "name": "command-menu",
       "type": "registry:component",
       "title": "Command menu",
-      "description": "A command palette as a native modal dialog or an inline search field, with subsequence filtering, grouped commands, a keyboard shortcut and combobox ARIA.",
+      "description": "A command palette as a native modal dialog or an inline search field, with ranked search, grouped commands, a keyboard shortcut and combobox ARIA.",
       "author": "WLKR Labs",
       "dependencies": [
         "lucide-react",
@@ -1364,6 +1374,11 @@
           "path": "registry/wlkr/command-menu.tsx",
           "type": "registry:component",
           "target": "components/wlkr/command-menu.tsx"
+        },
+        {
+          "path": "registry/wlkr/match-choices.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/match-choices.ts"
         }
       ]
     },

@@ -20,7 +20,7 @@ export function PixelAvatarDemo() {
         <PixelAvatar seed={seed} size={96} grid={7} />
         <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
           Seed
-          <input value={seed} onChange={event => setSeed(event.target.value)} spellCheck={false} autoComplete="off" className="w-44 min-w-0 max-w-full rounded-none border-0 border-b border-border bg-transparent py-2 text-sm text-foreground outline-offset-4" />
+          <input value={seed} onChange={event => setSeed(event.target.value)} spellCheck={false} autoComplete="off" className="w-44 min-w-0 max-w-full rounded-none border-0 border-b border-border bg-transparent py-2 text-sm text-foreground pointer-coarse:text-base outline-offset-4" />
         </label>
       </div>
     </div>

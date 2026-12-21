@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.36.0 — 2026-12-21
+
+Fields and small controls work properly under a thumb, search finds what you typed, and Picker can search.
+
+- Picker takes `search`: a field on top of its grouped list, for lists too long to read. It also takes `trigger`, so any button can open the list. Without them nothing changes.
+- Picker, Combobox and Command menu share one matcher. Every word you type must appear, in any order, in the label, keywords or group. Label matches come first, then matches at the start of a word. On a list of 138 AI models "sol" used to bring up 31 commands, 24 of them wrong; it now brings up the 7 right ones. Command menu still finds "Deploy" from "dpl" when nothing else matches.
+- iPhones no longer zoom the page when you tap Textarea, Number input, Combobox, Tag input or Filter list. Text in every field is 16px on touch screens, from new `control-field-text-*` tokens, and `pnpm lint` fails on a field without them. Sizes with a mouse are unchanged, except Filter list, which is now 14px in a narrow window too.
+- Icon-only controls take taps from a wider area on touch screens and look the same. This covers Icon button, Button's icon sizes, Number input's steps and the buttons inside Input, Password input and Combobox.
+- Combobox lost the outline that 0.31.0 took off every other field. It now matches Input with an icon.
+- The installation page covers using the components in a Vite app without Tailwind. It also says the project's CSS file cannot be empty, because the shadcn CLI crashes on one.
+
+To get the new sizes in a project that already has the theme, add it again: `pnpm dlx shadcn@latest add https://ui.wlkr.si/r/theme.json`.
+
 ## 0.35.1 — 2026-12-18
 
 Share cards are redrawn for X, where most links to the site get shared. Nothing that installs changed.
