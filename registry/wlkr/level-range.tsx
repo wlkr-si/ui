@@ -26,6 +26,7 @@ const local = {
   step: "24px",
   touchStep: "36px",
   leading: 1.4,
+  name: "68px",
   rest: ".25",
   tagScale: ".97",
   tagLift: "24px",
@@ -40,7 +41,7 @@ const styles = stylex.create({
   faded: { opacity: faded.opacity },
   words: {
     display: "grid",
-    gridTemplateColumns: "minmax(0, max-content) minmax(0, max-content)",
+    gridTemplateColumns: `minmax(${local.name}, max-content) minmax(0, max-content)`,
     columnGap: space[1],
     color: color.contentPrimary,
     fontSize: text.md,

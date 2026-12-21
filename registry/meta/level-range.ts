@@ -42,7 +42,7 @@ const [effort, setEffort] = React.useState({ min: "medium", max: "high" })
     "Resting the pointer on a step shows the range a press would give. On touch, a small label names the step under the finger.",
     "Each end is a native range input: Tab moves between them, arrow keys step, Home and End jump, and screen readers hear the step's name.",
     "A vertical swipe that starts on the bars scrolls the page and changes nothing.",
-    "The names reserve the width of the longest step, so nothing beside the control moves as they change.",
+    "The names reserve the width of the longest step, so nothing beside the control moves as they change. Short names also line up from one control to the next.",
     "It does not submit with forms. Mirror the value into hidden inputs if you need that.",
     "Bars change at once from the keyboard and under reduced motion.",
   ],
