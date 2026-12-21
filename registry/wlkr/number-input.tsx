@@ -34,7 +34,6 @@ const styles = stylex.create({
     inlineSize: `calc(${space[20]} * 2)`,
     maxInlineSize: "100%",
     minInlineSize: 0,
-    overflow: "hidden",
     borderWidth: 0,
     borderStyle: "none",
     borderColor: "currentcolor",
@@ -128,6 +127,7 @@ const styles = stylex.create({
   },
 
   step: {
+    position: "relative",
     // The minus and plus icons read this to shrink while their button is pressed.
     "--wlkr-number-input-press": "none",
     flex: "none",
@@ -152,6 +152,27 @@ const styles = stylex.create({
     outlineStyle: { default: null, ":focus-visible": "solid" },
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": `calc(${focus.width} * -1)` },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+    },
+  },
+  stepDown: {
+    borderStartStartRadius: radius.md,
+    borderEndStartRadius: radius.md,
+    "::before": {
+      insetInlineStart: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+      insetInlineEnd: { default: null, [media.coarse]: 0 },
+    },
+  },
+  stepUp: {
+    borderStartEndRadius: radius.md,
+    borderEndEndRadius: radius.md,
+    "::before": {
+      insetInlineStart: { default: null, [media.coarse]: 0 },
+      insetInlineEnd: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+    },
   },
   /** Square with the control height, inside the hairline. */
   stepXs: { inlineSize: `calc(${control.hXs} - ${control.border} * 2)` },
@@ -297,7 +318,7 @@ export function NumberInput({
     <button
       type="button"
       tabIndex={-1}
-      {...stylex.props(styles.step, stepStyle[size], downBlocked ? styles.notAllowed : styles.stepEnabled)}
+      {...stylex.props(styles.step, styles.stepDown, stepStyle[size], downBlocked ? styles.notAllowed : styles.stepEnabled)}
       data-direction="down"
       aria-label={decrementLabel}
       disabled={downBlocked}
@@ -369,7 +390,7 @@ export function NumberInput({
     <button
       type="button"
       tabIndex={-1}
-      {...stylex.props(styles.step, stepStyle[size], upBlocked ? styles.notAllowed : styles.stepEnabled)}
+      {...stylex.props(styles.step, styles.stepUp, stepStyle[size], upBlocked ? styles.notAllowed : styles.stepEnabled)}
       data-direction="up"
       aria-label={incrementLabel}
       disabled={upBlocked}

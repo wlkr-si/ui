@@ -94,6 +94,7 @@ const styles = stylex.create({
   textLg: { fontSize: control.fieldTextLg },
 
   clear: {
+    position: "relative",
     display: "inline-grid",
     placeItems: "center",
     flex: "none",
@@ -113,6 +114,12 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+      insetInline: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
+    },
   },
   clearHidden: { visibility: "hidden" },
   clearXs: { width: `calc(${control.iconXs} + ${control.gapXs})`, height: `calc(${control.iconXs} + ${control.gapXs})` },

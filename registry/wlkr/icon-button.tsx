@@ -45,6 +45,12 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
+    "::before": {
+      content: { default: null, [media.coarse]: "''" },
+      position: { default: null, [media.coarse]: "absolute" },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]} + ${control.border}), (100% - ${control.hit}) / 2)` },
+      insetInline: { default: null, [media.coarse]: `calc(-1 * ${space[1]})` },
+    },
   },
 
   xs: { "--wlkr-icon-size": control.iconXs, width: control.hXs, height: control.hXs },

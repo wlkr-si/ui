@@ -129,11 +129,11 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
     transform: { default: null, ":active": { default: `scale(${press.scale})`, [media.reducedMotion]: "none" } },
-    // A finger needs more room than the icon: the hit area grows past the button's edges.
     "::before": {
       content: { default: null, [media.coarse]: "''" },
       position: { default: null, [media.coarse]: "absolute" },
-      inset: { default: null, [media.coarse]: `calc(${space[2]} * -1)` },
+      insetBlock: { default: null, [media.coarse]: `max(-1 * (${space[2]}), (100% - ${control.hit}) / 2)` },
+      insetInline: { default: null, [media.coarse]: `calc(${control.border} - ${space[1]})` },
     },
   },
   revealLive: {
