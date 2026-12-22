@@ -31,7 +31,7 @@ export const meta: ComponentMeta = {
   }],
   notes: [
     "The wordmark reveals from left to right once, when it first scrolls into view. It is already there if the page opens with it on screen, without JavaScript and under reduced motion.",
-    "With a mouse over the wordmark, the diamond turns and goes green.",
+    "With a mouse over the wordmark, the full stop turns and goes green.",
     "The wordmark takes the page's ink, so it follows light and dark.",
     "The wordmark is the WLKR.SI brand mark. Use this footer on WLKR.SI projects only.",
     "The plain element reads `--wlkr-content-primary`, `--wlkr-content-secondary` and `--wlkr-brand` where a page has them, and otherwise follows the text colour.",
