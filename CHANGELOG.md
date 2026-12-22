@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0 — 2026-12-22
+
+- WLKR loader is new. The four slivers of the WLKR.SI symbol catch the light one after another, in plain CSS. It keeps `size`, `duration`, `label`, `decorative` and `paused`; the liquid-motion props are gone with the old logo.
+- The Animation room is gone. Its address goes to the loader.
+
+Copies of the old loader already in a project keep working. Adding `@wlkr/wlkr-loader` again replaces them; remove the leftover props and `lib/open-lens-motion.ts`.
+
 ## 0.38.3 — 2026-12-22
 
 - The browser icons, share cards and "Part of WLKR.SI" badge use the new cut glass logo. The loader still turns the old mark.

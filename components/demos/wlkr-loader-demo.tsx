@@ -1,7 +1,5 @@
-"use client"
-
-import { LoaderPlayground } from "@/components/loader-playground"
+import { WlkrLoader } from "@/registry/wlkr/wlkr-loader"
 
 export function WlkrLoaderDemo() {
-  return <LoaderPlayground />
+  return <WlkrLoader size={96} label="Loading projects" />
 }

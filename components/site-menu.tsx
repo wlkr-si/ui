@@ -26,7 +26,7 @@ export const mainNav = [
   { name: "Create", href: "/create" },
 ] as const
 
-const docsPaths = ["/docs", "/installation", "/system", "/pixels", "/contrast", "/animation"]
+const docsPaths = ["/docs", "/installation", "/system", "/pixels", "/contrast"]
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(base + "/")
 
 /** Which header entry the page belongs to. */

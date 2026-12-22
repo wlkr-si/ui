@@ -84,7 +84,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 - [Split Pane](/components/split-pane): A resizable two-panel layout, horizontal or vertical, with pointer, keyboard and double-click reset. [Source JSON](/r/split-pane.json)
 - [Tabs](/components/tabs): Keyboard-operated tabs with panels, four control sizes and a horizontally scrollable strip for closable views. [Source JSON](/r/tabs.json)
 - [Pixel progress](/components/pixel-progress): An accessible pixel-grid progress bar with a dithered leading edge and an indeterminate state. [Source JSON](/r/pixel-progress.json)
-- [WLKR loader](/components/wlkr-loader): A tunable Open Lens loader with optional liquid split-body motion, a hover bounce, pause and reduced-motion support. [Source JSON](/r/wlkr-loader.json)
+- [WLKR loader](/components/wlkr-loader): A loading mark made from the four slivers of the WLKR.SI symbol, lit one after another in plain CSS. [Source JSON](/r/wlkr-loader.json)
 - [Toaster](/components/toaster): Ink-block toast notifications with a draining pixel timer, called from anywhere with toast(). [Source JSON](/r/toaster.json)
 - [Status dot](/components/status-dot): An inline status indicator: a small dot with a label, a ping when live and a slow pulse when busy. [Source JSON](/r/status-dot.json)
 - [Pixel skeleton](/components/pixel-skeleton): A loading placeholder for text, blocks and avatars, drawn as a checker texture with a stepped pixel band sweeping across. [Source JSON](/r/pixel-skeleton.json)
@@ -179,10 +179,6 @@ Blocks install a whole page or section and the components it uses. Each block ha
 - [Create](/create): choose an accent, gray, chart colours, radius and fonts on a live canvas of system components and blocks, then copy a theme block of --wlkr-* overrides to paste after the theme item; the page address carries the settings.
 
 Each component has its own page at /components/<name> with a live preview, install command, usage, API and source. FooterControls receives a real app-owned agentHref; this text file is that destination here. It is plain documentation, with no external AI server or agent execution.
-
-## Animation room
-
-[Animation room](/animation) tunes the real loader and wordmark with two rigid body pieces opening around the arc, frame scrubbing, loop or one-turn playback, geometry, direction and backgrounds. Copy a settings link to reproduce a paused frame without an account or backend. Settings do not automatically change the studio homepage.
 
 ## Pixel drawing
 

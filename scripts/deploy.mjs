@@ -58,9 +58,9 @@ export async function localReceipt(run = processAdapter, read = readFile) {
   const catalog = JSON.parse(await read("out/registry.json", "utf8"))
   const paths = ["/registry.json", "/r/registry.json", ...catalog.items.map(item => `/r/${item.name}.json`)].sort()
   if (!isDeepStrictEqual(paths, Object.keys(receipt.registrySha256).sort())) throw new Error("Build receipt does not match the complete registry catalog.")
-  if (!isDeepStrictEqual(Object.keys(receipt.pageSha256 || {}).sort(), ["/", "/animation", "/contrast", "/pixels"])) throw new Error("Candidate receipt is missing the gallery, Animation room, Pixels or Contrast page; rebuild before deployment.")
+  if (!isDeepStrictEqual(Object.keys(receipt.pageSha256 || {}).sort(), ["/", "/contrast", "/pixels"])) throw new Error("Candidate receipt is missing the gallery, Pixels or Contrast page; rebuild before deployment.")
   if (!isDeepStrictEqual(Object.keys(receipt.imageSha256 || {}).sort(), ["/contrast/opengraph-image", "/opengraph-image", "/pixels/opengraph-image"])) throw new Error("Candidate receipt is missing one of the three social previews; rebuild before deployment.")
-  const pageFiles = { "/animation": "out/animation.html", "/": "out/index.html", "/pixels": "out/pixels.html", "/contrast": "out/contrast.html" }
+  const pageFiles = { "/": "out/index.html", "/pixels": "out/pixels.html", "/contrast": "out/contrast.html" }
   const assetHashes = { ...receipt.registrySha256, ...receipt.pageSha256, ...receipt.imageSha256 }
   for (const [path, hash] of Object.entries(assetHashes)) if (sha(await read(pageFiles[path] || `out${path}`)) !== hash) throw new Error(`Local asset differs from receipt: ${path}`)
   return receipt

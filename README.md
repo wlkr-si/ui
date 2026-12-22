@@ -4,7 +4,7 @@
 
 React components for interfaces with a little more character: pixel objects, animated text, accessible actions and a public shadcn-compatible registry.
 
-[ui.wlkr.si](https://ui.wlkr.si) · [Docs](https://ui.wlkr.si/docs) · [Components](https://ui.wlkr.si/components) · [Blocks](https://ui.wlkr.si/blocks) · [Charts](https://ui.wlkr.si/charts) · [Typeset](https://ui.wlkr.si/typeset) · [Create](https://ui.wlkr.si/create) · [Animation room](https://ui.wlkr.si/animation) · [Component API](docs/page-components.md) · [Motion API](docs/motion-components.md) · [Contribute](https://github.com/wlkr-si/.github/blob/main/CONTRIBUTING.md)
+[ui.wlkr.si](https://ui.wlkr.si) · [Docs](https://ui.wlkr.si/docs) · [Components](https://ui.wlkr.si/components) · [Blocks](https://ui.wlkr.si/blocks) · [Charts](https://ui.wlkr.si/charts) · [Typeset](https://ui.wlkr.si/typeset) · [Create](https://ui.wlkr.si/create) · [Component API](docs/page-components.md) · [Motion API](docs/motion-components.md) · [Contribute](https://github.com/wlkr-si/.github/blob/main/CONTRIBUTING.md)
 
 <a href="https://ui.wlkr.si/components/pixel-object"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png"><img src="docs/images/gallery-light.png" alt="Actual Pixel object component in the wlkr/ui gallery, with preview, export and customization controls." width="1280"></picture></a>
 
@@ -28,7 +28,7 @@ The gallery and focused tools use primary-domain canonical and social metadata w
 
 The gallery is available at **ui.wlkr.si**. The focused [contrast checker](https://ui.wlkr.si/contrast) previews opaque colour pairs, checks WCAG text thresholds, and shares pairs by URL. Optional AA text mixes never change the selected colour until applied. The current source is [wlkr-si/ui](https://github.com/wlkr-si/ui). Dated release and consumer-installation evidence is kept in [verification](docs/verification.md); a source or documentation commit does not itself deploy the gallery.
 
-The private package is version 0.38.3. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
+The private package is version 0.39.0. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
 
 ## Pixels CLI
 
@@ -263,7 +263,7 @@ The public collection has 131 original components, four blocks, typography style
 
 Clipboard requires a secure context (HTTPS or localhost). On failure the selectable command remains available. Async actions require rejected promises for failures: throw when a fetch response is not OK. The preview’s “Simulate a failed save” switch exercises retry. Filter item IDs must be unique; results preserve input ordering.
 
-Animation pause controls live directly on the pixel canvas and loader playground mark: click, tap, Enter, or Space toggles pause without a separate transport. Real WlkrLoader status/decorative usage stays noninteractive by default. FooterControls uses the compact 104×24 px reference layout, exact reference SVG paths, stock hover/focus tooltips, system/light/dark, and a real app-owned plain-text destination; the gallery generates `/llms.txt`.
+Animation pause controls live directly on the pixel canvas: click, tap, Enter, or Space toggles pause without a separate transport. FooterControls uses the compact 104×24 px reference layout, exact reference SVG paths, stock hover/focus tooltips, system/light/dark, and a real app-owned plain-text destination; the gallery generates `/llms.txt`.
 
 Copy feedback stays in the same 44 px icon slot; screen-reader status remains off-screen. Failure leaves the command selectable. Async labels share one grid slot sized to the widest concise state, so the control does not resize. Its pending label remains fully readable under a slowly moving pixel mask. The failure label stays concise while `errorLabel` announces the reason without another visible line. Success uses `--success` (`#087d3d` on white, `#33f282` in dark mode), with local fallbacks when the optional theme is absent.
 
@@ -317,7 +317,3 @@ See [the deployment runbook](docs/deployment.md). `pnpm deploy:check` builds and
 ## Upstream provenance
 
 Created from the official [shadcn registry starter](https://github.com/shadcn-ui/registry-template) at commit `906f859db0125965cba71c51da1707c0a4c6d045`. The full upstream history and attribution remain in Git. Project-specific licensing and the terms above apply.
-
-## Animation room
-
-[Open the animation room](https://ui.wlkr.si/animation) to tune the real loader and wordmark. The arc slides between two rigid pieces of the semicircle as they move apart and settle back together. Adjust motion and geometry, pause or scrub exact frames, compare backgrounds, then copy a link to share the same settings. The room does not apply settings to the studio homepage.

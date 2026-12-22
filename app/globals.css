@@ -159,13 +159,10 @@
 .playground-code { padding:var(--wlkr-space-6) 0; }
 .playground-code>div { align-items:flex-start; }
 .playground-code code { font-size:var(--wlkr-text-md); line-height:1.75; }
-.loader-stage { height:168px; display:flex; align-items:center; justify-content:center; }
 @media(max-width:620px){.customize-grid[data-slot=field-group]{gap:var(--wlkr-space-5) var(--wlkr-space-6)}.customize-heading{gap:var(--wlkr-space-5)}}
 
 .pixel-stage { min-height:260px; display:flex; align-items:flex-start; justify-content:center; }
 
-.loader-canvas { display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;line-height:0; }
-.loader-canvas:focus-visible { outline:2px solid var(--ring);outline-offset:6px; }
 
 .pixel-exports { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--wlkr-space-1); margin-bottom:var(--wlkr-space-3); }
 .pixel-export-error { width:100%; margin:var(--wlkr-space-1) 0 0; color:var(--foreground); font-size:var(--wlkr-text-md); line-height:1.6; }

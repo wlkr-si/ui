@@ -67,6 +67,7 @@ import b63 from "@/components/system-boards/tilt-card"
 import b64 from "@/components/system-boards/timeline"
 import b65 from "@/components/system-boards/toggle"
 import b66 from "@/components/system-boards/tooltip"
+import b67 from "@/components/system-boards/wlkr-loader"
 
 export const boards: Record<string, ComponentType> = {
   "accordion": b0,
@@ -136,4 +137,5 @@ export const boards: Record<string, ComponentType> = {
   "timeline": b64,
   "toggle": b65,
   "tooltip": b66,
+  "wlkr-loader": b67,
 }

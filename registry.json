@@ -1532,12 +1532,13 @@
       "name": "wlkr-loader",
       "type": "registry:component",
       "title": "WLKR loader",
-      "description": "A tunable Open Lens loader with optional liquid split-body motion, a hover bounce, pause and reduced-motion support.",
+      "description": "A loading mark made from the four slivers of the WLKR.SI symbol, lit one after another in plain CSS.",
       "author": "WLKR Labs",
       "dependencies": [
         "@stylexjs/stylex"
       ],
       "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
         "https://ui.wlkr.si/r/stylex.json"
       ],
       "files": [
@@ -1545,11 +1546,6 @@
           "path": "registry/wlkr/wlkr-loader.tsx",
           "type": "registry:component",
           "target": "components/wlkr/wlkr-loader.tsx"
-        },
-        {
-          "path": "lib/open-lens-motion.ts",
-          "type": "registry:lib",
-          "target": "lib/open-lens-motion.ts"
         }
       ]
     },
