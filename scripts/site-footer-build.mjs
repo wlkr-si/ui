@@ -8,9 +8,10 @@ const read = name => {
 }
 
 const css = `:host{display:block;color:var(--wlkr-content-primary,currentColor)}
-footer{display:grid;justify-items:center;gap:20px;box-sizing:border-box;padding:${read("above")} 24px 32px;text-align:center}
-.home{display:block;color:inherit;border-radius:4px;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
-.home:focus-visible{outline:2px solid currentColor;outline-offset:12px}
+footer{display:grid;justify-items:center;gap:8px;box-sizing:border-box;padding:${read("above")} 24px ${read("below")};text-align:center}
+.home{position:relative;display:block;color:inherit;border-radius:4px;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
+.home:focus-visible{outline:2px solid currentColor;outline-offset:${read("ring")}}
+.home::before{content:"";position:absolute;inset:${read("reach")}}
 svg{display:block;width:${read("mark")};height:auto;overflow:visible;clip-path:${read("shown")}}
 .dot{transform-box:fill-box;transform-origin:center;transition:transform 460ms cubic-bezier(.23,1,.32,1),fill 460ms cubic-bezier(.23,1,.32,1)}
 p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:0;font-size:12px;line-height:1.5;color:var(--wlkr-content-secondary,color-mix(in srgb,currentColor 65%,transparent))}

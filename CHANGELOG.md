@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.1 — 2026-12-22
+
+- Site footer is much smaller. The wordmark is 96px wide instead of 248px, with less space around it.
+
 ## 0.38.0 — 2026-12-22
 
 - New: Site footer. It ends a WLKR.SI page with the new wordmark, the year and a few links. The wordmark reveals once as it scrolls into view. Sites without React get the same footer from `site-footer.js` as `<wlkr-footer>`.
