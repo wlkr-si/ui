@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.0 — 2026-12-22
+
+- New: Site footer. It ends a WLKR.SI page with the new wordmark, the year and a few links. The wordmark reveals once as it scrolls into view. Sites without React get the same footer from `site-footer.js` as `<wlkr-footer>`.
+- This site uses it.
+
 ## 0.37.0 — 2026-12-21
 
 - New: Level range. It picks a range of named steps, such as medium to high, with a bar per step and the chosen names above. It suits dense settings lists, where the ranges compare down the column. Mouse, touch and keyboard all work, and a swipe that starts on it still scrolls the page.

@@ -7,6 +7,7 @@ import { SiteSearch } from "@/components/site-search"
 import { MainNav, SiteMenu } from "@/components/site-menu"
 import { Button } from "@/registry/wlkr/button"
 import { GithubStar } from "@/registry/wlkr/github-star"
+import { SiteFooter as Signature } from "@/registry/wlkr/site-footer"
 import { ThemeToggle } from "@/registry/wlkr/theme-toggle"
 import { media, space } from "../registry/wlkr/tokens.stylex"
 import s from "./site-chrome.module.css"
@@ -33,9 +34,13 @@ export async function SiteHeader({ searchHotkey = true, newButton = true }: { se
   </header>
 }
 
+const footerLinks = [
+  { label: "Docs", href: "/docs" },
+  { label: "For agents", href: "/docs/agents" },
+  { label: "Registry", href: "/registry.json" },
+  { label: "GitHub", href: "https://github.com/wlkr-si/ui" },
+]
+
 export function SiteFooter() {
-  return <footer className={s.footer}>
-    <p>Part of <a href="https://wlkr.si">WLKR.SI</a>. The source is on <a href="https://github.com/wlkr-si/ui">GitHub</a>.</p>
-    <p><a href="/registry.json">Registry</a><Link href="/docs" prefetch={false}>Docs</Link><Link href="/docs/agents" prefetch={false}>For agents</Link></p>
-  </footer>
+  return <Signature links={footerLinks} />
 }

@@ -66,6 +66,7 @@ import { ScrollProgressDemo } from "@/components/demos/scroll-progress-demo"
 import { CommandMenuDemo } from "@/components/demos/command-menu-demo"
 import { CrumbsDemo } from "@/components/demos/crumbs-demo"
 import { PopMenuDemo } from "@/components/demos/pop-menu-demo"
+import { SiteFooterDemo } from "@/components/demos/site-footer-demo"
 import { SplitPaneDemo } from "@/components/demos/split-pane-demo"
 import { TabsDemo } from "@/components/demos/tabs-demo"
 import { PixelProgressDemo } from "@/components/demos/pixel-progress-demo"
@@ -201,6 +202,7 @@ export const demos: Record<string, ComponentType> = {
   "command-menu": CommandMenuDemo,
   "crumbs": CrumbsDemo,
   "pop-menu": PopMenuDemo,
+  "site-footer": SiteFooterDemo,
   "split-pane": SplitPaneDemo,
   "tabs": TabsDemo,
   "pixel-progress": PixelProgressDemo,

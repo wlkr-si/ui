@@ -1,5 +1,8 @@
 /r/*
   Cache-Control: public, max-age=0, must-revalidate
+/site-footer.js
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
 /registry.json
   Cache-Control: public, max-age=0, must-revalidate
 /build-info.json
