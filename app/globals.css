@@ -293,18 +293,16 @@
 /* Docs skeleton (as ui.shadcn.com): the sidebar in a panel-wide column, the page centred in what is left, and the contents on the right from 1280px. */
 :root { --site-header-h: calc(var(--wlkr-layout-header-h) + var(--wlkr-space-2)); }
 /* The shared page gutter, as ui.shadcn.com: container-wrapper is 8px each side, and container adds 16px, 32px from 1024, so text sits 24px from the edge, 40px from 1024.
-   The container is at most 1400px wide, 1536px from 1600. The header's own inset is 24px at every width (its px-6). The footer is a 56px band, 96px from 1280.
+   The container is at most 1400px wide, 1536px from 1600. The header's own inset is 24px at every width (its px-6).
    Pages use these instead of their own edge values. */
 :root {
   --site-wrapper-px: var(--wlkr-space-2);
   --site-gutter: calc(var(--wlkr-space-2) + var(--wlkr-space-4));
   --site-container-max: 1400px;
   --site-header-px: var(--wlkr-space-6);
-  --site-footer-h: calc(var(--wlkr-space-12) + var(--wlkr-space-2));
   --site-docs-top: var(--wlkr-space-6);
 }
 @media (min-width:1024px) { :root { --site-gutter: calc(var(--wlkr-space-2) + var(--wlkr-space-8)); --site-docs-top: var(--wlkr-space-12); } }
-@media (min-width:1280px) { :root { --site-footer-h: calc(var(--wlkr-space-20) + var(--wlkr-space-4)); } }
 @media (min-width:1600px) { :root { --site-container-max: 1536px; } }
 /* Docs reading sizes, as ui.shadcn.com's prose (15px base, line-height 1.75, headings at 1.25em and 1.125em). They sit off the type scale, so they live only here.
    Below 768px the prose steps up by 1.125, and below 640px its base grows to 16.8px, as on the reference. */

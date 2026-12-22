@@ -1445,6 +1445,27 @@
       ]
     },
     {
+      "name": "site-footer",
+      "type": "registry:component",
+      "title": "Site footer",
+      "description": "A site footer for WLKR.SI projects: the wordmark, the year and a few links, with a one-time reveal as it scrolls into view.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/site-footer.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/site-footer.tsx"
+        }
+      ]
+    },
+    {
       "name": "split-pane",
       "type": "registry:component",
       "title": "Split Pane",

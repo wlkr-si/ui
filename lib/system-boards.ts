@@ -49,23 +49,24 @@ import b45 from "@/components/system-boards/sheet"
 import b46 from "@/components/system-boards/shortcut"
 import b47 from "@/components/system-boards/side-panel"
 import b48 from "@/components/system-boards/sidebar"
-import b49 from "@/components/system-boards/skeleton"
-import b50 from "@/components/system-boards/slider"
-import b51 from "@/components/system-boards/sparkline"
-import b52 from "@/components/system-boards/split-pane"
-import b53 from "@/components/system-boards/spotlight-card"
-import b54 from "@/components/system-boards/stacked-bar"
-import b55 from "@/components/system-boards/stat"
-import b56 from "@/components/system-boards/status-bar"
-import b57 from "@/components/system-boards/status-dot"
-import b58 from "@/components/system-boards/switch"
-import b59 from "@/components/system-boards/table"
-import b60 from "@/components/system-boards/tabs"
-import b61 from "@/components/system-boards/textarea"
-import b62 from "@/components/system-boards/tilt-card"
-import b63 from "@/components/system-boards/timeline"
-import b64 from "@/components/system-boards/toggle"
-import b65 from "@/components/system-boards/tooltip"
+import b49 from "@/components/system-boards/site-footer"
+import b50 from "@/components/system-boards/skeleton"
+import b51 from "@/components/system-boards/slider"
+import b52 from "@/components/system-boards/sparkline"
+import b53 from "@/components/system-boards/split-pane"
+import b54 from "@/components/system-boards/spotlight-card"
+import b55 from "@/components/system-boards/stacked-bar"
+import b56 from "@/components/system-boards/stat"
+import b57 from "@/components/system-boards/status-bar"
+import b58 from "@/components/system-boards/status-dot"
+import b59 from "@/components/system-boards/switch"
+import b60 from "@/components/system-boards/table"
+import b61 from "@/components/system-boards/tabs"
+import b62 from "@/components/system-boards/textarea"
+import b63 from "@/components/system-boards/tilt-card"
+import b64 from "@/components/system-boards/timeline"
+import b65 from "@/components/system-boards/toggle"
+import b66 from "@/components/system-boards/tooltip"
 
 export const boards: Record<string, ComponentType> = {
   "accordion": b0,
@@ -117,21 +118,22 @@ export const boards: Record<string, ComponentType> = {
   "shortcut": b46,
   "side-panel": b47,
   "sidebar": b48,
-  "skeleton": b49,
-  "slider": b50,
-  "sparkline": b51,
-  "split-pane": b52,
-  "spotlight-card": b53,
-  "stacked-bar": b54,
-  "stat": b55,
-  "status-bar": b56,
-  "status-dot": b57,
-  "switch": b58,
-  "table": b59,
-  "tabs": b60,
-  "textarea": b61,
-  "tilt-card": b62,
-  "timeline": b63,
-  "toggle": b64,
-  "tooltip": b65,
+  "site-footer": b49,
+  "skeleton": b50,
+  "slider": b51,
+  "sparkline": b52,
+  "split-pane": b53,
+  "spotlight-card": b54,
+  "stacked-bar": b55,
+  "stat": b56,
+  "status-bar": b57,
+  "status-dot": b58,
+  "switch": b59,
+  "table": b60,
+  "tabs": b61,
+  "textarea": b62,
+  "tilt-card": b63,
+  "timeline": b64,
+  "toggle": b65,
+  "tooltip": b66,
 }
