@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.2 — 2026-12-22
+
+- Site footer carries the new WLKR.SI name, cut from slivers of glass. With a mouse over it the full stop turns and goes green. `site-footer.js` has it too.
+
 ## 0.38.1 — 2026-12-22
 
 - Site footer is much smaller. The wordmark is 96px wide instead of 248px, with less space around it.
