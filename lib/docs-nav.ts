@@ -15,7 +15,6 @@ export const sections: { href: string; name: string; keywords: string }[] = [
 export const toolLinks: { href: string; name: string; keywords: string }[] = [
   { href: "/pixels", name: "Pixels", keywords: "draw mask pixel art" },
   { href: "/contrast", name: "Contrast", keywords: "colour wcag accessibility" },
-  { href: "/animation", name: "Animation", keywords: "motion loader open lens" },
 ]
 
 const link = (href: string, name: string, keywords: string, group: string): DocsLink =>

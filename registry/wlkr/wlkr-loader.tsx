@@ -1,203 +1,67 @@
-"use client"
-
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
-import { media } from "./tokens.stylex"
-import { lensArcAngle, lensBounceCurve, normalizeLensAngle, lensBounceSample, lensSquashMatrix, liquidDefaults, liquidLensFrame } from "@/lib/open-lens-motion"
+import { ease, media } from "./tokens.stylex"
 
-export type WlkrLoaderProps = {
-  variant?: "orbit" | "breathe" | "bars" | "dots"
+export type WlkrLoaderProps = Omit<React.ComponentPropsWithRef<"span">, "children" | "style"> & {
   size?: number
   duration?: number
-  /** Deprecated compatibility input. */
-  stagger?: number
   label?: string
   decorative?: boolean
   paused?: boolean
-  className?: string
-  /** Where the loader sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
-  /** Liquid mode: the bowl parts around the arc, pinches off a drop and seals behind it. */
-  cutThrough?: boolean
-  openingDistance?: number
-  splitRadius?: number
-  /** Surface tension, 0–24 SVG units. */
-  goo?: number
-  /** Share of the opening that lifts the rim, 0–1. */
-  squish?: number
-  /** Ripple as the bowl seals, 0–1. */
-  ripple?: number
-  /** Deprecated rigid-motion inputs; ignored. */
-  cutGap?: number
-  openingAngle?: number
-  openAt?: number
-  closeAt?: number
-  arcScale?: number
-  tilt?: number
-  reverse?: boolean
-  easing?: "linear" | "smooth"
-  /** Exact static turn, 0–1. Supplying a frame suspends the animation. */
-  frame?: number
-  startAngle?: number
-  loop?: boolean
-  /** With liquid mode and loop off: a quick hover where the arc nudges forward, bounces off the bowl at first contact and settles. Duration is the whole bounce. Starts from rest. */
-  bounce?: boolean
-  restartKey?: number
-  onCycleComplete?: () => void
 }
-const clamp = (value: number, min: number, max: number, fallback: number) => Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback))
-// Exact approved Open Lens paths.
-const arcPath = "M-87,-5 C-87,-53 -47,-92 1,-92 C49,-92 89,-53 89,-5 C89,3 83,9 75,9 C67,9 61,3 61,-5 C61,-38 34,-64 1,-64 C-32,-64 -59,-38 -59,-5 C-59,3 -65,9 -73,9 C-81,9 -87,3 -87,-5 Z"
-const bodyPath = "M-92,24 C-94,17 -89,12 -82,12 H68 C76,12 81,18 79,25 C70,65 35,91 -7,91 C-48,91 -82,64 -92,24 Z"
-/** One full turn of the arc, from wherever it starts. Colour comes from currentColor throughout. */
-const turn = stylex.keyframes({
-  from: { transform: "rotate(var(--wlkr-loader-start))" },
-  to: { transform: "rotate(var(--wlkr-loader-end))" },
+
+const slivers = [
+  "M6.4 2C10.4 5.3 13.2 10 15.9 14.5C18.7 19.1 21.3 23.9 23.5 28.9C25.4 33.3 27.1 37.9 28.5 42.5C29.9 47.6 31.1 52.8 32 58C32.9 62.8 33.5 67.6 34 72.5C34.4 77.8 34.7 83.2 34.7 88.6C34.7 93.8 34.9 99.1 33.4 104C28.7 101.1 25.4 96.4 22.1 92C18.8 87.5 15.8 82.8 13.1 78C10.7 73.7 8.5 69.2 6.7 64.7C4.7 59.8 3.1 54.7 1.9 49.6C0.8 44.8 0.3 39.9 0.1 35C0 29.4 0.4 23.9 1.3 18.3C2.3 12.7 3.3 6.8 6.4 2Z",
+  "M43.4 103C40.7 98.6 40.1 93.2 39.5 88.1C39 83.1 39.1 78 39.9 73C40.6 68.5 41.9 64.1 43.2 59.8C44.6 55.4 46.2 51.1 47.9 46.8C49.9 42.2 52 37.6 54.4 33.2C56.7 28.9 58.8 24.4 62.4 21C64.1 25.6 64 30.6 64.2 35.5C64.4 40.5 64.3 45.5 64 50.5C63.7 55.1 63.2 59.7 62.5 64.2C61.8 68.7 61 73.2 59.7 77.6C58.2 82.4 56 87 53.4 91.3C50.6 95.7 47.7 100.2 43.4 103Z",
+  "M69.4 22C73.1 25.2 75.4 29.8 77.9 34.1C80.4 38.5 82.6 43 84.6 47.6C86.4 51.9 88 56.2 89.4 60.6C90.7 64.9 91.9 69.4 92.5 73.9C93.1 78.9 93.1 84 92.5 89C91.9 94.2 91.1 99.6 88.4 104C83.9 101.2 80.9 96.7 78.1 92.3C75.3 88.1 73 83.6 71.4 78.8C70 74.4 69.1 69.9 68.4 65.4C67.6 60.9 67.2 56.3 67 51.7C66.7 46.7 66.7 41.6 67 36.6C67.3 31.6 67.4 26.5 69.4 22Z",
+  "M98.4 102C95.2 96.3 94.6 89.6 94 83.1C93.3 76.7 93.2 70.3 93.7 63.9C94.1 58.2 95 52.5 96.5 46.9C98 41.4 100 36 102.5 30.8C105.2 25 108.5 19.5 112.2 14.3C116 9 119.8 3.4 125.4 0C127.2 5.8 126.9 12 126.8 18.1C126.8 24.4 126.3 30.7 125.5 36.9C124.7 42.5 123.6 48.2 122.1 53.7C120.6 59.2 118.8 64.7 116.7 70C114.3 75.8 111.6 81.5 108.6 87C105.7 92.3 102.9 97.9 98.4 102Z",
+]
+
+const local = {
+  dim: 0.16,
+  lift: "translateY(-5%)",
+  step: 0.14,
+}
+
+const light = stylex.keyframes({
+  "0%": { opacity: local.dim, transform: "none" },
+  "24%": { opacity: 1, transform: local.lift },
+  "66%": { opacity: local.dim, transform: "none" },
+  "100%": { opacity: local.dim, transform: "none" },
 })
 
 const styles = stylex.create({
-  root: {
-    position: "relative",
-    display: "inline-flex",
-    flexShrink: 0,
-    verticalAlign: "middle",
-    lineHeight: 0,
-  },
+  root: { position: "relative", display: "inline-flex", flexShrink: 0, verticalAlign: "middle", lineHeight: 0 },
   box: (size: string) => ({ width: size, height: size }),
-  svg: { display: "block", width: "100%", height: "100%", overflow: "hidden" },
-  /** The liquid drop leaves the box as it pinches off. */
-  svgLiquid: { overflow: "visible" },
-  /** Without liquid mode a CSS animation turns the arc. It holds still until the loader is on screen and allowed to move. */
-  arc: {
-    transformBox: "view-box",
+  svg: { display: "block", width: "100%", height: "100%", overflow: "visible" },
+  sliver: {
+    transformBox: "fill-box",
     transformOrigin: "center",
-    animationName: turn,
-    animationFillMode: "both",
-    animationPlayState: "paused",
+    animationName: { default: light, [media.reducedMotion]: "none" },
+    animationTimingFunction: ease.inOut,
+    animationIterationCount: "infinite",
   },
-  running: { animationPlayState: { default: "running", [media.reducedMotion]: "paused" } },
-  /** A held frame, or liquid mode, where the frame loop turns the arc instead. */
-  held: { animationName: "none" },
-  motion: (start: string, end: string, length: string, curve: string, count: string, angle: string) => ({
-    "--wlkr-loader-start": start,
-    "--wlkr-loader-end": end,
-    animationDuration: length,
-    animationTimingFunction: curve,
-    animationIterationCount: count,
-    transform: angle,
-  }),
-  srOnly: {
+  timing: (duration: string, delay: string) => ({ animationDuration: duration, animationDelay: delay }),
+  paused: { animationPlayState: "paused" },
+  hidden: {
     position: "absolute",
     width: "1px",
     height: "1px",
-    padding: 0,
     margin: "-1px",
     overflow: "hidden",
     clipPath: "inset(50%)",
     whiteSpace: "nowrap",
-    borderWidth: 0,
-    borderStyle: "none",
-    borderColor: "currentColor",
   },
 })
 
-/** Adds the app's class after StyleX's, so StyleX wins any conflict. The plain `wlkr-loader` class stays as a hook for
- *  pages that size the mark from outside, such as a header slot. */
-function rootClass(sx: ReturnType<typeof stylex.props>, className: string | undefined) {
-  return ["wlkr-loader", sx.className, className].filter(Boolean).join(" ")
-}
-
-export function WlkrLoader({ variant = "orbit", size = 48, duration = 1800, stagger = 120, label = "Loading", decorative = false, paused = false, className, xstyle, cutThrough = false, openingDistance = liquidDefaults.openingDistance, splitRadius = liquidDefaults.splitRadius, goo = liquidDefaults.goo, squish = liquidDefaults.squish, ripple = liquidDefaults.ripple, arcScale = 1, tilt = -24, reverse = false, easing = "linear", frame, startAngle = 0, loop = true, bounce = false, restartKey = 0, onCycleComplete }: WlkrLoaderProps) {
-  const root = React.useRef<HTMLSpanElement>(null)
-  const innerRef = React.useRef<SVGPathElement>(null)
-  const outerRef = React.useRef<SVGPathElement>(null)
-  const arcRef = React.useRef<SVGGElement>(null)
-  const blurRef = React.useRef<SVGFEGaussianBlurElement>(null)
-  const jellyRef = React.useRef<SVGGElement>(null)
-  const progress = React.useRef(0)
-  const completed = React.useRef(onCycleComplete)
-  const [motion, setMotion] = React.useState(false)
-  const dimension = clamp(size, 16, 240, 48)
-  const beat = clamp(duration, 300, 10000, 1800)
-  const scale = clamp(arcScale, .6, 1.2, 1)
-  const angle = clamp(tilt, -60, 60, -24)
-  const start = clamp(startAngle, -36000, 36000, 0)
-  const fixed = typeof frame === "number" && Number.isFinite(frame) ? clamp(frame, 0, 1, 0) * 360 : undefined
-  const id = `wlkr-lens-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
-  const rays = dimension < 96 ? 72 : 160
-  const options = React.useMemo(() => ({ openingDistance, splitRadius, goo, squish, ripple, arcScale: scale, reverse }), [openingDistance, splitRadius, goo, squish, ripple, scale, reverse])
-  // The closed rest pose is drawn as the plain vector mark: the surface-tension filter would alias small edges.
-  const resting = fixed !== undefined ? normalizeLensAngle(fixed) === 0 : !motion && !paused && normalizeLensAngle(start) === 0
-  const still = cutThrough && !resting ? liquidLensFrame(fixed ?? start, options, rays) : undefined
-  const fluid = clamp(goo, 0, 24, liquidDefaults.goo) > 0
-  const curve = React.useMemo(() => cutThrough && bounce && !loop ? lensBounceCurve(options) : null, [cutThrough, bounce, loop, options])
-
-  const transform = `translate(128 128) rotate(${angle})`
-  const motionStyle = [
-    styles.arc,
-    styles.motion(`${start}deg`, `${start + (reverse ? -360 : 360)}deg`, `${beat}ms`, easing === "smooth" ? "cubic-bezier(.77,0,.175,1)" : "linear", loop ? "infinite" : "1", `rotate(${fixed ?? start}deg)`),
-    (fixed !== undefined || cutThrough) && styles.held,
-    motion && styles.running,
-  ]
-  void variant; void stagger
-  React.useEffect(() => { completed.current = onCycleComplete })
-  React.useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let intersecting = false
-    const sync = () => setMotion(!paused && !preference.matches && intersecting && !document.hidden && fixed === undefined)
-    const observer = new IntersectionObserver(entries => { intersecting = entries[0]?.isIntersecting ?? false; sync() }, { threshold: .05 })
-    if (root.current) observer.observe(root.current)
-    preference.addEventListener("change", sync); document.addEventListener("visibilitychange", sync); sync()
-    return () => { observer.disconnect(); preference.removeEventListener("change", sync); document.removeEventListener("visibilitychange", sync) }
-  }, [paused, fixed])
-  // Leaving a held frame starts a fresh turn, so a hover can replay just by clearing `frame`.
-  React.useEffect(() => { progress.current = 0 }, [restartKey, start, cutThrough, fixed])
-  // Frame loops write the DOM directly, so a held frame must be redrawn rather than left to React.
-  const draw = React.useCallback((turn: number, squash = 0) => {
-    jellyRef.current?.setAttribute("transform", curve ? lensSquashMatrix(curve, squash) : "")
-    const next = liquidLensFrame(turn, options, rays)
-    innerRef.current?.setAttribute("d", next.inner)
-    outerRef.current?.setAttribute("d", next.outer)
-    blurRef.current?.setAttribute("stdDeviation", next.goo.toFixed(2))
-    if (arcRef.current) arcRef.current.style.transform = `rotate(${turn}deg)`
-  }, [curve, options, rays])
-  React.useEffect(() => { if (cutThrough && fixed !== undefined) draw(fixed) }, [cutThrough, fixed, draw])
-  React.useEffect(() => {
-    if (!cutThrough || fixed !== undefined || !motion) return
-    let request = 0, origin: number | undefined
-    const step = (now: number) => {
-      origin ??= now - progress.current * beat
-      const elapsed = (now - origin) / beat
-      if (!loop && elapsed >= 1) { progress.current = 1; draw(curve ? start : lensArcAngle(1, start, reverse, easing)); completed.current?.(); return }
-      progress.current = loop ? elapsed % 1 : elapsed
-      if (curve) { const bounce = lensBounceSample(curve, progress.current); draw(start + bounce.angle, bounce.squash) }
-      else draw(lensArcAngle(progress.current, start, reverse, easing))
-      request = requestAnimationFrame(step)
-    }
-    request = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(request)
-  }, [cutThrough, fixed, motion, beat, loop, start, reverse, easing, restartKey, curve, draw])
-  const arc = () => <g ref={arcRef} {...stylex.props(motionStyle)} data-visible-arc="true" onAnimationEnd={event => { if (event.target === event.currentTarget && !loop && !cutThrough) onCycleComplete?.() }}>
-    <g transform={`${transform} scale(${scale})`}><path transform="translate(0 -7)" d={arcPath} fill="currentColor" /></g>
-  </g>
-  const body = () => <g transform={transform}><path transform="translate(0 8)" d={bodyPath} fill="currentColor" /></g>
-  const sx = stylex.props(styles.root, styles.box(`${dimension}px`), xstyle)
-  return <span ref={root} {...sx} className={rootClass(sx, className)} role={decorative ? undefined : "status"} aria-hidden={decorative ? true : undefined} data-motion={motion ? "running" : "paused"} data-variant="orbit" data-cut-through={cutThrough}>
-    <svg key={`${restartKey}-${cutThrough}`} {...stylex.props(styles.svg, cutThrough && styles.svgLiquid)} viewBox="0 0 256 256" aria-hidden="true" focusable="false" fill="currentColor">
-      <defs>
-        <clipPath id={`${id}-cover`}><path d="M-128 -128 H128 V20 H-128Z" transform={transform} /></clipPath>
-        {still && fluid && <filter id={`${id}-goo`} x="-64" y="-64" width="384" height="384" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feGaussianBlur ref={blurRef} in="SourceGraphic" stdDeviation={still.goo.toFixed(2)} />
-          <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 56 -26" result="liquid" />
-          <feComposite in="SourceGraphic" in2="liquid" operator="atop" />
-        </filter>}
-      </defs>
-      {still ? <g filter={fluid ? `url(#${id}-goo)` : undefined}>
-        <g transform={transform}><g ref={jellyRef}><path ref={innerRef} data-piece="inner" d={still.inner} fill="currentColor" /><path ref={outerRef} data-piece="outer" d={still.outer} fill="currentColor" /></g></g>
-        {arc()}
-      </g> : <><g clipPath={`url(#${id}-cover)`}>{arc()}</g>{body()}</>}
+export function WlkrLoader({ size = 48, duration = 1600, label = "Loading", decorative = false, paused = false, className, xstyle, ...props }: WlkrLoaderProps) {
+  const sx = stylex.props(styles.root, styles.box(`${size}px`), xstyle)
+  return <span role={decorative ? undefined : "status"} aria-hidden={decorative || undefined} {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+    <svg viewBox="0 -11.5 128 128" fill="currentColor" aria-hidden="true" focusable="false" {...stylex.props(styles.svg)}>
+      {slivers.map((sliver, index) => <path key={index} d={sliver} {...stylex.props(styles.sliver, styles.timing(`${duration}ms`, `${Math.round((index * local.step - 1) * duration)}ms`), paused && styles.paused)} />)}
     </svg>
-    {!decorative && <span {...stylex.props(styles.srOnly)}>{label}</span>}
+    {!decorative && <span {...stylex.props(styles.hidden)}>{label}</span>}
   </span>
 }

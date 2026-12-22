@@ -5,7 +5,7 @@ import { chartTabs } from "@/lib/charts"
 export const dynamic = "force-static"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/docs", "/docs/changelog", "/docs/agents", "/components", "/blocks", "/installation", "/system", "/pixels", "/contrast", "/animation", "/typeset", "/charts", "/create"]
+  const pages = ["", "/docs", "/docs/changelog", "/docs/agents", "/components", "/blocks", "/installation", "/system", "/pixels", "/contrast", "/typeset", "/charts", "/create"]
   const catalog = await getComponents()
   return [
     ...pages.map(path => ({ url: `${SITE}${path || "/"}` })),

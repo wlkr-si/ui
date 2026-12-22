@@ -1,5 +1,5 @@
 # Cloudflare static-asset redirects (wrangler.jsonc serves ./out, which copies public/). Sources have no trailing slash.
-# Never redirect /, /pixels, /contrast or /animation: deploy verification fetches them with redirect: "error".
+# Never redirect /, /pixels or /contrast: deploy verification fetches them with redirect: "error".
 
 # Templates became Blocks (#117). The registry item "dashboard" and its install line did not change.
 /templates /blocks 301
@@ -45,3 +45,7 @@
 /components/chart-card.html /charts/parts 301
 /components/chart-legend/ /charts/parts 301
 /components/chart-legend.html /charts/parts 301
+
+/animation /components/wlkr-loader 301
+/animation/ /components/wlkr-loader 301
+/animation.html /components/wlkr-loader 301
