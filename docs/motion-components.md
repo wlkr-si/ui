@@ -85,7 +85,7 @@ Copy settings link serializes the whitelisted, versioned visual settings and cur
 
 ## Provenance
 
-All motion/projection code is authored for WLKR. Pixel geometry comes from the original local brand master `public/wlkr-mark.svg`; loader geometry comes from the approved WLKR.SI Open Lens master in `wlkr-si/website/brand/open-lens.svg`. Motion references are [Loading UI Bars](https://www.loading-ui.com/docs/components/bars) for staggered vertical pulses and [Loading UI Dots](https://www.loading-ui.com/docs/components/dots) for soft scale/opacity beats. Those reference implementations were not copied. The earlier pixel-field interaction reference is [Magic UI’s Flickering Grid](https://magicui.design/docs/components/flickering-grid). The gallery controls use CLI-installed, unchanged shadcn Slider, NativeSelect, and Field primitives; none are republished as WLKR registry entries.
+All motion/projection code is authored for WLKR. Loader geometry comes from the Open Lens mark, the WLKR.SI logo until 2026-12-22. Motion references are [Loading UI Bars](https://www.loading-ui.com/docs/components/bars) for staggered vertical pulses and [Loading UI Dots](https://www.loading-ui.com/docs/components/dots) for soft scale/opacity beats. Those reference implementations were not copied. The earlier pixel-field interaction reference is [Magic UI’s Flickering Grid](https://magicui.design/docs/components/flickering-grid). The gallery controls use CLI-installed, unchanged shadcn Slider, NativeSelect, and Field primitives; none are republished as WLKR registry entries.
 
 ## Optional continuous shape morph
 

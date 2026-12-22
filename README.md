@@ -28,7 +28,7 @@ The gallery and focused tools use primary-domain canonical and social metadata w
 
 The gallery is available at **ui.wlkr.si**. The focused [contrast checker](https://ui.wlkr.si/contrast) previews opaque colour pairs, checks WCAG text thresholds, and shares pairs by URL. Optional AA text mixes never change the selected colour until applied. The current source is [wlkr-si/ui](https://github.com/wlkr-si/ui). Dated release and consumer-installation evidence is kept in [verification](docs/verification.md); a source or documentation commit does not itself deploy the gallery.
 
-The private package is version 0.38.2. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
+The private package is version 0.38.3. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
 
 ## Pixels CLI
 
@@ -301,7 +301,7 @@ Paper white `#ffffff`, ink `#010101`, neutral secondary text, and WLKR green `#3
 - Accessible primitives: [Radix UI](https://www.radix-ui.com), MIT.
 - Icons: [Lucide](https://lucide.dev), ISC.
 - Typeface: [Geist](https://vercel.com/font), SIL Open Font License, bundled with `public/fonts/OFL.txt`.
-- The Open Lens mark, favicon, and licensed Geist font come from the [WLKR.SI brand suite](https://wlkr.si/brand). Branding remains WLKR.SI property; no rights to its marks are granted by the source license.
+- The WLKR.SI name, symbol, favicon, and licensed Geist font come from the [WLKR.SI brand suite](https://wlkr.si/brand). Branding remains WLKR.SI property; no rights to its marks are granted by the source license.
 - Original component code: MIT, see `LICENSE`.
 
 The public site runs on its own Cloudflare static Worker, `wlkr-ui`, at `ui.wlkr.si`. The main website and its Worker remain unchanged. See [release verification](docs/verification.md) for the exact published source revision and acceptance evidence. Source is published in the public [wlkr-si/ui repository](https://github.com/wlkr-si/ui).
