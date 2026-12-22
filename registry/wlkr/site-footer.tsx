@@ -23,9 +23,11 @@ const wordmark = {
 }
 
 const local = {
-  mark: "min(248px, 64vw)",
-  above: "clamp(80px, 12vw, 136px)",
-  ring: "12px",
+  mark: "96px",
+  above: "clamp(80px, 10vw, 128px)",
+  below: "clamp(16px, 2.2vw, 24px)",
+  ring: "6px",
+  reach: "-12px -12px -4px",
   reveal: "1100ms",
   shown: "inset(-10% -2% -10% -2%)",
   hidden: "inset(-10% 102% -10% -2%)",
@@ -36,16 +38,18 @@ const styles = stylex.create({
   root: {
     display: "grid",
     justifyItems: "center",
-    gap: space[5],
+    gap: space[2],
     boxSizing: "border-box",
     paddingBlockStart: local.above,
-    paddingBlockEnd: space[8],
+    paddingBlockEnd: local.below,
     paddingInline: space[6],
     color: color.contentSecondary,
     textAlign: "center",
   },
   home: {
+    position: "relative",
     display: "block",
+    "::before": { content: "''", position: "absolute", inset: local.reach },
     color: color.contentPrimary,
     borderRadius: radius.md,
     outlineWidth: { default: null, ":focus-visible": focus.width },
