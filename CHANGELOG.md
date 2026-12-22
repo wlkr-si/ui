@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.3 — 2026-12-22
+
+- The browser icons, share cards and "Part of WLKR.SI" badge use the new cut glass logo. The loader still turns the old mark.
+
 ## 0.38.2 — 2026-12-22
 
 - Site footer carries the new WLKR.SI name, cut from slivers of glass. With a mouse over it the full stop turns and goes green. `site-footer.js` has it too.
