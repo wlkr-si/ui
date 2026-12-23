@@ -8,26 +8,32 @@ const read = name => {
 }
 
 const css = `:host{display:block;color:var(--wlkr-content-primary,currentColor)}
-footer{display:grid;justify-items:center;gap:8px;box-sizing:border-box;padding:${read("above")} 24px ${read("below")};text-align:center}
+footer{display:grid;justify-items:center;gap:8px;box-sizing:border-box;padding:var(--wlkr-footer-above,${read("above")}) 24px var(--wlkr-footer-below,${read("below")});text-align:center}
 .home{position:relative;display:block;color:inherit;border-radius:4px;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
 .home:focus-visible{outline:2px solid currentColor;outline-offset:${read("ring")}}
 .home::before{content:"";position:absolute;inset:${read("reach")}}
 svg{display:block;width:${read("mark")};height:auto;overflow:visible;clip-path:${read("shown")}}
 .dot{transform-box:fill-box;transform-origin:center;transition:transform 460ms cubic-bezier(.23,1,.32,1),fill 460ms cubic-bezier(.23,1,.32,1)}
-p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:0;font-size:12px;line-height:1.5;color:var(--wlkr-content-secondary,color-mix(in srgb,currentColor 65%,transparent))}
-::slotted(a){color:inherit!important;text-decoration:none!important}
-@media (hover:hover) and (pointer:fine){.home:hover .dot{fill:var(--wlkr-brand,#33f282)}::slotted(a:hover){color:var(--wlkr-content-primary,currentColor)!important;text-decoration:underline!important;text-underline-offset:3px}}
+p{margin:0;font-size:12px;line-height:1.5;white-space:nowrap}
+p span,p a{color:var(--wlkr-content-secondary,color-mix(in srgb,currentColor 65%,transparent))}
+p a{position:relative;text-decoration:none;border-radius:2px;transition:color 120ms cubic-bezier(.23,1,.32,1)}
+p a::before{content:"";position:absolute;inset:${read("linkReach")}}
+p a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.home:hover .dot{fill:var(--wlkr-brand,#33f282)}p a:hover{color:inherit}}
 @media (prefers-reduced-motion:no-preference){.home:active{transform:scale(.97)}svg{transition:clip-path ${read("reveal")} cubic-bezier(.5,0,.2,1)}.waiting{clip-path:${read("hidden")};transition:none}}
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.home:hover .dot{transform:${read("turn")}}}`
 
-const body = `const css = ${JSON.stringify(css)}
+const body = `const sheet = new CSSStyleSheet()
+sheet.replaceSync(${JSON.stringify(css)})
 const mark = ${JSON.stringify(`<svg viewBox="${read("viewBox")}" fill="currentColor" aria-hidden="true" focusable="false"><path d="${read("letters")}"/><path class="dot" d="${read("dot")}"/></svg>`)}
 
 class WlkrFooter extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return
     const root = this.attachShadow({ mode: "open" })
-    root.innerHTML = \`<style>\${css}</style><footer><a class="home" href="https://wlkr.si" aria-label="WLKR.SI">\${mark}</a><p><span>© \${new Date().getFullYear()} WLKR.SI</span><slot></slot></p></footer>\`
+    root.adoptedStyleSheets = [sheet]
+    root.innerHTML = \`<footer><a class="home" href="https://wlkr.si" aria-label="WLKR.SI">\${mark}</a><p><span>©\${new Date().getFullYear()} WLKR.SI ·</span> <a class="github">GitHub</a> <span>·</span> <a href="https://x.com/wlkrsi">X</a></p></footer>\`
+    root.querySelector(".github").href = this.getAttribute("github") || "https://github.com/wlkr-si"
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const svg = root.querySelector("svg")
     let first = true

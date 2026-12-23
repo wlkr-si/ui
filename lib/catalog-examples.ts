@@ -221,7 +221,7 @@ import e217 from "@/components/examples/crumbs/collapsed"
 import e218 from "@/components/examples/crumbs/plain"
 import e219 from "@/components/examples/crumbs/truncate"
 import e220 from "@/components/examples/site-footer/default"
-import e221 from "@/components/examples/site-footer/links"
+import e221 from "@/components/examples/site-footer/project"
 import e222 from "@/components/examples/split-pane/horizontal"
 import e223 from "@/components/examples/split-pane/vertical"
 import e224 from "@/components/examples/split-pane/limits"
@@ -366,7 +366,7 @@ export const examples: Record<string, Record<string, ComponentType>> = {
   "page-layout": { "default": e211 },
   "command-menu": { "dialog": e212, "inline": e213, "sizes": e214, "header": e215 },
   "crumbs": { "default": e216, "collapsed": e217, "plain": e218, "truncate": e219 },
-  "site-footer": { "default": e220, "links": e221 },
+  "site-footer": { "default": e220, "project": e221 },
   "split-pane": { "horizontal": e222, "vertical": e223, "limits": e224, "nested": e225 },
   "tabs": { "default": e226, "views": e227, "sizes": e228, "disabled": e229 },
   "wlkr-loader": { "default": e230, "sizes": e231, "beside-text": e232 },

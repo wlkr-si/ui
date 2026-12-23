@@ -3,26 +3,24 @@ import type { ComponentMeta } from "@/lib/component-meta"
 export const meta: ComponentMeta = {
   name: "Site footer",
   category: "navigation",
-  description: "The WLKR.SI signature at the end of a page, with one quiet line under it.",
-  summary: "A site footer for WLKR.SI projects: the wordmark, the year and a few links, with a one-time reveal as it scrolls into view.",
+  description: "The one footer every WLKR.SI page ends with: the wordmark, the year, GitHub and X.",
+  summary: "The standard footer for WLKR.SI projects: the wordmark, the year, GitHub and X, with a one-time reveal as it scrolls into view.",
   keywords: ["footer", "wordmark", "logo", "signature", "colophon", "copyright", "brand", "wlkr.si"],
   since: "0.38.0",
   usage: `import { SiteFooter } from "@/components/wlkr/site-footer"
 
-<SiteFooter links={[{ label: "GitHub", href: "https://github.com/wlkr-si/moo" }]} />
+<SiteFooter github="https://github.com/wlkr-si/moo" />
 
-// Without React, use the same footer as a plain element:
-<script type="module" src="https://ui.wlkr.si/site-footer.js"></script>
-<wlkr-footer>
-  <a href="https://github.com/wlkr-si/moo">GitHub</a>
-</wlkr-footer>`,
+// Without React, save https://ui.wlkr.si/site-footer.js with your site and use the same footer as a plain element:
+<script type="module" src="/site-footer.js"></script>
+<wlkr-footer github="https://github.com/wlkr-si/moo"></wlkr-footer>`,
   examples: [
-    { id: "default", title: "Default", description: "Use it as the last thing on a WLKR.SI page. It links to the studio and its GitHub.", stage: "fill" },
-    { id: "links", title: "Project links", description: "Pass the project's own links. Keep it to four or fewer; anything longer belongs in the navigation.", stage: "fill" },
+    { id: "default", title: "Default", description: "Use it as the last thing on every WLKR.SI page. GitHub goes to the studio.", stage: "fill" },
+    { id: "project", title: "Project", description: "Pass the project's repository when it is public. Nothing else changes from site to site.", stage: "fill" },
   ],
   api: [{
     props: [
-      { name: "links", type: "readonly { label: string; href: string }[]", default: "GitHub", description: "Links after the copyright. They wrap on narrow screens. Pass an empty list for none." },
+      { name: "github", type: "string", default: "\"https://github.com/wlkr-si\"", description: "Where GitHub goes: the project's repository when it is public, otherwise the studio." },
       { name: "href", type: "string", default: "\"https://wlkr.si\"", description: "Where the wordmark goes." },
       { name: "year", type: "number", default: "this year", description: "The copyright year." },
       { name: "xstyle", type: "LayoutStyles", description: "StyleX styles for where the footer sits: margins, width, flex and grid placement. Nothing that changes its look." },
@@ -34,6 +32,8 @@ export const meta: ComponentMeta = {
     "With a mouse over the wordmark, the full stop turns and goes green.",
     "The wordmark takes the page's ink, so it follows light and dark.",
     "The wordmark is the WLKR.SI brand mark. Use this footer on WLKR.SI projects only.",
+    "It takes no other links. Docs, privacy and support belong in the page or its navigation.",
+    "The plain element makes no outside requests and works under a strict content security policy. On a one-screen page, `--wlkr-footer-above` and `--wlkr-footer-below` set the space around it.",
     "The plain element reads `--wlkr-content-primary`, `--wlkr-content-secondary` and `--wlkr-brand` where a page has them, and otherwise follows the text colour.",
   ],
   dependencies: ["@stylexjs/stylex"],
