@@ -319,12 +319,16 @@ import e315 from "@/components/examples/avatar/group"
 import e316 from "@/components/examples/qr-code/default"
 import e317 from "@/components/examples/qr-code/sizes"
 import e318 from "@/components/examples/qr-code/quiet"
-import e319 from "@/components/examples/spotlight-card/basic"
-import e320 from "@/components/examples/spotlight-card/tones"
-import e321 from "@/components/examples/spotlight-card/grid"
-import e322 from "@/components/examples/tilt-card/default"
-import e323 from "@/components/examples/tilt-card/strong"
-import e324 from "@/components/examples/tilt-card/no-glare"
+import e319 from "@/components/examples/cut-glass/name"
+import e320 from "@/components/examples/cut-glass/symbol"
+import e321 from "@/components/examples/cut-glass/own-shape"
+import e322 from "@/components/examples/cut-glass/fixed-light"
+import e323 from "@/components/examples/spotlight-card/basic"
+import e324 from "@/components/examples/spotlight-card/tones"
+import e325 from "@/components/examples/spotlight-card/grid"
+import e326 from "@/components/examples/tilt-card/default"
+import e327 from "@/components/examples/tilt-card/strong"
+import e328 from "@/components/examples/tilt-card/no-glare"
 
 export const examples: Record<string, Record<string, ComponentType>> = {
   "button": { "default": e0, "secondary": e1, "ghost": e2, "destructive": e3, "link": e4, "sizes": e5, "icon": e6, "with-icon": e7, "loading": e8, "pressed": e9, "glow": e10, "as-child": e11 },
@@ -395,6 +399,7 @@ export const examples: Record<string, Record<string, ComponentType>> = {
   "timeline": { "basic": e307, "icons": e308, "current": e309, "sizes": e310 },
   "avatar": { "image": e311, "initials": e312, "fallback": e313, "sizes": e314, "group": e315 },
   "qr-code": { "default": e316, "sizes": e317, "quiet": e318 },
-  "spotlight-card": { "basic": e319, "tones": e320, "grid": e321 },
-  "tilt-card": { "default": e322, "strong": e323, "no-glare": e324 },
+  "cut-glass": { "name": e319, "symbol": e320, "own-shape": e321, "fixed-light": e322 },
+  "spotlight-card": { "basic": e323, "tones": e324, "grid": e325 },
+  "tilt-card": { "default": e326, "strong": e327, "no-glare": e328 },
 }

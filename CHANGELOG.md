@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.0 — 2026-12-23
+
+- Cut glass is new. It cuts any SVG shape from crystal and traces real light through it, in light and dark, with the WLKR.SI name and symbol included. The light follows the mouse, sharpens when it stops, then rests.
+- `pnpm glass` draws the same glass as a 16-bit picture at any size, for wallpapers and artwork.
+- The home page uses it for the sliver above the comparison.
+
 ## 0.43.1 — 2026-12-23
 
 - Closable Tabs now work properly with screen readers. The tab list holds only tabs, and each close button sits beside its tab with its own name, such as "Close Activity". Closable tabs announce that Delete closes them. Props, keys and the look stay the same.

@@ -26,8 +26,7 @@
 .handle span { position: relative; z-index: 1; transition: opacity var(--wlkr-duration-base) var(--wlkr-ease-out); }
 .handle span:first-child { text-align: end; }
 .stage[data-clearing] .handle span:first-child { opacity: 0; }
-.handle canvas { --fade: transparent, #000 22%, #000 78%, transparent; display: block; width: 144px; height: 150px; margin-inline: -24px; background: url("/home/sliver-day.webp") center / 100% 100%; -webkit-mask: linear-gradient(90deg, var(--fade)), linear-gradient(transparent, #000 10%, #000 90%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, var(--fade)), linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; }
-:global(.dark) .handle canvas { background-image: url("/home/sliver-night.webp"); }
+.handle .sliver { width: 46px; margin: 25px 25px; }
 .handle:focus-visible { outline: none; }
 .handle:focus-visible:not([data-pointer])::after { content: ""; position: absolute; inset: 0 102px; border-radius: var(--wlkr-radius-md); outline: var(--wlkr-focus-width) solid var(--wlkr-focus-ring); }
 

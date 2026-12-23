@@ -123,6 +123,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 - [Pixel wave](/components/pixel-wave): An audio meter of square-cell bars for listening, speaking and recording states, driven by a microphone stream, a supplied level or a simulation. [Source JSON](/r/pixel-wave.json)
 - [Avatar](/components/avatar): A circular avatar with image loading, initials fallback, four control sizes and an overlapping group. [Source JSON](/r/avatar.json)
 - [QR code](/components/qr-code): A QR code rendered as one SVG shape, encoded in the component with no dependency, in the page's text colour. [Source JSON](/r/qr-code.json)
+- [Cut glass](/components/cut-glass): Any SVG shape as cut crystal, with real light bending through it into rainbows on the page. The light follows the mouse, in light and dark. [Source JSON](/r/cut-glass.json)
 - [Dot field](/components/dot-field): A canvas dot grid that swells, tints and springs away from the pointer, with a slow ambient wave. [Source JSON](/r/dot-field.json)
 - [Dither field](/components/dither-field): A canvas background that renders a slow, soft light field through an ordered-dither matrix as crisp one-bit pixels, with children on top. [Source JSON](/r/dither-field.json)
 - [Pixel trail](/components/pixel-trail): A wrapper with an invisible grid whose cells light up under the pointer and switch off in stepped pixels, leaving a short blocky trail. [Source JSON](/r/pixel-trail.json)
