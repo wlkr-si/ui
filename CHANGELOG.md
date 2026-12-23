@@ -7,7 +7,7 @@
 - Bar Chart takes `showValues` to write each value over its upright bar. When they would collide it writes none.
 - `orientation="auto"` now slants the names of an upright chart before it turns sideways, so many bars stay upright on a wide screen. Charts whose names fit level look as before, and so does `vertical`.
 - A missing value (`null` or not a finite number) draws a dash and reads "No value" instead of 0. `value` and `values` now accept `null`.
-- A sideways Bar Chart narrower than 480px now puts names beside their bars, one line a row, while the longest name leaves the bars 96px. In 0.43.0 they always sat above.
+- A sideways Bar Chart narrower than 480px now puts names beside their bars, one line a row, while the longest name leaves the bars 40px. In 0.43.0 they always sat above.
 - A bar can be pinned with `selected`, cleared through `onDismiss` and followed with `onActiveChange`. `readout` draws your own readout, which can hold a link while its bar is pinned.
 - Chart Legend takes your own colours and marks, and filters: pass `selected` and `onSelectedChange` and each entry is a toggle.
 - Line Chart series keep the eight numbered colours.

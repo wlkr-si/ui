@@ -343,7 +343,7 @@ const TIGHT = 11 / 12
 const SLANT_GAP = 0.5
 const LINE = 11
 const WIDE = 480
-const TRACK_MIN = 96
+const TRACK_MIN = 40
 const ROW_MARK = 18
 const ROW_GAP = 8
 const CARD_GAP = 8
@@ -403,7 +403,6 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
   const auto = orientation === "auto"
   const [names, setNames] = React.useState<{ max: number; each: number[] } | null>(null)
   const [layout, setLayout] = React.useState(UPRIGHT)
-  const [beside, setBeside] = React.useState(false)
   const cardRef = React.useRef<HTMLDivElement>(null)
   const [spot, setSpot] = React.useState({ left: 0, top: 0 })
   const [seen, setSeen] = React.useState(selected)
@@ -524,8 +523,7 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
   const chartHeight = slant ? baseline + markRow + slant.drop : height
   const nameTop = baseline + markRow + SLANT_DROP
   const besideNeed = (names?.max ?? longest) + (identified ? ROW_MARK : 0) + TRACK_MIN + figureChar * shownLength + ROW_GAP * 2
-  const compact = sideways && width < WIDE && width >= besideNeed + (beside ? 0 : SPARE)
-  if (names !== null && sideways && beside !== compact) setBeside(compact)
+  const compact = sideways && width < WIDE && width >= besideNeed
   const interactive = !!data && (!!onPick || data.some(datum => datum.href !== undefined))
   const picks = (group: number) => !!data && (!!onPick || data[group]?.href !== undefined)
   const faded = (group: number) => highlighted !== null && identified && data![group].series?.id !== highlighted
@@ -756,7 +754,7 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
                   onPointerDown={event => { pointer.current = event.pointerType }}
                   {...stylex.props(styles.row, activeGroup === g && styles.rowActive, identified && styles.fade, faded(g) && styles.dim)}
                   onPointerEnter={event => { if (event.pointerType !== "touch" && count) hover(g * perGroup) }}
-                  onClick={() => { if (count) setActive(value => value !== null && Math.floor(value / perGroup) === g ? value : g * perGroup) }}
+                  onClick={() => { if (count && !picks(g)) setActive(value => value !== null && Math.floor(value / perGroup) === g ? value : g * perGroup) }}
                 >
                   <span {...stylex.props(styles.name, identified && styles.marked, compact && styles.nameBeside)}>
                     {identified && <ChartSwatch color={data![g].series?.color} mark={data![g].series?.mark} />}

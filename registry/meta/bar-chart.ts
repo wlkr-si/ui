@@ -54,7 +54,7 @@ export const meta: ComponentMeta = {
   ] }],
   notes: [
     "Focus the chart and use the left and right arrow keys to step through the bars; Home and End jump to the ends and Escape clears the readout. Sideways, the up and down arrows move between rows.",
-    "Sideways, every name is written in full and every bar shows its value, in the order you give them. From 480px of chart width the name sits beside its bars. Below that it still does while the longest name leaves the bars 96px; otherwise every name sits above its bars. A tap picks a row and a swipe still scrolls the page.",
+    "Sideways, every name is written in full and every bar shows its value, in the order you give them. From 480px of chart width the name sits beside its bars. Below that it still does while the longest name leaves the bars 40px; otherwise every name sits above its bars. A tap picks a row and a swipe still scrolls the page.",
     "Names slant only while each bar has at least 14.5px of width, its whole name fits with the first one inside the chart's left edge, its value clears its neighbours, and the longest name is no taller than height. Past any of those, auto turns sideways. Below 15.5px a bar, slanted names are 11px. Where two values would touch, they drop to 11px and the taller one is raised by one line.",
     "Auto measures the chart, not the screen, and moves back to level or slanted names only with 24px to spare, so it never flips back and forth. Before a server-rendered page hydrates it guesses from the length of the labels, assuming a 480px chart, so it can turn once as the page loads.",
     "Every value is also in a visually hidden table, and the current readout is announced politely.",
