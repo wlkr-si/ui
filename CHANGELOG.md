@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.2 — 2026-12-23
+
+- Site footer no longer adds 2px of scroll at the end of a page on phones.
+
 ## 0.41.1 — 2026-12-23
 
 - Site footer reads `--wlkr-footer-above` and `--wlkr-footer-below`, so a one-screen page can bring it closer.

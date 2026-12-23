@@ -30,7 +30,7 @@ const local = {
   shown: "inset(-10% -2% -10% -2%)",
   hidden: "inset(-10% 102% -10% -2%)",
   turn: "rotate(180deg)",
-  linkReach: "-4px -5px -20px",
+  linkReach: "-4px -5px -14px",
 }
 
 const styles = stylex.create({
