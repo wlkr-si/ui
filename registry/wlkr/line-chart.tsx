@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
-import { ChartMarker, chartColor, useChartHighlight, type ChartLegendSeries } from "@/registry/wlkr/chart-legend"
+import { ChartMarker, chartColor, useChartHighlight, type ChartColor, type ChartLegendSeries } from "@/registry/wlkr/chart-legend"
 import type { LayoutStyles } from "./layout"
 import { chart, color, duration, ease, focus, font, media, radius, shadow, space, text, weight, z } from "./tokens.stylex"
 
 export type LineChartPoint = { time: number; value: number | null }
-export type LineChartSeries = ChartLegendSeries & { points: readonly LineChartPoint[] }
+export type LineChartSeries = Omit<ChartLegendSeries, "color" | "mark"> & { color?: ChartColor; points: readonly LineChartPoint[] }
 export type LineChartProps = Omit<React.ComponentProps<"div">, "children" | "style"> & {
   label: string
   series: readonly LineChartSeries[]

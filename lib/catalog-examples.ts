@@ -264,67 +264,69 @@ import e260 from "@/components/examples/bar-chart/grouped"
 import e261 from "@/components/examples/bar-chart/formatted"
 import e262 from "@/components/examples/bar-chart/dense"
 import e263 from "@/components/examples/bar-chart/sideways"
-import e264 from "@/components/examples/chart-card/with-legend"
-import e265 from "@/components/examples/chart-card/with-action"
-import e266 from "@/components/examples/chart-legend/standalone"
-import e267 from "@/components/examples/chart-legend/with-plot"
-import e268 from "@/components/examples/checklist/checkboxes"
-import e269 from "@/components/examples/checklist/links-and-buttons"
-import e270 from "@/components/examples/data-list/default"
-import e271 from "@/components/examples/data-list/dividers"
-import e272 from "@/components/examples/data-list/vertical"
-import e273 from "@/components/examples/data-list/small"
-import e274 from "@/components/examples/donut-chart/basic"
-import e275 from "@/components/examples/donut-chart/formatted"
-import e276 from "@/components/examples/donut-chart/compact"
-import e277 from "@/components/examples/donut-chart/thickness"
-import e278 from "@/components/examples/feed/people"
-import e279 from "@/components/examples/feed/system-events"
-import e280 from "@/components/examples/gauge/default"
-import e281 from "@/components/examples/gauge/tones"
-import e282 from "@/components/examples/gauge/range"
-import e283 from "@/components/examples/gauge/sizes"
-import e284 from "@/components/examples/line-chart/single"
-import e285 from "@/components/examples/line-chart/comparison"
-import e286 from "@/components/examples/line-chart/eight-series"
-import e287 from "@/components/examples/line-chart/gaps"
-import e288 from "@/components/examples/line-chart/empty"
-import e289 from "@/components/examples/ranked-bars/percentage"
-import e290 from "@/components/examples/ranked-bars/counts"
-import e291 from "@/components/examples/ranked-bars/empty"
-import e292 from "@/components/examples/ring-meter/default"
-import e293 from "@/components/examples/ring-meter/range"
-import e294 from "@/components/examples/ring-meter/sizes"
-import e295 from "@/components/examples/ring-meter/live"
-import e296 from "@/components/examples/sparkline/default"
-import e297 from "@/components/examples/sparkline/fill"
-import e298 from "@/components/examples/sparkline/sizes"
-import e299 from "@/components/examples/sparkline/scale"
-import e300 from "@/components/examples/sparkline/scrub"
-import e301 from "@/components/examples/stacked-bar/default"
-import e302 from "@/components/examples/stacked-bar/total"
-import e303 from "@/components/examples/stacked-bar/bar-only"
-import e304 from "@/components/examples/table/default"
-import e305 from "@/components/examples/table/totals"
-import e306 from "@/components/examples/table/overflow"
-import e307 from "@/components/examples/timeline/basic"
-import e308 from "@/components/examples/timeline/icons"
-import e309 from "@/components/examples/timeline/current"
-import e310 from "@/components/examples/timeline/sizes"
-import e311 from "@/components/examples/avatar/image"
-import e312 from "@/components/examples/avatar/initials"
-import e313 from "@/components/examples/avatar/fallback"
-import e314 from "@/components/examples/avatar/sizes"
-import e315 from "@/components/examples/avatar/group"
-import e316 from "@/components/examples/qr-code/default"
-import e317 from "@/components/examples/qr-code/sizes"
-import e318 from "@/components/examples/qr-code/quiet"
-import e319 from "@/components/examples/spotlight-card/basic"
-import e320 from "@/components/examples/spotlight-card/tones"
-import e321 from "@/components/examples/spotlight-card/grid"
-import e322 from "@/components/examples/tilt-card/default"
-import e323 from "@/components/examples/tilt-card/strong"
-import e324 from "@/components/examples/tilt-card/no-glare"
+import e264 from "@/components/examples/bar-chart/identity"
+import e265 from "@/components/examples/bar-chart/readout"
+import e266 from "@/components/examples/chart-card/with-legend"
+import e267 from "@/components/examples/chart-card/with-action"
+import e268 from "@/components/examples/chart-legend/standalone"
+import e269 from "@/components/examples/chart-legend/with-plot"
+import e270 from "@/components/examples/checklist/checkboxes"
+import e271 from "@/components/examples/checklist/links-and-buttons"
+import e272 from "@/components/examples/data-list/default"
+import e273 from "@/components/examples/data-list/dividers"
+import e274 from "@/components/examples/data-list/vertical"
+import e275 from "@/components/examples/data-list/small"
+import e276 from "@/components/examples/donut-chart/basic"
+import e277 from "@/components/examples/donut-chart/formatted"
+import e278 from "@/components/examples/donut-chart/compact"
+import e279 from "@/components/examples/donut-chart/thickness"
+import e280 from "@/components/examples/feed/people"
+import e281 from "@/components/examples/feed/system-events"
+import e282 from "@/components/examples/gauge/default"
+import e283 from "@/components/examples/gauge/tones"
+import e284 from "@/components/examples/gauge/range"
+import e285 from "@/components/examples/gauge/sizes"
+import e286 from "@/components/examples/line-chart/single"
+import e287 from "@/components/examples/line-chart/comparison"
+import e288 from "@/components/examples/line-chart/eight-series"
+import e289 from "@/components/examples/line-chart/gaps"
+import e290 from "@/components/examples/line-chart/empty"
+import e291 from "@/components/examples/ranked-bars/percentage"
+import e292 from "@/components/examples/ranked-bars/counts"
+import e293 from "@/components/examples/ranked-bars/empty"
+import e294 from "@/components/examples/ring-meter/default"
+import e295 from "@/components/examples/ring-meter/range"
+import e296 from "@/components/examples/ring-meter/sizes"
+import e297 from "@/components/examples/ring-meter/live"
+import e298 from "@/components/examples/sparkline/default"
+import e299 from "@/components/examples/sparkline/fill"
+import e300 from "@/components/examples/sparkline/sizes"
+import e301 from "@/components/examples/sparkline/scale"
+import e302 from "@/components/examples/sparkline/scrub"
+import e303 from "@/components/examples/stacked-bar/default"
+import e304 from "@/components/examples/stacked-bar/total"
+import e305 from "@/components/examples/stacked-bar/bar-only"
+import e306 from "@/components/examples/table/default"
+import e307 from "@/components/examples/table/totals"
+import e308 from "@/components/examples/table/overflow"
+import e309 from "@/components/examples/timeline/basic"
+import e310 from "@/components/examples/timeline/icons"
+import e311 from "@/components/examples/timeline/current"
+import e312 from "@/components/examples/timeline/sizes"
+import e313 from "@/components/examples/avatar/image"
+import e314 from "@/components/examples/avatar/initials"
+import e315 from "@/components/examples/avatar/fallback"
+import e316 from "@/components/examples/avatar/sizes"
+import e317 from "@/components/examples/avatar/group"
+import e318 from "@/components/examples/qr-code/default"
+import e319 from "@/components/examples/qr-code/sizes"
+import e320 from "@/components/examples/qr-code/quiet"
+import e321 from "@/components/examples/spotlight-card/basic"
+import e322 from "@/components/examples/spotlight-card/tones"
+import e323 from "@/components/examples/spotlight-card/grid"
+import e324 from "@/components/examples/tilt-card/default"
+import e325 from "@/components/examples/tilt-card/strong"
+import e326 from "@/components/examples/tilt-card/no-glare"
 
 export const examples: Record<string, Record<string, ComponentType>> = {
   "button": { "default": e0, "secondary": e1, "ghost": e2, "destructive": e3, "link": e4, "sizes": e5, "icon": e6, "with-icon": e7, "loading": e8, "pressed": e9, "glow": e10, "as-child": e11 },
@@ -378,23 +380,23 @@ export const examples: Record<string, Record<string, ComponentType>> = {
   "skeleton": { "block": e249, "text": e250, "circle": e251, "static": e252 },
   "heat-grid": { "default": e253, "quarter": e254, "levels": e255 },
   "badge": { "count": e256, "status": e257, "dot": e258 },
-  "bar-chart": { "single": e259, "grouped": e260, "formatted": e261, "dense": e262, "sideways": e263 },
-  "chart-card": { "with-legend": e264, "with-action": e265 },
-  "chart-legend": { "standalone": e266, "with-plot": e267 },
-  "checklist": { "checkboxes": e268, "links-and-buttons": e269 },
-  "data-list": { "default": e270, "dividers": e271, "vertical": e272, "small": e273 },
-  "donut-chart": { "basic": e274, "formatted": e275, "compact": e276, "thickness": e277 },
-  "feed": { "people": e278, "system-events": e279 },
-  "gauge": { "default": e280, "tones": e281, "range": e282, "sizes": e283 },
-  "line-chart": { "single": e284, "comparison": e285, "eight-series": e286, "gaps": e287, "empty": e288 },
-  "ranked-bars": { "percentage": e289, "counts": e290, "empty": e291 },
-  "ring-meter": { "default": e292, "range": e293, "sizes": e294, "live": e295 },
-  "sparkline": { "default": e296, "fill": e297, "sizes": e298, "scale": e299, "scrub": e300 },
-  "stacked-bar": { "default": e301, "total": e302, "bar-only": e303 },
-  "table": { "default": e304, "totals": e305, "overflow": e306 },
-  "timeline": { "basic": e307, "icons": e308, "current": e309, "sizes": e310 },
-  "avatar": { "image": e311, "initials": e312, "fallback": e313, "sizes": e314, "group": e315 },
-  "qr-code": { "default": e316, "sizes": e317, "quiet": e318 },
-  "spotlight-card": { "basic": e319, "tones": e320, "grid": e321 },
-  "tilt-card": { "default": e322, "strong": e323, "no-glare": e324 },
+  "bar-chart": { "single": e259, "grouped": e260, "formatted": e261, "dense": e262, "sideways": e263, "identity": e264, "readout": e265 },
+  "chart-card": { "with-legend": e266, "with-action": e267 },
+  "chart-legend": { "standalone": e268, "with-plot": e269 },
+  "checklist": { "checkboxes": e270, "links-and-buttons": e271 },
+  "data-list": { "default": e272, "dividers": e273, "vertical": e274, "small": e275 },
+  "donut-chart": { "basic": e276, "formatted": e277, "compact": e278, "thickness": e279 },
+  "feed": { "people": e280, "system-events": e281 },
+  "gauge": { "default": e282, "tones": e283, "range": e284, "sizes": e285 },
+  "line-chart": { "single": e286, "comparison": e287, "eight-series": e288, "gaps": e289, "empty": e290 },
+  "ranked-bars": { "percentage": e291, "counts": e292, "empty": e293 },
+  "ring-meter": { "default": e294, "range": e295, "sizes": e296, "live": e297 },
+  "sparkline": { "default": e298, "fill": e299, "sizes": e300, "scale": e301, "scrub": e302 },
+  "stacked-bar": { "default": e303, "total": e304, "bar-only": e305 },
+  "table": { "default": e306, "totals": e307, "overflow": e308 },
+  "timeline": { "basic": e309, "icons": e310, "current": e311, "sizes": e312 },
+  "avatar": { "image": e313, "initials": e314, "fallback": e315, "sizes": e316, "group": e317 },
+  "qr-code": { "default": e318, "sizes": e319, "quiet": e320 },
+  "spotlight-card": { "basic": e321, "tones": e322, "grid": e323 },
+  "tilt-card": { "default": e324, "strong": e325, "no-glare": e326 },
 }
