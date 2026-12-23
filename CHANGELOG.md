@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.1 — 2026-12-23
+
+- Site footer reads `--wlkr-footer-above` and `--wlkr-footer-below`, so a one-screen page can bring it closer.
+
 ## 0.41.0 — 2026-12-23
 
 - Site footer is now the one footer for every WLKR.SI project: the wordmark, then ©2026 WLKR.SI · GitHub · X. Pass `github` to point at a project's own repository. The `links` prop is gone, and so are the links inside `<wlkr-footer>`.
