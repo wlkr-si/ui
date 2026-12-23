@@ -34,13 +34,6 @@ export async function SiteHeader({ searchHotkey = true, newButton = true }: { se
   </header>
 }
 
-const footerLinks = [
-  { label: "Docs", href: "/docs" },
-  { label: "For agents", href: "/docs/agents" },
-  { label: "Registry", href: "/registry.json" },
-  { label: "GitHub", href: "https://github.com/wlkr-si/ui" },
-]
-
 export function SiteFooter() {
-  return <Signature links={footerLinks} />
+  return <Signature github="https://github.com/wlkr-si/ui" />
 }

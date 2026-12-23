@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.41.0 — 2026-12-23
+
+- Site footer is now the one footer for every WLKR.SI project: the wordmark, then ©2026 WLKR.SI · GitHub · X. Pass `github` to point at a project's own repository. The `links` prop is gone, and so are the links inside `<wlkr-footer>`.
+- `site-footer.js` works under a strict content security policy. Save a copy with your site instead of loading ours.
+- The "Part of WLKR.SI" badge is retired. Share cards carry the name alone.
+
 ## 0.40.0 — 2026-12-23
 
 - The home page opens on a comparison. A sliver of cut glass throws a beam down the wall of components, with an ordinary interface on one side and wlkr/ui on the other. Scroll a little and the beam clears the ordinary side away. Drag the glass, or use the arrow keys on it, to compare again.

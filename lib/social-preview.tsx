@@ -22,7 +22,7 @@ const ink = {
 
 const svg = (path: string) => "data:image/svg+xml;base64," + readFileSync(path).toString("base64")
 const mark = svg("public/wlkr-mark-dark.svg")
-const endorsement = svg("public/brand/part-of-wlkr-si-dark.svg")
+const wordmark = svg("public/brand/wlkr-si-name-dark.svg")
 const face = (name: string, file: string, weight: 400 | 500 | 600) => ({ name, data: readFileSync(`lib/og-fonts/${file}`), weight, style: "normal" as const })
 const fonts = [face("Geist", "geist-400.ttf", 400), face("Geist", "geist-500.ttf", 500), face("Geist", "geist-600.ttf", 600), face("Geist Mono", "geist-mono-400.ttf", 400)]
 
@@ -43,7 +43,7 @@ function Frame({ children }: { children: ReactNode }) {
         <span style={{ fontSize: 36, fontWeight: 600, letterSpacing: -1 }}>wlkr/ui</span>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={endorsement} alt="Part of WLKR.SI" width={230} height={40} />
+      <img src={wordmark} alt="WLKR.SI" width={138} height={34} />
     </div>
     {children}
   </div>

@@ -1,7 +1,5 @@
 # wlkr/ui
 
-[![Part of WLKR.SI](https://wlkr.si/badge.svg)](https://wlkr.si)
-
 React components for interfaces with a little more character: pixel objects, animated text, accessible actions and a public shadcn-compatible registry.
 
 [ui.wlkr.si](https://ui.wlkr.si) · [Docs](https://ui.wlkr.si/docs) · [Components](https://ui.wlkr.si/components) · [Blocks](https://ui.wlkr.si/blocks) · [Charts](https://ui.wlkr.si/charts) · [Typeset](https://ui.wlkr.si/typeset) · [Create](https://ui.wlkr.si/create) · [Component API](docs/page-components.md) · [Motion API](docs/motion-components.md) · [Contribute](https://github.com/wlkr-si/.github/blob/main/CONTRIBUTING.md)
@@ -28,7 +26,7 @@ The gallery and focused tools use primary-domain canonical and social metadata w
 
 The gallery is available at **ui.wlkr.si**. The focused [contrast checker](https://ui.wlkr.si/contrast) previews opaque colour pairs, checks WCAG text thresholds, and shares pairs by URL. Optional AA text mixes never change the selected colour until applied. The current source is [wlkr-si/ui](https://github.com/wlkr-si/ui). Dated release and consumer-installation evidence is kept in [verification](docs/verification.md); a source or documentation commit does not itself deploy the gallery.
 
-The private package is version 0.40.0. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
+The private package is version 0.41.0. See [the changelog](CHANGELOG.md) for what each release changed; distribution remains GitHub source and the public registry, not an npm package.
 
 ## Pixels CLI
 

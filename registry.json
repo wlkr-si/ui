@@ -1448,7 +1448,7 @@
       "name": "site-footer",
       "type": "registry:component",
       "title": "Site footer",
-      "description": "A site footer for WLKR.SI projects: the wordmark, the year and a few links, with a one-time reveal as it scrolls into view.",
+      "description": "The standard footer for WLKR.SI projects: the wordmark, the year, GitHub and X, with a one-time reveal as it scrolls into view.",
       "author": "WLKR Labs",
       "dependencies": [
         "@stylexjs/stylex"

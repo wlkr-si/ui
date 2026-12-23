@@ -5,10 +5,8 @@ import * as stylex from "@stylexjs/stylex"
 import type { LayoutStyles } from "./layout"
 import { color, duration, ease, focus, media, press, radius, space, text } from "./tokens.stylex"
 
-export type SiteFooterLink = { label: string; href: string }
-
 export type SiteFooterProps = Omit<React.ComponentProps<"footer">, "children" | "style"> & {
-  links?: readonly SiteFooterLink[]
+  github?: string
   href?: string
   year?: number
   xstyle?: LayoutStyles
@@ -32,6 +30,7 @@ const local = {
   shown: "inset(-10% -2% -10% -2%)",
   hidden: "inset(-10% 102% -10% -2%)",
   turn: "rotate(180deg)",
+  linkReach: "-4px -5px -20px",
 }
 
 const styles = stylex.create({
@@ -87,16 +86,14 @@ const styles = stylex.create({
     transitionTimingFunction: ease.out,
   },
   line: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    columnGap: space[4],
-    rowGap: space[1],
     margin: 0,
     fontSize: text.xs,
     lineHeight: 1.5,
+    whiteSpace: "nowrap",
   },
   link: {
+    position: "relative",
+    "::before": { content: "''", position: "absolute", inset: local.linkReach },
     color: { default: "inherit", [media.hover]: { default: "inherit", ":hover": color.contentPrimary } },
     textDecoration: "none",
     borderRadius: radius.xs,
@@ -110,9 +107,7 @@ const styles = stylex.create({
   },
 })
 
-const studio: readonly SiteFooterLink[] = [{ label: "GitHub", href: "https://github.com/wlkr-si" }]
-
-export function SiteFooter({ links = studio, href = "https://wlkr.si", year = new Date().getFullYear(), className, xstyle, ...props }: SiteFooterProps) {
+export function SiteFooter({ github = "https://github.com/wlkr-si", href = "https://wlkr.si", year = new Date().getFullYear(), className, xstyle, ...props }: SiteFooterProps) {
   const mark = React.useRef<SVGSVGElement>(null)
   const [waiting, setWaiting] = React.useState(false)
 
@@ -140,8 +135,11 @@ export function SiteFooter({ links = studio, href = "https://wlkr.si", year = ne
       </svg>
     </a>
     <p {...stylex.props(styles.line)}>
-      <span suppressHydrationWarning>© {year} WLKR.SI</span>
-      {links.map(link => <a key={link.href} href={link.href} {...stylex.props(styles.link)}>{link.label}</a>)}
+      <span suppressHydrationWarning>©{year} WLKR.SI</span>
+      {" · "}
+      <a href={github} {...stylex.props(styles.link)}>GitHub</a>
+      {" · "}
+      <a href="https://x.com/wlkrsi" {...stylex.props(styles.link)}>X</a>
     </p>
   </footer>
 }
