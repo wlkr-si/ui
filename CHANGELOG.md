@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.42.1 — 2026-12-23
+
+- The WLKR.SI design system is called Prism and lives at [board.wlkr.si](https://board.wlkr.si). wlkr/ui is the framework under it, so the Design system page is now Foundations, at the same address.
+
+No component changed.
+
 ## 0.42.0 — 2026-12-23
 
 - Site footer always sits below the first screen, so nobody lands on it. `<wlkr-footer>` does it by itself; in React, give what comes before it `min-height: 100svh`.

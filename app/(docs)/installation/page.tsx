@@ -53,7 +53,7 @@ ${registryConfig}
 
 ## Theme
 
-Components on the design system bring the theme with them. Add it on its own to use the WLKR light and dark tokens in the rest of your app: ${SITE}/r/theme.json
+Components built on the foundations bring the theme with them. Add it on its own to use the WLKR light and dark tokens in the rest of your app: ${SITE}/r/theme.json
 
 ## Astro
 

@@ -2,6 +2,8 @@
 
 Everything an agent needs is a plain file: a text index of the site, the registry as JSON, and one JSON file per item with its source inside.
 
+Designing something for WLKR.SI? Read the guide to [Prism](https://board.wlkr.si/guide.md) first. It is the studio's design system, and wlkr/ui is the framework it is built with.
+
 ## llms.txt
 
 [/llms.txt](/llms.txt) lists every component and block with a line on what it does and a link to its registry JSON. Start there.
@@ -37,6 +39,6 @@ pnpm dlx shadcn@latest add @wlkr/button
 ## Worth knowing
 
 - Components land in `components/wlkr`. Stock shadcn parts they need come from shadcn itself.
-- A component on the design system brings the `theme` item with it, which holds the `--wlkr-*` token values.
+- A component built on the [foundations](/system) brings the `theme` item with it, which holds the `--wlkr-*` token values.
 - Every docs page has a Copy page button that puts the page on the clipboard as Markdown.
 - Nothing here runs an agent or needs a key. These are static files.

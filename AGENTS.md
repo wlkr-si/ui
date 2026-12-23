@@ -1,4 +1,6 @@
-## Design system
+## Prism and wlkr/ui
+
+Prism is the WLKR.SI design system: the taste and feeling shown on [board.wlkr.si](https://board.wlkr.si/guide.md). This repo is wlkr/ui, the framework Prism is built with. Never call wlkr/ui or its tokens the design system; the tokens and rules here are its foundations.
 
 Before building or changing a component, read `docs/design-system.md`. Token values live only in `lib/tokens.ts`; components use `--wlkr-*` roles and scales, never raw colours, sizes or timings, and `pnpm lint` enforces it for every component marked `system: true`. Button is the model to copy. Review new work against `/system`, the live rendering of the tokens.
 
