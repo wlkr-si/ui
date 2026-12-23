@@ -22,8 +22,8 @@ const wordmark = {
 
 const local = {
   mark: "96px",
-  above: "clamp(80px, 10vw, 128px)",
-  below: "clamp(16px, 2.2vw, 24px)",
+  above: "var(--wlkr-footer-above, clamp(80px, 10vw, 128px))",
+  below: "var(--wlkr-footer-below, clamp(16px, 2.2vw, 24px))",
   ring: "6px",
   reach: "-12px -12px -4px",
   reveal: "1100ms",

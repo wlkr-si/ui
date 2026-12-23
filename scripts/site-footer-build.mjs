@@ -8,7 +8,7 @@ const read = name => {
 }
 
 const css = `:host{display:block;color:var(--wlkr-content-primary,currentColor)}
-footer{display:grid;justify-items:center;gap:8px;box-sizing:border-box;padding:var(--wlkr-footer-above,${read("above")}) 24px var(--wlkr-footer-below,${read("below")});text-align:center}
+footer{display:grid;justify-items:center;gap:8px;box-sizing:border-box;padding:${read("above")} 24px ${read("below")};text-align:center}
 .home{position:relative;display:block;color:inherit;border-radius:4px;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
 .home:focus-visible{outline:2px solid currentColor;outline-offset:${read("ring")}}
 .home::before{content:"";position:absolute;inset:${read("reach")}}
