@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   description: "Any shape in cut crystal. Light bends through it and lands on the page.",
   summary: "Any SVG shape as cut crystal, with real light bending through it into rainbows on the page. The light follows the mouse, in light and dark.",
   keywords: ["glass", "crystal", "prism", "light", "refraction", "caustics", "rainbow", "logo", "wordmark", "hero", "webgl"],
-  since: "0.44.0",
+  since: "0.45.0",
   order: 5,
   usage: `import { CutGlass, wlkrSymbol } from "@/components/wlkr/cut-glass"
 
@@ -20,7 +20,16 @@ const leaf = {
   paths: ["M20 0C44 30 44 70 20 100C-4 70 -4 30 20 0Z"],
 }
 
-<CutGlass label="Leaf" shape={leaf} className="w-24" />`,
+<CutGlass label="Leaf" shape={leaf} className="w-24" />
+
+// Without React, save https://ui.wlkr.si/cut-glass.js with your site and use a plain element. It cuts the name, the symbol or an SVG inside it:
+<script type="module" src="/cut-glass.js"></script>
+
+<wlkr-glass label="WLKR.SI" shape="symbol" style="width: 20rem"></wlkr-glass>
+
+<wlkr-glass label="Leaf" style="width: 6rem">
+  <svg viewBox="0 0 40 100"><path d="M20 0C44 30 44 70 20 100C-4 70 -4 30 20 0Z"/></svg>
+</wlkr-glass>`,
   api: [{
     props: [
       { name: "label", type: "string", description: "Required name for screen readers. Pass an empty string when the glass is only decoration." },
@@ -53,6 +62,7 @@ const leaf = {
   registryDependencies: ["https://ui.wlkr.si/r/theme.json", "https://ui.wlkr.si/r/stylex.json"],
   files: [
     { path: "registry/wlkr/cut-glass-light.ts", type: "registry:component", target: "components/wlkr/cut-glass-light.ts" },
+    { path: "registry/wlkr/cut-glass-scene.ts", type: "registry:component", target: "components/wlkr/cut-glass-scene.ts" },
     { path: "registry/wlkr/cut-glass-shapes.ts", type: "registry:component", target: "components/wlkr/cut-glass-shapes.ts" },
   ],
   system: true,

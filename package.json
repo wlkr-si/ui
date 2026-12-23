@@ -1,13 +1,13 @@
 {
   "name": "wlkr-ui",
-  "version": "0.44.0",
+  "version": "0.45.0",
   "private": true,
   "scripts": {
     "dev": "node scripts/tokens-build.mjs && node scripts/registry-sync.mjs && node scripts/dev.mjs",
     "build": "pnpm registry:build && next build && node scripts/build-info.mjs",
     "start": "wrangler dev --local --ip 127.0.0.1",
     "lint": "eslint . && node scripts/tokens-lint.mjs && node scripts/templates-lint.mjs",
-    "registry:build": "node scripts/tokens-build.mjs && node scripts/registry-sync.mjs && node scripts/site-footer-build.mjs && shadcn build && node scripts/registry-catalog.mjs",
+    "registry:build": "node scripts/tokens-build.mjs && node scripts/registry-sync.mjs && node scripts/site-footer-build.mjs && node scripts/cut-glass-build.mjs && shadcn build && node scripts/registry-catalog.mjs",
     "typecheck": "tsc --noEmit",
     "install:proof": "node scripts/install-proof.mjs",
     "release:check": "node scripts/release-check.mjs",

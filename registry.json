@@ -1959,7 +1959,8 @@
       ],
       "registryDependencies": [
         "https://ui.wlkr.si/r/theme.json",
-        "https://ui.wlkr.si/r/stylex.json"
+        "https://ui.wlkr.si/r/stylex.json",
+        "https://ui.wlkr.si/r/chart-legend.json"
       ],
       "files": [
         {
@@ -1996,7 +1997,7 @@
       "name": "chart-legend",
       "type": "registry:component",
       "title": "Chart Legend",
-      "description": "A wrapping series key that coordinates emphasis with a line chart in the same card.",
+      "description": "A wrapping series key that coordinates emphasis with a line or bar chart in the same card and can filter it.",
       "author": "WLKR Labs",
       "dependencies": [
         "@stylexjs/stylex"
@@ -2603,6 +2604,11 @@
           "path": "registry/wlkr/cut-glass-light.ts",
           "type": "registry:component",
           "target": "components/wlkr/cut-glass-light.ts"
+        },
+        {
+          "path": "registry/wlkr/cut-glass-scene.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/cut-glass-scene.ts"
         },
         {
           "path": "registry/wlkr/cut-glass-shapes.ts",

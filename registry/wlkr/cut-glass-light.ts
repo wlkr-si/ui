@@ -1,4 +1,4 @@
-export type GlassShape = { width: number; height: number; paths: readonly string[]; flat?: string }
+export type GlassShape = { width: number; height: number; x?: number; y?: number; paths: readonly string[]; flat?: string }
 export type GlassSun = readonly [x: number, y: number]
 export type GlassPlace = { width: number; height: number; scale: number; left: number; top: number; fade?: readonly [left: number, bottom: number, right: number, top: number] }
 export type GlassLight = NonNullable<Awaited<ReturnType<typeof createLight>>>
@@ -303,7 +303,7 @@ function ease(chain: Node[], loop: boolean) {
 function outline(d: string, place: (p: Point) => Point, stride: number) {
   const rings = contours(d).map((ring) => ring.map((part) => part.map(place) as Cubic))
   const flat = rings.map((ring) => ring.flatMap((part) => [0, 0.25, 0.5, 0.75].map((t) => on(part, t))))
-  const box = [Infinity, Infinity, -Infinity, -Infinity], edges: number[] = [], every = rings.flatMap((ring) => ring.flatMap((part) => [0.125, 0.375, 0.625, 0.875].map((t) => on(part, t))))
+  const box = [Infinity, Infinity, -Infinity, -Infinity], edges: number[] = [], every = rings.flatMap((ring) => { const dense = Math.max(4, Math.ceil(64 / ring.length)); return ring.flatMap((part) => Array.from({ length: dense }, (_, i) => on(part, (i + 0.5) / dense))) })
   const node = (p: Point, n: Point): Node => {
     let least = Infinity
     for (const q of every) { const x = q[0] - p[0], y = q[1] - p[1], t = n[0] * x + n[1] * y; if (t > 1e-4) least = Math.min(least, (x * x + y * y) / (2 * t)) }
@@ -443,13 +443,15 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
   }
   wear(true)
 
-  let field: Target | null = null, sheet: { light: Target; draft: Target; film: Target; rough: Target; red: Target; blue: Target; glow: Target[] } | null = null
-  let unit = 1, fade: readonly number[] = [0, 0, 0, 0], direct = true, parts = 1, part = 0, beams = 0, looks = 0, drafts = 0
+  let field: Target | null = null, bench: { near: Target; far: Target; depths: WebGLRenderbuffer[] } | null = null, sheet: { light: Target; draft: Target; film: Target; rough: Target; red: Target; blue: Target; glow: Target[] } | null = null
+  let unit = 1, fade: readonly number[] = [0, 0, 0, 0], direct = true, swift = false, parts = 1, part = 0, beams = 0, looks = 0, drafts = 0
 
   const glass = (sun: GlassSun, hops: number, steps: number): Record<string, Value> => {
     const length = Math.hypot(sun[0], sun[1], 1)
     return { H: field!, W: rainbow, R: [field!.width, field!.height], L: [sun[0] / length, sun[1] / length, -1 / length], gap: cut.gap * unit, bevel: cut.bevel * unit, depth: cut.depth, ior: cut.ior, back: cut.back, split: cut.split, hops, steps }
   }
+
+  const rest = () => { part = beams = looks = 0 }
 
   const lay = () => {
     if (!field) return
@@ -463,37 +465,58 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
     for (let k = draft < 0.4 ? 0.25 : 0.5; k * Math.min(width, height) > 8 && glow.length < 6; k /= 2) glow.push(size(k))
     sheet = { light: size(light), draft: size(draft), film: size(1), rough: size(rough), red: direct ? target(1, 1) : size(rough), blue: direct ? target(1, 1) : size(rough), glow }
     part = beams = looks = drafts = 0
-    if (direct) return
-    const { red, blue } = sheet
+    if (!direct) keep()
+  }
+
+  const keep = () => {
+    const { red, blue } = sheet!
     gl.bindFramebuffer(gl.FRAMEBUFFER, red.frame)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, blue.texture, 0)
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1])
     gl.viewport(0, 0, red.width, red.height)
-    run(programs.keep, { ...glass([0, 0], passes.quick.hops, passes.quick.steps), fine: width / red.width })
+    run(programs.keep, { ...glass([0, 0], passes.quick.hops, passes.quick.steps), fine: field!.width / red.width })
     fill()
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0)
     gl.drawBuffers([gl.COLOR_ATTACHMENT0])
   }
 
-  const shape = ({ paths }: GlassShape, place: GlassPlace) => {
-    const { width, height, scale, left, top } = place, move = ([x, y]: Point): Point => [left + x * scale, height - top - y * scale]
-    const pieces = paths.map((d) => outline(d, move, 3)).filter(({ edges }) => edges.length > 0)
+  const clearBench = () => {
+    if (!bench) return
+    drop([bench.near, bench.far])
+    bench.depths.forEach((depth) => gl.deleteRenderbuffer(depth))
+    bench = null
+  }
+
+  const shape = ({ paths, x: offX = 0, y: offY = 0 }: GlassShape, place: GlassPlace, live = false) => {
+    const { width, height, scale, left, top } = place, move = ([x, y]: Point): Point => [left + (x - offX) * scale, height - top - (y - offY) * scale]
+    const pieces = paths.map((d) => outline(d, move, live ? 6 : 3)).filter(({ edges }) => edges.length > 0), same = field?.width === width && field.height === height
     if (!pieces.length) return false
     let deepest = 0
     for (const { edges } of pieces) for (let i = 8; i < edges.length; i += 10) deepest = Math.max(deepest, edges[i], edges[i + 1])
     unit = deepest / cut.half
+    swift = live
     fade = place.fade ?? [0, 0, 0, 0]
-    canvas.width = width
-    canvas.height = height
-    if (field) drop([field])
-    field = target(width, height)
-    const near = target(width, height), far = target(width, height), depths = [near, far, field].map(({ frame }) => {
-      const depth = gl.createRenderbuffer()
-      gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height)
+    if (!same || !field) {
+      canvas.width = width
+      canvas.height = height
+      clearBench()
+      if (field) drop([field])
+      field = target(width, height)
+    }
+    bench ??= {
+      near: target(width, height),
+      far: target(width, height),
+      depths: [0, 1, 2].map(() => {
+        const depth = gl.createRenderbuffer()
+        gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height)
+        return depth
+      }),
+    }
+    const { near, far, depths } = bench
+    ;[near, far, field].forEach(({ frame }, index) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
-      return depth
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depths[index])
     })
     const reach = pieces.map(({ box }) => Math.min(box[2] - box[0], box[3] - box[1]) / 2 + 4), most = Math.max(...reach)
     aim(field)
@@ -521,17 +544,19 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
     gl.disable(gl.DEPTH_TEST)
     gl.bindFramebuffer(gl.FRAMEBUFFER, field.frame)
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null)
-    depths.forEach((depth) => gl.deleteRenderbuffer(depth))
-    drop([near, far])
-    const coarse = exact ? pieces : paths.map((d) => outline(d, move, Math.min(10, Math.max(4, unit * 2)))), data = new Float32Array(coarse.reduce((sum, { edges }) => sum + edges.length, 0))
+    if (!live) clearBench()
+    const coarse = exact || live ? pieces : paths.map((d) => outline(d, move, Math.min(10, Math.max(4, unit * 2)))), data = new Float32Array(coarse.reduce((sum, { edges }) => sum + edges.length, 0))
     coarse.reduce((offset, { edges }) => { data.set(edges, offset); return offset + edges.length }, 0)
     meshes[exact ? 0 : 1].load(data)
-    lay()
+    if (same && sheet) {
+      rest()
+      if (!direct) keep()
+    } else lay()
     return true
   }
 
   const beam = (to: Target, sun: GlassSun, night: boolean, index: number, still: boolean) => {
-    const set = passes[exact ? "exact" : still ? "still" : "quick"], bands = colours[set.mesh], mesh = meshes[set.mesh], share = still || !index ? 1 : 0.34, count = still ? parts : 1, slice = still ? part : 0
+    const set = passes[exact ? "exact" : still ? "still" : "quick"], bands = colours[set.mesh], mesh = meshes[set.mesh], share = still || !index ? 1 : swift ? 0.55 : 0.34, count = still ? parts : 1, slice = still ? part : 0
     const turn = ((index * plastic[1] + 0.5) % 1) * Math.PI * 2, away = still ? Math.sqrt((index * plastic[0] + 0.5) % 1) : 0
     const lean = (size: number): GlassSun => [sun[0] + away * size * Math.cos(turn), sun[1] + away * size * Math.sin(turn)]
     aim(to)
@@ -573,7 +598,7 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
     aim(to)
     if (index) {
       gl.enable(gl.BLEND)
-      gl.blendColor(0, 0, 0, still ? (exact ? 1 / (index + 1) : 2 / (index + 2)) : 0.5)
+      gl.blendColor(0, 0, 0, still ? (exact ? 1 / (index + 1) : 2 / (index + 2)) : swift ? 0.8 : 0.5)
       gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA)
     }
     const { burn, sun: strength, gain, shade } = cut.day
@@ -596,8 +621,6 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
     run(programs.show, { A: from, R: [canvas.width, canvas.height], night })
     fill()
   }
-
-  const rest = () => { part = beams = looks = 0 }
 
   return {
     shape,
@@ -652,6 +675,7 @@ export async function createLight(canvas: HTMLCanvasElement | OffscreenCanvas, {
     status: () => ({ pace, parts, sizes: sheet && Object.fromEntries(Object.entries(sheet).map(([name, each]) => { const one = Array.isArray(each) ? each[0] : each; return [name, one.width + "x" + one.height] })), error: gl.getError() }),
     dispose() {
       if (sheet) drop(Object.values(sheet).flat())
+      clearBench()
       if (field) drop([field])
       sheet = field = null
       gl.deleteTexture(rainbow)
