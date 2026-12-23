@@ -70,16 +70,26 @@ const styles = stylex.create({
     outlineColor: { default: null, ":focus-visible": color.focusRing },
     outlineOffset: { default: null, ":focus-visible": focus.offset },
   },
-  viewStrip: (count: number) => ({
-    display: "grid",
-    gridTemplateColumns: count ? `repeat(${count}, max-content)` : "1fr",
-    containerType: "inline-size",
+  viewStrip: {
+    display: "block",
+    position: "relative",
     outlineWidth: { default: null, ':has(> [role="tablist"]:focus-visible)': focus.width },
     outlineStyle: { default: null, ':has(> [role="tablist"]:focus-visible)': "solid" },
     outlineColor: { default: null, ':has(> [role="tablist"]:focus-visible)': color.focusRing },
     outlineOffset: { default: null, ':has(> [role="tablist"]:focus-visible)': focus.offset },
-  }),
-  viewList: { display: "grid", gridTemplateColumns: "subgrid", gridColumn: "1 / -1", gridRow: "1", alignItems: "center", outline: "none" },
+  },
+  viewList: { display: "flex", alignItems: "center", gap: space[1], outline: "none" },
+  viewScrollEnd: {
+    "::after": {
+      content: "''",
+      flex: "none",
+      inlineSize: `calc(${focus.width} + ${focus.offset})`,
+      blockSize: control.border,
+      marginInlineStart: `calc(-1 * ${space[1]})`,
+      marginInlineEnd: `calc(-1 * (${focus.width} + ${focus.offset}))`,
+      pointerEvents: "none",
+    },
+  },
   fadeLeft: {
     maskImage: `linear-gradient(to right, transparent, currentColor ${space[8]}, currentColor calc(100% - ${space[8]}), currentColor), linear-gradient(currentColor, currentColor)`,
     maskPosition: "0 0, 0 100%",
@@ -101,8 +111,7 @@ const styles = stylex.create({
 
   item: { display: "flex", flex: "none", alignItems: "center", borderRadius: radius.md, maxInlineSize: `calc(100% - 2 * ${space[8]})` },
   itemXs: { borderRadius: radius.sm },
-  view: { boxSizing: "border-box", backgroundColor: color.surfaceRaised, maxInlineSize: `calc(100cqi - 2 * ${space[8]})` },
-  viewWithClose: { paddingInlineEnd: `calc(${control.hXs} + ${space[1]})` },
+  view: { backgroundColor: color.surfaceRaised },
   viewSelected: { backgroundColor: color.fillActive },
 
   control: {
@@ -151,8 +160,7 @@ const styles = stylex.create({
 
   trigger: { position: "relative", minInlineSize: 0 },
   selected: { color: color.contentPrimary },
-  viewTrigger: { flex: "0 1 auto" },
-  closable: { paddingInlineEnd: space[2] },
+  closable: { flex: "0 1 auto", paddingInlineEnd: space[2], marginInlineEnd: `calc(${control.hXs} + ${space[1]})` },
   underline: {
     "::after": {
       content: "''",
@@ -172,8 +180,17 @@ const styles = stylex.create({
   iconSm: { "--wlkr-icon-size": control.iconSm, inlineSize: control.iconSm, blockSize: control.iconSm },
   iconLg: { "--wlkr-icon-size": control.iconLg, inlineSize: control.iconLg, blockSize: control.iconLg },
 
-  close: { blockSize: control.hXs, inlineSize: control.hXs, paddingBlock: 0, paddingInline: 0, marginInlineEnd: space[1], position: { default: null, ":focus-visible": "relative" } },
-  closeColumn: (column: number) => ({ gridColumn: column, gridRow: "1", justifySelf: "end" }),
+  close: {
+    blockSize: control.hXs,
+    inlineSize: control.hXs,
+    paddingBlock: 0,
+    paddingInline: 0,
+    position: "absolute",
+    insetBlockStart: "50%",
+    insetInlineStart: `calc(var(--wlkr-tab-close-edge) - ${control.hXs} - ${space[1]})`,
+    translate: "0 -50%",
+    visibility: "hidden",
+  },
   closeIcon: { display: "block", flex: "none", inlineSize: control.iconXs, blockSize: control.iconXs },
 
   panel: {
@@ -238,6 +255,7 @@ export function Tabs({
   const scroll = React.useRef<HTMLDivElement>(null)
   const list = React.useRef<HTMLDivElement>(null)
   const triggers = React.useRef(new Map<string, HTMLButtonElement>())
+  const closeButtons = React.useRef(new Map<string, HTMLButtonElement>())
   const enabled = items.filter(item => !item.disabled)
   const selected = enabled.find(item => item.value === (value ?? localValue))?.value ?? enabled[0]?.value
   const views = variant === "views"
@@ -252,9 +270,28 @@ export function Tabs({
     const tabs = list.current
     const strip = scroll.current ?? tabs
     if (!strip || !tabs) return
-    const observer = new ResizeObserver(() => setFade(hiddenSides(strip, tabs)))
+    const update = () => {
+      if (closeButtons.current.size) {
+        const bounds = strip.getBoundingClientRect()
+        const rtl = getComputedStyle(strip).direction === "rtl"
+        const scrollLeft = strip.scrollLeft
+        const positions = items.flatMap((item, index) => {
+          const button = closeButtons.current.get(item.value)
+          if (!button) return []
+          const tab = tabs.children[index].getBoundingClientRect()
+          const edge = rtl ? bounds.right - tab.left - scrollLeft : tab.right - bounds.left + scrollLeft
+          return [{ button, edge }]
+        })
+        for (const { button, edge } of positions) {
+          button.style.setProperty("--wlkr-tab-close-edge", `${edge}px`)
+          button.style.visibility = "visible"
+        }
+      }
+      setFade(hiddenSides(strip, tabs))
+    }
+    const observer = new ResizeObserver(update)
     for (const element of [strip, ...tabs.children]) observer.observe(element)
-    setFade(hiddenSides(strip, tabs))
+    update()
     return () => observer.disconnect()
   }, [items, size, variant, onClose])
 
@@ -317,7 +354,7 @@ export function Tabs({
     tabIndex: -1,
   }
   const stripProps = {
-    ...stylex.props(styles.list, fade && fadeStyle[fade], views && styles.viewStrip(items.length)),
+    ...stylex.props(styles.list, fade && fadeStyle[fade], views && styles.viewStrip),
     "data-fade-left": fade === "left" || fade === "both" ? "" : undefined,
     "data-fade-right": fade === "right" || fade === "both" ? "" : undefined,
     onScroll: (event: React.UIEvent<HTMLDivElement>) => {
@@ -329,7 +366,7 @@ export function Tabs({
     const closable = views && item.closable && onClose
     return <div key={item.value} {...stylex.props(
       styles.item, size === "xs" && styles.itemXs,
-      views && styles.view, views && isSelected && styles.viewSelected, closable && styles.viewWithClose,
+      views && styles.view, views && isSelected && styles.viewSelected,
     )} role="presentation">
       <button
         ref={node => {
@@ -347,7 +384,6 @@ export function Tabs({
           styles.trigger,
           isSelected && styles.selected,
           !views && isSelected && [styles.underline, underlineStyle[size]],
-          views && styles.viewTrigger,
           closable && styles.closable,
           item.disabled && styles.blocked,
         )}
@@ -370,13 +406,17 @@ export function Tabs({
   return <div {...props} {...withClass(stylex.props(styles.root, xstyle), className)} data-size={size} data-variant={variant}>
     <div {...stylex.props(styles.bar, end != null && styles.measured, flush && styles.flushBar)}>
       {views ? <div {...stripProps} ref={scroll} tabIndex={-1}>
-        <div {...tablistProps} {...stylex.props(styles.viewList)}>{tabs}</div>
-        {onClose && items.map((item, index) => item.closable && <button
+        <div {...tablistProps} {...stylex.props(styles.viewList, items.length > 0 && styles.viewScrollEnd)}>{tabs}</div>
+        {onClose && items.map(item => item.closable && <button
           key={item.value}
+          ref={node => {
+            if (node) closeButtons.current.set(item.value, node)
+            else closeButtons.current.delete(item.value)
+          }}
           type="button"
           {...stylex.props(
             styles.control, sizeStyle[size], !item.disabled && [styles.hover, styles.press],
-            styles.close, styles.closeColumn(index + 1), item.disabled && styles.blocked,
+            styles.close, item.disabled && styles.blocked,
           )}
           aria-label={`Close ${item.label}`}
           disabled={item.disabled}
