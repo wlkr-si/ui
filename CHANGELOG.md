@@ -2,6 +2,12 @@
 
 ## 0.44.0 — 2026-12-23
 
+- Cut glass is new. It cuts any SVG shape from crystal and traces real light through it, in light and dark, with the WLKR.SI name and symbol included. The light follows the mouse, sharpens when it stops, then rests.
+- Without React, `cut-glass.js` gives you the same glass as a plain `<wlkr-glass>` element.
+- `pnpm glass` draws the same glass as a 16-bit picture at any size, for wallpapers and artwork.
+- The home page uses it for the sliver above the comparison.
+||||||| 153d301
+
 - A Bar Chart bar can say who it belongs to. Give a datum `series`, the same object a Chart Legend takes, and the bar gets its colour and mark, its name in the readout and the table, and comes forward when the legend entry is hovered, focused or tapped.
 - Bars can be links (`href`) or report a pick (`onPick`), by mouse, touch and keyboard.
 - Bar Chart takes `showValues` to write each value over its upright bar. When they would collide it writes none.

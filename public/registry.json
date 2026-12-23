@@ -2582,6 +2582,42 @@
       ]
     },
     {
+      "name": "cut-glass",
+      "type": "registry:component",
+      "title": "Cut glass",
+      "description": "Any SVG shape as cut crystal, with real light bending through it into rainbows on the page. The light follows the mouse, in light and dark.",
+      "author": "WLKR Labs",
+      "dependencies": [
+        "@stylexjs/stylex"
+      ],
+      "registryDependencies": [
+        "https://ui.wlkr.si/r/theme.json",
+        "https://ui.wlkr.si/r/stylex.json"
+      ],
+      "files": [
+        {
+          "path": "registry/wlkr/cut-glass.tsx",
+          "type": "registry:component",
+          "target": "components/wlkr/cut-glass.tsx"
+        },
+        {
+          "path": "registry/wlkr/cut-glass-light.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/cut-glass-light.ts"
+        },
+        {
+          "path": "registry/wlkr/cut-glass-scene.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/cut-glass-scene.ts"
+        },
+        {
+          "path": "registry/wlkr/cut-glass-shapes.ts",
+          "type": "registry:component",
+          "target": "components/wlkr/cut-glass-shapes.ts"
+        }
+      ]
+    },
+    {
       "name": "dot-field",
       "type": "registry:component",
       "title": "Dot field",

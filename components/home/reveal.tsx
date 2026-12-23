@@ -1,8 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { CutGlass, type GlassShape } from "@/registry/wlkr/cut-glass"
 import s from "./reveal.module.css"
 
+const sliver: GlassShape = { width: 46, height: 100, paths: ["M34 0C46 33 36 70 12 100C0 67 10 30 34 0Z"] }
+
+const shaft = [0.2, -0.8] as const
 const nudge = 40
 const catchUp = 60
 const sweepPace = 9
@@ -15,7 +19,6 @@ export function Reveal({ children }: { children: React.ReactNode }) {
   const rail = React.useRef<HTMLDivElement>(null)
   const beam = React.useRef<HTMLDivElement>(null)
   const grip = React.useRef<HTMLDivElement>(null)
-  const glass = React.useRef<HTMLCanvasElement>(null)
 
   React.useEffect(() => {
     const area = stage.current!, cover = sheet.current!, copy = page.current!, track = rail.current!, ray = beam.current!, handle = grip.current!
@@ -200,21 +203,13 @@ export function Reveal({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  React.useEffect(() => {
-    let gone = false, stop = () => {}
-    void import("./glass").then(({ shineSliver }) => {
-      if (!gone && glass.current) stop = shineSliver(glass.current, stage.current!.parentElement!)
-    })
-    return () => { gone = true; stop() }
-  }, [])
-
   return <div ref={stage} className={s.stage}>
     {children}
     <div ref={sheet} className={s.ordinary} inert aria-hidden="true"><div ref={page} className={s.page}>{children}</div></div>
     <div ref={rail} className={s.rail}>
       <div ref={beam} className={s.beam} aria-hidden="true" />
       <div ref={grip} className={s.handle} role="slider" tabIndex={0} aria-label="Compare with an ordinary interface" aria-valuemin={0} aria-valuemax={100} aria-valuenow={25}>
-        <span aria-hidden="true">Ordinary</span><canvas ref={glass} /><span aria-hidden="true">Reduced</span>
+        <span aria-hidden="true">Ordinary</span><CutGlass label="" shape={sliver} sun={shaft} className={s.sliver} /><span aria-hidden="true">Reduced</span>
       </div>
     </div>
   </div>
