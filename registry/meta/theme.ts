@@ -52,7 +52,7 @@ document.documentElement.classList.toggle("dark")`,
     ],
   }],
   notes: [
-    "The full set, rendered live in both themes, is on the System page at /system.",
+    "The full set, rendered live in both themes, is on the Foundations page at /system.",
     "Apply .dark to the document root for dark mode. A .wlkr-light or .wlkr-dark class forces one theme inside a panel.",
     "shadcn/ui's own names (background, foreground, muted, border, ring…) stay as aliases of these roles, so stock shadcn components match.",
     "Every WLKR component built on the system installs this theme with it.",

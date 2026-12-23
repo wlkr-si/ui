@@ -1,4 +1,3 @@
-/** The Docs sidebar's order, in one place: the sidebar, the phone menu and previous and next all read it. */
 import { getGroups, latestVersion } from "./catalog"
 
 export type DocsLink = { href: string; name: string; search: string; fresh?: boolean; count?: number }
@@ -7,7 +6,7 @@ export type DocsGroup = { id: string; name: string; items: DocsLink[]; collapsib
 export const sections: { href: string; name: string; keywords: string }[] = [
   { href: "/docs", name: "Introduction", keywords: "start overview about" },
   { href: "/installation", name: "Installation", keywords: "install setup shadcn cli" },
-  { href: "/system", name: "Design system", keywords: "tokens colour type space radius motion" },
+  { href: "/system", name: "Foundations", keywords: "design system tokens colour type space radius motion" },
   { href: "/docs/changelog", name: "Changelog", keywords: "releases versions news" },
   { href: "/docs/agents", name: "For agents", keywords: "llms ai registry mcp" },
 ]
@@ -20,7 +19,6 @@ export const toolLinks: { href: string; name: string; keywords: string }[] = [
 const link = (href: string, name: string, keywords: string, group: string): DocsLink =>
   ({ href, name, search: `${name} ${keywords} ${group}`.toLowerCase() })
 
-/** Sections, Tools, then every component in its category. */
 export async function getDocsGroups(): Promise<DocsGroup[]> {
   const [groups, fresh] = await Promise.all([getGroups(), latestVersion()])
   const total = groups.reduce((count, group) => count + group.items.length, 0)
@@ -37,7 +35,6 @@ export async function getDocsGroups(): Promise<DocsGroup[]> {
   ]
 }
 
-/** The page before and after `href` in sidebar order. */
 export async function getNeighbours(href: string) {
   const order = (await getDocsGroups()).flatMap(group => group.items)
   const index = order.findIndex(item => item.href === href)

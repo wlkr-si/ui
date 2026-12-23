@@ -11,12 +11,12 @@ import { boards } from "@/lib/system-boards"
 import { ScrollSpy } from "@/registry/wlkr/scroll-spy"
 import { DocPageHeader, DocPager } from "@/components/docs/page-header"
 
-const description = "The WLKR design system: colour, type, space, radius, elevation, motion, layout, charts and the shared control scale, rendered from the tokens every component uses."
+const description = "The foundations of wlkr/ui: colour, type, space, radius, elevation, motion, layout, charts and the shared control scale, rendered from the tokens every component uses."
 export const metadata: Metadata = {
-  title: "System",
+  title: "Foundations",
   description,
   alternates: { canonical: `${SITE}/system` },
-  openGraph: { type: "article", url: `${SITE}/system`, siteName: "wlkr/ui", title: "System — wlkr/ui", description, images: [homeShareImage] },
+  openGraph: { type: "article", url: `${SITE}/system`, siteName: "wlkr/ui", title: "Foundations — wlkr/ui", description, images: [homeShareImage] },
 }
 
 const sections = [
@@ -72,7 +72,7 @@ function systemMarkdown(total: number, onSystem: string[]) {
     return `- \`--wlkr-${token.name}\`: ${light === dark ? light : `${light} (light), ${dark} (dark)`}${token.role ? `. ${token.role}` : ""}`
   }).join("\n")
   return [
-    "# Design system",
+    "# Foundations",
     "Every value a component may use, from lib/tokens.ts. Components use the roles, never the palette.",
     "## Palette",
     ramps.map(ramp => `- ${ramp.name}: ${ramp.steps.map(([step, hex]) => `${step} ${hex}`).join(", ")}`).join("\n"),
@@ -87,7 +87,7 @@ function systemMarkdown(total: number, onSystem: string[]) {
     "## Charts", list([...chartColour.tokens, ...chartSize]),
     "## Controls", list(control),
     "## Coverage",
-    `${onSystem.length} of ${total} components are on the system: ${onSystem.join(", ")}.`,
+    `${onSystem.length} of ${total} components are built on the foundations: ${onSystem.join(", ")}.`,
   ].join("\n\n") + "\n"
 }
 
@@ -98,7 +98,7 @@ export default async function SystemPage() {
 
   return <div className="doc">
     <article className="doc-article sys">
-      <DocPageHeader href="/system" title="Design system" lede="Every value a component may use. This page is drawn from the same tokens the components read, so it always shows the system as it really is." markdown={systemMarkdown(catalog.length, onSystem.map(entry => entry.name))} />
+      <DocPageHeader href="/system" title="Foundations" lede="Every value a component may use. This page is drawn from the same tokens the components read, so it always shows them as they really are." markdown={systemMarkdown(catalog.length, onSystem.map(entry => entry.name))} />
 
       <section id="palette" aria-labelledby="palette-title">
         <h2 id="palette-title">Palette</h2>
@@ -193,7 +193,7 @@ export default async function SystemPage() {
         <p className="sys-note">{onSystem.length} of {catalog.length} components are built on the tokens and checked by the token lint. The rest still carry their own values and move over one by one.</p>
         <ul className="sys-coverage">{basics.map(entry => <li key={entry.slug}>
           <Link href={chartHref(entry.slug)} prefetch={false}>{entry.name}<ArrowUpRight aria-hidden="true" /></Link>
-          <span data-on={entry.system ? "true" : undefined}>{entry.system ? "On the system" : "Not yet"}</span>
+          <span data-on={entry.system ? "true" : undefined}>{entry.system ? "On the foundations" : "Not yet"}</span>
         </li>)}</ul>
       </section>
       <DocPager href="/system" />

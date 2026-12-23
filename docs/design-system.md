@@ -1,6 +1,6 @@
-# The WLKR design system
+# The wlkr/ui foundations
 
-How components stay on brand. Read this before building or changing any component.
+The tokens and rules every component is built on. Read this before building or changing any component. The design system they serve is [Prism](https://board.wlkr.si/guide.md), the taste and feeling of WLKR.SI.
 
 ## Where things live
 
