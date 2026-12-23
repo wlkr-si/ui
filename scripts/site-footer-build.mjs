@@ -27,6 +27,10 @@ const body = `const sheet = new CSSStyleSheet()
 sheet.replaceSync(${JSON.stringify(css)})
 const mark = ${JSON.stringify(`<svg viewBox="${read("viewBox")}" fill="currentColor" aria-hidden="true" focusable="false"><path d="${read("letters")}"/><path class="dot" d="${read("dot")}"/></svg>`)}
 
+const fold = new CSSStyleSheet()
+fold.replaceSync(":where(:has(+ wlkr-footer)){min-height:100svh}")
+document.adoptedStyleSheets.push(fold)
+
 class WlkrFooter extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return

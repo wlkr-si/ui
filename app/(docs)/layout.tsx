@@ -1,8 +1,7 @@
 import { getDocsGroups } from "@/lib/docs-nav"
 import { DocsSidebar } from "@/components/docs/sidebar"
-import { SiteHeader } from "@/components/site-chrome"
+import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 
-/** The docs skeleton: header, then the sidebar beside the page. No footer, as on the reference. */
 export default async function DocsLayout({ children }: { children: React.ReactNode }) {
   const groups = await getDocsGroups()
   return <>
@@ -14,5 +13,6 @@ export default async function DocsLayout({ children }: { children: React.ReactNo
         <main id="content" className="docs-main" tabIndex={-1}>{children}</main>
       </div>
     </div>
+    <SiteFooter />
   </>
 }

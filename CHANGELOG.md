@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.0 — 2026-12-23
+
+- Site footer always sits below the first screen, so nobody lands on it. `<wlkr-footer>` does it by itself; in React, give what comes before it `min-height: 100svh`.
+- Every page of this site has it now, docs, Create and Typeset included.
+
 ## 0.41.2 — 2026-12-23
 
 - Site footer no longer adds 2px of scroll at the end of a page on phones.

@@ -9,6 +9,7 @@ export const meta: ComponentMeta = {
   since: "0.38.0",
   usage: `import { SiteFooter } from "@/components/wlkr/site-footer"
 
+<main style={{ minHeight: "100svh" }}>…</main>
 <SiteFooter github="https://github.com/wlkr-si/moo" />
 
 // Without React, save https://ui.wlkr.si/site-footer.js with your site and use the same footer as a plain element:
@@ -32,8 +33,10 @@ export const meta: ComponentMeta = {
     "With a mouse over the wordmark, the full stop turns and goes green.",
     "The wordmark takes the page's ink, so it follows light and dark.",
     "The wordmark is the WLKR.SI brand mark. Use this footer on WLKR.SI projects only.",
+    "It always sits below the first screen, so nobody lands on it. The page or app fills the window and the footer waits under it.",
+    "The plain element does this itself: whatever comes right before it is at least one screen tall. In React, give that element `min-height: 100svh`.",
     "It takes no other links. Docs, privacy and support belong in the page or its navigation.",
-    "On a one-screen page, `--wlkr-footer-above` and `--wlkr-footer-below` set the space around it.",
+    "`--wlkr-footer-above` and `--wlkr-footer-below` set the space around it when a page needs something else.",
     "The plain element makes no outside requests and works under a strict content security policy.",
     "The plain element reads `--wlkr-content-primary`, `--wlkr-content-secondary` and `--wlkr-brand` where a page has them, and otherwise follows the text colour.",
   ],
