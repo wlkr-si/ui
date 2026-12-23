@@ -13,6 +13,8 @@ type BarChartBase = Omit<React.ComponentProps<"div">, "children" | "dangerouslyS
   formatValue?: (value: number) => string
   formatTick?: (value: number) => string
   hideLegend?: boolean
+  orientation?: "vertical" | "horizontal" | "auto"
+  max?: number
   /** Where the chart sits in its layout: margins, width, flex and grid placement. */
   xstyle?: LayoutStyles
 }
@@ -21,18 +23,22 @@ export type BarChartProps = BarChartBase & (
   | { series: BarChartSeries[]; labels: string[]; data?: undefined }
 )
 
-/** Effects only BarChart has. Everything else comes from the tokens. */
 const local = {
-  /** Bars outside the hovered group fade to this. */
   dim: 0.4,
-  /** Each group starts growing this long after the one before it. */
   stagger: `calc(${duration.fast} / 6)`,
+  staggerRows: 12,
   leading: 1.3,
 }
+
+const wide = "@container (min-width: 480px)"
 
 const grow = stylex.keyframes({
   from: { transform: "scaleY(0)" },
   to: { transform: "scaleY(1)" },
+})
+const growAcross = stylex.keyframes({
+  from: { transform: "scaleX(0)" },
+  to: { transform: "scaleX(1)" },
 })
 const tipIn = stylex.keyframes({
   from: { opacity: 0 },
@@ -66,7 +72,6 @@ const styles = stylex.create({
   xActive: { fill: color.contentPrimary },
   band: { fill: color.fillSubtle },
   hit: { fill: "none", pointerEvents: "all" },
-  /** Only the data end is rounded; the clip scales with the bar while it grows from the baseline. */
   bar: {
     clipPath: `inset(0 round ${chart.barRadius} ${chart.barRadius} 0 0)`,
     transformBox: "fill-box",
@@ -81,7 +86,6 @@ const styles = stylex.create({
   },
   delay: (group: number) => ({ animationDelay: `calc(${group} * ${local.stagger})` }),
   dim: { opacity: local.dim },
-  /** One series needs no colour to tell it apart, so it is drawn in ink. */
   barInk: { fill: color.contentPrimary },
   bar1: { fill: color.chart1 },
   bar2: { fill: color.chart2 },
@@ -118,7 +122,6 @@ const styles = stylex.create({
   tipRow: { display: "flex", alignItems: "center", gap: space["1_5"] },
   tipName: { color: color.contentSecondary },
   tipNameCurrent: { color: color.contentPrimary, fontWeight: weight.medium },
-  /** The value always follows a name, so it always keeps its distance. */
   tipValue: {
     marginInlineStart: "auto",
     paddingInlineStart: space[3],
@@ -154,6 +157,73 @@ const styles = stylex.create({
     lineHeight: local.leading,
   },
   legendItem: { display: "inline-flex", alignItems: "center", gap: space["1_5"] },
+  probe: { display: "grid", inlineSize: "max-content", fontSize: text.xs },
+  sidewaysPlot: { containerType: "inline-size" },
+  rows: {
+    display: "grid",
+    gridTemplateColumns: { default: "minmax(0, 1fr) auto", [wide]: "fit-content(40%) minmax(0, 1fr) auto" },
+    columnGap: space[2],
+    direction: "ltr",
+    fontSize: text.xs,
+    lineHeight: local.leading,
+  },
+  row: {
+    position: "relative",
+    display: "grid",
+    gridColumn: "1 / -1",
+    gridTemplateColumns: "subgrid",
+    alignItems: "center",
+    paddingBlock: space[1],
+    scrollMarginBlock: space[16],
+  },
+  rowActive: {
+    backgroundColor: color.fillSubtle,
+    boxShadow: `${space[1]} 0 ${color.fillSubtle}, calc(-1 * ${space[1]}) 0 ${color.fillSubtle}`,
+  },
+  name: { gridColumn: { default: "1 / -1", [wide]: "1" }, minInlineSize: 0, overflowWrap: "anywhere" },
+  lines: {
+    display: "grid",
+    gridColumn: { default: "1 / -1", [wide]: "2 / -1" },
+    gridTemplateColumns: "subgrid",
+    alignItems: "center",
+  },
+  track: { display: "block", blockSize: space[3] },
+  across: {
+    display: "block",
+    blockSize: "100%",
+    minInlineSize: chart.ruleWidth,
+    borderStartEndRadius: chart.barRadius,
+    borderEndEndRadius: chart.barRadius,
+    forcedColorAdjust: { default: null, [media.forcedColors]: "none" },
+    transformOrigin: "left center",
+    transitionProperty: { default: "opacity", [media.reducedMotion]: "none" },
+    transitionDuration: duration.fast,
+    transitionTimingFunction: ease.out,
+    animationName: { default: growAcross, [media.reducedMotion]: "none" },
+    animationDuration: duration.slow,
+    animationTimingFunction: ease.out,
+    animationFillMode: "backwards",
+  },
+  share: (share: string) => ({ inlineSize: share }),
+  acrossInk: { backgroundColor: { default: color.contentPrimary, [media.forcedColors]: "CanvasText" } },
+  value: { textAlign: "end", whiteSpace: "nowrap", fontFamily: font.mono, fontVariantNumeric: "tabular-nums" },
+  none: { margin: 0, color: color.chartAxisText, fontSize: text.xs },
+  tipRowwise: {
+    boxSizing: "border-box",
+    inlineSize: "max-content",
+    maxInlineSize: "100%",
+    insetInlineEnd: 0,
+    translate: "none",
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+    outlineWidth: { default: null, [media.forcedColors]: chart.ruleWidth },
+    outlineStyle: { default: null, [media.forcedColors]: "solid" },
+  },
+  tipBelow: { top: "100%", marginBlockStart: space[1] },
+  tipAbove: { bottom: "100%", marginBlockEnd: space[1] },
+  wrap: { overflowWrap: "anywhere", minInlineSize: 0 },
+  whole: { flex: "none", whiteSpace: "nowrap" },
+  keepColor: { forcedColorAdjust: { default: null, [media.forcedColors]: "none" } },
   sr: {
     position: "absolute",
     inlineSize: "1px",
@@ -173,7 +243,6 @@ const defaultValue = (value: number) => valueFormat.format(value)
 const defaultTick = (value: number) => tickFormat.format(value)
 const clean = (value: number | undefined) => typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0
 
-/** Four or so round steps that end at or above the tallest bar. */
 function scale(peak: number) {
   const max = peak > 0 ? peak : 1
   const rough = max / 4
@@ -189,9 +258,16 @@ const PAD_BOTTOM = 22
 const PAD_END = 2
 const BAR_GAP = 2
 const BAR_MAX = 44
+const CHAR_WIDTH = 6
+const LABEL_GAP = 8
+const SPARE = 24
 
-export function BarChart({ label, data, series, labels, height = 220, formatValue = defaultValue, formatTick = defaultTick, hideLegend, className, xstyle, ...props }: BarChartProps) {
+export function BarChart({ label, data, series, labels, height = 220, formatValue = defaultValue, formatTick = defaultTick, hideLegend, orientation = "vertical", max, className, xstyle, ...props }: BarChartProps) {
   const plotRef = React.useRef<HTMLDivElement>(null)
+  const probeRef = React.useRef<HTMLSpanElement>(null)
+  const auto = orientation === "auto"
+  const [labelWidth, setLabelWidth] = React.useState<number | null>(null)
+  const [turned, setTurned] = React.useState(false)
   const [width, setWidth] = React.useState(480)
   const [active, setActive] = React.useState<number | null>(null)
 
@@ -206,6 +282,22 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
     return () => observer.disconnect()
   }, [])
 
+  React.useLayoutEffect(() => {
+    const node = plotRef.current
+    const probe = probeRef.current
+    if (!auto || !node || !probe || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      if (node.clientWidth <= 0) return
+      setWidth(node.clientWidth)
+      setLabelWidth(probe.offsetWidth)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    observer.observe(probe)
+    return () => observer.disconnect()
+  }, [auto])
+
   const groups = data ? data.map(datum => datum.label) : labels ?? []
   const rows = data ? [{ name: "Value", values: data.map(datum => datum.value) }] : series ?? []
   const multi = !data
@@ -214,9 +306,12 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
   const valueAt = (group: number, row: number) => clean(rows[row]?.values[group])
 
   const peak = Math.max(0, ...rows.flatMap(row => groups.map((_, group) => clean(row.values[group]))))
-  const { top, ticks } = scale(peak)
+  const limit = max !== undefined && Number.isFinite(max) && max > 0 ? max : null
+  const rounded = scale(limit ?? peak)
+  const top = limit ?? rounded.top
+  const ticks = rounded.ticks.filter(tick => tick <= top)
   const tickLabels = ticks.map(formatTick)
-  const padStart = Math.max(1, ...tickLabels.map(text => text.length)) * 6 + 12
+  const padStart = Math.max(1, ...tickLabels.map(text => text.length)) * CHAR_WIDTH + 12
   const plotWidth = Math.max(width - padStart - PAD_END, 1)
   const plotHeight = Math.max(height - PAD_TOP - PAD_BOTTOM, 1)
   const baseline = PAD_TOP + plotHeight
@@ -224,11 +319,16 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
   const gap = perGroup > 1 ? BAR_GAP : 0
   const groupWidth = Math.min(band * 0.7, BAR_MAX * perGroup + gap * (perGroup - 1))
   const barWidth = Math.max((groupWidth - gap * (perGroup - 1)) / perGroup, 1)
-  const labelEvery = Math.max(1, Math.ceil((Math.max(1, ...groups.map(text => text.length)) * 6 + 8) / band))
+  const longest = Math.max(1, ...groups.map(text => text.length)) * CHAR_WIDTH
+  const need = padStart + PAD_END + groups.length * ((labelWidth ?? longest) + LABEL_GAP)
+  const sideways = orientation === "horizontal" || (auto && width < need + (turned ? SPARE : 0))
+  if (auto && labelWidth !== null && turned !== sideways) setTurned(sideways)
+  const labelEvery = auto ? 1 : Math.max(1, Math.ceil((longest + LABEL_GAP) / band))
+  const full = limit ?? (peak > 0 ? peak : 1)
 
   const barAt = (group: number, row: number) => {
     const value = valueAt(group, row)
-    const tall = value > 0 ? Math.max(value / top * plotHeight, 1) : 0
+    const tall = value > 0 ? Math.max(Math.min(value, top) / top * plotHeight, 1) : 0
     return { x: padStart + band * group + (band - groupWidth) / 2 + row * (barWidth + gap), y: baseline - tall, tall, value }
   }
 
@@ -246,12 +346,15 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
     let next: number | null = null
     if (event.key === "ArrowRight") next = Math.min((current ?? -1) + 1, count - 1)
     else if (event.key === "ArrowLeft") next = Math.max((current ?? count) - 1, 0)
+    else if (sideways && event.key === "ArrowDown") next = current === null ? 0 : current + perGroup < count ? current + perGroup : current
+    else if (sideways && event.key === "ArrowUp") next = current === null ? count - perGroup : current >= perGroup ? current - perGroup : current
     else if (event.key === "Home") next = 0
     else if (event.key === "End") next = count - 1
     else if (event.key === "Escape") { setActive(null); return }
     if (next === null) return
     event.preventDefault()
     setActive(next)
+    if (sideways) plotRef.current?.querySelector(`[data-row="${Math.floor(next / perGroup)}"]`)?.scrollIntoView({ block: "nearest" })
   }
 
   const single = rows.length === 1
@@ -259,11 +362,53 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
   const swatchTone = (row: number) => single ? styles.swatchInk : swatchFill[row % 8]
   const sx = stylex.props(styles.root, xstyle)
 
+  const readout = activeGroup === null || !tip ? null : multi
+    ? <>
+      <span {...stylex.props(styles.tipLabel)}>{groups[activeGroup]}</span>
+      {rows.map((row, s) => (
+        <span key={s} {...stylex.props(styles.tipRow)}>
+          <span {...stylex.props(styles.swatch, swatchTone(s), sideways && styles.keepColor)} />
+          <span {...stylex.props(styles.tipName, s === activeRow && styles.tipNameCurrent)}>{row.name}</span>
+          <span {...stylex.props(styles.tipValue, sideways && styles.whole)}>{formatValue(valueAt(activeGroup, s))}</span>
+        </span>
+      ))}
+    </>
+    : <span {...stylex.props(styles.tipRow)}>
+      <span {...stylex.props(styles.tipName)}>{groups[activeGroup]}</span>
+      <span {...stylex.props(styles.tipValue, sideways && styles.whole)}>{formatValue(tip.value)}</span>
+    </span>
+  const legend = multi && !hideLegend && rows.length > 0 && (
+    <ul {...stylex.props(styles.legend)}>
+      {rows.map((row, s) => <li key={s} {...stylex.props(styles.legendItem, sideways && styles.wrap)}><span {...stylex.props(styles.swatch, swatchTone(s), sideways && styles.keepColor)} aria-hidden="true" />{row.name}</li>)}
+    </ul>
+  )
+
+  const table = (
+    <table {...stylex.props(styles.sr)}>
+      <caption>{label}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Label</th>
+          {rows.map((row, s) => <th key={s} scope="col">{row.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((group, g) => (
+          <tr key={g}>
+            <th scope="row">{group}</th>
+            {rows.map((row, s) => <td key={s}>{formatValue(valueAt(g, s))}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+
   return (
     <div {...props} {...sx} className={className ? `${sx.className ?? ""} ${className}` : sx.className}>
+      {sideways && legend}
       <div
         ref={plotRef}
-        {...stylex.props(styles.plot)}
+        {...stylex.props(styles.plot, sideways && styles.sidewaysPlot)}
         role="img"
         aria-label={label}
         tabIndex={0}
@@ -271,88 +416,89 @@ export function BarChart({ label, data, series, labels, height = 220, formatValu
         onFocus={() => { if (count) setActive(value => value ?? 0) }}
         onBlur={() => setActive(null)}
       >
-        <svg
-          {...stylex.props(styles.svg)}
-          viewBox={"0 0 " + width + " " + height}
-          height={height}
-          aria-hidden="true"
-          focusable="false"
-          onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}
-        >
-          {activeGroup !== null && <rect {...stylex.props(styles.band)} x={padStart + band * activeGroup} y={PAD_TOP} width={band} height={plotHeight} />}
-          {ticks.map((tick, i) => {
-            const y = baseline - tick / top * plotHeight
-            return <g key={tick}>
-              {i > 0 && <line {...stylex.props(styles.grid)} x1={padStart} x2={width - PAD_END} y1={y} y2={y} />}
-              <text {...stylex.props(styles.tick)} x={padStart - 8} y={y} dy="0.32em" textAnchor="end">{tickLabels[i]}</text>
-            </g>
-          })}
-          {groups.map((group, g) => rows.map((row, s) => {
-            const bar = barAt(g, s)
-            if (!bar.tall) return null
-            return <rect
-              key={g + "-" + s}
-              {...stylex.props(styles.bar, styles.delay(g), barTone(s), activeGroup !== null && activeGroup !== g && styles.dim)}
-              x={bar.x}
-              y={bar.y}
-              width={barWidth}
-              height={bar.tall}
-            />
-          }))}
-          <line {...stylex.props(styles.axis)} x1={padStart} x2={width - PAD_END} y1={baseline} y2={baseline} />
-          {groups.map((group, g) => g % labelEvery === 0 && (
-            <text key={g} {...stylex.props(styles.x, activeGroup === g && styles.xActive)} x={padStart + band * g + band / 2} y={height - 6} textAnchor="middle">{group}</text>
-          ))}
-          {groups.map((group, g) => rows.map((row, s) => {
-            const bar = barAt(g, s)
-            const start = s === 0 ? padStart + band * g : bar.x - gap / 2
-            const end = s === rows.length - 1 ? padStart + band * (g + 1) : bar.x + barWidth + gap / 2
-            return <rect key={g + "-" + s} {...stylex.props(styles.hit)} x={start} y={PAD_TOP} width={Math.max(end - start, 0)} height={plotHeight} onPointerEnter={() => setActive(g * perGroup + s)} />
-          }))}
-        </svg>
-        {tip && activeGroup !== null && (
-          <div {...stylex.props(styles.tip, align === "start" && styles.tipStart, align === "end" && styles.tipEnd, styles.tipAt(tipX + "px", tipY + "px"))} aria-hidden="true">
-            {multi
-              ? <>
-                <span {...stylex.props(styles.tipLabel)}>{groups[activeGroup]}</span>
-                {rows.map((row, s) => (
-                  <span key={s} {...stylex.props(styles.tipRow)}>
-                    <span {...stylex.props(styles.swatch, swatchTone(s))} />
-                    <span {...stylex.props(styles.tipName, s === activeRow && styles.tipNameCurrent)}>{row.name}</span>
-                    <span {...stylex.props(styles.tipValue)}>{formatValue(valueAt(activeGroup, s))}</span>
+        {sideways ? (
+          groups.length === 0 ? <p {...stylex.props(styles.none)}>No data</p> : (
+            <div {...stylex.props(styles.rows)} aria-hidden="true" onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}>
+              {groups.map((group, g) => (
+                <div
+                  key={g}
+                  data-row={g}
+                  {...stylex.props(styles.row, activeGroup === g && styles.rowActive)}
+                  onPointerEnter={event => { if (event.pointerType !== "touch" && count) setActive(g * perGroup) }}
+                  onClick={() => { if (count) setActive(value => value !== null && Math.floor(value / perGroup) === g ? value : g * perGroup) }}
+                >
+                  <span {...stylex.props(styles.name)}>{group}</span>
+                  <span {...stylex.props(styles.lines)}>
+                    {rows.map((row, s) => {
+                      const value = valueAt(g, s)
+                      return <React.Fragment key={s}>
+                        <span {...stylex.props(styles.track)} onPointerEnter={event => { if (event.pointerType !== "touch") setActive(g * perGroup + s) }} onClick={() => setActive(g * perGroup + s)}>
+                          {value > 0 && <span {...stylex.props(styles.across, styles.share(Math.min(value, full) / full * 100 + "%"), styles.delay(Math.min(g, local.staggerRows)), single ? styles.acrossInk : swatchFill[s % 8], activeGroup !== null && activeGroup !== g && styles.dim)} />}
+                        </span>
+                        <span {...stylex.props(styles.value)}>{formatValue(value)}</span>
+                      </React.Fragment>
+                    })}
                   </span>
-                ))}
-              </>
-              : <span {...stylex.props(styles.tipRow)}>
-                <span {...stylex.props(styles.tipName)}>{groups[activeGroup]}</span>
-                <span {...stylex.props(styles.tipValue)}>{formatValue(tip.value)}</span>
-              </span>}
-          </div>
-        )}
+                  {multi && activeGroup === g && <div {...stylex.props(styles.tip, styles.tipRowwise, g < groups.length / 2 ? styles.tipBelow : styles.tipAbove)}>{readout}</div>}
+                </div>
+              ))}
+            </div>
+          )
+        ) : <>
+          <svg
+            {...stylex.props(styles.svg)}
+            viewBox={"0 0 " + width + " " + height}
+            height={height}
+            aria-hidden="true"
+            focusable="false"
+            onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null) }}
+          >
+            {activeGroup !== null && <rect {...stylex.props(styles.band)} x={padStart + band * activeGroup} y={PAD_TOP} width={band} height={plotHeight} />}
+            {ticks.map((tick, i) => {
+              const y = baseline - tick / top * plotHeight
+              return <g key={tick}>
+                {i > 0 && <line {...stylex.props(styles.grid)} x1={padStart} x2={width - PAD_END} y1={y} y2={y} />}
+                <text {...stylex.props(styles.tick)} x={padStart - 8} y={y} dy="0.32em" textAnchor="end">{tickLabels[i]}</text>
+              </g>
+            })}
+            {groups.map((group, g) => rows.map((row, s) => {
+              const bar = barAt(g, s)
+              if (!bar.tall) return null
+              return <rect
+                key={g + "-" + s}
+                {...stylex.props(styles.bar, styles.delay(g), barTone(s), activeGroup !== null && activeGroup !== g && styles.dim)}
+                x={bar.x}
+                y={bar.y}
+                width={barWidth}
+                height={bar.tall}
+              />
+            }))}
+            <line {...stylex.props(styles.axis)} x1={padStart} x2={width - PAD_END} y1={baseline} y2={baseline} />
+            {groups.map((group, g) => g % labelEvery === 0 && (
+              <text key={g} {...stylex.props(styles.x, activeGroup === g && styles.xActive)} x={padStart + band * g + band / 2} y={height - 6} textAnchor="middle">{group}</text>
+            ))}
+            {groups.map((group, g) => rows.map((row, s) => {
+              const bar = barAt(g, s)
+              const start = s === 0 ? padStart + band * g : bar.x - gap / 2
+              const end = s === rows.length - 1 ? padStart + band * (g + 1) : bar.x + barWidth + gap / 2
+              return <rect key={g + "-" + s} {...stylex.props(styles.hit)} x={start} y={PAD_TOP} width={Math.max(end - start, 0)} height={plotHeight} onPointerEnter={() => setActive(g * perGroup + s)} />
+            }))}
+          </svg>
+          {tip && activeGroup !== null && (
+            <div {...stylex.props(styles.tip, align === "start" && styles.tipStart, align === "end" && styles.tipEnd, styles.tipAt(tipX + "px", tipY + "px"))} aria-hidden="true">
+              {readout}
+            </div>
+          )}
+        </>}
       </div>
-      {multi && !hideLegend && rows.length > 0 && (
-        <ul {...stylex.props(styles.legend)}>
-          {rows.map((row, s) => <li key={s} {...stylex.props(styles.legendItem)}><span {...stylex.props(styles.swatch, swatchTone(s))} aria-hidden="true" />{row.name}</li>)}
-        </ul>
+      {!sideways && legend}
+      {auto && (
+        <span {...stylex.props(styles.sr)} aria-hidden="true">
+          <span ref={probeRef} {...stylex.props(styles.probe)}>{groups.map((group, g) => <span key={g}>{group}</span>)}</span>
+        </span>
       )}
       <span {...stylex.props(styles.sr)} aria-live="polite">{announcement}</span>
-      <table {...stylex.props(styles.sr)}>
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Label</th>
-            {rows.map((row, s) => <th key={s} scope="col">{row.name}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((group, g) => (
-            <tr key={g}>
-              <th scope="row">{group}</th>
-              {rows.map((row, s) => <td key={s}>{formatValue(valueAt(g, s))}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div {...stylex.props(styles.sr)}>{table}</div>
     </div>
   )
 }

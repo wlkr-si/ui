@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.0 — 2026-12-23
+
+- Bar Chart can turn sideways. `orientation="horizontal"` gives each label its own row, with the full name and the exact value, and the chart grows as tall as its rows. `orientation="auto"` stays upright while every label fits and turns when one would be skipped. The default is still upright.
+- Bar Chart takes `max` to fix the scale, such as 0 to 100.
+- A long name no longer makes the page scroll sideways on a phone.
+
 ## 0.42.1 — 2026-12-23
 
 - The WLKR.SI design system is called Prism and lives at [board.wlkr.si](https://board.wlkr.si). wlkr/ui is the framework under it, so the Design system page is now Foundations, at the same address.

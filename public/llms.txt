@@ -143,7 +143,7 @@ Components are React source files styled with StyleX. The shadcn CLI copies them
 Charts have their own page, one tab per chart type, with live examples, their code, the install line, props and accessibility notes.
 
 - [Heat grid](/charts/heat-grid#charts): An activity grid of days by week, shaded in four ink steps with the busiest days in brand green. [Source JSON](/r/heat-grid.json)
-- [Bar Chart](/charts/bar#charts): A responsive SVG bar chart with single or grouped series, a hover and keyboard readout and a table for screen readers. [Source JSON](/r/bar-chart.json)
+- [Bar Chart](/charts/bar#charts): A responsive bar chart, upright or sideways, with single or grouped series, a hover and keyboard readout and a table for screen readers. [Source JSON](/r/bar-chart.json)
 - [Chart Card](/charts/parts#chart-card): A chart surface with a title row, optional controls, a coordinated legend and a footnote. [Source JSON](/r/chart-card.json)
 - [Chart Legend](/charts/parts#chart-legend): A wrapping series key that coordinates emphasis with a line chart in the same card. [Source JSON](/r/chart-legend.json)
 - [Donut Chart](/charts/donut#charts): An SVG donut chart with a centre readout, a legend with values and percentages, and hover and keyboard focus per segment. [Source JSON](/r/donut-chart.json)
