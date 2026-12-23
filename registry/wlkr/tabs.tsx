@@ -282,7 +282,7 @@ export function Tabs({
         })
         for (const { button, edge } of positions) {
           button.style.setProperty("--wlkr-tab-close-edge", `${edge}px`)
-          button.style.visibility = "visible"
+          button.style.visibility = "inherit"
         }
       }
       setFade(hiddenSides(strip, tabs))
