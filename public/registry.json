@@ -1952,7 +1952,7 @@
       "name": "bar-chart",
       "type": "registry:component",
       "title": "Bar Chart",
-      "description": "A responsive SVG bar chart with single or grouped series, a hover and keyboard readout and a table for screen readers.",
+      "description": "A responsive bar chart, upright or sideways, with single or grouped series, a hover and keyboard readout and a table for screen readers.",
       "author": "WLKR Labs",
       "dependencies": [
         "@stylexjs/stylex"
