@@ -5,7 +5,7 @@
    Shared gutter: when app/globals.css has a page-gutter variable, it replaces --showcase-gutter below. */
 
 .page { display: flex; flex-direction: column; min-height: 100svh; }
-.main { flex: 1 0 auto; min-width: 0; }
+.main { flex: 1 0 auto; min-width: 0; min-height: calc(100svh - var(--site-header-h)); }
 .main:focus { outline: none; }
 
 .container {

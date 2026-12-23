@@ -1,4 +1,4 @@
-.page { display: flex; flex-direction: column; }
+.page { display: flex; flex-direction: column; min-height: calc(100svh - var(--site-header-h)); }
 
 .hero { display: flex; flex-direction: column; align-items: center; gap: var(--wlkr-space-4); padding: var(--wlkr-space-16) var(--wlkr-space-6) var(--wlkr-space-20); text-align: center; }
 .hero h1 { margin: 0; font-size: clamp(40px, 5.4vw, 80px); font-weight: var(--wlkr-weight-semibold); line-height: 1; letter-spacing: -.055em; }

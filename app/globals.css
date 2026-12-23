@@ -28,7 +28,7 @@
   button,a,summary { touch-action:manipulation; }
 }
 /* The docs shell is shadcn's container-wrapper: 8px each side, with the sidebar and the reading column inside. */
-.shell { padding:0 var(--site-wrapper-px); }
+.shell { min-height:calc(100svh - var(--site-header-h)); padding:0 var(--site-wrapper-px); }
 .site-header { height:120px; display:flex; align-items:center; justify-content:space-between; }
 .theme-sun { display:none; }
 .dark .theme-sun { display:block; }

@@ -3,8 +3,7 @@
    1536, its words 24 in from each side);
    the look is WLKR: the rail and panel are words on the page, the canvas is a sunken stage, nothing is outlined. */
 
-/* The page fills the window: header on top, the workbench takes the rest, no page scroll and no footer. */
-.page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.page { display: flex; flex-direction: column; height: 100vh; height: 100svh; overflow: hidden; }
 .page > header { flex: none; }
 .main { display: flex; flex: 1 1 auto; min-height: 0; }
 
