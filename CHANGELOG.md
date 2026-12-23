@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.45.1 — 2026-12-23
+
+- Cut glass no longer lets stray light run off towards the top right. Some shapes showed it as a bright beam.
+- It is about four times faster on slower graphics, so even the full name on a retina screen stays at 60 frames a second on a 2018 Intel chip.
+
 ## 0.44.0 — 2026-12-23
 
 - Cut glass is new. It cuts any SVG shape from crystal and traces real light through it, in light and dark, with the WLKR.SI name and symbol included. The light follows the mouse, sharpens when it stops, then rests.

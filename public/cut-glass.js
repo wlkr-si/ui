@@ -81,8 +81,8 @@ void main() {
   float band = float(gl_InstanceID % bands), s = float(gl_VertexID & 1) + fract(slip * 7.31 + band * .7548777) - .5, v = clamp((float(gl_VertexID >> 1) - fract(slip + band * .618034)) / rows, 0., 1.), t = mix(deep.x, deep.y, s);
   float rest = max(t - bevel, 0.), split = rest > 0. ? .8 : 1., arc = acos(1. - min(t / bevel, 1.)) * min(v / split, 1.);
   from = mix(ends.xy, ends.zw, s) + normalize(mix(sides.xy, sides.zw, s)) * (bevel * (1. - cos(arc)) + rest * max(v - split, 0.) / .2);
-  vec4 w = textureLod(W, vec2((band + phase) / float(bands), .5), 0.); tint = w.rgb / float(bands) * weight; hop = 0.;
-  float i = ior + spread * w.a, left = 1.; Cut a = cut(from); float face = dot(vec3(-a.g, 1.), -L); gl_Position = vec4(9., 9., 0., 1.); if (face <= 0. || a.d < -.5) return;
+  vec4 w = textureLod(W, vec2((band + phase) / float(bands), .5), 0.); tint = w.rgb / float(bands) * weight; hop = -99.;
+  float i = ior + spread * w.a, left = 1.; Cut a = cut(from); float face = dot(vec3(-a.g, 1.), -L); gl_Position = vec4(uintBitsToFloat(0x7fc00000u)); if (face <= 0. || a.d < -.5) return;
   vec3 x = vec3(from, a.h), d = refract(L, a.n, 1. / i); int n = through(x, d, i, left); if (n < 0 || d.z > -low) return; hop = float(n);
   float f0 = pow((i - 1.) / (i + 1.), 2.), F = f0 + (1. - f0) * pow(1. - max(dot(a.n, -L), 0.), 5.); tint *= (1. - F) * left * face / -L.z * smoothstep(low, low * 1.6, -d.z);
   gl_Position = vec4((x.xy + d.xy / -d.z * (x.z + ground())) / R * 2. - 1., 0., 1.);
@@ -485,11 +485,11 @@ async function createLight(canvas, { exact = false, space = "srgb", ...effort } 
         if (!field)
             return;
         const { width, height } = field, cost = (pace * width * height) / 4e6;
-        const [light, draft, rough] = exact || cost <= 5 ? [1, 0.6, 1] : cost <= 14 ? [0.7, 0.5, 0.75] : [0.5, Math.max(0.2, 0.5 * Math.sqrt(9 / cost)), 0.5];
-        direct = exact || cost <= 14;
-        parts = exact ? 1 : Math.min(48, Math.max(1, Math.ceil((cost * (light / 0.5) ** 2) / 7)));
-        if (!exact && cost > 14)
-            [rays, views] = [22, 10];
+        const [light, draft, rough] = exact || cost <= 9 ? [1, 0.6, 1] : cost <= 16 ? [1, 0.5, 0.7] : [0.7, Math.max(0.2, 0.5 * Math.sqrt(Math.min(1, 28 / cost))), 0.5];
+        direct = exact || cost <= 16;
+        parts = exact ? 1 : Math.min(48, Math.max(1, Math.ceil((cost * light) / 7)));
+        if (!exact && cost > 16)
+            [rays, views] = [28, 14];
         const size = (k) => target(Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k))), glow = [];
         if (sheet)
             drop(Object.values(sheet).flat());
@@ -664,12 +664,15 @@ async function createLight(canvas, { exact = false, space = "srgb", ...effort } 
         async tune(sun) {
             if (pace || exact || !sheet || !field)
                 return;
-            const { draft } = sheet;
+            const { draft, rough } = sheet;
             let best = Infinity;
             for (let round = 0; round < 4 && !gl.isContextLost(); round++) {
                 const start = performance.now();
-                for (let index = 1; index < 4; index++)
+                for (let index = 1; index < 4; index++) {
                     beam(draft, sun, true, index, false);
+                    bloom(sheet, draft, 1);
+                    look(rough, draft, 1, sun, true, index, false);
+                }
                 const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
                 gl.flush();
                 while (fence && !gl.isContextLost() && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
@@ -680,7 +683,7 @@ async function createLight(canvas, { exact = false, space = "srgb", ...effort } 
                 if (taken > 40)
                     break;
             }
-            pace = (best * (0.5 / (draft.width / field.width)) ** 2) / ((field.width * field.height) / 4e6);
+            pace = best / ((field.width * field.height) / 4e6);
             lay();
         },
         move(sun, night) {
