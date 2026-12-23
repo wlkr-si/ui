@@ -272,14 +272,12 @@ export function Tabs({
     if (!strip || !tabs) return
     const update = () => {
       if (closeButtons.current.size) {
-        const bounds = strip.getBoundingClientRect()
         const rtl = getComputedStyle(strip).direction === "rtl"
-        const scrollLeft = strip.scrollLeft
         const positions = items.flatMap((item, index) => {
           const button = closeButtons.current.get(item.value)
           if (!button) return []
-          const tab = tabs.children[index].getBoundingClientRect()
-          const edge = rtl ? bounds.right - tab.left - scrollLeft : tab.right - bounds.left + scrollLeft
+          const tab = tabs.children[index] as HTMLElement
+          const edge = rtl ? strip.clientWidth - tab.offsetLeft : tab.offsetLeft + tab.offsetWidth
           return [{ button, edge }]
         })
         for (const { button, edge } of positions) {
