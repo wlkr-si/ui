@@ -32,6 +32,7 @@ import { Sparkline } from "@/registry/wlkr/sparkline"
 import { Switch } from "@/registry/wlkr/switch"
 import { Textarea } from "@/registry/wlkr/textarea"
 import { Tooltip, TooltipProvider } from "@/registry/wlkr/tooltip"
+import { Reveal } from "./reveal"
 import s from "./home.module.css"
 
 const navCards: { title: string; current?: string; groups: SidebarGroup[] }[] = [
@@ -114,7 +115,7 @@ function Wall() {
   const [list, setList] = React.useState(tasks)
   return <TooltipProvider>
     <div className={s.wall}>
-      <div className={s.columns}>
+      <div className={s.columns} data-columns="">
         <div className={s.column}>
           <Card>
             <CardContent className={s.stack}>
@@ -306,11 +307,9 @@ function Wall() {
   </TooltipProvider>
 }
 
-/** The home page: the headline, then the library at work with nothing drawn around it. */
 export function Home() {
   return <main id="home" className={s.page}>
     <section className={s.hero}>
-      <Link className={s.announce} href="/docs/changelog#v0-32-0" prefetch={false}>New: Blocks, Charts, Typeset and Create <ArrowRight aria-hidden="true" /></Link>
       <h1>Interfaces, reduced.</h1>
       <p>React components and whole blocks you install as source. Keep the tokens and change whatever you like.</p>
       <div className={s.heroActions}>
@@ -318,6 +317,6 @@ export function Home() {
         <Button asChild size="lg" variant="ghost"><Link href="/components" prefetch={false}>View components</Link></Button>
       </div>
     </section>
-    <Wall />
+    <Reveal><Wall /></Reveal>
   </main>
 }

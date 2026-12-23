@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.40.0 — 2026-12-23
+
+- The home page opens on a comparison. A sliver of cut glass throws a beam down the wall of components, with an ordinary interface on one side and wlkr/ui on the other. Scroll a little and the beam clears the ordinary side away. Drag the glass, or use the arrow keys on it, to compare again.
+- The headline is larger. The old announcement link is gone.
+
+No component changed.
+
 ## 0.39.0 — 2026-12-22
 
 - WLKR loader is new. The four slivers of the WLKR.SI symbol catch the light one after another, in plain CSS. It keeps `size`, `duration`, `label`, `decorative` and `paused`; the liquid-motion props are gone with the old logo.
