@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.43.1 — 2026-12-23
+
+- Closable Tabs now work properly with screen readers. The tab list holds only tabs, and each close button sits beside its tab with its own name, such as "Close Activity". Closable tabs announce that Delete closes them. Props, keys and the look stay the same.
+- A long tab in a narrow strip shortens its name, so its close button stays in view.
+
 ## 0.43.0 — 2026-12-23
 
 - Bar Chart can turn sideways. `orientation="horizontal"` gives each label its own row, with the full name and the exact value, and the chart grows as tall as its rows. `orientation="auto"` stays upright while every label fits and turns when one would be skipped. The default is still upright.
